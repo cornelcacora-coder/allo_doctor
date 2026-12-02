@@ -217,14 +217,33 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
               }
 
               final docs = snapshot.data?.docs ?? [];
+              final uid = currentUserUid;
               final filteredDocs = docs.where((doc) {
-                if (_selectedFilter == 'all') return true;
-                final status = doc.data()['status'] ?? 'active';
-                if (_selectedFilter == 'active') return status == 'active';
-                if (_selectedFilter == 'sent_to_pharmacy') {
-                  return status == 'sent_to_pharmacy' || status == 'in_preparation' || status == 'ready' || status == 'out_for_delivery';
+                final d = doc.data();
+                final pUid = (d['patient_uid'] as String?) ?? '';
+                final pId = (d['patient_id'] as String?) ?? '';
+                if (uid.isNotEmpty && pUid.isNotEmpty && pUid != uid && pId != uid) {
+                  return false;
                 }
-                if (_selectedFilter == 'delivered') return status == 'delivered';
+                if (_selectedFilter == 'all') return true;
+                final status = (d['status'] as String? ?? 'active').toLowerCase().trim();
+                if (_selectedFilter == 'active') return status == 'active' || status == 'disponible';
+                if (_selectedFilter == 'sent_to_pharmacy') {
+                  return status == 'sent_to_pharmacy' ||
+                      status == 'in_preparation' ||
+                      status == 'preparing' ||
+                      status == 'ready' ||
+                      status == 'out_for_delivery';
+                }
+                if (_selectedFilter == 'delivered') {
+                  return status == 'delivered' ||
+                      status == 'livré' ||
+                      status == 'livrée' ||
+                      status == 'completed' ||
+                      status == 'terminée' ||
+                      status == 'termine' ||
+                      status == 'delivered_to_patient';
+                }
                 return true;
               }).toList();
 

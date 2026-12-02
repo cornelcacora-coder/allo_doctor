@@ -215,6 +215,7 @@ class _IntroWidgetState extends State<IntroWidget> {
                           title: 'Je suis un patient',
                           subtitle: 'Je cherche des soins',
                           icon: Icons.person_rounded,
+                          imageAsset: 'assets/images/real_patient.jpg',
                           iconBgColor: const Color(0xFFFF9E00),
                           cardBgColor: const Color(0xFFFFFBF2),
                           borderColor: const Color(0xFFFFE8B2),
@@ -228,6 +229,7 @@ class _IntroWidgetState extends State<IntroWidget> {
                           title: 'Je suis médecin',
                           subtitle: 'Je propose des consultations',
                           icon: Icons.medical_services_rounded,
+                          imageAsset: 'assets/images/real_doctor.jpg',
                           iconBgColor: const Color(0xFFFF4D4D),
                           cardBgColor: const Color(0xFFFFF3F3),
                           borderColor: const Color(0xFFFFD1D1),
@@ -241,6 +243,7 @@ class _IntroWidgetState extends State<IntroWidget> {
                           title: 'Je suis pharmacien',
                           subtitle: 'Je gère une pharmacie',
                           icon: Icons.medication_rounded,
+                          imageAsset: 'assets/images/real_pharmacist.jpg',
                           iconBgColor: const Color(0xFF0084FF),
                           cardBgColor: const Color(0xFFF0F7FF),
                           borderColor: const Color(0xFFCCE4FF),
@@ -254,6 +257,7 @@ class _IntroWidgetState extends State<IntroWidget> {
                           title: 'Etablissement de Santé',
                           subtitle: 'Hôpital, clinique ou Laboratoire',
                           icon: Icons.local_hospital_rounded,
+                          imageAsset: 'assets/images/real_hospital.jpg',
                           iconBgColor: const Color(0xFF00C853),
                           cardBgColor: const Color(0xFFEFFBF3),
                           borderColor: const Color(0xFFC7F3D6),
@@ -267,6 +271,7 @@ class _IntroWidgetState extends State<IntroWidget> {
                           title: 'Je suis livreur',
                           subtitle: 'Courses santé & livraisons express',
                           icon: Icons.delivery_dining_rounded,
+                          imageAsset: 'assets/images/real_delivery.jpg',
                           iconBgColor: const Color(0xFF4338CA),
                           cardBgColor: const Color(0xFFF5F3FF),
                           borderColor: const Color(0xFFDDD6FE),
@@ -373,6 +378,7 @@ class _IntroWidgetState extends State<IntroWidget> {
     required String title,
     required String subtitle,
     required IconData icon,
+    String? imageAsset,
     required Color iconBgColor,
     required Color cardBgColor,
     required Color borderColor,
@@ -422,13 +428,23 @@ class _IntroWidgetState extends State<IntroWidget> {
                   ),
                 ],
               ),
-              child: Center(
-                child: Icon(
-                  icon,
-                  color: Colors.white,
-                  size: 30.0,
-                ),
-              ),
+              child: imageAsset != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(18.0),
+                      child: Image.asset(
+                        imageAsset,
+                        width: 58.0,
+                        height: 58.0,
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  : Center(
+                      child: Icon(
+                        icon,
+                        color: Colors.white,
+                        size: 30.0,
+                      ),
+                    ),
             ),
             const SizedBox(width: 16.0),
 

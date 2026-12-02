@@ -4,6 +4,7 @@ import '/components/nav_bar_user_widget.dart';
 import '/flutter_flow/flutter_flow_choice_chips.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/form_field_controller.dart';
@@ -36,13 +37,46 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
     _model = createModel(context, () => BloodBankListModel());
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
+    AppI18n.instance.addListener(_onLanguageChanged);
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    AppI18n.instance.removeListener(_onLanguageChanged);
     _model.dispose();
 
     super.dispose();
+  }
+
+  List<String> _extractGroups(Map<String, dynamic> data) {
+    final dynamic raw = data['groups'] ?? data['blood_groups'] ?? data['available_groups'] ?? data['groupes'];
+    if (raw is List) {
+      return raw.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toList();
+    }
+    if (raw is String && raw.trim().isNotEmpty) {
+      return raw.split(RegExp(r'[,;•/|]+')).map((e) => e.trim()).where((s) => s.isNotEmpty).toList();
+    }
+    if (raw is Map) {
+      return raw.keys.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toList();
+    }
+    final dynamic stock = data['stock'] ?? data['inventory'];
+    if (stock is Map) {
+      return stock.keys.map((e) => e.toString().trim()).where((s) => s.isNotEmpty).toList();
+    }
+    return [];
+  }
+
+  bool _matchesBloodGroup(List<String> groups, String selected) {
+    final normSelected = selected.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+    for (var g in groups) {
+      final normG = g.replaceAll(RegExp(r'\s+'), '').toUpperCase();
+      if (normG == normSelected) return true;
+    }
+    return false;
   }
 
   @override
@@ -78,7 +112,7 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                           fit: BoxFit.contain,
                         ),
                         Text(
-                          'Banque de sang',
+                          AppI18n.instance.t('blood_bank'),
                           style: FlutterFlowTheme.of(context)
                               .bodyMedium
                               .override(
@@ -116,7 +150,7 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                   ],
                 ),
                 Text(
-                  'Disponibilité en direct par hôpital',
+                  AppI18n.instance.t('blood_bank_subtitle'),
                   style: FlutterFlowTheme.of(context).bodySmall.override(
                         font: GoogleFonts.outfit(
                           fontWeight:
@@ -162,30 +196,34 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                             height: 35.0,
                             fit: BoxFit.contain,
                           ),
-                          Text(
-                            'Donnez votre sang, sauvez des vies · Merci aux donneurs !',
-                            style: FlutterFlowTheme.of(context)
-                                .bodySmall
-                                .override(
-                                  font: GoogleFonts.outfit(
+                          Expanded(
+                            child: Text(
+                              AppI18n.instance.t('donate_blood_banner'),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: FlutterFlowTheme.of(context)
+                                  .bodySmall
+                                  .override(
+                                    font: GoogleFonts.outfit(
+                                      fontWeight: FlutterFlowTheme.of(context)
+                                          .bodySmall
+                                          .fontWeight,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .bodySmall
+                                          .fontStyle,
+                                    ),
+                                    color:
+                                        FlutterFlowTheme.of(context).onprimary80,
+                                    letterSpacing: 0.0,
                                     fontWeight: FlutterFlowTheme.of(context)
                                         .bodySmall
                                         .fontWeight,
                                     fontStyle: FlutterFlowTheme.of(context)
                                         .bodySmall
                                         .fontStyle,
+                                    lineHeight: 1.5,
                                   ),
-                                  color:
-                                      FlutterFlowTheme.of(context).onprimary80,
-                                  letterSpacing: 0.0,
-                                  fontWeight: FlutterFlowTheme.of(context)
-                                      .bodySmall
-                                      .fontWeight,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .bodySmall
-                                      .fontStyle,
-                                  lineHeight: 1.5,
-                                ),
+                            ),
                           ),
                         ].divide(SizedBox(width: 16.0)),
                       ),
@@ -226,7 +264,7 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'GROUPES SANGUINS',
+                                    AppI18n.instance.t('blood_groups'),
                                     style: FlutterFlowTheme.of(context)
                                         .labelLarge
                                         .override(
@@ -354,7 +392,7 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                                                 Icon(Icons.bloodtype_outlined, size: 56.0, color: Color(0xFFCC0F0F)),
                                                 SizedBox(height: 12.0),
                                                 Text(
-                                                  'Aucune banque de sang disponible',
+                                                  AppI18n.instance.t('error_loading_blood_banks'),
                                                   textAlign: TextAlign.center,
                                                   style: FlutterFlowTheme.of(context).titleMedium.override(
                                                     font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
@@ -362,7 +400,7 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                                                 ),
                                                 SizedBox(height: 6.0),
                                                 Text(
-                                                  'Les banques de sang partenaires s\'afficheront ici dès qu\'elles seront ajoutées.',
+                                                  AppI18n.instance.t('check_connection_retry'),
                                                   textAlign: TextAlign.center,
                                                   style: FlutterFlowTheme.of(context).labelMedium,
                                                 ),
@@ -385,10 +423,20 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                                       final selectedFilter = _model.choiceChipsValue;
                                       if (selectedFilter != null && selectedFilter != 'Tous') {
                                         docs = docs.where((d) {
-                                          final groups = (d.data()['groups'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? [];
-                                          return groups.contains(selectedFilter);
+                                          final groups = _extractGroups(d.data());
+                                          return _matchesBloodGroup(groups, selectedFilter);
                                         }).toList();
                                       }
+                                      // Filtre Ville
+                                       final _selBBCity = FFAppState().selectedCity;
+                                       if (_selBBCity.isNotEmpty && _selBBCity != 'Toutes') {
+                                         docs = docs.where((d) {
+                                           final data = d.data();
+                                           final c = ((data['city'] as String?) ?? (data['location'] as String?) ?? '').toLowerCase().replaceAll('-', ' ');
+                                           final q = _selBBCity.toLowerCase().replaceAll('-', ' ');
+                                           return c.contains(q) || q.contains(c.split(',').first.trim());
+                                         }).toList();
+                                       }
                                       if (docs.isEmpty) {
                                         return Center(
                                           child: Padding(
@@ -399,7 +447,9 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                                                 Icon(Icons.bloodtype_outlined, size: 56.0, color: Color(0xFFCC0F0F)),
                                                 SizedBox(height: 12.0),
                                                 Text(
-                                                  'Aucune banque de sang disponible',
+                                                  selectedFilter != null && selectedFilter != 'Tous'
+                                                      ? '${AppI18n.instance.t('no_blood_bank_for_group')} $selectedFilter'
+                                                      : AppI18n.instance.t('no_blood_bank_available'),
                                                   textAlign: TextAlign.center,
                                                   style: FlutterFlowTheme.of(context).titleMedium.override(
                                                     font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
@@ -407,7 +457,9 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                                                 ),
                                                 SizedBox(height: 6.0),
                                                 Text(
-                                                  'Les banques de sang partenaires s\'afficheront ici dès qu\'elles seront ajoutées.',
+                                                  selectedFilter != null && selectedFilter != 'Tous'
+                                                      ? AppI18n.instance.t('try_other_blood_group')
+                                                      : AppI18n.instance.t('blood_banks_appear_here'),
                                                   textAlign: TextAlign.center,
                                                   style: FlutterFlowTheme.of(context).labelMedium,
                                                 ),
@@ -425,9 +477,7 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                                           final cover = (data['cover'] as String?) ?? (data['photo_url'] as String?);
                                           final phone = (data['phone'] as String?) ?? (data['phoneNumber'] as String?) ?? '';
                                           // ─── Groupes sanguins depuis Firestore ───
-                                          final groups = (data['groups'] as List<dynamic>?)
-                                                ?.map((e) => e.toString())
-                                                .toList() ?? [];
+                                          final groups = _extractGroups(data);
 
                                           return ClinicBloodCardWidget(
                                             name: name,
@@ -435,6 +485,7 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                                             distance: distance,
                                             cover: cover,
                                             groups: groups,
+                                            selectedGroup: _model.choiceChipsValue != 'Tous' ? _model.choiceChipsValue : null,
                                             buyBlood: () async {
                                               await showModalBottomSheet(
                                                 isScrollControlled: true,
@@ -457,7 +508,7 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                                             },
                                             contactClinic: () async {
                                               if (phone.isNotEmpty) {
-                                                await launchURL('https://wa.me/$phone');
+                                                await launchURL('tel:$phone');
                                               }
                                             },
                                           );

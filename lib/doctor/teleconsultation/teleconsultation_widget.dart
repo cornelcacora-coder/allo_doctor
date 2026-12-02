@@ -1,3 +1,5 @@
+import '/auth/role_guard.dart';
+import '/flutter_flow/app_i18n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -50,9 +52,16 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
   Duration _callDuration = Duration.zero;
   late final Stopwatch _stopwatch;
 
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await guardRole(context, 'medecin');
+    });
     _model = createModel(context, () => TeleconsultationModel());
     _stopwatch = Stopwatch();
     _initAgora();
@@ -192,6 +201,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
 
   @override
   void dispose() {
+    AppI18n.instance.removeListener(_onLanguageChanged);
     _stopwatch.stop();
     _engine?.leaveChannel();
     _engine?.release();
@@ -291,8 +301,8 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
                               _localUserJoined
                                   ? (_remoteUserJoined
                                       ? _formatDuration(_callDuration)
-                                      : 'En attente du patient...')
-                                  : 'Connexion...',
+                                      : AppI18n.instance.t('doc_waiting_patient'))
+                                  : AppI18n.instance.t('doc_connecting'),
                               style: GoogleFonts.outfit(
                                 color: Colors.white70,
                                 fontSize: 13,
@@ -383,7 +393,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
                       const Icon(Icons.error_outline, color: Colors.redAccent, size: 40),
                     const SizedBox(height: 16),
                     Text(
-                      _errorMessage ?? 'Initialisation de l\'appel...',
+                      _errorMessage ?? AppI18n.instance.t('doc_init_call'),
                       textAlign: TextAlign.center,
                       style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14),
                     ),
@@ -392,7 +402,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
                       TextButton(
                         onPressed: () => context.safePop(),
                         child: Text(
-                          'Retour',
+                          AppI18n.instance.t('doc_back'),
                           style: GoogleFonts.outfit(color: const Color(0xFF16C583)),
                         ),
                       ),
@@ -417,14 +427,14 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
                       children: [
                         _ControlChip(
                           icon: _speakerOn ? Icons.volume_up : Icons.volume_off,
-                          label: _speakerOn ? 'HP' : 'HP off',
+                          label: _speakerOn ? AppI18n.instance.t('doc_speaker_on') : AppI18n.instance.t('doc_speaker_off'),
                           active: _speakerOn,
                           onTap: _toggleSpeaker,
                         ),
                         const SizedBox(width: 16),
                         _ControlChip(
                           icon: Icons.flip_camera_ios_outlined,
-                          label: 'Retourner',
+                          label: AppI18n.instance.t('doc_flip_camera'),
                           active: true,
                           onTap: _switchCamera,
                         ),
@@ -443,7 +453,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
                               : Colors.white.withOpacity(0.15),
                           iconColor: _muted ? Colors.redAccent : Colors.white,
                           onTap: _toggleMute,
-                          label: _muted ? 'Muet' : 'Micro',
+                          label: _muted ? AppI18n.instance.t('doc_muted') : AppI18n.instance.t('doc_mic'),
                         ),
                         // Raccrocher (central, grand)
                         GestureDetector(
@@ -472,7 +482,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
                               : Colors.white.withOpacity(0.15),
                           iconColor: _cameraOff ? Colors.redAccent : Colors.white,
                           onTap: _toggleCamera,
-                          label: _cameraOff ? 'Cam off' : 'Caméra',
+                          label: _cameraOff ? AppI18n.instance.t('doc_cam_off') : AppI18n.instance.t('doc_camera'),
                         ),
                       ],
                     ),
@@ -514,7 +524,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
             ),
             const SizedBox(height: 20),
             Text(
-              'En attente du patient...',
+              AppI18n.instance.t('doc_waiting_patient'),
               style: GoogleFonts.outfit(color: Colors.white54, fontSize: 16),
             ),
           ],

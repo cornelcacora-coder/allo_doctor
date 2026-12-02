@@ -202,22 +202,22 @@ class LightModeTheme extends FlutterFlowTheme {
   @Deprecated('Use tertiary instead')
   Color get tertiaryColor => tertiary;
 
-  late Color primary = const Color(0xFF0F766E);
-  late Color secondary = const Color(0xFF14B8A6);
-  late Color tertiary = const Color(0xFF0F766E);
-  late Color alternate = const Color(0xFFE0E5E3);
-  late Color primaryText = const Color(0xFF1A1C1B);
+  late Color primary = const Color(0xFF007560);
+  late Color secondary = const Color(0xFF00C896);
+  late Color tertiary = const Color(0xFF0F8A7E);
+  late Color alternate = const Color(0xFFD8EFE8);
+  late Color primaryText = const Color(0xFF0D2B1F);
   late Color secondaryText = const Color(0xFF56605B);
-  late Color primaryBackground = const Color(0xFFF8F9FA);
+  late Color primaryBackground = const Color(0xFFF7FAF9);
   late Color secondaryBackground = const Color(0xFFFFFFFF);
   late Color accent1 = const Color(0xFFF4A261);
   late Color accent2 = const Color(0x4D39D2C0);
   late Color accent3 = const Color(0xFFA0A8A4);
   late Color accent4 = const Color(0xFFE5E5E5);
-  late Color success = const Color(0xFF25674D);
+  late Color success = const Color(0xFF00A884);
   late Color warning = const Color(0xFFFFB300);
   late Color error = const Color(0xFFBE3232);
-  late Color info = const Color(0xFF4A8D72);
+  late Color info = const Color(0xFF007560);
 
   late Color black30 = const Color(0xFFC0C0C0);
   late Color black20 = const Color(0xFFDCDCDC);

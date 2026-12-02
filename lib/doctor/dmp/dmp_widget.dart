@@ -491,11 +491,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                               lineHeight: 1.4,
                             ),
                       ),
-                      Icon(
-                        Icons.more_vert_sharp,
-                        color: FlutterFlowTheme.of(context).alternate,
-                        size: 24.0,
-                      ),
+                      const SizedBox(width: 24.0),
                     ],
                   ),
                 ].divide(const SizedBox(height: 10.0)),

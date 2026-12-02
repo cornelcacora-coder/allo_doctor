@@ -111,6 +111,7 @@ class PrescriptionService {
     String? deliveryPhone,
     String? pharmacyPhone,
     String? patientPhone,
+    String? paymentMethod,
   }) async {
     final now = DateTime.now();
     final docRef = _firestore.collection('prescriptions').doc(prescriptionId);
@@ -124,6 +125,8 @@ class PrescriptionService {
       'delivery_type': deliveryType,
       'delivery_address': deliveryAddress,
       'delivery_phone': deliveryPhone,
+      if (paymentMethod != null && paymentMethod.isNotEmpty)
+        'payment_method': paymentMethod,
       'status': 'sent_to_pharmacy',
       'updated_at': Timestamp.fromDate(now),
     });
@@ -144,7 +147,7 @@ class PrescriptionService {
   /// La pharmacie met à jour l'état de la commande (3 étapes : disponibilité, préparation, envoi livreur)
   static Future<void> updateOrderStatus({
     required String prescriptionId,
-    required String newStatus, // 'in_preparation', 'ready', 'out_for_delivery', 'delivered'
+    required String newStatus, // 'in_preparation', 'ready', 'out_for_delivery', 'delivered', 'non_recupere', 'cancelled'
     required String patientUid,
     String? messageForPatient,
     List<String>? availableMedications,
@@ -153,6 +156,8 @@ class PrescriptionService {
     String? pharmacyUid,
     String? pharmacyName,
     String? pharmacyPhone,
+    String? paymentMethod,
+    double? totalPrice,
   }) async {
     final now = DateTime.now();
     final updateData = <String, dynamic>{
@@ -162,6 +167,12 @@ class PrescriptionService {
 
     if (availableMedications != null) {
       updateData['available_medications'] = availableMedications;
+    }
+    if (paymentMethod != null && paymentMethod.isNotEmpty) {
+      updateData['payment_method'] = paymentMethod;
+    }
+    if (totalPrice != null) {
+      updateData['total_price'] = totalPrice;
     }
     if (deliveryPersonName != null && deliveryPersonName.isNotEmpty) {
       updateData['delivery_person_name'] = deliveryPersonName;

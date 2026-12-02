@@ -1,6 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import '/auth/firebase_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
+import '/flutter_flow/app_i18n.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -23,19 +26,27 @@ class _SettingsWidgetState extends State<SettingsWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
+  void _onLanguageChanged() {
+    if (mounted) safeSetState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => SettingsModel());
 
     _model.switchValue = false;
+    _model.isFrenchValue = AppI18n.instance.languageCode == 'fr';
+    _model.ktbValue = AppI18n.instance.languageCode == 'en';
+    _model.isLingalaValue = false;
+    AppI18n.instance.addListener(_onLanguageChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
   @override
   void dispose() {
+    AppI18n.instance.removeListener(_onLanguageChanged);
     _model.dispose();
-
     super.dispose();
   }
 
@@ -75,7 +86,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                     ),
                   ),
                   Text(
-                    'Réglages',
+                    AppI18n.instance.t('settings_title'),
                     style: FlutterFlowTheme.of(context).titleLarge.override(
                           font: GoogleFonts.outfit(
                             fontWeight: FontWeight.w500,
@@ -92,11 +103,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                           lineHeight: 1.4,
                         ),
                   ),
-                  Icon(
-                    Icons.more_vert_sharp,
-                    color: FlutterFlowTheme.of(context).alternate,
-                    size: 24.0,
-                  ),
+                  SizedBox(width: 24.0),
                 ],
               ),
             ].divide(SizedBox(height: 10.0)),
@@ -111,6 +118,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
             child: Column(
               mainAxisSize: MainAxisSize.max,
               children: [
+                // Dark Mode section
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -150,7 +158,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                       size: 22.0,
                                     ),
                                     Text(
-                                      'Dark Mode',
+                                      AppI18n.instance.t('dark_mode'),
                                       style: FlutterFlowTheme.of(context)
                                           .bodySmall
                                           .override(
@@ -205,6 +213,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                     ),
                   ),
                 ),
+                // Language section
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -222,7 +231,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Langue',
+                          AppI18n.instance.t('language_section'),
                           style: FlutterFlowTheme.of(context)
                               .headlineSmall
                               .override(
@@ -242,6 +251,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                               ),
                           overflow: TextOverflow.ellipsis,
                         ),
+                        // French
                         Container(
                           width: double.infinity,
                           decoration: BoxDecoration(
@@ -264,7 +274,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                       size: 18.0,
                                     ),
                                     Text(
-                                      'Français',
+                                      'Fran\u00e7ais',
                                       style: FlutterFlowTheme.of(context)
                                           .bodySmall
                                           .override(
@@ -304,8 +314,12 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                   child: Checkbox(
                                     value: _model.isFrenchValue ??= true,
                                     onChanged: (newValue) async {
-                                      safeSetState(() =>
-                                          _model.isFrenchValue = newValue!);
+                                      safeSetState(() {
+                                        _model.isFrenchValue = true;
+                                        _model.ktbValue = false;
+                                        _model.isLingalaValue = false;
+                                      });
+                                      await AppI18n.instance.setLanguage('fr', userUid: currentUserUid);
                                     },
                                     side: (FlutterFlowTheme.of(context)
                                                 .tertiary !=
@@ -325,6 +339,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                             ),
                           ),
                         ),
+                        // English
                         Container(
                           width: double.infinity,
                           decoration: BoxDecoration(
@@ -347,7 +362,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                       size: 18.0,
                                     ),
                                     Text(
-                                      'Kituba',
+                                      'English',
                                       style: FlutterFlowTheme.of(context)
                                           .bodySmall
                                           .override(
@@ -385,93 +400,14 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                         FlutterFlowTheme.of(context).tertiary,
                                   ),
                                   child: Checkbox(
-                                    value: _model.ktbValue ??= true,
+                                    value: _model.ktbValue ??= false,
                                     onChanged: (newValue) async {
-                                      safeSetState(
-                                          () => _model.ktbValue = newValue!);
-                                    },
-                                    side: (FlutterFlowTheme.of(context)
-                                                .tertiary !=
-                                            null)
-                                        ? BorderSide(
-                                            width: 2,
-                                            color: FlutterFlowTheme.of(context)
-                                                .tertiary!,
-                                          )
-                                        : null,
-                                    activeColor:
-                                        FlutterFlowTheme.of(context).tertiary,
-                                    checkColor: Colors.white,
-                                  ),
-                                ),
-                              ].divide(SizedBox(width: 20.0)),
-                            ),
-                          ),
-                        ),
-                        Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color:
-                                FlutterFlowTheme.of(context).primaryBackground,
-                            borderRadius: BorderRadius.circular(8.0),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.all(14.0),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.max,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  mainAxisSize: MainAxisSize.max,
-                                  children: [
-                                    Icon(
-                                      Icons.translate_rounded,
-                                      color: Color(0xFF8A0DCE),
-                                      size: 18.0,
-                                    ),
-                                    Text(
-                                      'Lingala',
-                                      style: FlutterFlowTheme.of(context)
-                                          .bodySmall
-                                          .override(
-                                            font: GoogleFonts.outfit(
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                            color: Color(0xFF8A0DCE),
-                                            fontSize: 12.0,
-                                            letterSpacing: 0.0,
-                                            fontWeight: FontWeight.w500,
-                                            fontStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodySmall
-                                                    .fontStyle,
-                                          ),
-                                    ),
-                                  ].divide(SizedBox(width: 10.0)),
-                                ),
-                                Theme(
-                                  data: ThemeData(
-                                    checkboxTheme: CheckboxThemeData(
-                                      visualDensity: VisualDensity.compact,
-                                      materialTapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(4.0),
-                                      ),
-                                    ),
-                                    unselectedWidgetColor:
-                                        FlutterFlowTheme.of(context).tertiary,
-                                  ),
-                                  child: Checkbox(
-                                    value: _model.isLingalaValue ??= true,
-                                    onChanged: (newValue) async {
-                                      safeSetState(() =>
-                                          _model.isLingalaValue = newValue!);
+                                      safeSetState(() {
+                                        _model.isFrenchValue = false;
+                                        _model.ktbValue = true;
+                                        _model.isLingalaValue = false;
+                                      });
+                                      await AppI18n.instance.setLanguage('en', userUid: currentUserUid);
                                     },
                                     side: (FlutterFlowTheme.of(context)
                                                 .tertiary !=
@@ -495,6 +431,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                     ),
                   ),
                 ),
+                // General section
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -512,7 +449,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'General',
+                          AppI18n.instance.t('general'),
                           style: FlutterFlowTheme.of(context)
                               .headlineSmall
                               .override(
@@ -532,6 +469,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                               ),
                           overflow: TextOverflow.ellipsis,
                         ),
+                        // About
                         Container(
                           width: double.infinity,
                           decoration: BoxDecoration(
@@ -555,7 +493,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                       size: 18.0,
                                     ),
                                     Text(
-                                      'A propos de Allo Docteur',
+                                      AppI18n.instance.t('about_app'),
                                       style: FlutterFlowTheme.of(context)
                                           .bodySmall
                                           .override(
@@ -588,6 +526,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                             ),
                           ),
                         ),
+                        // Privacy & Security
                         Container(
                           width: double.infinity,
                           decoration: BoxDecoration(
@@ -611,7 +550,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                       size: 18.0,
                                     ),
                                     Text(
-                                      'Confidentialité & Securité',
+                                      AppI18n.instance.t('privacy_security'),
                                       style: FlutterFlowTheme.of(context)
                                           .bodySmall
                                           .override(
@@ -644,6 +583,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                             ),
                           ),
                         ),
+                        // Help & Support
                         Container(
                           width: double.infinity,
                           decoration: BoxDecoration(
@@ -667,7 +607,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                       size: 18.0,
                                     ),
                                     Text(
-                                      'Aides & Assistance',
+                                      AppI18n.instance.t('help_support'),
                                       style: FlutterFlowTheme.of(context)
                                           .bodySmall
                                           .override(

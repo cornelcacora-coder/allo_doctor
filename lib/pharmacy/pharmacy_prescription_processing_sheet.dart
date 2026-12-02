@@ -1,9 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/prescription_service.dart';
 import '/flutter_flow/flutter_flow_util.dart';
+import '/components/universal_chat_sheet.dart';
+import '/pharmacy/pharma_wallet/pharma_wallet_widget.dart';
 
 /// Modal interactif de traitement d'une ordonnance en 3 étapes strictes pour le pharmacien :
 /// Étape 1 : Réception & lecture de l'ordonnance (Nom masqué par QR Code, médicaments visibles)
@@ -43,12 +46,16 @@ class PharmacyPrescriptionProcessingSheet extends StatefulWidget {
 class _PharmacyPrescriptionProcessingSheetState
     extends State<PharmacyPrescriptionProcessingSheet> {
   int _currentStep = 1;
-  bool _revealPatientName = false;
   bool _isSaving = false;
 
   final Map<int, bool> _availableItems = {};
+  final Map<String, Map<String, dynamic>> _pharmacyStockByName = {};
   late TextEditingController _deliveryNameCtrl;
   late TextEditingController _deliveryPhoneCtrl;
+  late TextEditingController _totalPriceCtrl;
+  String? _selectedLivreurId;
+  String? _selectedLivreurVehicle;
+  String _selectedPaymentMethod = 'Espèces à la livraison';
 
   @override
   void initState() {
@@ -62,12 +69,23 @@ class _PharmacyPrescriptionProcessingSheetState
       _currentStep = 3;
     }
 
+    _selectedLivreurId = data['livreur_id'] as String?;
     _deliveryNameCtrl = TextEditingController(
-      text: (data['delivery_person_name'] as String?) ?? 'Livreur AlloDoctor Express',
+      text: (data['delivery_person_name'] as String?) ?? '',
     );
     _deliveryPhoneCtrl = TextEditingController(
-      text: (data['delivery_person_phone'] as String?) ?? '+225 07 00 00 00',
+      text: (data['delivery_person_phone'] as String?) ?? '',
     );
+    final existingTotal = data['total_price'];
+    _totalPriceCtrl = TextEditingController(
+      text: existingTotal != null && existingTotal.toString() != '0' ? existingTotal.toString() : '',
+    );
+    final existingPay = (data['payment_method'] as String?) ?? '';
+    if (existingPay.isNotEmpty) {
+      _selectedPaymentMethod = existingPay;
+    } else if ((data['delivery_type'] as String?) != 'delivery') {
+      _selectedPaymentMethod = 'Paiement en pharmacie';
+    }
 
     // Initialisation des produits cochés
     final rawMeds = data['medications'];
@@ -83,12 +101,78 @@ class _PharmacyPrescriptionProcessingSheetState
         }
       }
     }
+    _loadPharmacyStock();
+  }
+
+  Future<void> _loadPharmacyStock() async {
+    if (currentUserUid.isEmpty) return;
+    try {
+      final subSnap = await FirebaseFirestore.instance
+          .collection('pharmacies')
+          .doc(currentUserUid)
+          .collection('products')
+          .get();
+      final medSnap = await FirebaseFirestore.instance
+          .collection('medicines')
+          .where('pharmacy_uid', isEqualTo: currentUserUid)
+          .get();
+      final Map<String, Map<String, dynamic>> stockMap = {};
+      for (final d in [...subSnap.docs, ...medSnap.docs]) {
+        final item = d.data();
+        final name = (item['name'] ?? '').toString().toLowerCase().trim();
+        if (name.isNotEmpty) {
+          stockMap[name] = item;
+        }
+      }
+      if (mounted) {
+        setState(() {
+          _pharmacyStockByName.addAll(stockMap);
+          _recalculateAutoTotal();
+        });
+      }
+    } catch (_) {}
+  }
+
+  double _computeAutoTotal() {
+    final meds = _extractMedications();
+    double sum = 0.0;
+    for (int i = 0; i < meds.length; i++) {
+      if (_availableItems[i] != true) continue;
+      final m = meds[i];
+      final name = (m['name'] ?? '').toString().toLowerCase().trim();
+      final stock = _pharmacyStockByName[name];
+      final rawPrice = stock?['price'] ?? m['price'] ?? m['unit_price'];
+      final unitPrice = rawPrice is num
+          ? rawPrice.toDouble()
+          : double.tryParse(rawPrice?.toString() ?? '') ?? 0.0;
+      final rawQty = m['quantity'] ?? 1;
+      final qty = rawQty is num
+          ? rawQty.toDouble()
+          : double.tryParse(rawQty.toString()) ?? 1.0;
+      sum += unitPrice * (qty > 0 ? qty : 1.0);
+    }
+    if (sum == 0.0) {
+      final existingTotal = widget.prescriptionData['total_price'];
+      final fallback = existingTotal is num
+          ? existingTotal.toDouble()
+          : double.tryParse(existingTotal?.toString() ?? '') ?? 0.0;
+      return fallback;
+    }
+    return sum;
+  }
+
+  void _recalculateAutoTotal() {
+    final total = _computeAutoTotal();
+    _totalPriceCtrl.text = total > 0
+        ? (total == total.roundToDouble() ? total.toInt().toString() : total.toStringAsFixed(0))
+        : '0';
   }
 
   @override
   void dispose() {
     _deliveryNameCtrl.dispose();
     _deliveryPhoneCtrl.dispose();
+    _totalPriceCtrl.dispose();
     super.dispose();
   }
 
@@ -125,7 +209,10 @@ class _PharmacyPrescriptionProcessingSheetState
     final patientId = data['patient_id'] ?? 'ALLO-PAT-00000';
     final doctorName = data['doctor_name'] ?? 'Médecin';
     final qrData = data['qr_code_data'] ?? 'ALLO-DOC-${widget.prescriptionId}';
-    final deliveryType = data['delivery_type'] as String? ?? 'delivery';
+    final rawDelivery = (data['delivery_type'] as String?) ?? (data['delivery_mode'] as String?) ?? 'pickup';
+    final payLower = (_selectedPaymentMethod.isNotEmpty ? _selectedPaymentMethod : (data['payment_mode']?.toString() ?? '')).toLowerCase();
+    final isCashierPayment = payLower.contains('pharmacie') || payLower.contains('caiss') || payLower == 'cashier';
+    final deliveryType = (rawDelivery == 'delivery' && !isCashierPayment) ? 'delivery' : 'pickup';
     final deliveryAddress = data['delivery_address'] as String? ?? '';
     final patientUid = data['patient_uid'] as String? ?? '';
     final status = data['status'] as String? ?? 'sent_to_pharmacy';
@@ -182,7 +269,7 @@ class _PharmacyPrescriptionProcessingSheetState
           ),
 
           // Stepper des 3 étapes
-          _buildStepperHeader(),
+          _buildStepperHeader(deliveryType),
 
           const Divider(height: 1),
 
@@ -237,7 +324,8 @@ class _PharmacyPrescriptionProcessingSheetState
   }
 
   /// Header avec indicateur des 3 étapes
-  Widget _buildStepperHeader() {
+  Widget _buildStepperHeader(String deliveryType) {
+    final isDelivery = deliveryType == 'delivery';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       color: const Color(0xFFF8FAFC),
@@ -247,7 +335,7 @@ class _PharmacyPrescriptionProcessingSheetState
           _stepDivider(_currentStep >= 2),
           _stepIndicator(2, '2. Coche Stock', _currentStep >= 2, _currentStep == 2),
           _stepDivider(_currentStep >= 3),
-          _stepIndicator(3, '3. Envoi Livreur', _currentStep >= 3, _currentStep == 3),
+          _stepIndicator(3, isDelivery ? '3. Envoi Livreur' : '3. Retrait Caisse', _currentStep >= 3, _currentStep == 3),
         ],
       ),
     );
@@ -408,39 +496,21 @@ class _PharmacyPrescriptionProcessingSheetState
               ),
               const SizedBox(height: 12),
 
-              // Nom caché par défaut
+              // Nom toujours masqué par QR Code
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Nom du patient : ',
+                    'Patient : ',
                     style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13),
                   ),
                   Text(
-                    _revealPatientName
-                        ? patientName
-                        : '████████ (Masqué par QR)',
+                    '████████ (Masqué par QR)',
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: Icon(
-                      _revealPatientName
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      color: const Color(0xFF16C583),
-                      size: 20,
-                    ),
-                    tooltip: 'Révéler / Masquer le nom',
-                    onPressed: () {
-                      setState(() {
-                        _revealPatientName = !_revealPatientName;
-                      });
-                    },
                   ),
                 ],
               ),
@@ -497,20 +567,24 @@ class _PharmacyPrescriptionProcessingSheetState
               const SizedBox(width: 6),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF25D366),
+                  backgroundColor: const Color(0xFF0F7A63),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   elevation: 0,
                 ),
                 icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                label: Text('WhatsApp', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold)),
-                onPressed: () async {
-                  if (patientPhone.isNotEmpty) {
-                    final clean = patientPhone.replaceAll(RegExp(r'[^0-9]'), '');
-                    await launchURL('https://wa.me/$clean');
+                label: Text('Message', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold)),
+                onPressed: () {
+                  if (patientId.isNotEmpty) {
+                    openChat(
+                      context,
+                      otherUserId: patientId,
+                      otherUserName: patientName,
+                      otherUserRole: 'patient',
+                    );
                   } else {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aucun numéro patient renseigné')));
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Patient non identifié')));
                   }
                 },
               ),
@@ -718,22 +792,35 @@ class _PharmacyPrescriptionProcessingSheetState
                 ),
                 icon: const Icon(Icons.phone, size: 14),
                 label: Text('Appeler', style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold)),
-                onPressed: () => launchURL('tel:$patientPhone'),
+                onPressed: () {
+                  final cleanPhone = patientPhone.replaceAll(RegExp(r'[^0-9+]'), '');
+                  if (cleanPhone.isNotEmpty) {
+                    launchURL('tel:$cleanPhone');
+                  }
+                },
               ),
               const SizedBox(width: 6),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF25D366),
+                  backgroundColor: const Color(0xFF0F7A63),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
                   elevation: 0,
                 ),
                 icon: const Icon(Icons.chat_bubble_outline, size: 14),
-                label: Text('WhatsApp', style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold)),
+                label: Text('Message', style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold)),
                 onPressed: () {
-                  final clean = patientPhone.replaceAll(RegExp(r'[^0-9]'), '');
-                  launchURL('https://wa.me/$clean');
+                  final patId = (widget.prescriptionData['patient_id'] as String?) ?? (widget.prescriptionData['user_id'] as String?) ?? '';
+                  final patName = (widget.prescriptionData['patient_name'] as String?) ?? 'Patient';
+                  if (patId.isNotEmpty) {
+                    openChat(
+                      context,
+                      otherUserId: patId,
+                      otherUserName: patName,
+                      otherUserRole: 'patient',
+                    );
+                  }
                 },
               ),
             ],
@@ -741,13 +828,23 @@ class _PharmacyPrescriptionProcessingSheetState
         ),
         const SizedBox(height: 14),
 
-        // Liste des cases à cocher
+        // Liste des cases à cocher avec vérification du stock réel en pharmacie
         ...medications.asMap().entries.map((entry) {
           final idx = entry.key;
           final m = entry.value;
-          final name = m['name'] ?? 'Médicament';
-          final dosage = m['dosage'] ?? '';
+          final name = (m['name'] ?? 'Médicament').toString();
+          final dosage = (m['dosage'] ?? '').toString();
+          final duration = (m['duration'] ?? '').toString();
           final isChecked = _availableItems[idx] ?? true;
+
+          // Recherche correspondance dans le catalogue pharmacie
+          final matchedStock = _pharmacyStockByName[name.toLowerCase().trim()];
+          final stockQty = matchedStock != null
+              ? (matchedStock['stock'] is num
+                  ? (matchedStock['stock'] as num).toInt()
+                  : int.tryParse((matchedStock['stock'] ?? '').toString()) ?? 0)
+              : null;
+          final unitPrice = matchedStock != null ? matchedStock['price'] : null;
 
           return Container(
             margin: const EdgeInsets.only(bottom: 10),
@@ -771,15 +868,31 @@ class _PharmacyPrescriptionProcessingSheetState
                   decoration: isChecked ? TextDecoration.none : TextDecoration.lineThrough,
                 ),
               ),
-              subtitle: Text(
-                isChecked
-                    ? (dosage.isNotEmpty ? 'Dosage: $dosage • DISPONIBLE EN RAYON' : 'DISPONIBLE EN RAYON')
-                    : 'RUPTURE DE STOCK (Non disponible)',
-                style: GoogleFonts.outfit(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: isChecked ? const Color(0xFF15803D) : const Color(0xFFB91C1C),
-                ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (dosage.isNotEmpty || duration.isNotEmpty)
+                    Text(
+                      [
+                        if (dosage.isNotEmpty) 'Posologie : $dosage',
+                        if (duration.isNotEmpty) 'Durée : $duration',
+                      ].join(' • '),
+                      style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey.shade700),
+                    ),
+                  const SizedBox(height: 2),
+                  Text(
+                    isChecked
+                        ? (stockQty != null
+                            ? 'DISPONIBLE (Stock : $stockQty${unitPrice != null ? " • $unitPrice FCFA" : ""})'
+                            : 'DISPONIBLE EN PHARMACIE')
+                        : 'INDISPONIBLE / RUPTURE',
+                    style: GoogleFonts.outfit(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w600,
+                      color: isChecked ? const Color(0xFF15803D) : const Color(0xFFB91C1C),
+                    ),
+                  ),
+                ],
               ),
               secondary: Icon(
                 isChecked ? Icons.check_box_rounded : Icons.disabled_by_default_rounded,
@@ -788,11 +901,125 @@ class _PharmacyPrescriptionProcessingSheetState
               onChanged: (val) {
                 setState(() {
                   _availableItems[idx] = val ?? false;
+                  _recalculateAutoTotal();
                 });
               },
             ),
           );
         }),
+
+        const SizedBox(height: 14),
+        // ── MONTANT TOTAL ──
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.grey.shade300),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.payments_rounded, color: Color(0xFF007560), size: 18),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Montant & Mode de paiement',
+                    style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              // Mode de paiement choisi par le patient (coché automatiquement, lecture seule)
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  'Espèces à la livraison',
+                  'Mobile Money (MTN / Airtel)',
+                  'Paiement en pharmacie',
+                ].map((mode) {
+                  final active = _selectedPaymentMethod == mode ||
+                      (_selectedPaymentMethod.toLowerCase().contains('caissier') && mode == 'Paiement en pharmacie') ||
+                      (_selectedPaymentMethod.toLowerCase().contains('livreur') && mode == 'Espèces à la livraison') ||
+                      (_selectedPaymentMethod.toLowerCase().contains('momo') && mode.contains('Mobile Money'));
+                  return Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(
+                      color: active ? const Color(0xFF007560) : const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: active ? const Color(0xFF007560) : Colors.grey.shade300,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          active ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                          size: 14,
+                          color: active ? Colors.white : Colors.grey.shade400,
+                        ),
+                        const SizedBox(width: 5),
+                        Text(
+                          mode,
+                          style: GoogleFonts.outfit(
+                            fontSize: 12,
+                            fontWeight: active ? FontWeight.bold : FontWeight.w500,
+                            color: active ? Colors.white : Colors.grey.shade500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Choisi par le patient (non modifiable)',
+                style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0FDF9),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: const Color(0xFF86EFAC)),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.calculate_rounded, color: Color(0xFF007560), size: 18),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Montant total (auto)',
+                          style: GoogleFonts.outfit(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF334155),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      '${_totalPriceCtrl.text.trim().isNotEmpty ? _totalPriceCtrl.text.trim() : "0"} FCFA',
+                      style: GoogleFonts.outfit(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF007560),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -819,7 +1046,9 @@ class _PharmacyPrescriptionProcessingSheetState
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
-            'ÉTAPE 3 SUR 3 : PRÉPARATION ET EXPÉDITION DU LIVREUR',
+            isDelivery
+                ? 'ÉTAPE 3 SUR 3 : PRÉPARATION ET EXPÉDITION DU LIVREUR'
+                : 'ÉTAPE 3 SUR 3 : PRÊT POUR RETRAIT EN PHARMACIE (CAISSE)',
             style: GoogleFonts.outfit(
               fontSize: 11,
               fontWeight: FontWeight.bold,
@@ -872,7 +1101,12 @@ class _PharmacyPrescriptionProcessingSheetState
                   Text('Destinataire : $patientPhone', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
                   const Spacer(),
                   InkWell(
-                    onTap: () => launchURL('tel:$patientPhone'),
+                    onTap: () {
+                      final cleanPhone = patientPhone.replaceAll(RegExp(r'[^0-9+]'), '');
+                      if (cleanPhone.isNotEmpty) {
+                        launchURL('tel:$cleanPhone');
+                      }
+                    },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
@@ -891,25 +1125,63 @@ class _PharmacyPrescriptionProcessingSheetState
                   const SizedBox(width: 6),
                   InkWell(
                     onTap: () {
-                      final clean = patientPhone.replaceAll(RegExp(r'[^0-9]'), '');
-                      launchURL('https://wa.me/$clean');
+                      if (patientUid.isNotEmpty) {
+                        openChat(
+                          context,
+                          otherUserId: patientUid,
+                          otherUserName: 'Patient',
+                          otherUserRole: 'patient',
+                        );
+                      }
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF25D366),
+                        color: const Color(0xFF0F7A63),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
                         children: [
                           const Icon(Icons.chat_bubble_outline, size: 12, color: Colors.white),
                           const SizedBox(width: 4),
-                          Text('WhatsApp', style: GoogleFonts.outfit(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold)),
+                          Text('Message', style: GoogleFonts.outfit(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold)),
                         ],
                       ),
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  const Icon(Icons.payments_rounded, size: 15, color: Color(0xFF007560)),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      'Paiement : $_selectedPaymentMethod${_totalPriceCtrl.text.trim().isNotEmpty ? " • ${_totalPriceCtrl.text.trim()} FCFA" : ""}',
+                      style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF007560)),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              // ── SUIVI 3 ÉTAPES LIVRAISON : PRÉPARATION -> EN COURS -> REÇU ──
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Row(
+                  children: [
+                    _miniDeliveryStage('1. Préparation', status == 'in_preparation' || status == 'out_for_delivery' || status == 'ready' || status == 'delivered'),
+                    const Icon(Icons.chevron_right_rounded, size: 16, color: Colors.grey),
+                    _miniDeliveryStage('2. En cours', status == 'out_for_delivery' || status == 'ready' || status == 'delivered'),
+                    const Icon(Icons.chevron_right_rounded, size: 16, color: Colors.grey),
+                    _miniDeliveryStage('3. Reçu', status == 'delivered'),
+                  ],
+                ),
               ),
               const SizedBox(height: 10),
               Text(
@@ -942,15 +1214,111 @@ class _PharmacyPrescriptionProcessingSheetState
         // Informations du livreur si mode livraison
         if (isDelivery) ...[
           Text(
-            'Informations du Livreur',
+            'Choisir un livreur disponible',
             style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
+          StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+            stream: FirebaseFirestore.instance
+                .collection('livreurs')
+                .where('is_online', isEqualTo: true)
+                .snapshots(),
+            builder: (ctx, snap) {
+              final docs = snap.data?.docs ?? [];
+              if (docs.isEmpty) {
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF7ED),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFFED7AA)),
+                  ),
+                  child: Text(
+                    'Aucun livreur en ligne pour le moment. Vous pouvez saisir un livreur manuellement ci-dessous.',
+                    style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF9A3412)),
+                  ),
+                );
+              }
+              return SizedBox(
+                height: 76,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: docs.length,
+                  itemBuilder: (_, i) {
+                    final d = docs[i].data();
+                    final id = docs[i].id;
+                    final name = (d['name'] ?? 'Livreur').toString();
+                    final phone = (d['phone'] ?? '').toString();
+                    final vehicle = (d['vehicle'] ?? 'Moto').toString();
+                    final selected = _selectedLivreurId == id;
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _selectedLivreurId = id;
+                          _selectedLivreurVehicle = vehicle;
+                          _deliveryNameCtrl.text = name;
+                          _deliveryPhoneCtrl.text = phone;
+                        });
+                      },
+                      child: Container(
+                        width: 175,
+                        margin: const EdgeInsets.only(right: 8, bottom: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: selected ? const Color(0xFF007560) : const Color(0xFFF0FDF9),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: selected ? const Color(0xFF007560) : const Color(0xFF86EFAC),
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.two_wheeler_rounded, size: 15, color: selected ? Colors.white : const Color(0xFF007560)),
+                                const SizedBox(width: 5),
+                                Expanded(
+                                  child: Text(
+                                    name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: selected ? Colors.white : const Color(0xFF0F172A),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '$vehicle ${phone.isNotEmpty ? "• $phone" : ""}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                fontSize: 11,
+                                color: selected ? Colors.white70 : Colors.grey.shade700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 6),
           TextFormField(
             controller: _deliveryNameCtrl,
             decoration: InputDecoration(
-              labelText: 'Nom du livreur / Société',
-              hintText: 'Ex: Mamadou Livreur Moto',
+              labelText: 'Nom du livreur',
+              hintText: 'Sélectionnez ci-dessus ou saisissez',
               prefixIcon: const Icon(Icons.two_wheeler_rounded),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -969,6 +1337,76 @@ class _PharmacyPrescriptionProcessingSheetState
             ),
           ),
           const SizedBox(height: 14),
+        ],
+
+        if (isDelivery && status == 'out_for_delivery') ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF7ED),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: const Color(0xFFFED7AA)),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.two_wheeler_rounded, color: Color(0xFFD97706), size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Livraison confiée au livreur. C\'est le livreur qui confirmera « J\'ai reçu la livraison » puis « Livraison reçue ».',
+                    style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF9A3412)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ] else if (!isDelivery && status == 'ready') ...[
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: _isSaving
+                  ? null
+                  : () async {
+                      setState(() => _isSaving = true);
+                      try {
+                        await PrescriptionService.updateOrderStatus(
+                          prescriptionId: widget.prescriptionId,
+                          newStatus: 'delivered',
+                          patientUid: patientUid,
+                          paymentMethod: _selectedPaymentMethod,
+                          totalPrice: double.tryParse(_totalPriceCtrl.text.trim()),
+                          messageForPatient: 'Votre commande a bien été retirée en pharmacie. Merci !',
+                        );
+                        if (mounted) {
+                          setState(() => _isSaving = false);
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Retrait confirmé (Reçu ✓)'),
+                              backgroundColor: Color(0xFF16C583),
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (mounted) {
+                          setState(() => _isSaving = false);
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur : $e')));
+                        }
+                      }
+                    },
+              icon: const Icon(Icons.check_circle_rounded, size: 18),
+              label: Text('3. Confirmer le retrait client (Reçu ✓)', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF16C583),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
         ],
 
         // Statut actuel & notification
@@ -1046,7 +1484,7 @@ class _PharmacyPrescriptionProcessingSheetState
                           _currentStep = 2;
                         });
                       } else if (_currentStep == 2) {
-                        // Passe à l'étape 3 et met à jour le statut Firestore en in_preparation
+                        // Passe à l'étape 3 (livraison) OU redirige directement vers la caisse (paiement en caisse/retrait)
                         setState(() => _isSaving = true);
                         try {
                           final activeUid = currentUserUid.isNotEmpty ? currentUserUid : (widget.prescriptionData['pharmacy_uid'] as String?);
@@ -1061,8 +1499,32 @@ class _PharmacyPrescriptionProcessingSheetState
                             pharmacyUid: activeUid,
                             pharmacyName: activeName,
                             pharmacyPhone: activePhone,
-                            messageForPatient: 'Médicaments validés en stock. Préparation en cours.',
+                            paymentMethod: _selectedPaymentMethod,
+                            totalPrice: double.tryParse(_totalPriceCtrl.text.trim()),
+                            messageForPatient: deliveryType == 'delivery'
+                                ? 'Médicaments validés en stock. Préparation en cours.'
+                                : 'Médicaments disponibles en pharmacie. Passage en caisse.',
                           );
+                          if (deliveryType != 'delivery') {
+                            if (mounted) {
+                              final navContext = Navigator.of(context).context;
+                              final medText = _getSelectedMedicationNames().join(', ');
+                              final priceText = _totalPriceCtrl.text.trim();
+                              final clientName = (widget.prescriptionData['patient_name'] as String?) ?? 'Patient';
+                              setState(() => _isSaving = false);
+                              Navigator.pop(context);
+                              await PharmaWalletWidget.showDirectSaleModal(
+                                navContext,
+                                initialProductName: medText.isNotEmpty ? medText : 'Ordonnance médicale',
+                                initialPrice: priceText,
+                                initialQuantity: 1,
+                                initialClientName: clientName,
+                                initialPaymentMethod: _selectedPaymentMethod,
+                                prescriptionId: widget.prescriptionId,
+                              );
+                            }
+                            return;
+                          }
                           setState(() {
                             _currentStep = 3;
                             _isSaving = false;
@@ -1087,6 +1549,44 @@ class _PharmacyPrescriptionProcessingSheetState
                           final activeName = currentUserDisplayName.isNotEmpty ? currentUserDisplayName : (widget.prescriptionData['pharmacy_name'] as String?);
                           final activePhone = (widget.prescriptionData['pharmacy_phone'] as String?) ?? '+242 06 719 9098';
 
+                          final parsedTotal = double.tryParse(_totalPriceCtrl.text.trim());
+                          if (isDelivery) {
+                            final meds = _extractMedications();
+                            final medSummary = meds.map((m) => m['name'] ?? 'Médicament').join(', ');
+                            final deliveryPayload = <String, dynamic>{
+                              'prescription_id': widget.prescriptionId,
+                              'patient_name': widget.prescriptionData['patient_name'] ?? 'Patient',
+                              'patient_phone': widget.prescriptionData['patient_phone'] ?? widget.prescriptionData['delivery_phone'] ?? '',
+                              'patient_uid': patientUid,
+                              'medicine_name': medSummary.isNotEmpty ? medSummary : 'Ordonnance médicale',
+                              'quantity': _getSelectedMedicationNames().isNotEmpty ? _getSelectedMedicationNames().length : 1,
+                              'total_price': parsedTotal ?? 0,
+                              'payment_method': _selectedPaymentMethod,
+                              'pharmacy_id': activeUid ?? '',
+                              'pharmacy_name': activeName ?? 'Pharmacie Partenaire',
+                              'delivery_address': widget.prescriptionData['delivery_address'] ?? '',
+                              'status': 'pending_pickup',
+                              'delivery_status': 'pending_pickup',
+                              'livreur_id': _selectedLivreurId,
+                              'livreur_name': riderName.isNotEmpty ? riderName : 'Livreur disponible',
+                              'livreur_phone': riderPhone,
+                              'livreur_vehicle': _selectedLivreurVehicle ?? 'Moto',
+                              'created_at': FieldValue.serverTimestamp(),
+                              'assigned_at': FieldValue.serverTimestamp(),
+                            };
+                            String delivId = (widget.prescriptionData['delivery_id'] as String?) ?? '';
+                            if (delivId.isNotEmpty) {
+                              await FirebaseFirestore.instance.collection('deliveries').doc(delivId).set(deliveryPayload, SetOptions(merge: true));
+                            } else {
+                              final ref = await FirebaseFirestore.instance.collection('deliveries').add(deliveryPayload);
+                              delivId = ref.id;
+                            }
+                            await FirebaseFirestore.instance.collection('prescriptions').doc(widget.prescriptionId).update({
+                              'delivery_id': delivId,
+                              if (_selectedLivreurId != null) 'livreur_id': _selectedLivreurId,
+                            });
+                          }
+
                           await PrescriptionService.updateOrderStatus(
                             prescriptionId: widget.prescriptionId,
                             newStatus: nextStatus,
@@ -1097,6 +1597,8 @@ class _PharmacyPrescriptionProcessingSheetState
                             pharmacyUid: activeUid,
                             pharmacyName: activeName,
                             pharmacyPhone: activePhone,
+                            paymentMethod: _selectedPaymentMethod,
+                            totalPrice: parsedTotal,
                             messageForPatient: isDelivery
                                 ? 'Votre ordonnance a été préparée et le livreur $riderName ($riderPhone) est en route.'
                                 : 'Votre ordonnance a été préparée et est prête pour le retrait en pharmacie.',
@@ -1136,10 +1638,12 @@ class _PharmacyPrescriptionProcessingSheetState
                       _currentStep == 1
                           ? 'Passer à la vérification du stock (Étape 2) ➔'
                           : (_currentStep == 2
-                              ? 'Valider le stock & Préparer l\'ordonnance ➔'
+                              ? (deliveryType == 'delivery'
+                                  ? 'Valider le stock & Préparer l\'ordonnance ➔'
+                                  : 'Valider le stock & Passer à la caisse ➔')
                               : (deliveryType == 'delivery'
                                   ? 'Confirmer & Envoyer le Livreur 🚚'
-                                  : 'Prêt pour Retrait en Pharmacie 🏪')),
+                                  : 'Encaisser en Caisse 🏪')),
                       style: GoogleFonts.outfit(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
@@ -1149,6 +1653,29 @@ class _PharmacyPrescriptionProcessingSheetState
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _miniDeliveryStage(String label, bool active) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+        decoration: BoxDecoration(
+          color: active ? const Color(0xFF007560).withOpacity(0.12) : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.outfit(
+            fontSize: 10.5,
+            fontWeight: active ? FontWeight.bold : FontWeight.w500,
+            color: active ? const Color(0xFF007560) : Colors.grey.shade500,
+          ),
+        ),
       ),
     );
   }

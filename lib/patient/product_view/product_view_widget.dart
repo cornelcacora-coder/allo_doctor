@@ -1,4 +1,5 @@
 import '/components/safe_product_image.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -23,6 +24,9 @@ class ProductViewWidget extends StatefulWidget {
     this.pharmacyId,
     this.pharmacyName,
     this.description,
+    this.stock,
+    this.availability,
+    this.productId,
   });
 
   final String? name;
@@ -32,6 +36,9 @@ class ProductViewWidget extends StatefulWidget {
   final String? pharmacyId;
   final String? pharmacyName;
   final String? description;
+  final int? stock;
+  final String? availability;
+  final String? productId;
 
   static String routeName = 'ProductView';
   static String routePath = '/productView';
@@ -51,11 +58,17 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
     super.initState();
     _model = createModel(context, () => ProductViewModel());
 
+    AppI18n.instance.addListener(_onLanguageChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    AppI18n.instance.removeListener(_onLanguageChanged);
     _model.dispose();
 
     super.dispose();
@@ -385,7 +398,7 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                                         ),
                                       ),
                                       Text(
-                                        'Lire la Notice',
+                                        AppI18n.instance.t('read_notice'),
                                         style: FlutterFlowTheme.of(context)
                                             .headlineSmall
                                             .override(
@@ -483,9 +496,9 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                                                   CrossAxisAlignment.center,
                                               children: [
                                                 Text(
-                                                  widget.category?.isNotEmpty == true
-                                                      ? widget.category!
-                                                      : 'En Stock',
+                                                  (widget.availability == 'En Rupture' || (widget.stock != null && widget.stock! <= 0))
+                                                      ? AppI18n.instance.t('out_of_stock')
+                                                      : (widget.category?.isNotEmpty == true ? widget.category! : AppI18n.instance.t('in_stock')),
                                                   style: FlutterFlowTheme.of(
                                                           context)
                                                       .labelSmall
@@ -503,10 +516,9 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                                                                   .labelSmall
                                                                   .fontStyle,
                                                         ),
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .success,
+                                                        color: (widget.availability == 'En Rupture' || (widget.stock != null && widget.stock! <= 0))
+                                                          ? Colors.red
+                                                          : FlutterFlowTheme.of(context).success,
                                                         fontSize: 12.0,
                                                         letterSpacing: 0.0,
                                                         fontWeight:
@@ -575,7 +587,7 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                                     Text(
                                       widget.name?.isNotEmpty == true
                                           ? widget.name!
-                                          : 'Médicament',
+                                          : AppI18n.instance.t('medicine_default'),
                                       style: FlutterFlowTheme.of(context)
                                           .headlineSmall
                                           .override(
@@ -716,6 +728,16 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                 padding: EdgeInsets.all(16.0),
                 child: InkWell(
                   onTap: () async {
+                    final isOutOfStock = widget.availability == 'En Rupture' || (widget.stock != null && widget.stock! <= 0);
+                    if (isOutOfStock) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(AppI18n.instance.t('product_out_of_stock_msg')),
+                          backgroundColor: Colors.red,
+                        ),
+                      );
+                      return;
+                    }
                     await showOrderPlacementSheet(
                       context,
                       productName: widget.name ?? 'Medicament',
@@ -747,7 +769,7 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Acheter Maintenant',
+                          AppI18n.instance.t('buy_now'),
                         style: FlutterFlowTheme.of(context).labelSmall.override(
                               font: GoogleFonts.outfit(
                                 fontWeight: FontWeight.w600,

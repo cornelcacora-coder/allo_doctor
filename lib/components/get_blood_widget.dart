@@ -430,7 +430,7 @@ class _GetBloodWidgetState extends State<GetBloodWidget> {
                             ),
                             content: Text(
                               'Le paiement Mobile Money sera disponible très prochainement.\n\n'
-                              'En attendant, contactez directement la banque de sang via WhatsApp pour finaliser votre réservation.',
+                              'En attendant, contactez directement la banque de sang pour finaliser votre réservation.',
                             ),
                             actions: [
                               TextButton(

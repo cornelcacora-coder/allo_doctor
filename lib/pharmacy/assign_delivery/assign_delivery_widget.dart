@@ -1,3 +1,4 @@
+import '/auth/role_guard.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -28,6 +29,9 @@ class _AssignDeliveryWidgetState extends State<AssignDeliveryWidget>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await guardRole(context, 'pharmacie');
+    });
     _tabController = TabController(length: 4, vsync: this);
     _loadPharmacy();
   }
@@ -528,6 +532,38 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
     String? livreurPhone,
     String? livreurVehicle,
   }) async {
+    // Si aucun livreur spécifique n'est choisi (diffusion générale), vérifier qu'il y a des livreurs en ligne
+    if (livreurId == null) {
+      final onlineSnap = await FirebaseFirestore.instance
+          .collection('livreurs')
+          .where('is_online', isEqualTo: true)
+          .limit(1)
+          .get();
+
+      if (onlineSnap.docs.isEmpty) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Row(
+              children: [
+                const Icon(Icons.warning_amber_rounded, color: Colors.white),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Envoi impossible : aucun livreur n\'est actuellement disponible en ligne.',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+            backgroundColor: Colors.red.shade700,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+        return;
+      }
+    }
+
     setState(() => _assigning = true);
     final isBroadcast = (livreurId == null);
 
@@ -778,22 +814,67 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                     ),
                     const SizedBox(height: 12),
 
+                    // Alerte bloquante si aucun livreur disponible
+                    if (onlineCount == 0) ...[
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFEBEE),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: const Color(0xFFFFCDD2)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.block_rounded, color: Color(0xFFC62828), size: 24),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Aucun livreur disponible',
+                                    style: GoogleFonts.outfit(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                      color: const Color(0xFFB71C1C),
+                                    ),
+                                  ),
+                                  Text(
+                                    'Tous les livreurs sont actuellement hors-ligne. L\'envoi de la course est bloqué jusqu\'à la connexion d\'un livreur.',
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 11,
+                                      color: const Color(0xFFC62828),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+
                     // Option : Diffusion générale
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFE3F2FD), Color(0xFFBBDEFB)],
+                        gradient: LinearGradient(
+                          colors: onlineCount > 0
+                              ? [const Color(0xFFE3F2FD), const Color(0xFFBBDEFB)]
+                              : [Colors.grey.shade200, Colors.grey.shade300],
                         ),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFF90CAF9)),
+                        border: Border.all(
+                          color: onlineCount > 0 ? const Color(0xFF90CAF9) : Colors.grey.shade400,
+                        ),
                       ),
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(8),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFF0D47A1),
+                            decoration: BoxDecoration(
+                              color: onlineCount > 0 ? const Color(0xFF0D47A1) : Colors.grey.shade600,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(Icons.podcasts_rounded, color: Colors.white, size: 20),
@@ -804,30 +885,48 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Diffuser à tous les livreurs',
+                                  onlineCount > 0
+                                      ? 'Diffuser à tous les livreurs'
+                                      : 'Diffusion impossible (0 livreur)',
                                   style: GoogleFonts.outfit(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
-                                    color: const Color(0xFF0D47A1),
+                                    color: onlineCount > 0 ? const Color(0xFF0D47A1) : Colors.grey.shade700,
                                   ),
                                 ),
                                 Text(
-                                  'Le 1er livreur disponible qui accepte prend la course',
-                                  style: GoogleFonts.outfit(fontSize: 11, color: Colors.blue.shade900),
+                                  onlineCount > 0
+                                      ? 'Le 1er livreur disponible qui accepte prend la course'
+                                      : 'En attente qu\'un livreur se connecte en ligne',
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 11,
+                                    color: onlineCount > 0 ? Colors.blue.shade900 : Colors.grey.shade600,
+                                  ),
                                 ),
                               ],
                             ),
                           ),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0D47A1),
+                              backgroundColor: onlineCount > 0 ? const Color(0xFF0D47A1) : Colors.grey.shade500,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               elevation: 0,
                             ),
-                            onPressed: _assigning ? null : () => _assign(),
+                            onPressed: (onlineCount == 0 || _assigning)
+                                ? () {
+                                    if (onlineCount == 0) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Impossible d\'envoyer : aucun livreur n\'est actuellement disponible.'),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    }
+                                  }
+                                : () => _assign(),
                             child: Text(
-                              'Diffuser',
+                              onlineCount > 0 ? 'Diffuser' : 'Bloqué',
                               style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                           ),

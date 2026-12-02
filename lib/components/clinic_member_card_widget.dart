@@ -18,9 +18,14 @@ class ClinicMemberCardWidget extends StatefulWidget {
     this.photoProfile,
     this.bookMeet,
     this.contactClinic,
+    this.onEdit,
     this.onDelete,
     this.onToggleActive,
     this.isActive = true,
+    // Nouveaux champs établissement
+    this.serviceName,
+    this.role,
+    this.invitationStatus,
   })  : this.name = name ?? 'Praticien',
         this.location = location ?? 'Clinique',
         this.distance = distance ?? '1.2 km';
@@ -32,9 +37,14 @@ class ClinicMemberCardWidget extends StatefulWidget {
   final String? photoProfile;
   final Future Function()? bookMeet;
   final Future Function()? contactClinic;
+  final Future Function()? onEdit;
   final Future Function()? onDelete;
   final Future Function(bool)? onToggleActive;
   final bool isActive;
+  // Nouveaux champs établissement
+  final String? serviceName;
+  final String? role;
+  final String? invitationStatus; // 'invited', 'active', 'suspended'
 
   @override
   State<ClinicMemberCardWidget> createState() => _ClinicMemberCardWidgetState();
@@ -62,6 +72,22 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
   void dispose() {
     _model.maybeDispose();
     super.dispose();
+  }
+
+  String? _roleLabel(String? role) {
+    if (role == null || role.isEmpty) return null;
+    const labels = {
+      'chef_service': 'Chef de service',
+      'medecin': 'Médecin',
+      'interne': 'Interne',
+      'infirmier': 'Infirmier(e)',
+      'aide_soignant': 'Aide-soignant(e)',
+      'biologiste': 'Biologiste',
+      'technicien': 'Technicien',
+      'accueil': 'Accueil',
+      'caisse': 'Caissier(e)',
+    };
+    return labels[role];
   }
 
   @override
@@ -138,7 +164,7 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
             ),
             const SizedBox(width: 12.0),
 
-            // ─── Nom & Spécialité ───
+            // ─── Nom, Rôle & Service ───
             Expanded(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -159,26 +185,77 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
                         ),
                   ),
                   const SizedBox(height: 4.0),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0F766E).withOpacity(0.10),
-                      borderRadius: BorderRadius.circular(6.0),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
-                    child: Text(
-                      widget.specialty ?? 'Médecine générale',
+                  // Badge rôle ou spécialité
+                  Row(
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0F766E).withOpacity(0.10),
+                          borderRadius: BorderRadius.circular(6.0),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
+                        child: Text(
+                          _roleLabel(widget.role) ?? widget.specialty ?? 'Médecine générale',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF0F766E),
+                            fontSize: 11.0,
+                          ),
+                        ),
+                      ),
+                      // Badge statut invitation
+                      if (widget.invitationStatus != null && widget.invitationStatus != 'active') ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: widget.invitationStatus == 'invited'
+                                ? Colors.orange.withOpacity(0.12)
+                                : Colors.red.withOpacity(0.10),
+                            borderRadius: BorderRadius.circular(6.0),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 7.0, vertical: 2.0),
+                          child: Text(
+                            widget.invitationStatus == 'invited' ? '⏳ Invité' : '⚠ Suspendu',
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.w600,
+                              color: widget.invitationStatus == 'invited'
+                                  ? Colors.orange.shade700
+                                  : Colors.red.shade700,
+                              fontSize: 10.0,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  // Service d'appartenance
+                  if (widget.serviceName != null && widget.serviceName!.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      '📍 ${widget.serviceName}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF0F766E),
-                        fontSize: 11.0,
+                        fontSize: 10.5,
+                        color: FlutterFlowTheme.of(context).secondaryText,
                       ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
+
+            // ─── Bouton Modifier ✏️ ───
+            if (widget.onEdit != null)
+              IconButton(
+                icon: const Icon(Icons.edit_outlined, color: Color(0xFF0F766E), size: 21.0),
+                tooltip: 'Modifier (Spécialité, Langues...)',
+                onPressed: () async {
+                  await widget.onEdit?.call();
+                },
+              ),
 
             // ─── Bouton Supprimer 🗑️ ───
             if (widget.onDelete != null)

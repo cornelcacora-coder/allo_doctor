@@ -1,7 +1,9 @@
+import '/components/nav_bar_doctor_widget.dart';
 import '/components/agenda_card_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/backend/backend.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/notification_service.dart';
@@ -32,29 +34,132 @@ class _AgendaWidgetState extends State<AgendaWidget>
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
-  Stream<List<AppointmentsRecord>>? _pendingAppointmentsStream;
-  Stream<List<AppointmentsRecord>>? _confirmedAppointmentsStream;
+  Stream<List<AppointmentsRecord>>? _allAppointmentsStream;
   String? _lastLoadedUid;
   String _agendaSearchQuery = '';
   final _agendaSearchController = TextEditingController();
+  String _selectedPeriod = 'tous'; // 'semaine', 'mois', 'annee', 'tous'
+  String _selectedStatusFilter = 'pending'; // 'pending','confirmed','rescheduled','refused','avenir'
+
+  // Essaie de parser la date depuis le champ texte `day` (ex: "26/11/2026", "2026-11-26", "26/11/2026 • 13:35")
+  DateTime? _parseApptDate(AppointmentsRecord a) {
+    if (a.dateTime != null) return a.dateTime;
+    final raw = a.day.trim();
+    if (raw.isNotEmpty) {
+      // 1. Regex pour DD/MM/YYYY ou D/M/YYYY
+      final matchFr = RegExp(r'(\d{1,2})/(\d{1,2})/(\d{4})').firstMatch(raw);
+      if (matchFr != null) {
+        final d = int.tryParse(matchFr.group(1)!);
+        final m = int.tryParse(matchFr.group(2)!);
+        final y = int.tryParse(matchFr.group(3)!);
+        if (d != null && m != null && y != null) {
+          return DateTime(y, m, d);
+        }
+      }
+      // 2. Regex pour YYYY-MM-DD
+      final matchIso = RegExp(r'(\d{4})-(\d{1,2})-(\d{1,2})').firstMatch(raw);
+      if (matchIso != null) {
+        final y = int.tryParse(matchIso.group(1)!);
+        final m = int.tryParse(matchIso.group(2)!);
+        final d = int.tryParse(matchIso.group(3)!);
+        if (y != null && m != null && d != null) {
+          return DateTime(y, m, d);
+        }
+      }
+    }
+    return a.createdAt;
+  }
 
   void _initStreams() {
     final uid = currentUserUid;
     if (uid.isNotEmpty && uid != _lastLoadedUid) {
       _lastLoadedUid = uid;
-      _pendingAppointmentsStream = queryAppointmentsRecord(
-        queryBuilder: (q) => q.where('status', isEqualTo: 'pending'),
-        limit: 50,
-      );
-      _confirmedAppointmentsStream = queryAppointmentsRecord(
-        queryBuilder: (q) => q.where('status', whereIn: ['confirmed', 'rescheduled', 'cancelled', 'refused']),
-        limit: 50,
+      // Un seul stream pour TOUS les rendez-vous
+      _allAppointmentsStream = queryAppointmentsRecord(
+        limit: 200,
       );
     } else if (uid.isEmpty) {
       _lastLoadedUid = null;
-      _pendingAppointmentsStream = null;
-      _confirmedAppointmentsStream = null;
+      _allAppointmentsStream = null;
     }
+  }
+
+  bool _matchesPeriod(AppointmentsRecord a) {
+    if (_selectedPeriod == 'tous') return true;
+    final now = DateTime.now();
+    final aptDate = _parseApptDate(a);
+    if (aptDate == null) return true;
+    final aptDay = DateTime(aptDate.year, aptDate.month, aptDate.day);
+    if (_selectedPeriod == 'semaine') {
+      final startOfWeek = DateTime(now.year, now.month, now.day).subtract(Duration(days: now.weekday - 1));
+      final endOfWeek = startOfWeek.add(const Duration(days: 7));
+      return (aptDay.isAfter(startOfWeek.subtract(const Duration(seconds: 1))) || aptDay.isAtSameMomentAs(startOfWeek)) &&
+          aptDay.isBefore(endOfWeek);
+    } else if (_selectedPeriod == 'mois') {
+      return aptDate.year == now.year && aptDate.month == now.month;
+    } else if (_selectedPeriod == 'annee') {
+      return aptDate.year == now.year;
+    }
+    return true;
+  }
+
+  Widget _buildPeriodSelector() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+      child: Container(
+        padding: const EdgeInsets.all(4.0),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF1F5F3),
+          borderRadius: BorderRadius.circular(12.0),
+          border: Border.all(color: const Color(0xFFE5ECE8)),
+        ),
+        child: Row(
+          children: [
+            _buildPeriodButton('semaine', AppI18n.instance.t('doc_period_week')),
+            _buildPeriodButton('mois', AppI18n.instance.t('doc_period_month')),
+            _buildPeriodButton('annee', AppI18n.instance.t('doc_period_year')),
+            _buildPeriodButton('tous', AppI18n.instance.t('doc_period_all')),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPeriodButton(String periodKey, String label) {
+    final isSelected = _selectedPeriod == periodKey;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _selectedPeriod = periodKey),
+        borderRadius: BorderRadius.circular(9.0),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 8.0),
+          decoration: BoxDecoration(
+            color: isSelected ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(9.0),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : [],
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: GoogleFonts.outfit(
+                fontSize: 12.0,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color: isSelected ? const Color(0xFF0F8A7E) : Colors.grey[700],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   
@@ -71,7 +176,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
           children: [
             Icon(Icons.schedule_send_rounded, color: Color(0xFFE67E22)),
             SizedBox(width: 8),
-            Text('Reporter le rendez-vous', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+            Text(AppI18n.instance.t('doc_reschedule_title'), style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
           ],
         ),
         content: SingleChildScrollView(
@@ -87,7 +192,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
               TextField(
                 controller: dayController,
                 decoration: InputDecoration(
-                  labelText: 'Nouvelle date (ex: Demain, 26 Octobre)',
+                  labelText: AppI18n.instance.t('doc_new_date_hint'),
                   prefixIcon: Icon(Icons.calendar_today_outlined),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -97,7 +202,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
               TextField(
                 controller: timeController,
                 decoration: InputDecoration(
-                  labelText: 'Nouveau créneau (ex: 11h - 11h30)',
+                  labelText: AppI18n.instance.t('doc_new_slot_hint'),
                   prefixIcon: Icon(Icons.schedule),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -108,7 +213,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                 controller: noteController,
                 maxLines: 2,
                 decoration: InputDecoration(
-                  labelText: 'Motif du report (visible par le patient)',
+                  labelText: AppI18n.instance.t('doc_reschedule_reason_hint'),
                   prefixIcon: Icon(Icons.info_outline),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -120,7 +225,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dCtx),
-            child: Text('Annuler', style: TextStyle(color: Colors.grey.shade700)),
+            child: Text(AppI18n.instance.t('cancel'), style: TextStyle(color: Colors.grey.shade700)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -171,7 +276,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                 );
               }
             },
-            child: Text('Confirmer le report', style: TextStyle(fontWeight: FontWeight.bold)),
+            child: Text(AppI18n.instance.t('doc_reschedule_confirm'), style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -313,7 +418,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () => Navigator.pop(dCtx),
-            child: Text('Fermer'),
+            child: Text(AppI18n.instance.t('close')),
           ),
         ],
       ),
@@ -403,6 +508,401 @@ class _AgendaWidgetState extends State<AgendaWidget>
     );
   }
 
+  // ─── Méthode helper : construit la liste filtrée pour chaque onglet ───
+  Widget _buildAppointmentList(List<AppointmentsRecord> allAppts, String statusFilter) {
+    // Filtrer par docteur
+    final myAppts = allAppts.where((a) {
+      final docId = a.doctorId;
+      final docName = a.doctorName;
+      if (docId.isNotEmpty && currentUserUid.isNotEmpty && docId == currentUserUid) return true;
+      if (docName.isNotEmpty && currentUserDisplayName.isNotEmpty && docName.toLowerCase() == currentUserDisplayName.toLowerCase()) return true;
+      return docId.isEmpty && docName.isEmpty;
+    }).toList()
+      ..sort((a, b) => (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    // Filtrer par statut / onglet
+    List<AppointmentsRecord> filtered;
+    if (statusFilter == 'aujourdhui') {
+      // "Aujourd'hui" :
+      // - Les RDV de la date d'aujourd'hui
+      // - OU les demandes en attente (pending) qui doivent être traitées
+      filtered = myAppts.where((a) {
+        if (a.status == 'pending') return true;
+        final d = _parseApptDate(a);
+        if (d != null) {
+          return d.year == now.year && d.month == now.month && d.day == now.day;
+        }
+        return false;
+      }).toList();
+    } else if (statusFilter == 'confirmed') {
+      filtered = myAppts.where((a) => a.status == 'confirmed').toList();
+    } else if (statusFilter == 'rescheduled') {
+      filtered = myAppts.where((a) => a.status == 'rescheduled').toList();
+    } else if (statusFilter == 'refused') {
+      filtered = myAppts.where((a) => a.status == 'refused' || a.status == 'cancelled').toList();
+    } else if (statusFilter == 'avenir') {
+      // "À venir" : rendez-vous confirmés futurs (après aujourd'hui)
+      filtered = myAppts.where((a) {
+        if (a.status == 'refused' || a.status == 'cancelled') return false;
+        final d = _parseApptDate(a);
+        if (d != null) {
+          final dayDate = DateTime(d.year, d.month, d.day);
+          return dayDate.isAfter(today);
+        }
+        return false;
+      }).toList();
+    } else {
+      filtered = myAppts.where((a) => a.status == statusFilter).toList();
+    }
+
+    // Filtrer par période
+    filtered = filtered.where(_matchesPeriod).toList();
+
+    // Filtrer par recherche
+    if (_agendaSearchQuery.isNotEmpty) {
+      filtered = filtered.where((a) {
+        final p = a.patientName.toLowerCase();
+        final d = a.day.toLowerCase();
+        final s = a.timeSlot.toLowerCase();
+        return p.contains(_agendaSearchQuery) || d.contains(_agendaSearchQuery) || s.contains(_agendaSearchQuery);
+      }).toList();
+    }
+
+        if (filtered.isEmpty) {
+          String emptyMsg = 'Aucun rendez-vous';
+          IconData emptyIcon = Icons.event_available_outlined;
+          if (statusFilter == 'pending') {
+            emptyMsg = 'Aucun rendez-vous en attente';
+          } else if (statusFilter == 'confirmed') {
+            emptyMsg = 'Aucun rendez-vous validé';
+            emptyIcon = Icons.check_circle_outline;
+          } else if (statusFilter == 'rescheduled') {
+            emptyMsg = 'Aucun rendez-vous reporté';
+            emptyIcon = Icons.schedule;
+          } else if (statusFilter == 'refused') {
+            emptyMsg = 'Aucun rendez-vous refusé';
+            emptyIcon = Icons.cancel_outlined;
+          } else if (statusFilter == 'avenir') {
+            emptyMsg = 'Aucun rendez-vous à venir';
+            emptyIcon = Icons.calendar_today_outlined;
+          }
+          return Center(
+            child: Padding(
+              padding: EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(emptyIcon, size: 56, color: FlutterFlowTheme.of(context).secondaryText),
+                  SizedBox(height: 16),
+                  Text(emptyMsg, style: FlutterFlowTheme.of(context).bodyMedium.copyWith(color: FlutterFlowTheme.of(context).secondaryText)),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return Padding(
+          padding: EdgeInsets.all(24),
+          child: ListView.separated(
+            padding: EdgeInsets.zero,
+            shrinkWrap: true,
+            itemCount: filtered.length,
+            separatorBuilder: (_, __) => SizedBox(height: 14),
+            itemBuilder: (context, idx) {
+              final appt = filtered[idx];
+
+              // Couleurs et label du statut
+              Color statusColor;
+              Color statusBg;
+              String statusLabel;
+              switch (appt.status) {
+                case 'confirmed':
+                  statusColor = Color(0xFF00A651);
+                  statusBg = Color(0xFFE8F5E9);
+                  statusLabel = 'Validé';
+                  break;
+                case 'rescheduled':
+                  statusColor = Color(0xFFE67E22);
+                  statusBg = Color(0xFFFFF3CD);
+                  statusLabel = 'Reporté';
+                  break;
+                case 'refused':
+                  statusColor = Colors.red.shade700;
+                  statusBg = Color(0xFFFFEBEE);
+                  statusLabel = 'Refusé';
+                  break;
+                case 'cancelled':
+                  statusColor = Colors.grey.shade700;
+                  statusBg = Color(0xFFEEEEEE);
+                  statusLabel = 'Annulé';
+                  break;
+                default:
+                  statusColor = Color(0xFFFF9800);
+                  statusBg = Color(0xFFFFF3CD);
+                  statusLabel = 'En attente';
+              }
+
+              return Container(
+                decoration: BoxDecoration(
+                  color: FlutterFlowTheme.of(context).secondaryBackground,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: FlutterFlowTheme.of(context).alternate),
+                  boxShadow: [
+                    BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: Offset(0, 2)),
+                  ],
+                ),
+                child: Padding(
+                  padding: EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 36, height: 36,
+                                decoration: BoxDecoration(color: FlutterFlowTheme.of(context).accent2, shape: BoxShape.circle),
+                                child: Icon(Icons.person_outline, color: FlutterFlowTheme.of(context).primary, size: 20),
+                              ),
+                              SizedBox(width: 10),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    appt.patientName.isNotEmpty ? appt.patientName : 'Patient',
+                                    style: FlutterFlowTheme.of(context).bodyMedium.copyWith(fontWeight: FontWeight.bold),
+                                  ),
+                                  Text(
+                                    appt.appointmentType.isNotEmpty ? appt.appointmentType : appt.consultMode,
+                                    style: FlutterFlowTheme.of(context).labelSmall.copyWith(color: FlutterFlowTheme.of(context).secondaryText),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(20)),
+                            child: Text(statusLabel, style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.w600)),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 10),
+                      Divider(height: 1),
+                      SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Icon(Icons.today_outlined, size: 16, color: Color(0xFF8A0DCE)),
+                          SizedBox(width: 6),
+                          Text(
+                            '${appt.day}  •  ${appt.timeSlot}',
+                            style: FlutterFlowTheme.of(context).labelSmall.copyWith(color: Color(0xFF8A0DCE), fontWeight: FontWeight.w500),
+                          ),
+                          SizedBox(width: 12),
+                          Icon(Icons.video_call_outlined, size: 16, color: FlutterFlowTheme.of(context).success),
+                          SizedBox(width: 4),
+                          Text(
+                            appt.consultMode,
+                            style: FlutterFlowTheme.of(context).labelSmall.copyWith(color: FlutterFlowTheme.of(context).success),
+                          ),
+                        ],
+                      ),
+                      // Dossier médical
+                      if (appt.appointmentCause.isNotEmpty || appt.symptoms.isNotEmpty || appt.hasMedicalRecord || appt.medicalDocuments.isNotEmpty) ...[
+                        SizedBox(height: 8),
+                        Container(
+                          width: double.infinity,
+                          padding: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: FlutterFlowTheme.of(context).primaryBackground,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: FlutterFlowTheme.of(context).alternate),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (appt.appointmentCause.isNotEmpty)
+                                Text('Motif : ${appt.appointmentCause}', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF165AC5))),
+                              if (appt.symptoms.isNotEmpty)
+                                Padding(
+                                  padding: EdgeInsets.only(top: 2),
+                                  child: Text('Symptômes : ${appt.symptoms}', style: GoogleFonts.outfit(fontSize: 11, color: FlutterFlowTheme.of(context).primaryText)),
+                                ),
+                              SizedBox(height: 4),
+                              InkWell(
+                                onTap: () => _showPatientMedicalRecordDialog(context, appt),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.folder_shared_outlined, size: 14, color: Color(0xFF8A0DCE)),
+                                    SizedBox(width: 4),
+                                    Text(
+                                      appt.hasMedicalRecord ? AppI18n.instance.t('doc_view_full_dmp') : '${AppI18n.instance.t('doc_view_full_dmp')} (${appt.medicalDocuments.length})',
+                                      style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF8A0DCE), decoration: TextDecoration.underline),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      // Boutons d'action (seulement pour pending)
+                      if (appt.status == 'pending') ...[
+                        SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () async {
+                                  await appt.reference.update({'status': 'confirmed', 'updated_at': FieldValue.serverTimestamp()});
+                                  if (appt.patientId.isNotEmpty) {
+                                    await NotificationService.sendNotification(
+                                      recipientUid: appt.patientId,
+                                      title: '✅ Rendez-vous confirmé',
+                                      message: 'Le Dr. ${currentUserDisplayName.isNotEmpty ? currentUserDisplayName : "votre médecin"} a confirmé votre rendez-vous.',
+                                      type: 'appointment',
+                                      referenceId: appt.reference.id,
+                                    );
+                                  }
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text('Rendez-vous validé ✓'), backgroundColor: Color(0xFF00A651), behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                                    );
+                                  }
+                                },
+                                child: Container(
+                                  height: 36,
+                                  decoration: BoxDecoration(color: Color(0xFF00A651), borderRadius: BorderRadius.circular(8)),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.check_circle_outline, color: Colors.white, size: 16),
+                                      SizedBox(width: 4),
+                                      Text(AppI18n.instance.t('doc_validate'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 6),
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () async => await _rescheduleAppointment(context, appt),
+                                child: Container(
+                                  height: 36,
+                                  decoration: BoxDecoration(color: Color(0xFFE67E22), borderRadius: BorderRadius.circular(8)),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.schedule, color: Colors.white, size: 16),
+                                      SizedBox(width: 4),
+                                      Text(AppI18n.instance.t('doc_reschedule'), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 12)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 6),
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () async {
+                                  final confirm = await showDialog<bool>(
+                                    context: context,
+                                    builder: (dCtx) => AlertDialog(
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                      title: Text('Refuser le rendez-vous ?', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+                                      content: Text('Le patient sera averti que sa demande a été refusée.'),
+                                      actions: [
+                                        TextButton(onPressed: () => Navigator.pop(dCtx, false), child: Text(AppI18n.instance.t('cancel'), style: TextStyle(color: Colors.grey.shade600))),
+                                        ElevatedButton(
+                                          style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+                                          onPressed: () => Navigator.pop(dCtx, true),
+                                          child: Text(AppI18n.instance.t('doc_refuse')),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                  if (confirm == true) {
+                                    await appt.reference.update({'status': 'refused', 'updated_at': FieldValue.serverTimestamp()});
+                                    if (appt.patientId.isNotEmpty) {
+                                      await NotificationService.sendNotification(
+                                        recipientUid: appt.patientId,
+                                        title: '❌ Rendez-vous refusé',
+                                        message: 'Le Dr. ${currentUserDisplayName.isNotEmpty ? currentUserDisplayName : "votre médecin"} ne peut pas accepter ce rendez-vous.',
+                                        type: 'appointment',
+                                        referenceId: appt.reference.id,
+                                      );
+                                    }
+                                    if (context.mounted) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(content: Text('Rendez-vous refusé.'), backgroundColor: Colors.red, behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                                      );
+                                    }
+                                  }
+                                },
+                                child: Container(
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: FlutterFlowTheme.of(context).primaryBackground,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: Colors.red.shade300),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.cancel_outlined, color: Colors.red.shade600, size: 16),
+                                      SizedBox(width: 4),
+                                      Text(AppI18n.instance.t('doc_refuse'), style: TextStyle(color: Colors.red.shade600, fontWeight: FontWeight.w600, fontSize: 12)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      // Reporter button pour confirmed
+                      if (appt.status == 'confirmed') ...[
+                        SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            InkWell(
+                              onTap: () => _rescheduleAppointment(context, appt),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: Color(0xFFE67E22).withOpacity(0.12),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.schedule, size: 14, color: Color(0xFFE67E22)),
+                                    SizedBox(width: 4),
+                                    Text('Reporter', style: TextStyle(color: Color(0xFFE67E22), fontSize: 11, fontWeight: FontWeight.bold)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -410,7 +910,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
 
     _model.tabBarController = TabController(
       vsync: this,
-      length: 2,
+      length: 5,
       initialIndex: 0,
     )..addListener(() => safeSetState(() {}));
 
@@ -433,6 +933,9 @@ class _AgendaWidgetState extends State<AgendaWidget>
   Widget build(BuildContext context) {
     _initStreams();
 
+    return ListenableBuilder(
+      listenable: AppI18n.instance,
+      builder: (context, _) {
     if (currentUserUid.isEmpty) {
       return Scaffold(
         key: scaffoldKey,
@@ -458,75 +961,20 @@ class _AgendaWidgetState extends State<AgendaWidget>
         appBar: AppBar(
           backgroundColor: FlutterFlowTheme.of(context).tertiary,
           automaticallyImplyLeading: false,
-          title: Column(
-            mainAxisSize: MainAxisSize.max,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  InkWell(
-                    splashColor: Colors.transparent,
-                    focusColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    onTap: () async {
-                      context.safePop();
-                    },
-                    child: Icon(
-                      Icons.settings_outlined,
-                      color: FlutterFlowTheme.of(context).alternate,
-                      size: 24.0,
-                    ),
+          title: Text(
+            AppI18n.instance.t('doc_my_rdv_title'),
+            style: FlutterFlowTheme.of(context).titleLarge.override(
+                  font: GoogleFonts.outfit(
+                    fontWeight: FontWeight.w600,
                   ),
-                  Text(
-                    'Mon Agenda',
-                    style: FlutterFlowTheme.of(context).titleLarge.override(
-                          font: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w500,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .titleLarge
-                                .fontStyle,
-                          ),
-                          color: FlutterFlowTheme.of(context).alternate,
-                          fontSize: 14.0,
-                          letterSpacing: 0.0,
-                          fontWeight: FontWeight.w500,
-                          fontStyle:
-                              FlutterFlowTheme.of(context).titleLarge.fontStyle,
-                          lineHeight: 1.4,
-                        ),
-                  ),
-                  InkWell(
-                    splashColor: Colors.transparent,
-                    focusColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    onTap: () async {
-                      context.pushNamed(
-                        ProfileEditWidget.routeName,
-                        queryParameters: {
-                          'role': serializeParam(
-                            'Doctor',
-                            ParamType.String,
-                          ),
-                        }.withoutNulls,
-                      );
-                    },
-                    child: Icon(
-                      Icons.edit_sharp,
-                      color: FlutterFlowTheme.of(context).alternate,
-                      size: 24.0,
-                    ),
-                  ),
-                ],
-              ),
-            ].divide(SizedBox(height: 10.0)),
+                  color: FlutterFlowTheme.of(context).alternate,
+                  fontSize: 16.0,
+                  letterSpacing: 0.0,
+                ),
           ),
-          actions: [],
-          centerTitle: false,
-          elevation: 4.0,
+          actions: const [],
+          centerTitle: true,
+          elevation: 2.0,
         ),
         body: Container(
           height: double.infinity,
@@ -555,7 +1003,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                             ),
                           ),
                           Text(
-                            'Mes Rendez-vous',
+                            AppI18n.instance.t('doc_my_rdv_title'),
                             style: FlutterFlowTheme.of(context)
                                 .titleLarge
                                 .override(
@@ -584,6 +1032,8 @@ class _AgendaWidgetState extends State<AgendaWidget>
                       decoration: BoxDecoration(),
                       child: Column(
                         children: [
+                          // ─── FILTRE PAR PÉRIODE (DIVISÉ PAR SEMAINE ET MOIS) ───
+                          _buildPeriodSelector(),
                           Align(
                             alignment: Alignment(-1.0, 0),
                             child: TabBar(
@@ -634,693 +1084,52 @@ class _AgendaWidgetState extends State<AgendaWidget>
                               indicatorColor:
                                   FlutterFlowTheme.of(context).tertiary,
                               tabs: [
-                                Tab(
-                                  text: 'Aujourd\'hui',
-                                ),
-                                Tab(
-                                  text: 'A venir',
-                                ),
+                                Tab(text: AppI18n.instance.t('doc_tab_today')),
+                                Tab(text: AppI18n.instance.t('doc_tab_validated')),
+                                Tab(text: AppI18n.instance.t('doc_tab_rescheduled')),
+                                Tab(text: AppI18n.instance.t('doc_tab_refused')),
+                                Tab(text: AppI18n.instance.t('doc_tab_upcoming')),
                               ],
                               controller: _model.tabBarController,
                               onTap: (i) async {
-                                [() async {}, () async {}][i]();
+                                [() async {}, () async {}, () async {}, () async {}, () async {}][i]();
                               },
                             ),
                           ),
-                           Expanded(
-                            child: TabBarView(
-                              controller: _model.tabBarController,
-                              children: [
-                                // ─── Onglet "Aujourd'hui" (status: pending) ───
-                                StreamBuilder<List<AppointmentsRecord>>(
-                                  stream: _pendingAppointmentsStream,
-                                  builder: (context, snapshot) {
-                                    if (snapshot.connectionState ==
-                                        ConnectionState.waiting) {
-                                      return Center(
-                                        child: CircularProgressIndicator(
-                                          color: FlutterFlowTheme.of(context)
-                                              .tertiary,
-                                        ),
-                                      );
-                                    }
-                                    if (snapshot.hasError) {
-                                      return Center(
-                                        child: Padding(
-                                          padding: EdgeInsets.all(32),
-                                          child: Text(
-                                            'Aucun rendez-vous pour le moment',
-                                            style: FlutterFlowTheme.of(context).labelMedium,
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                    final allAppts = List<AppointmentsRecord>.from(snapshot.data ?? []);
-                                    final appointments = allAppts.where((a) {
-                                      final docId = a.doctorId;
-                                      final docName = a.doctorName;
-                                      if (docId.isNotEmpty && currentUserUid.isNotEmpty && docId == currentUserUid) return true;
-                                      if (docName.isNotEmpty && currentUserDisplayName.isNotEmpty && docName.toLowerCase() == currentUserDisplayName.toLowerCase()) return true;
-                                      return docId.isEmpty && docName.isEmpty;
-                                    }).toList()
-                                      ..sort((a, b) => (b.createdAt ?? DateTime(0))
-                                          .compareTo(a.createdAt ?? DateTime(0)));
-                                    final displayedAppts = _agendaSearchQuery.isEmpty ? appointments : appointments.where((a) { final p = a.patientName.toLowerCase(); final d = a.day.toLowerCase(); final s = a.timeSlot.toLowerCase(); return p.contains(_agendaSearchQuery) || d.contains(_agendaSearchQuery) || s.contains(_agendaSearchQuery); }).toList(); if (displayedAppts.isEmpty) {
-                                      return Center(
-                                        child: Padding(
-                                          padding: EdgeInsets.all(32),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.event_available_outlined,
-                                                size: 56,
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondaryText,
-                                              ),
-                                              SizedBox(height: 16),
-                                              Text(
-                                                'Aucun rendez-vous en attente',
-                                                style:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .copyWith(
-                                                          color: FlutterFlowTheme
-                                                                  .of(context)
-                                                              .secondaryText,
-                                                        ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                    return Padding(
-                                      padding: EdgeInsets.all(24),
-                                      child: ListView.separated(
-                                        padding: EdgeInsets.zero,
-                                        shrinkWrap: true,
-                                        itemCount: displayedAppts.length,
-                                        separatorBuilder: (_, __) =>
-                                            SizedBox(height: 14),
-                                        itemBuilder: (context, idx) {
-                                          final appt = appointments[idx];
-                                          return Container(
-                                            decoration: BoxDecoration(
-                                              color: FlutterFlowTheme.of(context)
-                                                  .secondaryBackground,
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                              border: Border.all(
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .alternate,
-                                              ),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black
-                                                      .withOpacity(0.05),
-                                                  blurRadius: 8,
-                                                  offset: Offset(0, 2),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Padding(
-                                              padding: EdgeInsets.all(14),
-                                              child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: [
-                                                      Row(
-                                                        children: [
-                                                          Container(
-                                                            width: 36,
-                                                            height: 36,
-                                                            decoration:
-                                                                BoxDecoration(
-                                                              color: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .accent2,
-                                                              shape:
-                                                                  BoxShape.circle,
-                                                            ),
-                                                            child: Icon(
-                                                              Icons
-                                                                  .person_outline,
-                                                              color: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .primary,
-                                                              size: 20,
-                                                            ),
-                                                          ),
-                                                          SizedBox(width: 10),
-                                                          Column(
-                                                            crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .start,
-                                                            children: [
-                                                              Text(
-                                                                appt.patientName
-                                                                        .isNotEmpty
-                                                                    ? appt
-                                                                        .patientName
-                                                                    : 'Patient',
-                                                                style: FlutterFlowTheme
-                                                                        .of(context)
-                                                                    .bodyMedium
-                                                                    .copyWith(
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .bold,
-                                                                    ),
-                                                              ),
-                                                              Text(
-                                                                appt.appointmentType,
-                                                                style: FlutterFlowTheme
-                                                                        .of(context)
-                                                                    .labelSmall
-                                                                    .copyWith(
-                                                                      color: FlutterFlowTheme
-                                                                              .of(
-                                                                                  context)
-                                                                          .secondaryText,
-                                                                    ),
-                                                              ),
-                                                            ],
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      Container(
-                                                        padding:
-                                                            EdgeInsets.symmetric(
-                                                          horizontal: 10,
-                                                          vertical: 4,
-                                                        ),
-                                                        decoration: BoxDecoration(
-                                                          color:
-                                                              Color(0xFFFFF3CD),
-                                                          borderRadius:
-                                                              BorderRadius
-                                                                  .circular(20),
-                                                        ),
-                                                        child: Text(
-                                                          'En attente',
-                                                          style: TextStyle(
-                                                            color: Color(
-                                                                0xFFFF9800),
-                                                            fontSize: 11,
-                                                            fontWeight:
-                                                                FontWeight.w600,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  SizedBox(height: 10),
-                                                  Divider(height: 1),
-                                                  SizedBox(height: 10),
-                                                  Row(
-                                                    children: [
-                                                      Icon(
-                                                          Icons.today_outlined,
-                                                          size: 16,
-                                                          color:
-                                                              Color(0xFF8A0DCE)),
-                                                      SizedBox(width: 6),
-                                                      Text(
-                                                        '${appt.day}  •  ${appt.timeSlot}',
-                                                        style: FlutterFlowTheme
-                                                                .of(context)
-                                                            .labelSmall
-                                                            .copyWith(
-                                                              color: Color(
-                                                                  0xFF8A0DCE),
-                                                              fontWeight:
-                                                                  FontWeight.w500,
-                                                            ),
-                                                      ),
-                                                      SizedBox(width: 12),
-                                                      Icon(
-                                                          Icons
-                                                              .video_call_outlined,
-                                                          size: 16,
-                                                          color:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .success),
-                                                      SizedBox(width: 4),
-                                                      Text(
-                                                        appt.consultMode,
-                                                        style: FlutterFlowTheme
-                                                                .of(context)
-                                                            .labelSmall
-                                                            .copyWith(
-                                                              color:
-                                                                  FlutterFlowTheme
-                                                                          .of(
-                                                                              context)
-                                                                      .success,
-                                                            ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  if (appt.appointmentCause.isNotEmpty || appt.symptoms.isNotEmpty || appt.hasMedicalRecord || appt.medicalDocuments.isNotEmpty) ...[
-                                                     SizedBox(height: 8),
-                                                     Container(
-                                                       width: double.infinity,
-                                                       padding: EdgeInsets.all(8),
-                                                       decoration: BoxDecoration(
-                                                         color: FlutterFlowTheme.of(context).primaryBackground,
-                                                         borderRadius: BorderRadius.circular(8),
-                                                         border: Border.all(color: FlutterFlowTheme.of(context).alternate),
-                                                       ),
-                                                       child: Column(
-                                                         crossAxisAlignment: CrossAxisAlignment.start,
-                                                         children: [
-                                                           if (appt.appointmentCause.isNotEmpty)
-                                                             Text(
-                                                               'Motif : ' + appt.appointmentCause,
-                                                               style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF165AC5)),
-                                                             ),
-                                                           if (appt.symptoms.isNotEmpty)
-                                                             Padding(
-                                                               padding: EdgeInsets.only(top: 2),
-                                                               child: Text(
-                                                                 'Symptômes : ' + appt.symptoms,
-                                                                 style: GoogleFonts.outfit(fontSize: 11, color: FlutterFlowTheme.of(context).primaryText),
-                                                               ),
-                                                             ),
-                                                           SizedBox(height: 4),
-                                                           InkWell(
-                                                             onTap: () => _showPatientMedicalRecordDialog(context, appt),
-                                                             child: Row(
-                                                               mainAxisSize: MainAxisSize.min,
-                                                               children: [
-                                                                 Icon(Icons.folder_shared_outlined, size: 14, color: Color(0xFF8A0DCE)),
-                                                                 SizedBox(width: 4),
-                                                                 Text(
-                                                                   appt.hasMedicalRecord ? 'Consulter dossier médical complet' : 'Voir les pièces du dossier (' + appt.medicalDocuments.length.toString() + ')',
-                                                                   style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF8A0DCE), decoration: TextDecoration.underline),
-                                                                 ),
-                                                               ],
-                                                             ),
-                                                           ),
-                                                         ],
-                                                       ),
-                                                     ),
-                                                   ],
-                                                   SizedBox(height: 12),
-                                                   Row(
-                                                     children: [
-                                                       // 1. Bouton Valider
-                                                       Expanded(
-                                                         child: GestureDetector(
-                                                           onTap: () async {
-                                                             await appt.reference.update({
-                                                               'status': 'confirmed',
-                                                               'updated_at': FieldValue.serverTimestamp(),
-                                                             });
-                                                             if (context.mounted) {
-                                                               ScaffoldMessenger.of(context).showSnackBar(
-                                                                 SnackBar(
-                                                                   content: Text('Rendez-vous validé avec succès ✓'),
-                                                                   backgroundColor: Color(0xFF00A651),
-                                                                   behavior: SnackBarBehavior.floating,
-                                                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                                                 ),
-                                                               );
-                                                             }
-                                                           },
-                                                           child: Container(
-                                                             height: 36,
-                                                             decoration: BoxDecoration(
-                                                               color: Color(0xFF00A651),
-                                                               borderRadius: BorderRadius.circular(8),
-                                                             ),
-                                                             child: Row(
-                                                               mainAxisAlignment: MainAxisAlignment.center,
-                                                               children: [
-                                                                 Icon(Icons.check_circle_outline, color: Colors.white, size: 16),
-                                                                 SizedBox(width: 4),
-                                                                 Text(
-                                                                   'Valider',
-                                                                   style: TextStyle(
-                                                                     color: Colors.white,
-                                                                     fontWeight: FontWeight.w600,
-                                                                     fontSize: 12,
-                                                                   ),
-                                                                 ),
-                                                               ],
-                                                             ),
-                                                           ),
-                                                         ),
-                                                       ),
-                                                       SizedBox(width: 6),
-                                                       // 2. Bouton Reporter
-                                                       Expanded(
-                                                         child: GestureDetector(
-                                                           onTap: () async {
-                                                             await _rescheduleAppointment(context, appt);
-                                                           },
-                                                           child: Container(
-                                                             height: 36,
-                                                             decoration: BoxDecoration(
-                                                               color: Color(0xFFE67E22),
-                                                               borderRadius: BorderRadius.circular(8),
-                                                             ),
-                                                             child: Row(
-                                                               mainAxisAlignment: MainAxisAlignment.center,
-                                                               children: [
-                                                                 Icon(Icons.schedule, color: Colors.white, size: 16),
-                                                                 SizedBox(width: 4),
-                                                                 Text(
-                                                                   'Reporter',
-                                                                   style: TextStyle(
-                                                                     color: Colors.white,
-                                                                     fontWeight: FontWeight.w600,
-                                                                     fontSize: 12,
-                                                                   ),
-                                                                 ),
-                                                               ],
-                                                             ),
-                                                           ),
-                                                         ),
-                                                       ),
-                                                       SizedBox(width: 6),
-                                                       // 3. Bouton Refuser
-                                                       Expanded(
-                                                         child: GestureDetector(
-                                                           onTap: () async {
-                                                             final confirm = await showDialog<bool>(
-                                                               context: context,
-                                                               builder: (dCtx) => AlertDialog(
-                                                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                                                                 title: Text('Refuser le rendez-vous ?', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
-                                                                 content: Text('Le patient sera averti que sa demande a été refusée.'),
-                                                                 actions: [
-                                                                   TextButton(
-                                                                     onPressed: () => Navigator.pop(dCtx, false),
-                                                                     child: Text('Annuler', style: TextStyle(color: Colors.grey.shade600)),
-                                                                   ),
-                                                                   ElevatedButton(
-                                                                     style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-                                                                     onPressed: () => Navigator.pop(dCtx, true),
-                                                                     child: Text('Refuser'),
-                                                                   ),
-                                                                 ],
-                                                               ),
-                                                             );
-                                                             if (confirm == true) {
-                                                               await appt.reference.update({
-                                                                 'status': 'refused',
-                                                                 'updated_at': FieldValue.serverTimestamp(),
-                                                               });
-                                                              // ── Notification → Patient ──
-                                                              if (appt.patientId.isNotEmpty) {
-                                                                await NotificationService.sendNotification(
-                                                                  recipientUid: appt.patientId,
-                                                                  title: '❌ Rendez-vous refusé',
-                                                                  message: 'Le Dr. ${currentUserDisplayName.isNotEmpty ? currentUserDisplayName : "votre médecin"} ne peut malheureusement pas accepter ce rendez-vous.',
-                                                                  type: 'appointment',
-                                                                  referenceId: appt.reference.id,
-                                                                );
-                                                              }
-
-                                                              
-                                                               if (context.mounted) {
-                                                                 ScaffoldMessenger.of(context).showSnackBar(
-                                                                   SnackBar(
-                                                                     content: Text('Rendez-vous refusé.'),
-                                                                     backgroundColor: Colors.red,
-                                                                     behavior: SnackBarBehavior.floating,
-                                                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                                                   ),
-                                                                 );
-                                                               }
-                                                             }
-                                                           },
-                                                           child: Container(
-                                                             height: 36,
-                                                             decoration: BoxDecoration(
-                                                               color: FlutterFlowTheme.of(context).primaryBackground,
-                                                               borderRadius: BorderRadius.circular(8),
-                                                               border: Border.all(color: Colors.red.shade300),
-                                                             ),
-                                                             child: Row(
-                                                               mainAxisAlignment: MainAxisAlignment.center,
-                                                               children: [
-                                                                 Icon(Icons.cancel_outlined, color: Colors.red.shade600, size: 16),
-                                                                 SizedBox(width: 4),
-                                                                 Text(
-                                                                   'Refuser',
-                                                                   style: TextStyle(
-                                                                     color: Colors.red.shade600,
-                                                                     fontWeight: FontWeight.w600,
-                                                                     fontSize: 12,
-                                                                   ),
-                                                                 ),
-                                                               ],
-                                                             ),
-                                                           ),
-                                                         ),
-                                                       ),
-                                                     ],
-                                                   ),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        },
+                          Expanded(
+                            child: StreamBuilder<List<AppointmentsRecord>>(
+                              stream: _allAppointmentsStream,
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+                                  return Center(
+                                    child: CircularProgressIndicator(
+                                      color: FlutterFlowTheme.of(context).tertiary,
+                                    ),
+                                  );
+                                }
+                                if (snapshot.hasError) {
+                                  return Center(
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(32),
+                                      child: Text(
+                                        'Erreur de chargement',
+                                        style: FlutterFlowTheme.of(context).labelMedium,
                                       ),
-                                    );
-                                  },
-                                ),
-                                // ─── Onglet "À venir" (status: confirmed) ─────
-                                StreamBuilder<List<AppointmentsRecord>>(
-                                  stream: _confirmedAppointmentsStream,
-                                  builder: (context, snapshot) {
-                                    if (snapshot.connectionState ==
-                                        ConnectionState.waiting) {
-                                      return Center(
-                                        child: CircularProgressIndicator(
-                                          color: FlutterFlowTheme.of(context)
-                                              .tertiary,
-                                        ),
-                                      );
-                                    }
-                                    if (snapshot.hasError) {
-                                      return Center(
-                                        child: Padding(
-                                          padding: EdgeInsets.all(32),
-                                          child: Text(
-                                            'Aucun rendez-vous pour le moment',
-                                            style: FlutterFlowTheme.of(context).labelMedium,
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                    final allAppts = List<AppointmentsRecord>.from(snapshot.data ?? []);
-                                    final appointments = allAppts.where((a) {
-                                      final docId = a.doctorId;
-                                      final docName = a.doctorName;
-                                      if (docId.isNotEmpty && currentUserUid.isNotEmpty && docId == currentUserUid) return true;
-                                      if (docName.isNotEmpty && currentUserDisplayName.isNotEmpty && docName.toLowerCase() == currentUserDisplayName.toLowerCase()) return true;
-                                      return docId.isEmpty && docName.isEmpty;
-                                    }).toList()
-                                      ..sort((a, b) => (b.createdAt ?? DateTime(0))
-                                          .compareTo(a.createdAt ?? DateTime(0)));
-                                    final displayedAppts = _agendaSearchQuery.isEmpty ? appointments : appointments.where((a) { final p = a.patientName.toLowerCase(); final d = a.day.toLowerCase(); final s = a.timeSlot.toLowerCase(); return p.contains(_agendaSearchQuery) || d.contains(_agendaSearchQuery) || s.contains(_agendaSearchQuery); }).toList(); if (displayedAppts.isEmpty) {
-                                      return Center(
-                                        child: Padding(
-                                          padding: EdgeInsets.all(32),
-                                          child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(
-                                                Icons.calendar_today_outlined,
-                                                size: 56,
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .secondaryText,
-                                              ),
-                                              SizedBox(height: 16),
-                                              Text(
-                                                'Aucun rendez-vous confirmé',
-                                                style:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .copyWith(
-                                                          color: FlutterFlowTheme
-                                                                  .of(context)
-                                                              .secondaryText,
-                                                        ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                    return Padding(
-                                      padding: EdgeInsets.all(24),
-                                      child: ListView.separated(
-                                        padding: EdgeInsets.zero,
-                                        shrinkWrap: true,
-                                        itemCount: displayedAppts.length,
-                                        separatorBuilder: (_, __) =>
-                                            SizedBox(height: 14),
-                                        itemBuilder: (context, idx) {
-                                          final appt = appointments[idx];
-                                          return Container(
-                                            decoration: BoxDecoration(
-                                              color: FlutterFlowTheme.of(context)
-                                                  .secondaryBackground,
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                              border: Border.all(
-                                                color: Color(0xFF00A651)
-                                                    .withOpacity(0.3),
-                                              ),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black
-                                                      .withOpacity(0.04),
-                                                  blurRadius: 8,
-                                                  offset: Offset(0, 2),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Padding(
-                                              padding: EdgeInsets.all(14),
-                                              child: Row(
-                                                children: [
-                                                  Container(
-                                                    width: 40,
-                                                    height: 40,
-                                                    decoration: BoxDecoration(
-                                                      color:
-                                                          Color(0xFFE8F5E9),
-                                                      shape: BoxShape.circle,
-                                                    ),
-                                                    child: Icon(
-                                                      Icons.check_circle,
-                                                      color:
-                                                          Color(0xFF00A651),
-                                                      size: 22,
-                                                    ),
-                                                  ),
-                                                  SizedBox(width: 12),
-                                                  Expanded(
-                                                    child: Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .start,
-                                                      children: [
-                                                        Text(
-                                                          appt.patientName
-                                                                  .isNotEmpty
-                                                              ? appt.patientName
-                                                              : 'Patient',
-                                                          style:
-                                                              FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .bodyMedium
-                                                                  .copyWith(
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .bold,
-                                                                  ),
-                                                        ),
-                                                        SizedBox(height: 2),
-                                                        Text(
-                                                          '${appt.day}  •  ${appt.timeSlot}  •  ${appt.consultMode}',
-                                                          style:
-                                                              FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .labelSmall
-                                                                  .copyWith(
-                                                                    color: FlutterFlowTheme
-                                                                            .of(
-                                                                                context)
-                                                                        .secondaryText,
-                                                                  ),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  Builder(
-                                                    builder: (context) {
-                                                      final st = appt.status;
-                                                      Color bg = Color(0xFFE8F5E9);
-                                                      Color txt = Color(0xFF00A651);
-                                                      String label = 'Confirmé';
-                                                      if (st == 'rescheduled') {
-                                                        bg = Color(0xFFFFF3CD);
-                                                        txt = Color(0xFFE67E22);
-                                                        label = 'Reporté';
-                                                      } else if (st == 'refused') {
-                                                        bg = Color(0xFFFFEBEE);
-                                                        txt = Colors.red.shade700;
-                                                        label = 'Refusé';
-                                                      } else if (st == 'cancelled') {
-                                                        bg = Color(0xFFEEEEEE);
-                                                        txt = Colors.grey.shade700;
-                                                        label = 'Annulé';
-                                                      }
-                                                      return Row(
-                                                        mainAxisSize: MainAxisSize.min,
-                                                        children: [
-                                                          Container(
-                                                            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                                            decoration: BoxDecoration(
-                                                              color: bg,
-                                                              borderRadius: BorderRadius.circular(20),
-                                                            ),
-                                                            child: Text(
-                                                              label,
-                                                              style: TextStyle(color: txt, fontSize: 11, fontWeight: FontWeight.w600),
-                                                            ),
-                                                          ),
-                                                          if (st == 'confirmed') ...[
-                                                            SizedBox(width: 6),
-                                                            InkWell(
-                                                              onTap: () => _rescheduleAppointment(context, appt),
-                                                              child: Container(
-                                                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                                decoration: BoxDecoration(
-                                                                  color: Color(0xFFE67E22).withOpacity(0.12),
-                                                                  borderRadius: BorderRadius.circular(6),
-                                                                ),
-                                                                child: Row(
-                                                                  mainAxisSize: MainAxisSize.min,
-                                                                  children: [
-                                                                    Icon(Icons.schedule, size: 12, color: Color(0xFFE67E22)),
-                                                                    SizedBox(width: 3),
-                                                                    Text('Reporter', style: TextStyle(color: Color(0xFFE67E22), fontSize: 10, fontWeight: FontWeight.bold)),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ],
-                                                      );
-                                                    },
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ],
+                                    ),
+                                  );
+                                }
+                                final allAppts = List<AppointmentsRecord>.from(snapshot.data ?? []);
+                                return TabBarView(
+                                  controller: _model.tabBarController,
+                                  children: [
+                                    _buildAppointmentList(allAppts, 'aujourdhui'),
+                                    _buildAppointmentList(allAppts, 'confirmed'),
+                                    _buildAppointmentList(allAppts, 'rescheduled'),
+                                    _buildAppointmentList(allAppts, 'refused'),
+                                    _buildAppointmentList(allAppts, 'avenir'),
+                                  ],
+                                );
+                              },
                             ),
                           ),
                         ],
@@ -1329,302 +1138,17 @@ class _AgendaWidgetState extends State<AgendaWidget>
                   ],
                 ),
               ),
-              Align(
+              const Align(
                 alignment: AlignmentDirectional(0.0, 1.0),
-                child: Padding(
-                  padding: EdgeInsets.all(10.0),
-                  child: Container(
-                    decoration: BoxDecoration(),
-                    child: Container(
-                      height: 72.0,
-                      decoration: BoxDecoration(
-                        color: FlutterFlowTheme.of(context).secondaryBackground,
-                        borderRadius: BorderRadius.circular(9999.0),
-                        shape: BoxShape.rectangle,
-                        border: Border.all(
-                          color: FlutterFlowTheme.of(context).alternate,
-                          width: 1.0,
-                        ),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                            16.0, 0.0, 16.0, 0.0),
-                        child: Container(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context
-                                        .pushNamed(HomeDoctorWidget.routeName);
-                                  },
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.home_rounded,
-                                        size: 24.0,
-                                      ),
-                                      Text(
-                                        'Accueil',
-                                        style: FlutterFlowTheme.of(context)
-                                            .labelSmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontStyle,
-                                              ),
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontStyle,
-                                              lineHeight: 1.4,
-                                            ),
-                                      ),
-                                    ].divide(SizedBox(height: 4.0)),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context.pushNamed(
-                                        ConsultationWidget.routeName);
-                                  },
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.personal_video,
-                                        size: 24.0,
-                                      ),
-                                      Text(
-                                        'Consultation',
-                                        style: FlutterFlowTheme.of(context)
-                                            .labelSmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontStyle,
-                                              ),
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontStyle,
-                                              lineHeight: 1.4,
-                                            ),
-                                      ),
-                                    ].divide(SizedBox(height: 4.0)),
-                                  ),
-                                ),
-                              ),
-                              Transform.rotate(
-                                angle: 0.0 * (math.pi / 180),
-                                alignment: AlignmentDirectional(0.0, 0.0),
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context.pushNamed(
-                                      ProfileEditWidget.routeName,
-                                      queryParameters: {
-                                        'role': serializeParam(
-                                          'Doctor',
-                                          ParamType.String,
-                                        ),
-                                      }.withoutNulls,
-                                    );
-                                  },
-                                  child: Container(
-                                    width: 56.0,
-                                    height: 56.0,
-                                    decoration: BoxDecoration(
-                                      boxShadow: [
-                                        FlutterFlowTheme.of(context)
-                                            .designToken
-                                            .shadow
-                                            .lg
-                                      ],
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          FlutterFlowTheme.of(context).primary,
-                                          Color(0xFF0EE796)
-                                        ],
-                                        stops: [0.0, 1.0],
-                                        begin: AlignmentDirectional(1.0, -1.0),
-                                        end: AlignmentDirectional(-1.0, 1.0),
-                                      ),
-                                      borderRadius:
-                                          BorderRadius.circular(9999.0),
-                                      shape: BoxShape.rectangle,
-                                    ),
-                                    alignment: AlignmentDirectional(0.0, 0.0),
-                                    child: Icon(
-                                      Icons.edit_calendar_rounded,
-                                      color: FlutterFlowTheme.of(context)
-                                          .onPrimary,
-                                      size: 28.0,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context.pushNamed(VisiteWidget.routeName);
-                                  },
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.store_rounded,
-                                        size: 24.0,
-                                      ),
-                                      Text(
-                                        'Visite',
-                                        style: FlutterFlowTheme.of(context)
-                                            .labelSmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontStyle,
-                                              ),
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontStyle,
-                                              lineHeight: 1.4,
-                                            ),
-                                      ),
-                                    ].divide(SizedBox(height: 4.0)),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context.pushNamed(AgendaWidget.routeName);
-                                  },
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.bookmarks_outlined,
-                                        size: 24.0,
-                                      ),
-                                      Text(
-                                        'Agenda',
-                                        style: FlutterFlowTheme.of(context)
-                                            .labelSmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontStyle,
-                                              ),
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontStyle,
-                                              lineHeight: 1.4,
-                                            ),
-                                      ),
-                                    ].divide(SizedBox(height: 4.0)),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                child: NavBarDoctorWidget(),
               ),
             ],
           ),
         ),
       ),
     );
+      },
+    );
   }
 }
+

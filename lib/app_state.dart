@@ -79,6 +79,9 @@ class FFAppState extends ChangeNotifier {
       _currentPassword =
           prefs.getString('ff_currentPassword') ?? _currentPassword;
     });
+    _safeInit(() {
+      _selectedCity = prefs.getString('ff_selectedCity') ?? _selectedCity;
+    });
   }
 
   void update(VoidCallback callback) {
@@ -87,6 +90,14 @@ class FFAppState extends ChangeNotifier {
   }
 
   late SharedPreferences prefs;
+
+  String _selectedCity = 'Brazzaville';
+  String get selectedCity => _selectedCity;
+  set selectedCity(String value) {
+    _selectedCity = value;
+    prefs.setString('ff_selectedCity', value);
+    notifyListeners();
+  }
 
   bool _isIntro = false;
   bool get isIntro => _isIntro;

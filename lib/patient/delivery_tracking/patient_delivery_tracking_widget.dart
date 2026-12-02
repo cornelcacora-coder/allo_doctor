@@ -1,7 +1,8 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/livreur/delivery_tracking/delivery_tracking_widget.dart';
 
@@ -23,7 +24,7 @@ class PatientDeliveryTrackingWidget extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
           onPressed: () => context.safePop(),
         ),
-        title: Text('Mes Livraisons', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+        title: Text(AppI18n.instance.t('my_deliveries'), style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
         centerTitle: true,
       ),
       body: StreamBuilder<QuerySnapshot>(
@@ -35,9 +36,9 @@ class PatientDeliveryTrackingWidget extends StatelessWidget {
             return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.local_shipping_outlined, size: 72, color: Colors.grey.shade300),
               const SizedBox(height: 16),
-              Text('Aucune livraison', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.grey.shade700)),
+              Text(AppI18n.instance.t('no_delivery'), style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.grey.shade700)),
               const SizedBox(height: 8),
-              Text('Vos livraisons apparaitront ici.', style: GoogleFonts.outfit(fontSize: 14, color: Colors.grey.shade500)),
+              Text(AppI18n.instance.t('deliveries_appear_here'), style: GoogleFonts.outfit(fontSize: 14, color: Colors.grey.shade500)),
             ]));
           }
           return ListView.builder(
@@ -68,9 +69,9 @@ class _PatientDeliveryCard extends StatelessWidget {
   }
   String get _sl {
     switch (data['status']) {
-      case 'in_progress': return 'En cours de livraison';
-      case 'delivered': return 'Livree';
-      default: return 'En attente de livreur';
+      case 'in_progress': return AppI18n.instance.t('delivery_in_progress');
+      case 'delivered': return AppI18n.instance.t('delivery_delivered');
+      default: return AppI18n.instance.t('delivery_waiting_driver');
     }
   }
   IconData get _si {
@@ -114,12 +115,12 @@ class _PatientDeliveryCard extends StatelessWidget {
           _InfoRow(Icons.payments_outlined, '${data['total_price'] ?? '0'} FCFA'),
           if ((data['livreur_name'] as String? ?? '').isNotEmpty) ...[
             const SizedBox(height: 6),
-            _InfoRow(Icons.delivery_dining, 'Livreur : ${data['livreur_name']}'),
+            _InfoRow(Icons.delivery_dining, '${AppI18n.instance.t('driver_prefix')}${data['livreur_name']}'),
           ],
           const SizedBox(height: 12),
           SizedBox(width: double.infinity, child: ElevatedButton.icon(
             icon: const Icon(Icons.track_changes_outlined, size: 16),
-            label: Text('Suivre ma livraison', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
+            label: Text(AppI18n.instance.t('track_my_delivery'), style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF165AC5), foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 12),

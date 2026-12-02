@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -6,12 +7,17 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '/patient/prescription_view_modal.dart';
+import '/backend/establishment_service.dart';
 import '/backend/prescription_service.dart';
+import '/components/universal_chat_sheet.dart';
+import '/components/document_download_helper.dart';
 import 'patient_documents_model.dart';
 export 'patient_documents_model.dart';
 
 class PatientDocumentsWidget extends StatefulWidget {
-  const PatientDocumentsWidget({super.key});
+  const PatientDocumentsWidget({super.key, this.initialTabIndex = 0});
+
+  final int initialTabIndex;
 
   static String routeName = 'PatientDocuments';
   static String routePath = '/patientDocuments';
@@ -26,19 +32,27 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
   final scaffoldKey = GlobalKey<ScaffoldState>();
   String _selectedPrescriptionFilter = 'all';
   String _patientId = '';
+  late final Stream<QuerySnapshot<Map<String, dynamic>>> _prescriptionsStream;
 
   @override
   void initState() {
     super.initState();
+    _prescriptionsStream =
+        FirebaseFirestore.instance.collection('prescriptions').snapshots();
     _model = createModel(context, () => PatientDocumentsModel());
 
     _model.tabBarController = TabController(
       vsync: this,
-      length: 3,
-      initialIndex: 0,
+      length: 4,
+      initialIndex: widget.initialTabIndex.clamp(0, 3),
     )..addListener(() => safeSetState(() {}));
 
     _loadPatientId();
+    AppI18n.instance.addListener(_onLanguageChanged);
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _loadPatientId() async {
@@ -64,7 +78,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Center(
           child: Text(
-            'Ma Carte Santé Numérique',
+            AppI18n.instance.t('my_digital_health_card'),
             style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16),
           ),
         ),
@@ -121,7 +135,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
             child: TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text(
-                'Fermer',
+                AppI18n.instance.t('close'),
                 style: GoogleFonts.outfit(
                   color: const Color(0xFF165AC5),
                   fontWeight: FontWeight.bold,
@@ -153,24 +167,14 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
               child: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 22),
             ),
             Text(
-              'Mes Ordonnances & Dossiers',
+              AppI18n.instance.t('my_prescriptions_folders'),
               style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontSize: 16.0,
                 fontWeight: FontWeight.w600,
               ),
             ),
-            InkWell(
-              onTap: () => _showHealthQrDialog(context),
-              child: Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.qr_code, color: Colors.white, size: 20),
-              ),
-            ),
+            const SizedBox(width: 22),
           ],
         ),
         centerTitle: true,
@@ -194,18 +198,22 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                   indicatorWeight: 3.0,
                   labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
                   unselectedLabelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w500, fontSize: 13),
-                  tabs: const [
+                  tabs: [
                     Tab(
-                      text: 'Ordonnances',
-                      icon: Icon(Icons.receipt_long_rounded, size: 20),
+                      text: AppI18n.instance.t('prescriptions_tab'),
+                      icon: const Icon(Icons.receipt_long_rounded, size: 20),
                     ),
                     Tab(
-                      text: 'Comptes-rendus SOAP',
-                      icon: Icon(Icons.assignment_outlined, size: 20),
+                      text: AppI18n.instance.t('soap_reports_tab'),
+                      icon: const Icon(Icons.assignment_outlined, size: 20),
                     ),
                     Tab(
-                      text: 'Historiques Médicaux',
-                      icon: Icon(Icons.history_edu_rounded, size: 20),
+                      text: AppI18n.instance.t('medical_history_tab'),
+                      icon: const Icon(Icons.history_edu_rounded, size: 20),
+                    ),
+                    const Tab(
+                      text: 'Journal d\'accès',
+                      icon: Icon(Icons.security_rounded, size: 20),
                     ),
                   ],
                 ),
@@ -230,6 +238,11 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                   // ONGLET 3 : HISTORIQUE DE LA MALADIE
                   // ════════════════════════════════════════════════════════
                   _buildHistoryTab(context, effectiveUid),
+
+                  // ════════════════════════════════════════════════════════
+                  // ONGLET 4 : JOURNAL DE TRAÇABILITÉ DES ACCÈS
+                  // ════════════════════════════════════════════════════════
+                  _buildAuditLogTab(context, effectiveUid),
                 ],
               ),
             ),
@@ -243,34 +256,11 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
   Widget _buildPrescriptionsTab(BuildContext context, String uid, String name) {
     return Column(
       children: [
-        // Filtres par statut
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
-          color: FlutterFlowTheme.of(context).secondaryBackground,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _buildFilterChip('all', 'Toutes'),
-                const SizedBox(width: 8),
-                _buildFilterChip('active', 'Disponibles'),
-                const SizedBox(width: 8),
-                _buildFilterChip('sent_to_pharmacy', 'En pharmacie'),
-                const SizedBox(width: 8),
-                _buildFilterChip('delivered', 'Délivrées'),
-              ],
-            ),
-          ),
-        ),
-
         Expanded(
           child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-            stream: FirebaseFirestore.instance
-                .collection('prescriptions')
-                .orderBy('created_at', descending: true)
-                .snapshots(),
+            stream: _prescriptionsStream,
             builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
+              if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator(color: Color(0xFF165AC5)));
               }
 
@@ -278,20 +268,25 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
               final myDocs = allDocs.where((doc) {
                 final data = doc.data();
                 final pUid = (data['patient_uid'] as String?) ?? '';
+                final pId = (data['patient_id'] as String?) ?? '';
                 final pName = (data['patient_name'] as String?) ?? '';
                 // Filtre patient : correspond à l'utilisateur courant ou dev fallback
-                final isMe = pUid == uid || (name.isNotEmpty && pName.toLowerCase() == name.toLowerCase()) || uid == 'patient_cora' || uid.isEmpty;
+                final isMe = pUid == uid ||
+                    pId == uid ||
+                    (name.isNotEmpty && pName.toLowerCase() == name.toLowerCase()) ||
+                    uid == 'patient_cora' ||
+                    uid.isEmpty;
                 if (!isMe) return false;
-
-                if (_selectedPrescriptionFilter == 'all') return true;
-                final status = data['status'] ?? 'active';
-                if (_selectedPrescriptionFilter == 'active') return status == 'active';
-                if (_selectedPrescriptionFilter == 'sent_to_pharmacy') {
-                  return status == 'sent_to_pharmacy' || status == 'in_preparation' || status == 'ready' || status == 'out_for_delivery';
-                }
-                if (_selectedPrescriptionFilter == 'delivered') return status == 'delivered';
                 return true;
-              }).toList();
+              }).toList()
+                ..sort((a, b) {
+                  final ta = a.data()['created_at'] as Timestamp?;
+                  final tb = b.data()['created_at'] as Timestamp?;
+                  if (ta == null && tb == null) return 0;
+                  if (ta == null) return 1;
+                  if (tb == null) return -1;
+                  return tb.compareTo(ta);
+                });
 
               if (myDocs.isEmpty) {
                 return Center(
@@ -303,7 +298,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                         Icon(Icons.receipt_long_outlined, size: 54, color: Colors.grey.shade400),
                         const SizedBox(height: 12),
                         Text(
-                          'Aucune ordonnance reçue pour le moment',
+                          AppI18n.instance.t('no_prescription_yet'),
                           style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.grey.shade700),
                         ),
                         const SizedBox(height: 6),
@@ -502,16 +497,22 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                                     ),
                                   ),
                                   const SizedBox(width: 6),
-                                  // Quick WhatsApp button
+                                  // Quick internal chat button
                                   InkWell(
                                     onTap: () async {
-                                      final phone = (data['pharmacy_phone'] as String? ?? '242067199098').replaceAll(RegExp(r'[^0-9]'), '');
-                                      await launchURL('https://wa.me/$phone');
+                                      final pharmId = (data['pharmacy_id'] as String?) ?? 'pharma_centrale';
+                                      final pharmName = (data['pharmacy_name'] as String?) ?? 'Pharmacie';
+                                      openChat(
+                                        context,
+                                        otherUserId: pharmId,
+                                        otherUserName: pharmName,
+                                        otherUserRole: 'pharmacie',
+                                      );
                                     },
                                     child: Container(
                                       padding: const EdgeInsets.all(6),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF25D366),
+                                        color: const Color(0xFF0F7A63),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: const Icon(Icons.chat_bubble_outline, size: 14, color: Colors.white),
@@ -523,30 +524,54 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                           ],
 
                           const SizedBox(height: 14),
-                          // Bouton d'action
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF165AC5),
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                padding: const EdgeInsets.symmetric(vertical: 10),
+                          // Boutons d'action : Consulter & Télécharger
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF165AC5),
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                    padding: const EdgeInsets.symmetric(vertical: 10),
+                                  ),
+                                  onPressed: () {
+                                    PrescriptionViewModal.show(
+                                      context,
+                                      prescriptionData: data,
+                                      prescriptionId: doc.id,
+                                    );
+                                  },
+                                  icon: const Icon(Icons.qr_code_2, size: 18),
+                                  label: Text(
+                                    "Consulter & QR",
+                                    style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                                  ),
+                                ),
                               ),
-                              onPressed: () {
-                                PrescriptionViewModal.show(
-                                  context,
-                                  prescriptionData: data,
-                                  prescriptionId: doc.id,
-                                );
-                              },
-                              icon: const Icon(Icons.qr_code_2, size: 18),
-                              label: Text(
-                                "Consulter l'ordonnance & QR Code",
-                                style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                              const SizedBox(width: 8),
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFF0F7A63),
+                                  side: const BorderSide(color: Color(0xFF0F7A63)),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                ),
+                                onPressed: () {
+                                  DocumentDownloadHelper.downloadPrescription(
+                                    context,
+                                    prescriptionId: doc.id,
+                                    data: data,
+                                  );
+                                },
+                                icon: const Icon(Icons.file_download_outlined, size: 18),
+                                label: Text(
+                                  "Télécharger",
+                                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12),
+                                ),
                               ),
-                            ),
+                            ],
                           ),
                         ],
                       ),
@@ -589,7 +614,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                   Icon(Icons.assignment_outlined, size: 54, color: Colors.grey.shade400),
                   const SizedBox(height: 12),
                   Text(
-                    'Aucun compte-rendu médical',
+                    AppI18n.instance.t('no_soap_report'),
                     style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.grey.shade700),
                   ),
                   const SizedBox(height: 6),
@@ -656,7 +681,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Compte-rendu de Consultation',
+                                  AppI18n.instance.t('consult_report_title'),
                                   style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold),
                                 ),
                                 Text(
@@ -697,6 +722,30 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                     if (plan.isNotEmpty) ...[
                       _buildSoapSection('P - Plan de traitement & suivi', plan, Icons.healing_outlined, const Color(0xFF16C583)),
                     ],
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFFD29139),
+                          side: const BorderSide(color: Color(0xFFD29139)),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                        ),
+                        onPressed: () {
+                          DocumentDownloadHelper.downloadSoapNote(
+                            context,
+                            noteId: docs[index].id,
+                            data: data,
+                          );
+                        },
+                        icon: const Icon(Icons.file_download_outlined, size: 16),
+                        label: Text(
+                          AppI18n.instance.t('download_report'),
+                          style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -767,7 +816,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                   Icon(Icons.history_edu_outlined, size: 54, color: Colors.grey.shade400),
                   const SizedBox(height: 12),
                   Text(
-                    'Aucun historique de maladie enregistré',
+                    AppI18n.instance.t('no_medical_history'),
                     style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.grey.shade700),
                   ),
                   const SizedBox(height: 6),
@@ -823,6 +872,37 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                     desc,
                     style: GoogleFonts.outfit(fontSize: 12, height: 1.4),
                   ),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF165AC5),
+                        side: const BorderSide(color: Color(0xFF165AC5)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      ),
+                      onPressed: () {
+                        DocumentDownloadHelper.downloadSoapNote(
+                          context,
+                          noteId: docs[index].id,
+                          data: {
+                            'doctor_name': doctorName,
+                            'created_at': data['created_at'],
+                            'subjective': 'Antécédent / Historique médical enregistré',
+                            'objective': desc,
+                            'assessment': 'Dossier Médical Partagé Allô Docteur',
+                            'plan': 'Conservation au dossier patient',
+                          },
+                        );
+                      },
+                      icon: const Icon(Icons.file_download_outlined, size: 14),
+                      label: Text(
+                        AppI18n.instance.t('download_btn'),
+                        style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             );
@@ -861,8 +941,9 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
     Color bg;
     Color fg;
 
-    switch (status) {
+    switch (status.toLowerCase().trim()) {
       case 'active':
+      case 'disponible':
         text = 'Disponible';
         bg = const Color(0xFFE8F5E9);
         fg = Colors.green.shade800;
@@ -873,6 +954,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
         fg = Colors.orange.shade800;
         break;
       case 'in_preparation':
+      case 'preparing':
         text = 'En préparation';
         bg = const Color(0xFFE0F7FA);
         fg = Colors.cyan.shade900;
@@ -888,6 +970,13 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
         fg = Colors.purple.shade800;
         break;
       case 'delivered':
+      case 'livré':
+      case 'livrée':
+      case 'livrer':
+      case 'completed':
+      case 'terminée':
+      case 'termine':
+      case 'delivered_to_patient':
         text = 'Délivrée';
         bg = Colors.grey.shade200;
         fg = Colors.grey.shade800;
@@ -909,5 +998,302 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
         style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.bold, color: fg),
       ),
     );
+  }
+
+  // ── Tab 4 : Journal d'accès & traçabilité ──
+  Widget _buildAuditLogTab(BuildContext context, String uid) {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('patient_audit_logs')
+          .where('patient_uid', isEqualTo: uid)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF165AC5)));
+        }
+
+        final docs = (snapshot.data?.docs ?? []).toList()
+          ..sort((a, b) {
+            final ta = a.data()['created_at'] as Timestamp?;
+            final tb = b.data()['created_at'] as Timestamp?;
+            if (ta == null && tb == null) return 0;
+            if (ta == null) return 1;
+            if (tb == null) return -1;
+            return tb.compareTo(ta);
+          });
+
+        if (docs.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.verified_user_outlined, size: 54, color: Colors.grey.shade400),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Aucun accès établissement enregistré',
+                    style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.grey.shade700),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Chaque ouverture de votre dossier dans une clinique, un hôpital ou un laboratoire apparaît ici avec le nom du service et l\'heure.',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade500),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+
+        return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+          stream: FirebaseFirestore.instance
+              .collection('audit_reports')
+              .where('patient_uid', isEqualTo: uid)
+              .snapshots(),
+          builder: (context, repSnap) {
+            final Map<String, Map<String, dynamic>> reportsByLogId = {};
+            for (final r in (repSnap.data?.docs ?? [])) {
+              final logId = (r.data()['audit_log_id'] as String?) ?? '';
+              if (logId.isNotEmpty) {
+                reportsByLogId[logId] = r.data();
+              }
+            }
+
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: docs.length,
+              itemBuilder: (context, index) {
+                final docSnap = docs[index];
+                final d = docSnap.data();
+                final clinicId = (d['clinic_id'] as String?) ?? '';
+                final clinicName = (d['clinic_name'] as String?) ?? 'Établissement';
+                final serviceName = (d['service_name'] as String?) ?? 'Service';
+                final actorName = (d['actor_name'] as String?) ?? 'Soignant';
+                final action = (d['action'] as String?) ?? '';
+                final details = (d['details'] as String?) ?? '';
+                final dt = (d['created_at'] as Timestamp?)?.toDate();
+                final dateStr = dt != null
+                    ? '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year} à ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}'
+                    : '';
+
+                final isUrgence = action == 'ouverture_urgence';
+                final report = reportsByLogId[docSnap.id];
+                final reportStatus = (report?['status'] as String?) ?? '';
+                final chiefResponse = (report?['chief_response'] as String?) ?? '';
+                final chiefName = (report?['chief_name'] as String?) ?? 'Chef de service';
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: FlutterFlowTheme.of(context).secondaryBackground,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: isUrgence ? Colors.red.shade200 : FlutterFlowTheme.of(context).alternate,
+                    ),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: isUrgence
+                              ? Colors.red.withValues(alpha: 0.12)
+                              : const Color(0xFF0F766E).withValues(alpha: 0.12),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          isUrgence ? Icons.emergency_outlined : Icons.security_rounded,
+                          color: isUrgence ? Colors.red.shade700 : const Color(0xFF0F766E),
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$clinicName · $serviceName',
+                              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13.5),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Par $actorName${dateStr.isNotEmpty ? ' • $dateStr' : ''}',
+                              style: GoogleFonts.outfit(fontSize: 11.5, color: FlutterFlowTheme.of(context).secondaryText),
+                            ),
+                            if (details.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                details,
+                                style: GoogleFonts.outfit(fontSize: 12.5, color: FlutterFlowTheme.of(context).primaryText),
+                              ),
+                            ],
+                            const SizedBox(height: 8),
+                            if (report == null)
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                    minimumSize: Size.zero,
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  onPressed: () => _showReportAuditDialog(
+                                    context,
+                                    auditLogId: docSnap.id,
+                                    patientUid: uid,
+                                    clinicId: clinicId,
+                                    clinicName: clinicName,
+                                    serviceName: serviceName,
+                                    actorName: actorName,
+                                  ),
+                                  icon: Icon(Icons.flag_outlined, size: 15, color: Colors.orange.shade800),
+                                  label: Text(
+                                    'Signaler un accès que je ne comprends pas',
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.orange.shade800,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            else if (reportStatus == 'answered')
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF0F766E).withValues(alpha: 0.08),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Réponse de $chiefName :',
+                                      style: GoogleFonts.outfit(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.bold,
+                                        color: const Color(0xFF0F766E),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      chiefResponse,
+                                      style: GoogleFonts.outfit(fontSize: 12),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            else
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: Colors.orange.shade50,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  '⏳ Signalement envoyé — en attente de réponse du chef de service',
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.orange.shade900,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _showReportAuditDialog(
+    BuildContext context, {
+    required String auditLogId,
+    required String patientUid,
+    required String clinicId,
+    required String clinicName,
+    required String serviceName,
+    required String actorName,
+  }) async {
+    final ctrl = TextEditingController();
+    final sent = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          'Signaler cet accès',
+          style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '$clinicName · $serviceName ($actorName)',
+              style: GoogleFonts.outfit(fontSize: 12.5, color: Colors.grey.shade700),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: ctrl,
+              maxLines: 3,
+              decoration: InputDecoration(
+                hintText: 'Expliquez pourquoi cet accès vous interroge...',
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF0F766E),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () async {
+              final reason = ctrl.text.trim();
+              if (reason.isEmpty) return;
+              await EstablishmentService.reportAuditAccess(
+                auditLogId: auditLogId,
+                patientUid: patientUid,
+                clinicId: clinicId,
+                clinicName: clinicName,
+                serviceName: serviceName,
+                actorName: actorName,
+                reason: reason,
+              );
+              if (ctx.mounted) Navigator.pop(ctx, true);
+            },
+            child: Text('Envoyer', style: GoogleFonts.outfit(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (sent == true && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Signalement envoyé au chef de service ✓'),
+          backgroundColor: Color(0xFF0F766E),
+        ),
+      );
+    }
   }
 }

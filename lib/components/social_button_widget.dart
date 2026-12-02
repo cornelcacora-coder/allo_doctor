@@ -15,7 +15,7 @@ class SocialButtonWidget extends StatefulWidget {
     String? iconSlug,
     String? label,
   })  : this.iconColor = iconColor ?? const Color(0xFF4285F4),
-        this.iconSlug = iconSlug ?? 'https://cdn.simpleicons.org/google.svg',
+        this.iconSlug = iconSlug ?? 'https://img.icons8.com/color/48/google-logo.png',
         this.label = label ?? 'Google';
 
   final Color iconColor;
@@ -75,7 +75,7 @@ class _SocialButtonWidgetState extends State<SocialButtonWidget> {
               image: DecorationImage(
                 fit: BoxFit.cover,
                 image: Image.network(
-                  widget!.iconSlug,
+                  'https://img.icons8.com/color/48/google-logo.png',
                 ).image,
               ),
               shape: BoxShape.circle,

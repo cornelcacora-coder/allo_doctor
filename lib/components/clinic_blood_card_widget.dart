@@ -19,6 +19,7 @@ class ClinicBloodCardWidget extends StatefulWidget {
     this.buyBlood,
     this.contactClinic,
     this.groups = const [],
+    this.selectedGroup,
   })  : this.name = name ?? 'Banque de Sang',
         this.location = location ?? 'Brazzaville',
         this.distance = distance ?? '';
@@ -31,6 +32,8 @@ class ClinicBloodCardWidget extends StatefulWidget {
   final Future Function()? contactClinic;
   /// Groupes sanguins disponibles dans cette banque (depuis Firestore)
   final List<String> groups;
+  /// Groupe sanguin sélectionné dans le filtre (mis en évidence)
+  final String? selectedGroup;
 
   @override
   State<ClinicBloodCardWidget> createState() => _ClinicBloodCardWidgetState();
@@ -99,14 +102,22 @@ class _ClinicBloodCardWidgetState extends State<ClinicBloodCardWidget> {
                               width: double.infinity,
                               height: double.infinity,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Image.asset(
-                                'assets/images/Logo_Mini-removebg-preview.png',
-                                fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Container(
+                                color: const Color(0xFFFFEAEA),
+                                child: const Icon(
+                                  Icons.bloodtype_rounded,
+                                  color: Color(0xFFD32F2F),
+                                  size: 28,
+                                ),
                               ),
                             )
-                          : Image.asset(
-                              'assets/images/Logo_Mini-removebg-preview.png',
-                              fit: BoxFit.contain,
+                          : Container(
+                              color: const Color(0xFFFFEAEA),
+                              child: const Icon(
+                                Icons.bloodtype_rounded,
+                                color: Color(0xFFD32F2F),
+                                size: 28,
+                              ),
                             ),
                     ),
                   ),
@@ -208,11 +219,18 @@ class _ClinicBloodCardWidgetState extends State<ClinicBloodCardWidget> {
                       spacing: 8.0,
                       runSpacing: 8.0,
                       children: widget.groups.map((group) {
+                        // Vérifier si ce groupe correspond au filtre sélectionné
+                        final isHighlighted = widget.selectedGroup != null &&
+                            group.replaceAll(' ', '').toLowerCase() ==
+                                widget.selectedGroup!.replaceAll(' ', '').toLowerCase();
                         return Container(
                           decoration: BoxDecoration(
-                            color: Color(0x4DD23D39),
+                            color: isHighlighted ? Color(0xFFCC0F0F) : Color(0x4DD23D39),
                             borderRadius: BorderRadius.circular(8.0),
-                            border: Border.all(color: Color(0x98D23D39)),
+                            border: Border.all(
+                              color: isHighlighted ? Color(0xFFCC0F0F) : Color(0x98D23D39),
+                              width: isHighlighted ? 2.0 : 1.0,
+                            ),
                           ),
                           child: Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(10.0, 3.0, 10.0, 3.0),
@@ -223,9 +241,9 @@ class _ClinicBloodCardWidgetState extends State<ClinicBloodCardWidget> {
                                   fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
                                   fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                                 ),
-                                color: Color(0xFFD23D39),
+                                color: isHighlighted ? Colors.white : Color(0xFFD23D39),
                                 letterSpacing: 0.0,
-                                fontWeight: FlutterFlowTheme.of(context).bodyMedium.fontWeight,
+                                fontWeight: isHighlighted ? FontWeight.bold : FlutterFlowTheme.of(context).bodyMedium.fontWeight,
                                 fontStyle: FlutterFlowTheme.of(context).bodyMedium.fontStyle,
                               ),
                             ),
@@ -285,8 +303,8 @@ class _ClinicBloodCardWidgetState extends State<ClinicBloodCardWidget> {
                                       lineHeight: 1.3,
                                     ),
                               ),
-                              FaIcon(
-                                FontAwesomeIcons.whatsapp,
+                              Icon(
+                                Icons.chat_bubble_outline_rounded,
                                 color: FlutterFlowTheme.of(context).tertiary,
                                 size: 14.0,
                               ),

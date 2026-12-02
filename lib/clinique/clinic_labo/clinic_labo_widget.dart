@@ -1,4 +1,4 @@
-﻿import '/components/labo_card_widget.dart';
+import '/components/labo_card_widget.dart';
 import '/components/nav_bar_clinic_widget.dart';
 import '/components/suivie_card_widget.dart';
 import '/components/track_card_widget.dart';
@@ -12,6 +12,7 @@ import '/index.dart';
 import '/auth/role_guard.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/auth/firebase_auth/auth_util.dart';
+import '/backend/establishment_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -33,6 +34,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
   late ClinicLaboModel _model;
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
+  int _selectedTab = 0;
 
   @override
   void initState() {
@@ -67,6 +69,17 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: Color(0xFFF8F9FA),
+        bottomNavigationBar: SizedBox(
+          height: 85.0,
+          child: Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: wrapWithModel(
+              model: _model.navBarClinicModel,
+              updateCallback: () => safeSetState(() {}),
+              child: NavBarClinicWidget(),
+            ),
+          ),
+        ),
         appBar: AppBar(
           backgroundColor: const Color(0xFF0F766E),
           automaticallyImplyLeading: false,
@@ -87,7 +100,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                       context.safePop();
                     },
                     child: Icon(
-                      Icons.settings_outlined,
+                      Icons.arrow_back_rounded,
                       color: FlutterFlowTheme.of(context).secondaryBackground,
                       size: 24.0,
                     ),
@@ -111,28 +124,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                           lineHeight: 1.4,
                         ),
                   ),
-                  InkWell(
-                    splashColor: Colors.transparent,
-                    focusColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    onTap: () async {
-                      context.pushNamed(
-                        ProfileEditWidget.routeName,
-                        queryParameters: {
-                          'role': serializeParam(
-                            'Doctor',
-                            ParamType.String,
-                          ),
-                        }.withoutNulls,
-                      );
-                    },
-                    child: Icon(
-                      Icons.edit_sharp,
-                      color: FlutterFlowTheme.of(context).secondaryBackground,
-                      size: 24.0,
-                    ),
-                  ),
+                  const SizedBox(width: 24.0),
                 ],
               ),
             ].divide(SizedBox(height: 10.0)),
@@ -192,125 +184,107 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                       ].divide(SizedBox(width: 8.0)),
                     ),
                   ),
-                  // TabBar + TabBarView
+                  // Onglets Imagerie / Biologie / Suivie
                   Expanded(
                     child: Column(
                       children: [
-                        Align(
-                          alignment: Alignment(-1.0, 0),
-                          child: TabBar(
-                            isScrollable: true,
-                            tabAlignment: TabAlignment.start,
-                            labelColor:
-                                FlutterFlowTheme.of(context).primaryText,
-                            unselectedLabelColor:
-                                FlutterFlowTheme.of(context).secondaryText,
-                            labelStyle: FlutterFlowTheme.of(context)
-                                .titleMedium
-                                .override(
-                                  font: GoogleFonts.outfit(
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .titleMedium
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .titleMedium
-                                        .fontStyle,
+                        Container(
+                          decoration: BoxDecoration(
+                            border: Border(bottom: BorderSide(color: Colors.grey.shade300)),
+                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                          child: Row(
+                            children: [
+                              for (final entry in [
+                                (0, 'Imagerie'),
+                                (1, 'Biologie'),
+                                (2, 'Suivi'),
+                              ])
+                                TextButton(
+                                  onPressed: () {
+                                    setState(() => _selectedTab = entry.$1);
+                                  },
+                                  style: TextButton.styleFrom(
+                                    padding: EdgeInsets.zero,
+                                    minimumSize: Size.zero,
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                                   ),
-                                  letterSpacing: 0.0,
-                                  fontWeight: FlutterFlowTheme.of(context)
-                                      .titleMedium
-                                      .fontWeight,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .titleMedium
-                                      .fontStyle,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
+                                    decoration: BoxDecoration(
+                                      border: Border(
+                                        bottom: BorderSide(
+                                          color: _selectedTab == entry.$1
+                                              ? const Color(0xFF0F766E)
+                                              : Colors.transparent,
+                                          width: 3.0,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      entry.$2,
+                                      style: GoogleFonts.outfit(
+                                        fontSize: 15.0,
+                                        fontWeight: _selectedTab == entry.$1 ? FontWeight.bold : FontWeight.w500,
+                                        color: _selectedTab == entry.$1
+                                            ? FlutterFlowTheme.of(context).primaryText
+                                            : FlutterFlowTheme.of(context).secondaryText,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                            unselectedLabelStyle:
-                                FlutterFlowTheme.of(context).titleMedium,
-                            indicatorColor:
-                                const Color(0xFF0F766E),
-                            tabs: [
-                              Tab(text: 'Imagerie'),
-                              Tab(text: 'Biologie'),
-                              Tab(text: 'Suivie'),
                             ],
-                            controller: _model.tabBarController,
-                            onTap: (i) async {
-                              [() async {}, () async {}, () async {}][i]();
-                            },
                           ),
                         ),
                         Expanded(
-                          child: TabBarView(
-                            controller: _model.tabBarController,
-                            children: [
-                              // ─── Tab 1 : IMAGERIE ───
-                              _buildLaboTab(
-                                chips: [
-                                  ChipData('Radio'),
-                                  ChipData('Echographie'),
-                                  ChipData('Endoscopie'),
-                                  ChipData('IRM'),
-                                  ChipData('Mammographie'),
-                                  ChipData('ECG'),
-                                  ChipData('Scanner'),
-                                ],
-                                chipController: _model
-                                        .choiceChipsValueController1 ??=
-                                    FormFieldController<List<String>>([]),
-                                onChipChanged: (val) => safeSetState(
-                                    () => _model.choiceChipsValue1 =
-                                        val?.firstOrNull),
-                                selectedValue: _model.choiceChipsValue1,
-                                orderType: 'imagerie',
-                              ),
-
-                              // ─── Tab 2 : BIOLOGIE ───
-                              _buildLaboTab(
-                                chips: [
-                                  ChipData('VIH'),
-                                  ChipData('Bilan rénal'),
-                                  ChipData('Glycémie'),
-                                  ChipData('NFS'),
-                                  ChipData('GERH'),
-                                  ChipData('Bilan hépatique'),
-                                  ChipData('Groupe sanguin'),
-                                ],
-                                chipController: _model
-                                        .choiceChipsValueController2 ??=
-                                    FormFieldController<List<String>>([]),
-                                onChipChanged: (val) => safeSetState(
-                                    () => _model.choiceChipsValue2 =
-                                        val?.firstOrNull),
-                                selectedValue: _model.choiceChipsValue2,
-                                orderType: 'biologie',
-                              ),
-
-                              // ─── Tab 3 : SUIVIE ───
-                              _buildSuivieTab(),
-                            ],
-                          ),
+                          child: _selectedTab == 0
+                              ? _buildLaboTab(
+                                  chips: [
+                                    ChipData('Radio'),
+                                    ChipData('Échographie'),
+                                    ChipData('Endoscopie'),
+                                    ChipData('IRM'),
+                                    ChipData('Mammographie'),
+                                    ChipData('ECG'),
+                                    ChipData('Scanner'),
+                                  ],
+                                  chipController: _model
+                                          .choiceChipsValueController1 ??=
+                                      FormFieldController<List<String>>([]),
+                                  onChipChanged: (val) => safeSetState(
+                                      () => _model.choiceChipsValue1 =
+                                          val?.firstOrNull),
+                                  selectedValue: _model.choiceChipsValue1,
+                                  orderType: 'imagerie',
+                                )
+                              : _selectedTab == 1
+                                  ? _buildLaboTab(
+                                      chips: [
+                                        ChipData('VIH'),
+                                        ChipData('Bilan rénal'),
+                                        ChipData('Glycémie'),
+                                        ChipData('NFS'),
+                                        ChipData('GERH'),
+                                        ChipData('Bilan hépatique'),
+                                        ChipData('Groupe sanguin'),
+                                      ],
+                                      chipController: _model
+                                              .choiceChipsValueController2 ??=
+                                          FormFieldController<List<String>>([]),
+                                      onChipChanged: (val) => safeSetState(
+                                          () => _model.choiceChipsValue2 =
+                                              val?.firstOrNull),
+                                      selectedValue: _model.choiceChipsValue2,
+                                      orderType: 'biologie',
+                                    )
+                                  : _buildSuivieTab(),
                         ),
                       ],
                     ),
                   ),
                   // Bottom padding for NavBar
-                  SizedBox(height: 90.0),
+                  SizedBox(height: 16.0),
                 ],
-              ),
-              // NavBar overlay
-              Align(
-                alignment: AlignmentDirectional(0.0, 1.0),
-                child: Padding(
-                  padding: EdgeInsets.all(10.0),
-                  child: Container(
-                    decoration: BoxDecoration(),
-                    child: wrapWithModel(
-                      model: _model.navBarClinicModel,
-                      updateCallback: () => safeSetState(() {}),
-                      child: NavBarClinicWidget(),
-                    ),
-                  ),
-                ),
               ),
             ],
           ),
@@ -376,9 +350,16 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                 .collection('lab_orders')
                 .where('clinic_uid', isEqualTo: currentUserUid)
                 .where('order_type', isEqualTo: orderType)
-                .orderBy('created_at', descending: true)
                 .snapshots(),
             builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text('Erreur Firestore : ${snapshot.error}', style: TextStyle(color: Colors.red)),
+                  ),
+                );
+              }
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(
                   child: CircularProgressIndicator(
@@ -387,7 +368,12 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                 );
               }
 
-              final docs = snapshot.data?.docs ?? [];
+              final docs = (snapshot.data?.docs ?? []).toList()
+                ..sort((a, b) {
+                  final ta = ((a.data() as Map<String, dynamic>)['created_at'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
+                  final tb = ((b.data() as Map<String, dynamic>)['created_at'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
+                  return tb.compareTo(ta);
+                });
 
               // Filtre chip si sélectionné
               final filtered = selectedValue != null && selectedValue.isNotEmpty
@@ -445,10 +431,29 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                     price: price is int ? price : int.tryParse(price.toString()) ?? 0,
                     date: createdAt,
                     sendOrder: () async {
-                      await FirebaseFirestore.instance
-                          .collection('lab_orders')
-                          .doc(orderId)
-                          .update({'status': 'accepted'});
+                      try {
+                        await FirebaseFirestore.instance
+                            .collection('lab_orders')
+                            .doc(orderId)
+                            .update({
+                          'status': 'accepted',
+                          'lab_stage': 'prelevement',
+                        });
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Commande acceptée — envoyée au poste Prélèvement ✓'),
+                              backgroundColor: Color(0xFF0F766E),
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Erreur : $e'), backgroundColor: Colors.red),
+                          );
+                        }
+                      }
                     },
                   );
                 },
@@ -518,9 +523,16 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
             stream: FirebaseFirestore.instance
                 .collection('lab_orders')
                 .where('clinic_uid', isEqualTo: currentUserUid)
-                .orderBy('created_at', descending: true)
                 .snapshots(),
             builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text('Erreur Firestore : ${snapshot.error}', style: TextStyle(color: Colors.red)),
+                  ),
+                );
+              }
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(
                   child: CircularProgressIndicator(
@@ -529,7 +541,12 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                 );
               }
 
-              final docs = snapshot.data?.docs ?? [];
+              final docs = (snapshot.data?.docs ?? []).toList()
+                ..sort((a, b) {
+                  final ta = ((a.data() as Map<String, dynamic>)['created_at'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
+                  final tb = ((b.data() as Map<String, dynamic>)['created_at'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
+                  return tb.compareTo(ta);
+                });
 
               // Filtre par statut si chip sélectionné
               final statusFilter = _model.choiceChipsValue3;
@@ -616,11 +633,42 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                         },
                       ).then((value) => safeSetState(() {}));
                     },
-                    child: SuivieCardWidget(
-                      patient: patientName,
-                      exameType: examType,
-                      statu: status,
-                      time: createdAt,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SuivieCardWidget(
+                          patient: patientName,
+                          exameType: examType,
+                          statu: status,
+                          time: createdAt,
+                        ),
+                        const SizedBox(height: 4),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: OutlinedButton.icon(
+                            onPressed: () => _showLabStageAndValidationDialog(
+                              orderId: filtered[i].id,
+                              data: data,
+                              patientName: patientName,
+                              examType: examType,
+                            ),
+                            icon: const Icon(Icons.biotech_rounded, size: 15, color: Color(0xFF0F766E)),
+                            label: Text(
+                              'Poste / Valider résultat',
+                              style: GoogleFonts.outfit(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF0F766E),
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(color: Color(0xFF0F766E)),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 },
@@ -630,5 +678,230 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
         ),
       ],
     );
+  }
+
+  Future<void> _showCreateLabOrderDialog() async {
+    final patientCtrl = TextEditingController();
+    final examCtrl = TextEditingController(text: 'Ionogramme sanguin');
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: Text('Prescrire un examen', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: patientCtrl,
+              decoration: InputDecoration(
+                labelText: 'Nom du patient *',
+                hintText: 'Ex: BITODI cornelca',
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: examCtrl,
+              decoration: InputDecoration(
+                labelText: 'Examen demandé *',
+                hintText: 'Ex: Ionogramme sanguin, NFS...',
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+            onPressed: () async {
+              final pName = patientCtrl.text.trim();
+              final exName = examCtrl.text.trim();
+              if (pName.isEmpty || exName.isEmpty) return;
+              await FirebaseFirestore.instance.collection('lab_orders').add({
+                'clinic_uid': currentUserUid,
+                'clinic_id': currentUserUid,
+                'patient_name': pName,
+                'patient_uid': '',
+                'exam_name': exName,
+                'prescriber_uid': currentUserUid,
+                'prescriber_name': currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Médecin',
+                'status': 'pending',
+                'lab_stage': 'pending',
+                'created_at': FieldValue.serverTimestamp(),
+              });
+              if (ctx.mounted) {
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Examen ajouté dans l\'onglet Suivi ✓'), backgroundColor: Color(0xFF0F766E)),
+                );
+              }
+            },
+            child: Text('Créer', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    patientCtrl.dispose();
+    examCtrl.dispose();
+  }
+
+  Future<void> _showLabStageAndValidationDialog({
+    required String orderId,
+    required Map<String, dynamic> data,
+    required String patientName,
+    required String examType,
+  }) async {
+    String selectedStage = (data['lab_stage'] as String?) ?? 'pending';
+    bool isCritical = data['is_critical'] == true;
+    final resultCtrl = TextEditingController(text: (data['result_summary'] as String?) ?? '');
+    final criticalCtrl = TextEditingController(text: (data['critical_note'] as String?) ?? '');
+
+    const stages = [
+      {'id': 'pending', 'label': '1. Accueil / En attente'},
+      {'id': 'prelevement', 'label': '2. Poste Prélèvement'},
+      {'id': 'paillasse', 'label': '3. Poste Paillasse / Analyse'},
+      {'id': 'validation_biologiste', 'label': '4. Validation Biologique'},
+      {'id': 'done', 'label': '5. Validé & Résultat envoyé'},
+    ];
+
+    await showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlg) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          title: Text('$examType — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DropdownButtonFormField<String>(
+                  value: stages.any((s) => s['id'] == selectedStage) ? selectedStage : 'pending',
+                  decoration: InputDecoration(
+                    labelText: 'Poste / Étape',
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  items: stages
+                      .map((s) => DropdownMenuItem<String>(
+                            value: s['id'],
+                            child: Text(s['label']!, style: GoogleFonts.outfit(fontSize: 13)),
+                          ))
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setDlg(() => selectedStage = v);
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: resultCtrl,
+                  maxLines: 2,
+                  decoration: InputDecoration(
+                    labelText: 'Résultat / Observation',
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+                if (selectedStage == 'validation_biologiste' || selectedStage == 'done') ...[
+                  const SizedBox(height: 10),
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: isCritical,
+                    activeColor: Colors.red.shade700,
+                    title: Text(
+                      '🔴 Valeur critique (alerte obligatoire)',
+                      style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.red.shade700),
+                    ),
+                    onChanged: (v) => setDlg(() => isCritical = v == true),
+                  ),
+                  if (isCritical)
+                    TextField(
+                      controller: criticalCtrl,
+                      maxLines: 2,
+                      decoration: InputDecoration(
+                        labelText: 'Note critique *',
+                        hintText: 'Ex: Taux de potassium = 6.8 mmol/L (Hyperkaliémie sévère)',
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: Colors.red.shade400),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(color: Colors.red.shade700, width: 1.5),
+                        ),
+                      ),
+                    ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: isCritical && (selectedStage == 'validation_biologiste' || selectedStage == 'done')
+                    ? Colors.red.shade700
+                    : const Color(0xFF0F766E),
+              ),
+              onPressed: () async {
+                if (isCritical &&
+                    (selectedStage == 'validation_biologiste' || selectedStage == 'done') &&
+                    criticalCtrl.text.trim().isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Veuillez saisir la note de valeur critique avant de valider.'),
+                      backgroundColor: Colors.red,
+                    ),
+                  );
+                  return;
+                }
+                if (selectedStage == 'validation_biologiste' || selectedStage == 'done') {
+                  await EstablishmentService.submitBiologistValidation(
+                    labOrderId: orderId,
+                    clinicId: currentUserUid,
+                    serviceId: (data['service_id'] as String?) ?? 'laboratoire',
+                    serviceName: (data['service_name'] as String?) ?? 'Laboratoire',
+                    patientUid: (data['patient_uid'] as String?) ?? '',
+                    patientName: patientName,
+                    examName: examType,
+                    results: resultCtrl.text.trim(),
+                    actorUid: currentUserUid,
+                    actorName: currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Biologiste',
+                    isCritical: isCritical,
+                    criticalNote: criticalCtrl.text.trim(),
+                    doctorUid: data['prescriber_uid'] as String?,
+                  );
+                } else {
+                  await FirebaseFirestore.instance.collection('lab_orders').doc(orderId).update({
+                    'lab_stage': selectedStage,
+                    'status': selectedStage == 'pending' ? 'pending' : 'accepted',
+                    'result_summary': resultCtrl.text.trim(),
+                    'updated_at': FieldValue.serverTimestamp(),
+                  });
+                }
+                if (ctx.mounted) {
+                  Navigator.pop(ctx);
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(isCritical && (selectedStage == 'validation_biologiste' || selectedStage == 'done')
+                        ? '🔴 Résultat validé — ALERTE CRITIQUE envoyée'
+                        : 'Statut laboratoire mis à jour ✓'),
+                    backgroundColor: isCritical && (selectedStage == 'validation_biologiste' || selectedStage == 'done')
+                        ? Colors.red.shade700
+                        : const Color(0xFF0F766E),
+                  ));
+                }
+              },
+              child: Text(
+                isCritical && (selectedStage == 'validation_biologiste' || selectedStage == 'done')
+                    ? 'Valider + Alerter'
+                    : 'Enregistrer',
+                style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    resultCtrl.dispose();
+    criticalCtrl.dispose();
   }
 }

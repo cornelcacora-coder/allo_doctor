@@ -36,7 +36,8 @@ Future scheduleReminderNotification(
   // var locations = tz.timeZoneDatabase.locations;
 
   // tz.initializeTimeZones();
-  final String? timeZoneName = await FlutterTimezone.getLocalTimezone();
+  final String? timeZoneName =
+      (await FlutterTimezone.getLocalTimezone()).identifier;
 
   // final String timeZoneName =
   //     await platform.invokeMethod<String>('getTimeZoneName');

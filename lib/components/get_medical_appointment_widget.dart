@@ -23,11 +23,15 @@ class GetMedicalAppointmentWidget extends StatefulWidget {
     required this.isDoctorView,
     this.doctorName,
     this.doctorId,
+    this.clinicId,
+    this.clinicName,
   });
 
   final bool? isDoctorView;
   final String? doctorName;
   final String? doctorId;
+  final String? clinicId;
+  final String? clinicName;
 
   @override
   State<GetMedicalAppointmentWidget> createState() =>
@@ -46,6 +50,23 @@ class _GetMedicalAppointmentWidgetState
   final TextEditingController _symptomsController = TextEditingController();
   final TextEditingController _causeController = TextEditingController();
   final List<Map<String, dynamic>> _attachedDocuments = [];
+  String? _validationError;
+
+  // ── Prestations & Examens dynamiques (Firestore) ──
+  final Set<String> _selectedPrestationIds = {};
+  final List<Map<String, dynamic>> _selectedPrestations = [];
+
+  double _calculateTotalPrice() {
+    double total = 0.0;
+    for (final p in _selectedPrestations) {
+      final priceRaw = (p['price'] ?? '0').toString().replaceAll(RegExp(r'[^0-9]'), '');
+      total += double.tryParse(priceRaw) ?? 0.0;
+    }
+    if (total <= 0.0) {
+      total = 15000.0;
+    }
+    return total;
+  }
 
   @override
   void setState(VoidCallback callback) {
@@ -86,9 +107,13 @@ class _GetMedicalAppointmentWidgetState
               topRight: Radius.circular(24.0),
             ),
           ),
-          child: Padding(
-            padding: EdgeInsets.all(14.0),
-            child: SingleChildScrollView(
+          child: SafeArea(
+            top: false,
+            bottom: true,
+            child: Padding(
+              padding: EdgeInsets.all(14.0),
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
               child: Column(
                 mainAxisSize: MainAxisSize.max,
                 children: [
@@ -381,1062 +406,7 @@ class _GetMedicalAppointmentWidgetState
                                   ],
                                 ),
                               ),
-                              SizedBox(height: 12),
-                              
-                            Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: FlutterFlowTheme.of(context)
-                                    .primaryBackground,
-                                borderRadius: BorderRadius.circular(8.0),
-                              ),
-                              child: Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.today_outlined,
-                                              color: Color(0xFF8A0DCE),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'Lundi',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF8A0DCE),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.timer_sharp,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .success,
-                                              size: 18.0,
-                                            ),
-                                            FlutterFlowDropDown<String>(
-                                              controller: _model
-                                                      .dropDownValueController1 ??=
-                                                  FormFieldController<String>(
-                                                      null),
-                                              options: [
-                                                '8h - 10h',
-                                                '10h - 12h',
-                                                '12h - 14h'
-                                              ],
-                                              onChanged: (val) => safeSetState(
-                                                  () => _model.dropDownValue1 =
-                                                      val),
-                                              width: 100.0,
-                                              height: 30.0,
-                                              textStyle: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodyMedium
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                                    color: FlutterFlowTheme.of(
-                                                            context)
-                                                        .success,
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyMedium
-                                                            .fontWeight,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyMedium
-                                                            .fontStyle,
-                                                  ),
-                                              hintText: '8h - 14h',
-                                              icon: Icon(
-                                                Icons
-                                                    .keyboard_arrow_down_rounded,
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .success,
-                                                size: 24.0,
-                                              ),
-                                              elevation: 0.0,
-                                              borderColor: Colors.transparent,
-                                              borderWidth: 0.0,
-                                              borderRadius: 8.0,
-                                              margin: EdgeInsetsDirectional
-                                                  .fromSTEB(
-                                                      12.0, 0.0, 12.0, 0.0),
-                                              hidesUnderline: true,
-                                              isOverButton: false,
-                                              isSearchable: false,
-                                              isMultiSelect: false,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.selectedCreneauValue ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() =>
-                                                _model.selectedCreneauValue =
-                                                    newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: FlutterFlowTheme.of(context)
-                                    .primaryBackground,
-                                borderRadius: BorderRadius.circular(8.0),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    14.0, 7.0, 14.0, 7.0),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Icon(
-                                            Icons.today_outlined,
-                                            color: Color(0xFF8A0DCE),
-                                            size: 18.0,
-                                          ),
-                                          Text(
-                                            'Mardi',
-                                            style: FlutterFlowTheme.of(context)
-                                                .bodySmall
-                                                .override(
-                                                  font: GoogleFonts.outfit(
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                                  color: Color(0xFF8A0DCE),
-                                                  fontSize: 12.0,
-                                                  letterSpacing: 0.0,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodySmall
-                                                          .fontStyle,
-                                                ),
-                                          ),
-                                        ].divide(SizedBox(width: 10.0)),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Icon(
-                                            Icons.timer_sharp,
-                                            color: FlutterFlowTheme.of(context)
-                                                .success,
-                                            size: 18.0,
-                                          ),
-                                          FlutterFlowDropDown<String>(
-                                            controller: _model
-                                                    .dropDownValueController2 ??=
-                                                FormFieldController<String>(
-                                                    null),
-                                            options: [
-                                              '8h - 10h',
-                                              '10h - 12h',
-                                              '12h - 14h'
-                                            ],
-                                            onChanged: (val) => safeSetState(
-                                                () => _model.dropDownValue2 =
-                                                    val),
-                                            width: 100.0,
-                                            height: 30.0,
-                                            textStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .override(
-                                                      font: GoogleFonts.outfit(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .success,
-                                                      fontSize: 12.0,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: '8h - 14h',
-                                            icon: Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .success,
-                                              size: 24.0,
-                                            ),
-                                            elevation: 0.0,
-                                            borderColor: Colors.transparent,
-                                            borderWidth: 0.0,
-                                            borderRadius: 8.0,
-                                            margin:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    12.0, 0.0, 12.0, 0.0),
-                                            hidesUnderline: true,
-                                            isOverButton: false,
-                                            isSearchable: false,
-                                            isMultiSelect: false,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Theme(
-                                      data: ThemeData(
-                                        checkboxTheme: CheckboxThemeData(
-                                          visualDensity: VisualDensity.compact,
-                                          materialTapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(4.0),
-                                          ),
-                                        ),
-                                        unselectedWidgetColor:
-                                            FlutterFlowTheme.of(context)
-                                                .tertiary,
-                                      ),
-                                      child: Checkbox(
-                                        value: _model.ktbValue1 ??= false,
-                                        onChanged: (newValue) async {
-                                          safeSetState(() =>
-                                              _model.ktbValue1 = newValue!);
-                                        },
-                                        side: (FlutterFlowTheme.of(context)
-                                                    .tertiary !=
-                                                null)
-                                            ? BorderSide(
-                                                width: 2,
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .tertiary!,
-                                              )
-                                            : null,
-                                        activeColor:
-                                            FlutterFlowTheme.of(context)
-                                                .tertiary,
-                                        checkColor: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: FlutterFlowTheme.of(context)
-                                    .primaryBackground,
-                                borderRadius: BorderRadius.circular(8.0),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    14.0, 7.0, 14.0, 7.0),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Icon(
-                                            Icons.today_outlined,
-                                            color: Color(0xFF8A0DCE),
-                                            size: 18.0,
-                                          ),
-                                          Text(
-                                            'Mercredi',
-                                            style: FlutterFlowTheme.of(context)
-                                                .bodySmall
-                                                .override(
-                                                  font: GoogleFonts.outfit(
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                                  color: Color(0xFF8A0DCE),
-                                                  fontSize: 12.0,
-                                                  letterSpacing: 0.0,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodySmall
-                                                          .fontStyle,
-                                                ),
-                                          ),
-                                        ].divide(SizedBox(width: 10.0)),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Icon(
-                                            Icons.timer_sharp,
-                                            color: FlutterFlowTheme.of(context)
-                                                .success,
-                                            size: 18.0,
-                                          ),
-                                          FlutterFlowDropDown<String>(
-                                            controller: _model
-                                                    .dropDownValueController3 ??=
-                                                FormFieldController<String>(
-                                                    null),
-                                            options: [
-                                              '8h - 10h',
-                                              '10h - 12h',
-                                              '12h - 14h'
-                                            ],
-                                            onChanged: (val) => safeSetState(
-                                                () => _model.dropDownValue3 =
-                                                    val),
-                                            width: 100.0,
-                                            height: 30.0,
-                                            textStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .override(
-                                                      font: GoogleFonts.outfit(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .success,
-                                                      fontSize: 12.0,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: '8h - 14h',
-                                            icon: Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .success,
-                                              size: 24.0,
-                                            ),
-                                            elevation: 0.0,
-                                            borderColor: Colors.transparent,
-                                            borderWidth: 0.0,
-                                            borderRadius: 8.0,
-                                            margin:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    12.0, 0.0, 12.0, 0.0),
-                                            hidesUnderline: true,
-                                            isOverButton: false,
-                                            isSearchable: false,
-                                            isMultiSelect: false,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Theme(
-                                      data: ThemeData(
-                                        checkboxTheme: CheckboxThemeData(
-                                          visualDensity: VisualDensity.compact,
-                                          materialTapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(4.0),
-                                          ),
-                                        ),
-                                        unselectedWidgetColor:
-                                            FlutterFlowTheme.of(context)
-                                                .tertiary,
-                                      ),
-                                      child: Checkbox(
-                                        value: _model.ktbValue2 ??= false,
-                                        onChanged: (newValue) async {
-                                          safeSetState(() =>
-                                              _model.ktbValue2 = newValue!);
-                                        },
-                                        side: (FlutterFlowTheme.of(context)
-                                                    .tertiary !=
-                                                null)
-                                            ? BorderSide(
-                                                width: 2,
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .tertiary!,
-                                              )
-                                            : null,
-                                        activeColor:
-                                            FlutterFlowTheme.of(context)
-                                                .tertiary,
-                                        checkColor: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: FlutterFlowTheme.of(context)
-                                    .primaryBackground,
-                                borderRadius: BorderRadius.circular(8.0),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    14.0, 7.0, 14.0, 7.0),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Icon(
-                                            Icons.today_outlined,
-                                            color: Color(0xFF8A0DCE),
-                                            size: 18.0,
-                                          ),
-                                          Text(
-                                            'Jeudi',
-                                            style: FlutterFlowTheme.of(context)
-                                                .bodySmall
-                                                .override(
-                                                  font: GoogleFonts.outfit(
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                                  color: Color(0xFF8A0DCE),
-                                                  fontSize: 12.0,
-                                                  letterSpacing: 0.0,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodySmall
-                                                          .fontStyle,
-                                                ),
-                                          ),
-                                        ].divide(SizedBox(width: 10.0)),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Icon(
-                                            Icons.timer_sharp,
-                                            color: FlutterFlowTheme.of(context)
-                                                .success,
-                                            size: 18.0,
-                                          ),
-                                          FlutterFlowDropDown<String>(
-                                            controller: _model
-                                                    .dropDownValueController4 ??=
-                                                FormFieldController<String>(
-                                                    null),
-                                            options: [
-                                              '8h - 10h',
-                                              '10h - 12h',
-                                              '12h - 14h'
-                                            ],
-                                            onChanged: (val) => safeSetState(
-                                                () => _model.dropDownValue4 =
-                                                    val),
-                                            width: 100.0,
-                                            height: 30.0,
-                                            textStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .override(
-                                                      font: GoogleFonts.outfit(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .success,
-                                                      fontSize: 12.0,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: '8h - 14h',
-                                            icon: Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .success,
-                                              size: 24.0,
-                                            ),
-                                            elevation: 0.0,
-                                            borderColor: Colors.transparent,
-                                            borderWidth: 0.0,
-                                            borderRadius: 8.0,
-                                            margin:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    12.0, 0.0, 12.0, 0.0),
-                                            hidesUnderline: true,
-                                            isOverButton: false,
-                                            isSearchable: false,
-                                            isMultiSelect: false,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Theme(
-                                      data: ThemeData(
-                                        checkboxTheme: CheckboxThemeData(
-                                          visualDensity: VisualDensity.compact,
-                                          materialTapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(4.0),
-                                          ),
-                                        ),
-                                        unselectedWidgetColor:
-                                            FlutterFlowTheme.of(context)
-                                                .tertiary,
-                                      ),
-                                      child: Checkbox(
-                                        value: _model.ktbValue3 ??= false,
-                                        onChanged: (newValue) async {
-                                          safeSetState(() =>
-                                              _model.ktbValue3 = newValue!);
-                                        },
-                                        side: (FlutterFlowTheme.of(context)
-                                                    .tertiary !=
-                                                null)
-                                            ? BorderSide(
-                                                width: 2,
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .tertiary!,
-                                              )
-                                            : null,
-                                        activeColor:
-                                            FlutterFlowTheme.of(context)
-                                                .tertiary,
-                                        checkColor: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: FlutterFlowTheme.of(context)
-                                    .primaryBackground,
-                                borderRadius: BorderRadius.circular(8.0),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    14.0, 7.0, 14.0, 7.0),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Icon(
-                                            Icons.today_outlined,
-                                            color: Color(0xFF8A0DCE),
-                                            size: 18.0,
-                                          ),
-                                          Text(
-                                            'Vendredi',
-                                            style: FlutterFlowTheme.of(context)
-                                                .bodySmall
-                                                .override(
-                                                  font: GoogleFonts.outfit(
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                                  color: Color(0xFF8A0DCE),
-                                                  fontSize: 12.0,
-                                                  letterSpacing: 0.0,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodySmall
-                                                          .fontStyle,
-                                                ),
-                                          ),
-                                        ].divide(SizedBox(width: 10.0)),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Icon(
-                                            Icons.timer_sharp,
-                                            color: FlutterFlowTheme.of(context)
-                                                .success,
-                                            size: 18.0,
-                                          ),
-                                          FlutterFlowDropDown<String>(
-                                            controller: _model
-                                                    .dropDownValueController5 ??=
-                                                FormFieldController<String>(
-                                                    null),
-                                            options: [
-                                              '8h - 10h',
-                                              '10h - 12h',
-                                              '12h - 14h'
-                                            ],
-                                            onChanged: (val) => safeSetState(
-                                                () => _model.dropDownValue5 =
-                                                    val),
-                                            width: 100.0,
-                                            height: 30.0,
-                                            textStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .override(
-                                                      font: GoogleFonts.outfit(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .success,
-                                                      fontSize: 12.0,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: '8h - 14h',
-                                            icon: Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .success,
-                                              size: 24.0,
-                                            ),
-                                            elevation: 0.0,
-                                            borderColor: Colors.transparent,
-                                            borderWidth: 0.0,
-                                            borderRadius: 8.0,
-                                            margin:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    12.0, 0.0, 12.0, 0.0),
-                                            hidesUnderline: true,
-                                            isOverButton: false,
-                                            isSearchable: false,
-                                            isMultiSelect: false,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Theme(
-                                      data: ThemeData(
-                                        checkboxTheme: CheckboxThemeData(
-                                          visualDensity: VisualDensity.compact,
-                                          materialTapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(4.0),
-                                          ),
-                                        ),
-                                        unselectedWidgetColor:
-                                            FlutterFlowTheme.of(context)
-                                                .tertiary,
-                                      ),
-                                      child: Checkbox(
-                                        value: _model.ktbValue4 ??= false,
-                                        onChanged: (newValue) async {
-                                          safeSetState(() =>
-                                              _model.ktbValue4 = newValue!);
-                                        },
-                                        side: (FlutterFlowTheme.of(context)
-                                                    .tertiary !=
-                                                null)
-                                            ? BorderSide(
-                                                width: 2,
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .tertiary!,
-                                              )
-                                            : null,
-                                        activeColor:
-                                            FlutterFlowTheme.of(context)
-                                                .tertiary,
-                                        checkColor: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: FlutterFlowTheme.of(context)
-                                    .primaryBackground,
-                                borderRadius: BorderRadius.circular(8.0),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsetsDirectional.fromSTEB(
-                                    14.0, 7.0, 14.0, 7.0),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Icon(
-                                            Icons.today_outlined,
-                                            color: Color(0xFF8A0DCE),
-                                            size: 18.0,
-                                          ),
-                                          Text(
-                                            'Samedi',
-                                            style: FlutterFlowTheme.of(context)
-                                                .bodySmall
-                                                .override(
-                                                  font: GoogleFonts.outfit(
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                                  color: Color(0xFF8A0DCE),
-                                                  fontSize: 12.0,
-                                                  letterSpacing: 0.0,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodySmall
-                                                          .fontStyle,
-                                                ),
-                                          ),
-                                        ].divide(SizedBox(width: 10.0)),
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        children: [
-                                          Icon(
-                                            Icons.timer_sharp,
-                                            color: FlutterFlowTheme.of(context)
-                                                .success,
-                                            size: 18.0,
-                                          ),
-                                          FlutterFlowDropDown<String>(
-                                            controller: _model
-                                                    .dropDownValueController6 ??=
-                                                FormFieldController<String>(
-                                                    null),
-                                            options: [
-                                              '8h - 10h',
-                                              '10h - 12h',
-                                              '12h - 14h'
-                                            ],
-                                            onChanged: (val) => safeSetState(
-                                                () => _model.dropDownValue6 =
-                                                    val),
-                                            width: 100.0,
-                                            height: 30.0,
-                                            textStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .override(
-                                                      font: GoogleFonts.outfit(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .success,
-                                                      fontSize: 12.0,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: '8h - 14h',
-                                            icon: Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .success,
-                                              size: 24.0,
-                                            ),
-                                            elevation: 0.0,
-                                            borderColor: Colors.transparent,
-                                            borderWidth: 0.0,
-                                            borderRadius: 8.0,
-                                            margin:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    12.0, 0.0, 12.0, 0.0),
-                                            hidesUnderline: true,
-                                            isOverButton: false,
-                                            isSearchable: false,
-                                            isMultiSelect: false,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Theme(
-                                      data: ThemeData(
-                                        checkboxTheme: CheckboxThemeData(
-                                          visualDensity: VisualDensity.compact,
-                                          materialTapTargetSize:
-                                              MaterialTapTargetSize.shrinkWrap,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(4.0),
-                                          ),
-                                        ),
-                                        unselectedWidgetColor:
-                                            FlutterFlowTheme.of(context)
-                                                .tertiary,
-                                      ),
-                                      child: Checkbox(
-                                        value: _model.ktbValue5 ??= false,
-                                        onChanged: (newValue) async {
-                                          safeSetState(() =>
-                                              _model.ktbValue5 = newValue!);
-                                        },
-                                        side: (FlutterFlowTheme.of(context)
-                                                    .tertiary !=
-                                                null)
-                                            ? BorderSide(
-                                                width: 2,
-                                                color:
-                                                    FlutterFlowTheme.of(context)
-                                                        .tertiary!,
-                                              )
-                                            : null,
-                                        activeColor:
-                                            FlutterFlowTheme.of(context)
-                                                .tertiary,
-                                        checkColor: Colors.white,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ].divide(SizedBox(height: 10.0)),
+                            ],
                         ),
                       ),
                     ),
@@ -1690,1684 +660,43 @@ class _GetMedicalAppointmentWidgetState
                         ),
                       ),
                     ),
-                  if (widget!.isDoctorView == false)
-                    Padding(
-                      padding:
-                          EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color:
-                              FlutterFlowTheme.of(context).secondaryBackground,
-                          borderRadius: BorderRadius.circular(12.0),
-                          border: Border.all(
-                            color: FlutterFlowTheme.of(context).alternate,
-                          ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.all(14.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Hématologie',
-                                style: FlutterFlowTheme.of(context)
-                                    .headlineSmall
-                                    .override(
-                                      font: GoogleFonts.outfit(
-                                        fontWeight: FontWeight.w600,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .headlineSmall
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
-                                      fontSize: 14.0,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FontWeight.w600,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .headlineSmall
-                                          .fontStyle,
-                                    ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.biotech,
-                                              color: Color(0xFF8A0DCE),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'NFS complète',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF8A0DCE),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Text(
-                                        '3000',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        'F',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.teleconsultValue2 ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() => _model
-                                                .teleconsultValue2 = newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.biotech,
-                                              color: Color(0xFF8A0DCE),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'Groupe sanguin',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF8A0DCE),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Text(
-                                        '3000',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        'F',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.teleconsultValue3 ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() => _model
-                                                .teleconsultValue3 = newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ].divide(SizedBox(height: 10.0)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (widget!.isDoctorView == false)
-                    Padding(
-                      padding:
-                          EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color:
-                              FlutterFlowTheme.of(context).secondaryBackground,
-                          borderRadius: BorderRadius.circular(12.0),
-                          border: Border.all(
-                            color: FlutterFlowTheme.of(context).alternate,
-                          ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.all(14.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Hématologie',
-                                style: FlutterFlowTheme.of(context)
-                                    .headlineSmall
-                                    .override(
-                                      font: GoogleFonts.outfit(
-                                        fontWeight: FontWeight.w600,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .headlineSmall
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
-                                      fontSize: 14.0,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FontWeight.w600,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .headlineSmall
-                                          .fontStyle,
-                                    ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.biotech,
-                                              color: Color(0xFF8A0DCE),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'Goutte épaisse (palu)',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF8A0DCE),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Text(
-                                        '3000',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        'F',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.teleconsultValue4 ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() => _model
-                                                .teleconsultValue4 = newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.biotech,
-                                              color: Color(0xFF8A0DCE),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'Selles KAOP',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF8A0DCE),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Text(
-                                        '3000',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        'F',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.teleconsultValue5 ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() => _model
-                                                .teleconsultValue5 = newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ].divide(SizedBox(height: 10.0)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (widget!.isDoctorView == false)
-                    Padding(
-                      padding:
-                          EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color:
-                              FlutterFlowTheme.of(context).secondaryBackground,
-                          borderRadius: BorderRadius.circular(12.0),
-                          border: Border.all(
-                            color: FlutterFlowTheme.of(context).alternate,
-                          ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.all(14.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Biochimie',
-                                style: FlutterFlowTheme.of(context)
-                                    .headlineSmall
-                                    .override(
-                                      font: GoogleFonts.outfit(
-                                        fontWeight: FontWeight.w600,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .headlineSmall
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
-                                      fontSize: 14.0,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FontWeight.w600,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .headlineSmall
-                                          .fontStyle,
-                                    ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.biotech,
-                                              color: Color(0xFF8A0DCE),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'Glycémie à jeun',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF8A0DCE),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Text(
-                                        '3000',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        'F',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.teleconsultValue6 ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() => _model
-                                                .teleconsultValue6 = newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.biotech,
-                                              color: Color(0xFF8A0DCE),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'Bilan rénal (créatinine)',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF8A0DCE),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Text(
-                                        '3000',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        'F',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.teleconsultValue7 ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() => _model
-                                                .teleconsultValue7 = newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.biotech,
-                                              color: Color(0xFF8A0DCE),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'Bilan hépatique',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF8A0DCE),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Text(
-                                        '3000',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        'F',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.teleconsultValue8 ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() => _model
-                                                .teleconsultValue8 = newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ].divide(SizedBox(height: 10.0)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (widget!.isDoctorView == false)
-                    Padding(
-                      padding:
-                          EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color:
-                              FlutterFlowTheme.of(context).secondaryBackground,
-                          borderRadius: BorderRadius.circular(12.0),
-                          border: Border.all(
-                            color: FlutterFlowTheme.of(context).alternate,
-                          ),
-                        ),
-                        child: Padding(
-                          padding: EdgeInsets.all(14.0),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Sérologie',
-                                style: FlutterFlowTheme.of(context)
-                                    .headlineSmall
-                                    .override(
-                                      font: GoogleFonts.outfit(
-                                        fontWeight: FontWeight.w600,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .headlineSmall
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
-                                      fontSize: 14.0,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FontWeight.w600,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .headlineSmall
-                                          .fontStyle,
-                                    ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.biotech,
-                                              color: Color(0xFF8A0DCE),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'Test VIH',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF8A0DCE),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Text(
-                                        '3000',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        'F',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.teleconsultValue9 ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() => _model
-                                                .teleconsultValue9 = newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.biotech,
-                                              color: Color(0xFF8A0DCE),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'Widal (typhoïde)',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF8A0DCE),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Text(
-                                        '3000',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        'F',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.teleconsultValue10 ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() =>
-                                                _model.teleconsultValue10 =
-                                                    newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.biotech,
-                                              color: Color(0xFF8A0DCE),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'Hépatite B',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF8A0DCE),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Text(
-                                        '3000',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Text(
-                                        'F',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .primary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodySmall
-                                                      .fontStyle,
-                                            ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.teleconsultValue11 ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() =>
-                                                _model.teleconsultValue11 =
-                                                    newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ].divide(SizedBox(height: 10.0)),
-                          ),
-                        ),
-                      ),
-                    ),
+                  if (widget.isDoctorView == false)
+                    _buildDynamicPrestationsSection(),
                   // ── Section Dossier Médical & Antécédents ──
                   _buildMedicalRecordSection(context),
+                  if (_validationError != null)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.fromSTEB(0.0, 12.0, 0.0, 0.0),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFDEDED),
+                          borderRadius: BorderRadius.circular(12.0),
+                          border: Border.all(color: Colors.red.shade300),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.error_outline_rounded, color: Colors.red.shade700, size: 18.0),
+                            const SizedBox(width: 8.0),
+                            Expanded(
+                              child: Text(
+                                _validationError!,
+                                style: GoogleFonts.outfit(
+                                  fontSize: 12.5,
+                                  color: Colors.red.shade800,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            InkWell(
+                              onTap: () => safeSetState(() => _validationError = null),
+                              child: Icon(Icons.close_rounded, size: 16.0, color: Colors.red.shade700),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   Padding(
                     padding:
                         EdgeInsetsDirectional.fromSTEB(0.0, 16.0, 0.0, 0.0),
@@ -3407,20 +736,9 @@ class _GetMedicalAppointmentWidgetState
                         }
 
                         if (selectedDay.isEmpty) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                'Veuillez sélectionner un créneau disponible.',
-                                style: TextStyle(color: Colors.white),
-                              ),
-                              backgroundColor: Colors.red.shade700,
-                              behavior: SnackBarBehavior.floating,
-                              margin: EdgeInsets.all(16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                          );
+                          safeSetState(() {
+                            _validationError = 'Veuillez sélectionner un créneau disponible.';
+                          });
                           return;
                         }
 
@@ -3428,22 +746,16 @@ class _GetMedicalAppointmentWidgetState
                         if (!_hasMedicalRecord) {
                           if (_symptomsController.text.trim().isEmpty ||
                               _causeController.text.trim().isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Veuillez obligatoirement renseigner vos signes/symptômes et la cause principale de votre consultation.',
-                                  style: TextStyle(color: Colors.white),
-                                ),
-                                backgroundColor: Colors.red.shade700,
-                                behavior: SnackBarBehavior.floating,
-                                margin: EdgeInsets.all(16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            );
+                            safeSetState(() {
+                              _validationError =
+                                  'Veuillez obligatoirement renseigner vos signes/symptômes et la cause principale de votre consultation.';
+                            });
                             return;
                           }
+                        }
+
+                        if (_validationError != null) {
+                          safeSetState(() => _validationError = null);
                         }
 
                         // Determine consultation mode
@@ -3461,7 +773,7 @@ class _GetMedicalAppointmentWidgetState
                           doctorName: widget.doctorName ?? 'Médecin',
                           appointmentDate: selectedDay,
                           appointmentTime: selectedSlot,
-                          totalPrice: 20000.0,
+                          totalPrice: _calculateTotalPrice(),
                         );
 
                         if (paymentResult == null || paymentResult['success'] != true) {
@@ -3483,6 +795,10 @@ class _GetMedicalAppointmentWidgetState
                             'day': selectedDay,
                             'time_slot': selectedSlot,
                             'status': 'pending', // ── Premier statut obligatoirement en attente ──
+                            'selected_prestations': _selectedPrestations.map((p) => p['title']).toList(),
+                            'prestations_details': _selectedPrestations,
+                            'clinic_id': widget.clinicId ?? '',
+                            'clinic_name': widget.clinicName ?? '',
                             'is_doctor_view': widget.isDoctorView ?? false,
                             'has_medical_record': _hasMedicalRecord,
                             'symptoms': _symptomsController.text.trim(),
@@ -3555,34 +871,30 @@ class _GetMedicalAppointmentWidgetState
                           }
                         } catch (e) {
                           if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Erreur : $e',
-                                  style: TextStyle(color: Colors.white),
-                                ),
-                                backgroundColor: Colors.red.shade700,
-                                behavior: SnackBarBehavior.floating,
-                                margin: EdgeInsets.all(16),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                            );
+                            safeSetState(() {
+                              _validationError = 'Erreur : $e';
+                            });
                           }
                         }
                       },
                       child: Container(
                         width: double.infinity,
-                        height: 45.0,
+                        height: 52.0,
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
+                          gradient: const LinearGradient(
                             colors: [Color(0xFF1E1458), Color(0xFF165AC5)],
                             stops: [0.0, 1.0],
                             begin: AlignmentDirectional(1.0, -1.0),
                             end: AlignmentDirectional(-1.0, 1.0),
                           ),
-                          borderRadius: BorderRadius.circular(8.0),
+                          borderRadius: BorderRadius.circular(14.0),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x33165AC5),
+                              blurRadius: 10.0,
+                              offset: Offset(0.0, 4.0),
+                            ),
+                          ],
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.max,
@@ -3620,8 +932,10 @@ class _GetMedicalAppointmentWidgetState
                       ),
                     ),
                   ),
+                  SizedBox(height: MediaQuery.of(context).padding.bottom + 36.0),
                 ].divide(SizedBox(height: 10.0)),
               ),
+            ),
             ),
           ),
         ),
@@ -3630,6 +944,346 @@ class _GetMedicalAppointmentWidgetState
   }
 
   // ── Section Dossier Médical & Antécédents ──────────────────────────────────
+    // ── Section dynamique des Examens & Prestations (Firestore) ─────────────
+  Widget _buildDynamicPrestationsSection() {
+    final clinicId = widget.clinicId ?? '';
+    final clinicName = widget.clinicName ?? 'Clinique';
+
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance.collection('prestations').snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(vertical: 20.0),
+            child: Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 2.2),
+              ),
+            ),
+          );
+        }
+
+        List<QueryDocumentSnapshot<Map<String, dynamic>>> allDocs = [];
+        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+          allDocs = snapshot.data!.docs.where((doc) {
+            final data = doc.data();
+            final pClinicId = (data['clinic_uid'] ??
+                    data['clinic_id'] ??
+                    data['clinicId'] ??
+                    '')
+                .toString();
+            if (clinicId.isNotEmpty) {
+              return pClinicId == clinicId;
+            }
+            return true;
+          }).toList();
+        }
+
+        // Filtre ChoiceChips optionnel ('Radio', 'Echographie', 'IRM', 'ECG', 'Analyse', 'Scanner')
+        final filterType = _model.typeValue?.trim().toLowerCase();
+        if (filterType != null && filterType.isNotEmpty) {
+          final filtered = allDocs.where((d) {
+            final t = (d.data()['title'] ?? '').toString().toLowerCase();
+            final desc = (d.data()['desc'] ?? '').toString().toLowerCase();
+            final type = (d.data()['type'] ?? '').toString().toLowerCase();
+            return t.contains(filterType) || desc.contains(filterType) || type.contains(filterType);
+          }).toList();
+          if (filtered.isNotEmpty) {
+            allDocs = filtered;
+          }
+        }
+
+        return Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: FlutterFlowTheme.of(context).secondaryBackground,
+              borderRadius: BorderRadius.circular(16.0),
+              border: Border.all(
+                color: FlutterFlowTheme.of(context).alternate,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 34,
+                            height: 34,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF165AC5).withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.science_rounded, color: Color(0xFF165AC5), size: 19),
+                          ),
+                          const SizedBox(width: 10),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Examens & Analyses disponibles',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: FlutterFlowTheme.of(context).primaryText,
+                                ),
+                              ),
+                              Text(
+                                clinicId.isNotEmpty
+                                    ? 'Configurés par $clinicName'
+                                    : 'Examens configurés par l\'établissement',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 11.0,
+                                  color: FlutterFlowTheme.of(context).secondaryText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      if (_selectedPrestationIds.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF165AC5),
+                            borderRadius: BorderRadius.circular(20.0),
+                          ),
+                          child: Text(
+                            '${_selectedPrestationIds.length} sélectionné(s)',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 11.0,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 14.0),
+
+                  if (allDocs.isEmpty)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 24.0, horizontal: 16.0),
+                      decoration: BoxDecoration(
+                        color: FlutterFlowTheme.of(context).primaryBackground,
+                        borderRadius: BorderRadius.circular(12.0),
+                        border: Border.all(
+                          color: FlutterFlowTheme.of(context).alternate.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Icon(Icons.biotech_outlined, size: 36.0, color: FlutterFlowTheme.of(context).secondaryText),
+                          const SizedBox(height: 8.0),
+                          Text(
+                            'Aucun examen configuré pour cette clinique',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13.0,
+                              color: FlutterFlowTheme.of(context).primaryText,
+                            ),
+                          ),
+                          const SizedBox(height: 4.0),
+                          Text(
+                            'Les examens et analyses s\'afficheront ici dès que la clinique les aura ajoutés.',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.outfit(
+                              fontSize: 11.0,
+                              color: FlutterFlowTheme.of(context).secondaryText,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    Column(
+                      children: allDocs.map((doc) {
+                        final data = doc.data();
+                        final docId = doc.id;
+                        final title = (data['title'] ?? data['name'] ?? 'Examen').toString();
+                        final price = (data['price'] ?? '0').toString();
+                        final duration = (data['duration'] ?? '').toString();
+                        final desc = (data['desc'] ?? data['description'] ?? '').toString();
+                        final type = (data['type'] ?? 'examen').toString().toLowerCase();
+                        final isSelected = _selectedPrestationIds.contains(docId);
+
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 10.0),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? const Color(0xFF165AC5).withValues(alpha: 0.06)
+                                : FlutterFlowTheme.of(context).primaryBackground,
+                            borderRadius: BorderRadius.circular(10.0),
+                            border: Border.all(
+                              color: isSelected
+                                  ? const Color(0xFF165AC5)
+                                  : FlutterFlowTheme.of(context).alternate,
+                              width: isSelected ? 1.5 : 1.0,
+                            ),
+                          ),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(10.0),
+                            onTap: () {
+                              safeSetState(() {
+                                if (isSelected) {
+                                  _selectedPrestationIds.remove(docId);
+                                  _selectedPrestations.removeWhere((p) => p['id'] == docId);
+                                } else {
+                                  _selectedPrestationIds.add(docId);
+                                  _selectedPrestations.add({
+                                    'id': docId,
+                                    'title': title,
+                                    'price': price,
+                                    'duration': duration,
+                                    'desc': desc,
+                                    'type': type,
+                                  });
+                                }
+                              });
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 32.0,
+                                    height: 32.0,
+                                    decoration: BoxDecoration(
+                                      color: type == 'examen'
+                                          ? const Color(0xFF8A0DCE).withValues(alpha: 0.12)
+                                          : const Color(0xFF00C896).withValues(alpha: 0.12),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      type == 'examen' ? Icons.biotech_rounded : Icons.medical_services_rounded,
+                                      color: type == 'examen' ? const Color(0xFF8A0DCE) : const Color(0xFF00C896),
+                                      size: 17.0,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12.0),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          title,
+                                          style: GoogleFonts.outfit(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 13.0,
+                                            color: FlutterFlowTheme.of(context).primaryText,
+                                          ),
+                                        ),
+                                        if (desc.isNotEmpty || duration.isNotEmpty) ...[
+                                          const SizedBox(height: 2.0),
+                                          Text(
+                                            [if (duration.isNotEmpty) duration, if (desc.isNotEmpty) desc].join(' • '),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: GoogleFonts.outfit(
+                                              fontSize: 10.5,
+                                              color: FlutterFlowTheme.of(context).secondaryText,
+                                            ),
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10.0),
+                                  Text(
+                                    price.contains('FCFA') ? price : '$price FCFA',
+                                    style: GoogleFonts.outfit(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13.0,
+                                      color: const Color(0xFF00B96B),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8.0),
+                                  Checkbox(
+                                    value: isSelected,
+                                    activeColor: const Color(0xFF165AC5),
+                                    checkColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(4.0),
+                                    ),
+                                    onChanged: (val) {
+                                      safeSetState(() {
+                                        if (isSelected) {
+                                          _selectedPrestationIds.remove(docId);
+                                          _selectedPrestations.removeWhere((p) => p['id'] == docId);
+                                        } else {
+                                          _selectedPrestationIds.add(docId);
+                                          _selectedPrestations.add({
+                                            'id': docId,
+                                            'title': title,
+                                            'price': price,
+                                            'duration': duration,
+                                            'desc': desc,
+                                            'type': type,
+                                          });
+                                        }
+                                      });
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+
+                  if (_selectedPrestations.isNotEmpty) ...[
+                    const SizedBox(height: 12.0),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE8F7F2),
+                        borderRadius: BorderRadius.circular(10.0),
+                        border: Border.all(color: const Color(0xFF00C896).withValues(alpha: 0.3)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Total examens sélectionnés :',
+                            style: GoogleFonts.outfit(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF0D382B),
+                            ),
+                          ),
+                          Text(
+                            '${_calculateTotalPrice().toStringAsFixed(0)} FCFA',
+                            style: GoogleFonts.outfit(
+                              fontSize: 14.0,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF00A86B),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildMedicalRecordSection(BuildContext context) {
     return Container(
       width: double.infinity,
@@ -4028,7 +1682,9 @@ class _GetMedicalAppointmentWidgetState
                                   SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
-                                      cat,
+                                      (doc['doctor_name'] != null && doc['doctor_name'].toString().isNotEmpty)
+                                          ? '${doc['doctor_name']} • $cat'
+                                          : cat,
                                       style: GoogleFonts.outfit(
                                         fontSize: 10,
                                         color: FlutterFlowTheme.of(context).secondaryText,
@@ -4060,167 +1716,816 @@ class _GetMedicalAppointmentWidgetState
     );
   }
 
-  // ── Modal d'Ajout d'une Pièce au Dossier ───────────────────────────────────
-  void _showAddDocumentDialog(BuildContext context) {
-    final titleCtrl = TextEditingController();
-    String category = 'Comptes-rendus de consultation et d\'hospitalisation';
-    String docStatus = 'Confirmé';
-    DateTime docDate = DateTime.now();
+  // ── Récupération de l'ensemble des documents médicaux existants du patient ──
+  Future<List<Map<String, dynamic>>> _fetchPatientExistingDocuments() async {
+    final uid = currentUserUid;
+    if (uid.isEmpty) return [];
 
-    showDialog(
+    final List<Map<String, dynamic>> items = [];
+    final Set<String> seenKeys = {};
+
+    try {
+      // 1. Ordonnances du patient
+      final prescQuery = await FirebaseFirestore.instance
+          .collection('prescriptions')
+          .where('patient_uid', isEqualTo: uid)
+          .get();
+
+      for (var doc in prescQuery.docs) {
+        final d = doc.data();
+        final docName = (d['doctor_name'] as String?)?.trim() ?? 'Médecin traitant';
+        final spec = (d['doctor_specialty'] as String?)?.trim() ?? '';
+        final meds = d['medications'] as List?;
+        String medSummary = '';
+        if (meds != null && meds.isNotEmpty) {
+          medSummary = meds
+              .take(3)
+              .map((m) => m is Map ? (m['name'] ?? m['medicament'] ?? '').toString() : m.toString())
+              .where((s) => s.isNotEmpty)
+              .join(', ');
+        }
+        final createdAt = (d['created_at'] as Timestamp?)?.toDate() ?? DateTime.now();
+        final dateStr =
+            '${createdAt.day.toString().padLeft(2, '0')}/${createdAt.month.toString().padLeft(2, '0')}/${createdAt.year}';
+        final title = medSummary.isNotEmpty ? 'Ordonnance : $medSummary' : 'Ordonnance médicale';
+
+        final key = 'presc_${doc.id}';
+        if (!seenKeys.contains(key)) {
+          seenKeys.add(key);
+          items.add({
+            'id': key,
+            'source_id': doc.id,
+            'title': title,
+            'category': 'Ordonnances et suivis de traitements',
+            'date': dateStr,
+            'iso_date': createdAt.toIso8601String(),
+            'status': 'Confirmé',
+            'doctor_name': spec.isNotEmpty ? '$docName ($spec)' : docName,
+            'source': 'prescription',
+            'timestamp': createdAt.millisecondsSinceEpoch,
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('Erreur fetch prescriptions: $e');
+    }
+
+    try {
+      // 2. Rendez-vous antérieurs et pièces déjà transmises
+      final apptQuery = await FirebaseFirestore.instance
+          .collection('appointments')
+          .where('patient_id', isEqualTo: uid)
+          .get();
+
+      for (var doc in apptQuery.docs) {
+        final d = doc.data();
+        final docName = (d['doctor_name'] as String?)?.trim() ?? '';
+        final createdAt = (d['created_at'] as Timestamp?)?.toDate() ??
+            (d['date'] as Timestamp?)?.toDate() ??
+            DateTime.now();
+        final dateStr =
+            '${createdAt.day.toString().padLeft(2, '0')}/${createdAt.month.toString().padLeft(2, '0')}/${createdAt.year}';
+
+        // Documents médicaux précédemment joints
+        final rawDocs = d['medical_documents'] as List?;
+        if (rawDocs != null) {
+          for (var p in rawDocs) {
+            if (p is Map) {
+              final t = (p['title'] as String?) ?? 'Document';
+              final cat = (p['category'] as String?) ?? 'Comptes-rendus de consultation et d\'hospitalisation';
+              final pDate = (p['date'] as String?) ?? dateStr;
+              final key = 'prev_doc_${doc.id}_$t';
+              if (!seenKeys.contains(key)) {
+                seenKeys.add(key);
+                items.add({
+                  'id': key,
+                  'source_id': doc.id,
+                  'title': t,
+                  'category': cat,
+                  'date': pDate,
+                  'iso_date': p['iso_date'] ?? createdAt.toIso8601String(),
+                  'status': p['status'] ?? 'Confirmé',
+                  'doctor_name': p['doctor_name'] ?? docName,
+                  'source': 'appointment_doc',
+                  'timestamp': p['timestamp'] ?? createdAt.millisecondsSinceEpoch,
+                });
+              }
+            }
+          }
+        }
+
+        // Si l'ancien rendez-vous a un compte-rendu ou une conclusion médicale
+        final report = (d['doctor_notes'] as String?) ??
+            (d['consultation_report'] as String?) ??
+            (d['conclusion'] as String?) ??
+            '';
+        if (report.isNotEmpty) {
+          final key = 'report_${doc.id}';
+          if (!seenKeys.contains(key)) {
+            seenKeys.add(key);
+            items.add({
+              'id': key,
+              'source_id': doc.id,
+              'title':
+                  'Compte-rendu de consultation : ${report.length > 35 ? report.substring(0, 35) + "..." : report}',
+              'category': 'Comptes-rendus de consultation et d\'hospitalisation',
+              'date': dateStr,
+              'iso_date': createdAt.toIso8601String(),
+              'status': 'Confirmé',
+              'doctor_name': docName.isNotEmpty ? docName : 'Praticien Allô Docteur',
+              'source': 'consultation_report',
+              'timestamp': createdAt.millisecondsSinceEpoch,
+            });
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Erreur fetch appointments: $e');
+    }
+
+    try {
+      // 3. Examens et analyses de laboratoire
+      final labQuery = await FirebaseFirestore.instance
+          .collection('lab_results')
+          .where('patient_uid', isEqualTo: uid)
+          .get();
+
+      for (var doc in labQuery.docs) {
+        final d = doc.data();
+        final testName = (d['test_name'] as String?) ?? (d['title'] as String?) ?? 'Bilan biologique';
+        final clinic = (d['clinic_name'] as String?) ?? 'Laboratoire d\'analyses';
+        final createdAt = (d['created_at'] as Timestamp?)?.toDate() ?? DateTime.now();
+        final dateStr =
+            '${createdAt.day.toString().padLeft(2, '0')}/${createdAt.month.toString().padLeft(2, '0')}/${createdAt.year}';
+        final key = 'lab_${doc.id}';
+        if (!seenKeys.contains(key)) {
+          seenKeys.add(key);
+          items.add({
+            'id': key,
+            'source_id': doc.id,
+            'title': testName,
+            'category': 'Résultats d\'examens biologiques et d\'imagerie',
+            'date': dateStr,
+            'iso_date': createdAt.toIso8601String(),
+            'status': 'Confirmé',
+            'doctor_name': clinic,
+            'source': 'lab_result',
+            'timestamp': createdAt.millisecondsSinceEpoch,
+          });
+        }
+      }
+    } catch (e) {
+      debugPrint('Erreur fetch lab_results: $e');
+    }
+
+    // Tri par date décroissante
+    items.sort((a, b) {
+      final int tA = a['timestamp'] as int? ?? 0;
+      final int tB = b['timestamp'] as int? ?? 0;
+      return tB.compareTo(tA);
+    });
+
+    return items;
+  }
+
+  // ── Modal d'Ajout d'une Pièce au Dossier (Mes documents reçus + Nouveau) ───
+  void _showAddDocumentDialog(BuildContext context) {
+    showModalBottomSheet(
       context: context,
-      builder: (dCtx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Row(
-            children: [
-              Icon(Icons.note_add_outlined, color: Color(0xFF165AC5), size: 22),
-              SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Ajouter une pièce au dossier',
-                  style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold),
-                ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (modalCtx) => _AddMedicalDocumentSheet(
+        attachedDocuments: _attachedDocuments,
+        onDocumentsChanged: () {
+          setState(() {});
+        },
+        fetchExistingDocuments: _fetchPatientExistingDocuments,
+      ),
+    );
+  }
+}
+
+/// Feuille modale complète avec sélection des documents reçus des médecins/cliniques
+/// et création manuelle de nouvelles pièces.
+class _AddMedicalDocumentSheet extends StatefulWidget {
+  const _AddMedicalDocumentSheet({
+    required this.attachedDocuments,
+    required this.onDocumentsChanged,
+    required this.fetchExistingDocuments,
+  });
+
+  final List<Map<String, dynamic>> attachedDocuments;
+  final VoidCallback onDocumentsChanged;
+  final Future<List<Map<String, dynamic>>> Function() fetchExistingDocuments;
+
+  @override
+  State<_AddMedicalDocumentSheet> createState() => _AddMedicalDocumentSheetState();
+}
+
+class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
+  final TextEditingController _titleCtrl = TextEditingController();
+  String _category = 'Comptes-rendus de consultation et d\'hospitalisation';
+  String _docStatus = 'Confirmé';
+  DateTime _docDate = DateTime.now();
+
+  String _filter = 'all'; // all, prescriptions, reports, lab
+  List<Map<String, dynamic>>? _loadedDocs;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadDocs();
+  }
+
+  Future<void> _loadDocs() async {
+    try {
+      final docs = await widget.fetchExistingDocuments();
+      if (mounted) {
+        setState(() {
+          _loadedDocs = docs;
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _loadedDocs = [];
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  bool _isDocumentAttached(Map<String, dynamic> doc) {
+    return widget.attachedDocuments.any((a) {
+      if (a['id'] != null && doc['id'] != null && a['id'] == doc['id']) return true;
+      return a['title'] == doc['title'] && a['date'] == doc['date'];
+    });
+  }
+
+  void _toggleDocumentAttachment(Map<String, dynamic> doc) {
+    setState(() {
+      final index = widget.attachedDocuments.indexWhere((a) {
+        if (a['id'] != null && doc['id'] != null && a['id'] == doc['id']) return true;
+        return a['title'] == doc['title'] && a['date'] == doc['date'];
+      });
+
+      if (index >= 0) {
+        widget.attachedDocuments.removeAt(index);
+      } else {
+        widget.attachedDocuments.add(Map<String, dynamic>.from(doc));
+        widget.attachedDocuments.sort((a, b) {
+          final int tA = a['timestamp'] as int? ?? 0;
+          final int tB = b['timestamp'] as int? ?? 0;
+          return tB.compareTo(tA);
+        });
+      }
+    });
+    widget.onDocumentsChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return DefaultTabController(
+      length: 2,
+      child: Container(
+        height: MediaQuery.of(context).size.height * 0.85,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          children: [
+            // Barre supérieure
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 12),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: Colors.grey.shade200)),
               ),
-            ],
-          ),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Intitulé du document *',
-                  style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 4),
-                TextField(
-                  controller: titleCtrl,
-                  decoration: InputDecoration(
-                    hintText: 'Ex: Radio pulmonaire, Bilan sanguin...',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  ),
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'Catégorie de la pièce *',
-                  style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 4),
-                DropdownButtonFormField<String>(
-                  value: category,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  ),
-                  items: [
-                    'Comptes-rendus de consultation et d\'hospitalisation',
-                    'Résultats d\'examens biologiques et d\'imagerie',
-                    'Ordonnances et suivis de traitements',
-                  ].map((c) => DropdownMenuItem(value: c, child: Text(c, style: GoogleFonts.outfit(fontSize: 11.5), overflow: TextOverflow.ellipsis))).toList(),
-                  onChanged: (val) {
-                    if (val != null) setDialogState(() => category = val);
-                  },
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'Date du document (classement chronologique) *',
-                  style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 4),
-                InkWell(
-                  onTap: () async {
-                    final picked = await showDatePicker(
-                      context: ctx,
-                      initialDate: docDate,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2100),
-                    );
-                    if (picked != null) {
-                      setDialogState(() => docDate = picked);
-                    }
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.grey.shade400),
-                      borderRadius: BorderRadius.circular(8),
+                      color: const Color(0xFF165AC5).withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    child: const Icon(Icons.folder_shared_rounded, color: Color(0xFF165AC5), size: 22),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${docDate.day.toString().padLeft(2, '0')}/${docDate.month.toString().padLeft(2, '0')}/${docDate.year}',
-                          style: GoogleFonts.outfit(fontSize: 12),
+                          'Pièces du dossier médical',
+                          style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.bold, color: const Color(0xFF1C2B42)),
                         ),
-                        Icon(Icons.calendar_today, size: 16, color: Color(0xFF165AC5)),
+                        Text(
+                          'Joignez vos documents antérieurs ou créez-en un nouveau',
+                          style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey.shade600),
+                        ),
                       ],
                     ),
                   ),
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'Statut du document *',
-                  style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 4),
-                DropdownButtonFormField<String>(
-                  value: docStatus,
-                  decoration: InputDecoration(
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                    contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.grey),
+                    onPressed: () => Navigator.pop(context),
                   ),
-                  items: [
-                    'Confirmé',
-                    'En attente / Hypothèse',
-                  ].map((s) => DropdownMenuItem(value: s, child: Text(s, style: GoogleFonts.outfit(fontSize: 12)))).toList(),
-                  onChanged: (val) {
-                    if (val != null) setDialogState(() => docStatus = val);
+                ],
+              ),
+            ),
+
+            // Onglets de navigation
+            Container(
+              color: const Color(0xFFF8FAFC),
+              child: TabBar(
+                indicatorColor: const Color(0xFF165AC5),
+                indicatorWeight: 3,
+                labelColor: const Color(0xFF165AC5),
+                unselectedLabelColor: Colors.grey.shade600,
+                labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
+                unselectedLabelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w500, fontSize: 13),
+                tabs: [
+                  Tab(
+                    icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                    text: 'Mes documents reçus (${_loadedDocs?.length ?? 0})',
+                  ),
+                  const Tab(
+                    icon: Icon(Icons.note_add_outlined, size: 18),
+                    text: 'Nouveau / Importer',
+                  ),
+                ],
+              ),
+            ),
+
+            // Contenu des onglets
+            Expanded(
+              child: TabBarView(
+                children: [
+                  // Onglet 1 : Anciens documents reçus de médecins / cliniques
+                  _buildExistingDocsTab(),
+
+                  // Onglet 2 : Création manuelle d'une nouvelle pièce
+                  _buildManualAddTab(bottomInset),
+                ],
+              ),
+            ),
+
+            // Barre d'action fixe en bas
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 10, offset: const Offset(0, -3)),
+                ],
+              ),
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${widget.attachedDocuments.length} document${widget.attachedDocuments.length > 1 ? "s" : ""} joint${widget.attachedDocuments.length > 1 ? "s" : ""}',
+                        style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF1C2B42)),
+                      ),
+                    ),
+                    ElevatedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF165AC5),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      ),
+                      child: Text('Terminé', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildExistingDocsTab() {
+    if (_isLoading) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(30.0),
+          child: CircularProgressIndicator(color: Color(0xFF165AC5)),
+        ),
+      );
+    }
+
+    final docs = _loadedDocs ?? [];
+    if (docs.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(28.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF1F5F9),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.folder_open_outlined, size: 42, color: Colors.grey.shade400),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Aucun document antérieur',
+                style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.grey.shade800),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Les ordonnances et comptes-rendus prescrits par vos médecins ou cliniques apparaîtront ici.',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade600),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // Filtrage
+    final filtered = docs.where((doc) {
+      if (_filter == 'prescriptions') return doc['category'] == 'Ordonnances et suivis de traitements';
+      if (_filter == 'reports') return doc['category'] == 'Comptes-rendus de consultation et d\'hospitalisation';
+      if (_filter == 'lab') return doc['category'] == 'Résultats d\'examens biologiques et d\'imagerie';
+      return true;
+    }).toList();
+
+    return Column(
+      children: [
+        // Filtres par type
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            children: [
+              _buildFilterChip('all', 'Tous (${docs.length})'),
+              const SizedBox(width: 8),
+              _buildFilterChip('prescriptions', '💊 Ordonnances'),
+              const SizedBox(width: 8),
+              _buildFilterChip('reports', '📋 Comptes-rendus'),
+              const SizedBox(width: 8),
+              _buildFilterChip('lab', '🧪 Bilans / Imagerie'),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+
+        // Liste des documents
+        Expanded(
+          child: filtered.isEmpty
+              ? Center(
+                  child: Text(
+                    'Aucun document dans cette catégorie',
+                    style: GoogleFonts.outfit(fontSize: 13, color: Colors.grey.shade600),
+                  ),
+                )
+              : ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: filtered.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (ctx, index) {
+                    final item = filtered[index];
+                    final attached = _isDocumentAttached(item);
+                    final cat = item['category'] as String? ?? '';
+                    final isPresc = cat.contains('Ordonnances');
+                    final isBio = cat.contains('biologiques') || cat.contains('imagerie');
+
+                    final Color typeColor = isPresc
+                        ? const Color(0xFF0F7A63)
+                        : (isBio ? const Color(0xFF8A0DCE) : const Color(0xFF165AC5));
+
+                    final IconData typeIcon = isPresc
+                        ? Icons.medication_outlined
+                        : (isBio ? Icons.biotech_outlined : Icons.description_outlined);
+
+                    return Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: attached ? const Color(0xFFF0FDF4) : Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: attached ? const Color(0xFF00A86B) : Colors.grey.shade200,
+                          width: attached ? 1.5 : 1.0,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.02),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: typeColor.withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Icon(typeIcon, color: typeColor, size: 20),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item['title'] ?? 'Document',
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.bold,
+                                    color: const Color(0xFF1C2B42),
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                if (item['doctor_name'] != null && item['doctor_name'].toString().isNotEmpty) ...[
+                                  Row(
+                                    children: [
+                                      Icon(Icons.person_outline, size: 13, color: Colors.grey.shade600),
+                                      const SizedBox(width: 4),
+                                      Expanded(
+                                        child: Text(
+                                          'Émis par : ${item['doctor_name']}',
+                                          style: GoogleFonts.outfit(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                            color: const Color(0xFF0F7A63),
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 2),
+                                ],
+                                Row(
+                                  children: [
+                                    Icon(Icons.event_note, size: 12, color: Colors.grey.shade500),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      item['date'] ?? '',
+                                      style: GoogleFonts.outfit(
+                                        fontSize: 11,
+                                        color: Colors.grey.shade700,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                      decoration: BoxDecoration(
+                                        color: typeColor.withOpacity(0.08),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: Text(
+                                        cat.length > 25 ? '${cat.substring(0, 25)}...' : cat,
+                                        style: GoogleFonts.outfit(
+                                          fontSize: 9.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: typeColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          attached
+                              ? ElevatedButton.icon(
+                                  onPressed: () => _toggleDocumentAttachment(item),
+                                  icon: const Icon(Icons.check, size: 14),
+                                  label: Text('Joint', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF00A86B),
+                                    foregroundColor: Colors.white,
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    visualDensity: VisualDensity.compact,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                    elevation: 0,
+                                  ),
+                                )
+                              : OutlinedButton.icon(
+                                  onPressed: () => _toggleDocumentAttachment(item),
+                                  icon: const Icon(Icons.add, size: 14),
+                                  label: Text('Joindre', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold)),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: const Color(0xFF165AC5),
+                                    side: const BorderSide(color: Color(0xFF165AC5)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    visualDensity: VisualDensity.compact,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                  ),
+                                ),
+                        ],
+                      ),
+                    );
                   },
                 ),
-              ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFilterChip(String key, String label) {
+    final selected = _filter == key;
+    return InkWell(
+      onTap: () => setState(() => _filter = key),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF165AC5) : const Color(0xFFEDF2F7),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(
+          label,
+          style: GoogleFonts.outfit(
+            fontSize: 11.5,
+            fontWeight: FontWeight.bold,
+            color: selected ? Colors.white : Colors.grey.shade700,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildManualAddTab(double bottomInset) {
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(20, 16, 20, bottomInset + 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Intitulé du document *',
+            style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _titleCtrl,
+            decoration: InputDecoration(
+              hintText: 'Ex: Radio pulmonaire, Bilan sanguin, Certificat...',
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dCtx),
-              child: Text('Annuler', style: TextStyle(color: Colors.grey.shade600)),
+          const SizedBox(height: 14),
+          Text(
+            'Catégorie de la pièce *',
+            style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 6),
+          DropdownButtonFormField<String>(
+            value: _category,
+            isExpanded: true,
+            decoration: InputDecoration(
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
-            ElevatedButton(
+            items: [
+              'Comptes-rendus de consultation et d\'hospitalisation',
+              'Résultats d\'examens biologiques et d\'imagerie',
+              'Ordonnances et suivis de traitements',
+            ]
+                .map((c) => DropdownMenuItem(
+                      value: c,
+                      child: Text(c, style: GoogleFonts.outfit(fontSize: 12), overflow: TextOverflow.ellipsis),
+                    ))
+                .toList(),
+            onChanged: (val) {
+              if (val != null) setState(() => _category = val);
+            },
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'Date du document (classement chronologique) *',
+            style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 6),
+          InkWell(
+            onTap: () async {
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: _docDate,
+                firstDate: DateTime(2000),
+                lastDate: DateTime(2100),
+              );
+              if (picked != null) {
+                setState(() => _docDate = picked);
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey.shade400),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${_docDate.day.toString().padLeft(2, '0')}/${_docDate.month.toString().padLeft(2, '0')}/${_docDate.year}',
+                    style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                  const Icon(Icons.calendar_today, size: 18, color: Color(0xFF165AC5)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'Statut du document *',
+            style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 6),
+          DropdownButtonFormField<String>(
+            value: _docStatus,
+            decoration: InputDecoration(
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            ),
+            items: [
+              'Confirmé',
+              'En attente / Hypothèse',
+            ]
+                .map((s) => DropdownMenuItem(value: s, child: Text(s, style: GoogleFonts.outfit(fontSize: 12))))
+                .toList(),
+            onChanged: (val) {
+              if (val != null) setState(() => _docStatus = val);
+            },
+          ),
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF165AC5),
+                backgroundColor: const Color(0xFF165AC5),
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () {
-                final t = titleCtrl.text.trim();
-                if (t.isEmpty) return;
-                final formattedDate = '${docDate.day.toString().padLeft(2, '0')}/${docDate.month.toString().padLeft(2, '0')}/${docDate.year}';
-                final isoDate = docDate.toIso8601String();
+                final t = _titleCtrl.text.trim();
+                if (t.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Veuillez saisir un intitulé pour la pièce.')),
+                  );
+                  return;
+                }
+                final formattedDate =
+                    '${_docDate.day.toString().padLeft(2, '0')}/${_docDate.month.toString().padLeft(2, '0')}/${_docDate.year}';
+                final isoDate = _docDate.toIso8601String();
+
                 setState(() {
-                  _attachedDocuments.add({
+                  widget.attachedDocuments.add({
+                    'id': 'manual_${DateTime.now().millisecondsSinceEpoch}',
                     'title': t,
-                    'category': category,
+                    'category': _category,
                     'date': formattedDate,
                     'iso_date': isoDate,
-                    'status': docStatus,
-                    'timestamp': docDate.millisecondsSinceEpoch,
+                    'status': _docStatus,
+                    'doctor_name': 'Document importé par le patient',
+                    'source': 'manual_upload',
+                    'timestamp': _docDate.millisecondsSinceEpoch,
                   });
-                  // Classement chronologique décroissant (du plus récent au plus ancien)
-                  _attachedDocuments.sort((a, b) {
+                  widget.attachedDocuments.sort((a, b) {
                     final int tA = a['timestamp'] as int? ?? 0;
                     final int tB = b['timestamp'] as int? ?? 0;
                     return tB.compareTo(tA);
                   });
                 });
-                Navigator.pop(dCtx);
+                widget.onDocumentsChanged();
+                _titleCtrl.clear();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Document ajouté au dossier avec succès !'),
+                    backgroundColor: Color(0xFF00A86B),
+                  ),
+                );
               },
-              child: Text('Ajouter'),
+              icon: const Icon(Icons.add_circle_outline),
+              label: Text('Ajouter cette pièce au dossier', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

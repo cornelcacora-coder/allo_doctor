@@ -1,4 +1,6 @@
-﻿import '/components/patient_card_widget.dart';
+import '/components/nav_bar_doctor_widget.dart';
+import '/components/patient_card_widget.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -47,11 +49,16 @@ class _ConsultationWidgetState extends State<ConsultationWidget> {
     }
   }
 
+  void _onLanguageChanged() {
+    if (mounted) safeSetState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => ConsultationModel());
     _initStreams();
+    AppI18n.instance.addListener(_onLanguageChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // Garde-fou : cet espace est reserve aux comptes médecins.
@@ -61,6 +68,7 @@ class _ConsultationWidgetState extends State<ConsultationWidget> {
 
   @override
   void dispose() {
+    AppI18n.instance.removeListener(_onLanguageChanged);
     _model.dispose();
 
     super.dispose();
@@ -111,13 +119,13 @@ class _ConsultationWidgetState extends State<ConsultationWidget> {
                       context.safePop();
                     },
                     child: Icon(
-                      Icons.settings_outlined,
+                      Icons.arrow_back_ios_new,
                       color: FlutterFlowTheme.of(context).alternate,
                       size: 24.0,
                     ),
                   ),
                   Text(
-                    'Consultations à Distance ',
+                    AppI18n.instance.t('doc_remote_consults_title'),
                     style: FlutterFlowTheme.of(context).titleLarge.override(
                           font: GoogleFonts.outfit(
                             fontWeight: FontWeight.w500,
@@ -134,28 +142,7 @@ class _ConsultationWidgetState extends State<ConsultationWidget> {
                           lineHeight: 1.4,
                         ),
                   ),
-                  InkWell(
-                    splashColor: Colors.transparent,
-                    focusColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    onTap: () async {
-                      context.pushNamed(
-                        ProfileEditWidget.routeName,
-                        queryParameters: {
-                          'role': serializeParam(
-                            'Doctor',
-                            ParamType.String,
-                          ),
-                        }.withoutNulls,
-                      );
-                    },
-                    child: Icon(
-                      Icons.more_vert_sharp,
-                      color: FlutterFlowTheme.of(context).alternate,
-                      size: 24.0,
-                    ),
-                  ),
+                  const SizedBox(width: 24.0),
                 ],
               ),
             ].divide(SizedBox(height: 10.0)),
@@ -191,7 +178,7 @@ class _ConsultationWidgetState extends State<ConsultationWidget> {
                             ),
                           ),
                           Text(
-                            'Mes Téléconsultations',
+                            AppI18n.instance.t('doc_my_teleconsults'),
                             style: FlutterFlowTheme.of(context)
                                 .titleLarge
                                 .override(
@@ -234,7 +221,7 @@ class _ConsultationWidgetState extends State<ConsultationWidget> {
                               child: Padding(
                                 padding: EdgeInsets.all(24.0),
                                 child: Text(
-                                  'Erreur de chargement des consultations',
+                                  AppI18n.instance.t('doc_error_loading_consults'),
                                   style: FlutterFlowTheme.of(context).labelMedium,
                                 ),
                               ),
@@ -271,7 +258,7 @@ class _ConsultationWidgetState extends State<ConsultationWidget> {
                                     Icon(Icons.event_note_outlined, size: 56.0, color: FlutterFlowTheme.of(context).secondaryText),
                                     SizedBox(height: 12.0),
                                     Text(
-                                      'Aucune consultation en attente',
+                                      AppI18n.instance.t('doc_no_pending_consult'),
                                       textAlign: TextAlign.center,
                                       style: FlutterFlowTheme.of(context).titleMedium.override(
                                         font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
@@ -279,7 +266,7 @@ class _ConsultationWidgetState extends State<ConsultationWidget> {
                                     ),
                                     SizedBox(height: 6.0),
                                     Text(
-                                      'Les demandes de consultations des patients apparaitront ici en temps reel.',
+                                      AppI18n.instance.t('doc_consults_appear_here'),
                                       textAlign: TextAlign.center,
                                       style: FlutterFlowTheme.of(context).labelMedium,
                                     ),
@@ -337,297 +324,9 @@ class _ConsultationWidgetState extends State<ConsultationWidget> {
                   ],
                 ),
               ),
-              Align(
+              const Align(
                 alignment: AlignmentDirectional(0.0, 1.0),
-                child: Padding(
-                  padding: EdgeInsets.all(10.0),
-                  child: Container(
-                    decoration: BoxDecoration(),
-                    child: Container(
-                      height: 72.0,
-                      decoration: BoxDecoration(
-                        color: FlutterFlowTheme.of(context).secondaryBackground,
-                        borderRadius: BorderRadius.circular(9999.0),
-                        shape: BoxShape.rectangle,
-                        border: Border.all(
-                          color: FlutterFlowTheme.of(context).alternate,
-                          width: 1.0,
-                        ),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.fromSTEB(
-                            16.0, 0.0, 16.0, 0.0),
-                        child: Container(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context
-                                        .pushNamed(HomeDoctorWidget.routeName);
-                                  },
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.home_rounded,
-                                        size: 24.0,
-                                      ),
-                                      Text(
-                                        'Accueil',
-                                        style: FlutterFlowTheme.of(context)
-                                            .labelSmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontStyle,
-                                              ),
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontStyle,
-                                              lineHeight: 1.4,
-                                            ),
-                                      ),
-                                    ].divide(SizedBox(height: 4.0)),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context.pushNamed(
-                                        ConsultationWidget.routeName);
-                                  },
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.personal_video,
-                                        size: 24.0,
-                                      ),
-                                      Text(
-                                        'Consultation',
-                                        style: FlutterFlowTheme.of(context)
-                                            .labelSmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontStyle,
-                                              ),
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontStyle,
-                                              lineHeight: 1.4,
-                                            ),
-                                      ),
-                                    ].divide(SizedBox(height: 4.0)),
-                                  ),
-                                ),
-                              ),
-                              Transform.rotate(
-                                angle: 0.0 * (math.pi / 180),
-                                alignment: AlignmentDirectional(0.0, 0.0),
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context.pushNamed(
-                                      ProfileEditWidget.routeName,
-                                      queryParameters: {
-                                        'role': serializeParam(
-                                          'Doctor',
-                                          ParamType.String,
-                                        ),
-                                      }.withoutNulls,
-                                    );
-                                  },
-                                  child: Container(
-                                    width: 56.0,
-                                    height: 56.0,
-                                    decoration: BoxDecoration(
-                                      boxShadow: [
-                                        FlutterFlowTheme.of(context)
-                                            .designToken
-                                            .shadow
-                                            .lg
-                                      ],
-                                      gradient: LinearGradient(
-                                        colors: [
-                                          FlutterFlowTheme.of(context).primary,
-                                          Color(0xFF0EE796)
-                                        ],
-                                        stops: [0.0, 1.0],
-                                        begin: AlignmentDirectional(1.0, -1.0),
-                                        end: AlignmentDirectional(-1.0, 1.0),
-                                      ),
-                                      borderRadius:
-                                          BorderRadius.circular(9999.0),
-                                      shape: BoxShape.rectangle,
-                                    ),
-                                    alignment: AlignmentDirectional(0.0, 0.0),
-                                    child: Icon(
-                                      Icons.edit_calendar_rounded,
-                                      color: FlutterFlowTheme.of(context)
-                                          .onPrimary,
-                                      size: 28.0,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context.pushNamed(VisiteWidget.routeName);
-                                  },
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.store_rounded,
-                                        size: 24.0,
-                                      ),
-                                      Text(
-                                        'Visite',
-                                        style: FlutterFlowTheme.of(context)
-                                            .labelSmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontStyle,
-                                              ),
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontStyle,
-                                              lineHeight: 1.4,
-                                            ),
-                                      ),
-                                    ].divide(SizedBox(height: 4.0)),
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                flex: 1,
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    context.pushNamed(AgendaWidget.routeName);
-                                  },
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.bookmarks_outlined,
-                                        size: 24.0,
-                                      ),
-                                      Text(
-                                        'Agenda',
-                                        style: FlutterFlowTheme.of(context)
-                                            .labelSmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontStyle,
-                                              ),
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontStyle,
-                                              lineHeight: 1.4,
-                                            ),
-                                      ),
-                                    ].divide(SizedBox(height: 4.0)),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                child: NavBarDoctorWidget(),
               ),
             ],
           ),

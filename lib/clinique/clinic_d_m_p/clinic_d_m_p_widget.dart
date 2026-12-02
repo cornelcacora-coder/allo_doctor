@@ -1,4 +1,4 @@
-﻿import '/flutter_flow/flutter_flow_button_tabbar.dart';
+import '/flutter_flow/flutter_flow_button_tabbar.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -672,6 +672,31 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                     ),
                                   ].divide(const SizedBox(width: 5.0)),
                                 ),
+                              ),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: () => _showPrescribeLabExamDialog(context, patientId, currentPatientName),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF0F766E),
+                                borderRadius: BorderRadius.circular(10.0),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.biotech_rounded, color: Colors.white, size: 18.0),
+                                  const SizedBox(width: 5.0),
+                                  Text(
+                                    'Examen Labo',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 13.0,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -1878,5 +1903,67 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
         safeSetState(() {});
       }
     });
+  }
+
+  Future<void> _showPrescribeLabExamDialog(BuildContext context, String patientUid, String patientName) async {
+    final examCtrl = TextEditingController(text: 'Ionogramme sanguin');
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: Text('Prescrire un examen — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15)),
+        content: TextField(
+          controller: examCtrl,
+          decoration: InputDecoration(
+            labelText: 'Examen de laboratoire *',
+            hintText: 'Ex: Ionogramme sanguin, NFS, Glycémie...',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+            onPressed: () async {
+              final exName = examCtrl.text.trim();
+              if (exName.isEmpty) return;
+              final low = exName.toLowerCase();
+              final isImagerie = low.contains('radio') ||
+                  low.contains('echo') ||
+                  low.contains('écho') ||
+                  low.contains('irm') ||
+                  low.contains('scanner') ||
+                  low.contains('ecg') ||
+                  low.contains('mammo') ||
+                  low.contains('endo');
+              await FirebaseFirestore.instance.collection('lab_orders').add({
+                'clinic_uid': currentUserUid,
+                'clinic_id': currentUserUid,
+                'patient_name': patientName,
+                'patient_uid': patientUid,
+                'exam_name': exName,
+                'order_type': isImagerie ? 'imagerie' : 'biologie',
+                'prescriber_uid': currentUserUid,
+                'prescriber_name': currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Médecin',
+                'status': 'pending',
+                'lab_stage': 'pending',
+                'created_at': FieldValue.serverTimestamp(),
+              });
+              if (ctx.mounted) {
+                Navigator.pop(ctx);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Examen prescrit et envoyé au Laboratoire ✓'),
+                    backgroundColor: Color(0xFF0F766E),
+                  ),
+                );
+              }
+            },
+            child: Text('Prescrire', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    examCtrl.dispose();
   }
 }

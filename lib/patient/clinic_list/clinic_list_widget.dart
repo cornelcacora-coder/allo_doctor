@@ -2,6 +2,7 @@ import '/components/clinic_card_widget.dart';
 import '/components/get_medical_appointment_widget.dart';
 import '/flutter_flow/flutter_flow_choice_chips.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/form_field_controller.dart';
@@ -37,10 +38,16 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
     _model.textFieldFocusNode ??= FocusNode();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
+    AppI18n.instance.addListener(_onLanguageChanged);
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    AppI18n.instance.removeListener(_onLanguageChanged);
     _model.dispose();
 
     super.dispose();
@@ -75,7 +82,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
         appBar: PreferredSize(
           preferredSize: Size.fromHeight(150.0),
           child: AppBar(
-            backgroundColor: Color(0xFF4954F8),
+            backgroundColor: FlutterFlowTheme.of(context).primary,
             automaticallyImplyLeading: false,
             title: Column(
               mainAxisSize: MainAxisSize.max,
@@ -109,7 +116,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                           fit: BoxFit.contain,
                         ),
                         Text(
-                          ' Cliniques & Examens',
+                          ' ${AppI18n.instance.t('clinics_and_exams')}',
                           style: FlutterFlowTheme.of(context)
                               .bodyMedium
                               .override(
@@ -131,15 +138,10 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                         ),
                       ].divide(SizedBox(width: 10.0)),
                     ),
-                    Icon(
-                      Icons.more_vert_sharp,
-                      color: FlutterFlowTheme.of(context).alternate,
-                      size: 24.0,
-                    ),
                   ],
                 ),
                 Text(
-                  'Trouvez la clinique qui réalise votre examen',
+                  AppI18n.instance.t('clinic_subtitle'),
                   style: FlutterFlowTheme.of(context).bodySmall.override(
                         font: GoogleFonts.outfit(
                           fontWeight:
@@ -218,7 +220,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                             .labelMedium
                                             .fontStyle,
                                       ),
-                                  hintText: 'Recherchez une Clinique ...',
+                                  hintText: AppI18n.instance.t('search_clinic_hint'),
                                   hintStyle: FlutterFlowTheme.of(context)
                                       .labelMedium
                                       .override(
@@ -345,7 +347,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      'TROUVER UN MEDECIN',
+                                      AppI18n.instance.t('find_a_clinic'),
                                       style: FlutterFlowTheme.of(context)
                                           .labelLarge
                                           .override(
@@ -479,7 +481,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                                  Icon(Icons.local_hospital_outlined, size: 56.0, color: Color(0xFF165AC5)),
                                                  SizedBox(height: 12.0),
                                                  Text(
-                                                   'Aucune clinique disponible',
+                                                   AppI18n.instance.t('no_clinic_available'),
                                                    textAlign: TextAlign.center,
                                                    style: FlutterFlowTheme.of(context).titleMedium.override(
                                                      font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
@@ -487,7 +489,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                                  ),
                                                  SizedBox(height: 6.0),
                                                  Text(
-                                                   'Les cliniques et centres de santé s\'afficheront ici dès qu\'ils seront ajoutés.',
+                                                   AppI18n.instance.t('clinics_appear_here'),
                                                    textAlign: TextAlign.center,
                                                    style: FlutterFlowTheme.of(context).labelMedium,
                                                  ),
@@ -532,6 +534,16 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                             return services.any((s) => s.contains(filterLower) || filterLower.contains(s));
                                           }).toList();
                                         }
+                                        // Filtre Ville
+                                        final _selClinicCity = FFAppState().selectedCity;
+                                        if (_selClinicCity.isNotEmpty && _selClinicCity != 'Toutes') {
+                                          docs = docs.where((d) {
+                                            final data = d.data();
+                                            final c = ((data['city'] as String?) ?? (data['ville'] as String?) ?? '').toLowerCase().replaceAll('-', ' ');
+                                            final q = _selClinicCity.toLowerCase().replaceAll('-', ' ');
+                                            return c.contains(q) || q.contains(c.split(',').first.trim());
+                                          }).toList();
+                                        }
                                        if (docs.isEmpty) {
                                          return Center(
                                            child: Padding(
@@ -542,7 +554,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                                  Icon(Icons.local_hospital_outlined, size: 56.0, color: Color(0xFF165AC5)),
                                                  SizedBox(height: 12.0),
                                                  Text(
-                                                   'Aucune clinique disponible',
+                                                   AppI18n.instance.t('no_clinic_available'),
                                                    textAlign: TextAlign.center,
                                                    style: FlutterFlowTheme.of(context).titleMedium.override(
                                                      font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
@@ -550,7 +562,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                                  ),
                                                  SizedBox(height: 6.0),
                                                  Text(
-                                                   'Les cliniques et centres de santé s\'afficheront ici dès qu\'ils seront ajoutés.',
+                                                   AppI18n.instance.t('clinics_appear_here'),
                                                    textAlign: TextAlign.center,
                                                    style: FlutterFlowTheme.of(context).labelMedium,
                                                  ),
@@ -589,8 +601,10 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                                      child: Padding(
                                                        padding: MediaQuery.viewInsetsOf(context),
                                                        child: GetMedicalAppointmentWidget(
-                                                         isDoctorView: false,
-                                                       ),
+                                                          isDoctorView: false,
+                                                          clinicId: doc.id,
+                                                          clinicName: name,
+                                                        ),
                                                      ),
                                                    );
                                                  },

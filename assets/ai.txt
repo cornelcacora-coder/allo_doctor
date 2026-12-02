@@ -1,0 +1,144 @@
+Étape 1 : Urgences — Tri couleur & Carte santé sans code (Point 4)
+
+Objectif : Vérifier qu'un patient arrivant aux urgences est trié par couleur et que ses constantes/allergies vitales sont lisibles sans exiger de code de consentement.
+
+Connexion Soignant : Connectez-vous avec le compte clinique/soignant et allez dans l'espace du service Urgences.
+Prendre la garde : Activez l'interrupteur "Vous êtes EN GARDE".
+Admettre un patient en urgence :
+Ouvrez l'admission, choisissez le mode Urgence et sélectionnez une couleur de tri : 🔴 Rouge (urgence vitale), 🟠 Orange, 🟡 Jaune ou 🟢 Vert.
+Validez l'admission.
+Vérification visuelle :
+Dans la liste des patients du service, le patient apparaît immédiatement avec une bordure et un point de la couleur choisie (🔴 Rouge).
+Le bouton rouge "Carte urgence" est affiché sur sa fiche.
+Test de la Carte d'urgence :
+Cliquez sur "Carte urgence".
+Une modale s'ouvre affichant directement le groupe sanguin, les allergies, les traitements en cours et le contact d'urgence du patient sans demander aucun code PIN ni accord préalable.
+🟢 Étape 2 : Appareils partagés — Code PIN à 4 chiffres (Point 8)
+
+Objectif : Sécuriser les sessions sur les tablettes et postes partagés du service.
+
+Dans l'espace du service (n'importe quel rôle soignant) :
+Dans la barre supérieure (AppBar), repérez l'icône Cadenas 🔒.
+Cliquez dessus : la boîte de dialogue "PIN appareil partagé" apparaît.
+Saisissez un code à 4 chiffres (ex: 1234), confirmez-le et cliquez sur Enregistrer.
+Résultat attendu : Un bandeau vert confirme "PIN défini avec succès ✓". Le hash du PIN est sauvegardé dans l'adhésion (establishment_memberships).
+🟢 Étape 3 : Invitation inter-établissements & Accord patient (Point 2)
+
+Objectif : Transférer un patient vers un service externe sensible et vérifier que l'accord du patient est requis.
+
+Côté Soignant :
+Sur la fiche d'un patient actif, cliquez sur "Transférer / Inviter un service".
+Sélectionnez un transfert Externe vers une autre clinique ou un service sensible (ex: Réanimation, Chirurgie).
+Envoyez la demande.
+Côté Patient :
+Connectez-vous sur le compte du Patient.
+Rendez-vous sur la page d'accueil (HomeHub).
+En haut de l'écran, une bannière orange d'alerte apparaît : "Demande de transfert / partage de dossier".
+Vous avez deux boutons : "Autoriser" ou "Refuser".
+Validation :
+Cliquez sur Autoriser.
+Côté clinique destinataire, l'invitation est désormais acceptée et le dossier devient accessible.
+🟢 Étape 4 : Cosignature des actes des internes (Point 5)
+
+Objectif : S'assurer qu'un acte rédigé par un interne ne prend effet qu'après validation du médecin titulaire.
+
+Côté Interne :
+Connectez-vous avec un compte ayant le rôle interne.
+Rédigez une prescription ou une note d'acte médical pour un patient.
+L'acte est enregistré avec le statut needs_cosignature: true et cosignature_status: 'pending'.
+Côté Chef de service / Médecin titulaire :
+Connectez-vous avec le compte Chef de service.
+Dans le tableau de bord du service, une section violette apparaît : ✍ Cosignatures en attente.
+L'acte de l'interne y est affiché avec le nom du patient et le détail.
+Deux boutons sont disponibles : "Cosigner" ou "Refuser".
+Action :
+Cliquez sur Cosigner. Un message confirme "Acte cosigné ✓" et une notification est automatiquement envoyée à l'interne.
+🟢 Étape 5 : Laboratoire par postes & Valeur critique (Point 7)
+
+Objectif : Suivre le circuit des analyses et tester l'interdiction de valider une valeur anormale sans alerte.
+
+Ouvrir le Laboratoire :
+Depuis l'AppBar ou le menu clinique, cliquez sur l'icône Microscope / Biotech 🧬 pour ouvrir Mon Laboratoire.
+Allez sur l'onglet Suivie.
+Progression des postes :
+Sur un examen en attente, cliquez sur "Poste / Valider résultat".
+Vous voyez le menu déroulant des 5 postes :
+Accueil / En attente
+Poste Prélèvement
+Poste Paillasse / Analyse
+Validation Biologique
+Validé & Résultat envoyé
+Test Valeur Critique :
+Choisissez l'étape 4. Validation Biologique ou 5. Validé.
+Cochez la case "🔴 Valeur critique (alerte obligatoire)".
+Un champ texte rouge "Note critique" apparaît.
+Si vous essayez de valider à vide, l'application bloque et demande la saisie de la valeur critique.
+Saisissez : "Taux de potassium = 6.8 mmol/L (Hyperkaliémie sévère)".
+Cliquez sur "Valider + Alerter".
+Résultat : Le résultat est validé, le médecin prescripteur est immédiatement notifié par alerte rouge, et une entrée d'escalade d'urgence est créée.
+🟢 Étape 6 : Remontée automatique des alertes vitales (Point 6)
+
+Objectif : Vérifier que toute alerte critique non acquittée monte dans la hiérarchie (Chef après 10 min, Astreinte après 20 min).
+
+Déclenchement :
+L'alerte critique créée à l'étape 5 (ou une constante vitale anormale saisie par l'infirmier) apparaît immédiatement dans l'espace de soins sous un encadré rouge clignotant : 🚨 ALERTES VITALES NON TRAITÉES.
+Test du délai d'escalade :
+L'âge de l'alerte est calculé en temps réel ("Il y a X min").
+Si l'alerte dépasse 10 minutes sans être traitée, le système envoie une notification directe au Chef de service et affiche le badge ⬆ Escaladé Chef.
+Si elle dépasse 20 minutes, le système notifie le médecin d'astreinte avec le badge 🔴 Escaladé Astreinte.
+Acquittement :
+Le médecin clique sur le bouton "Traiter".
+L'alerte disparaît de la file d'urgence et est marquée comme prise en charge avec horodatage et identité du soignant.
+🟢 Étape 7 : Sortie du patient & Contre-référence obligatoire (Point 3)
+
+Objectif : Empêcher la sortie sans rapport médical si le patient a été transféré d'un autre établissement.
+
+Sur un patient ayant fait l'objet d'un transfert externe :
+Cliquez sur le bouton de fin de prise en charge / "Sortie du patient".
+Blocage / Dialogue de contre-référence :
+Le système détecte que le patient provient d'un transfert (counter_reference_required: true).
+Une boîte de dialogue s'ouvre obligatoirement : "Contre-référence médicale de sortie".
+Rédaction :
+Rédigez le résumé de sortie (diagnostic final, traitement prescrit, consignes de suivi).
+Cliquez sur "Envoyer la contre-référence".
+Vérification :
+Le lit occupé repasse automatiquement en statut "nettoyage".
+Le médecin/établissement d'origine reçoit une notification avec la contre-référence complète.
+🟢 Étape 8 : Signalement d'accès suspect & Réponse Chef (Point 1)
+
+Objectif : Donner au patient le pouvoir de contester un accès à son dossier et recevoir la justification du Chef de service.
+
+Côté Patient :
+Allez dans Documents / Dossier Médical 
+→
+→ onglet Journal d'accès.
+Vous voyez l'historique complet et inaltérable des soignants ayant consulté votre dossier.
+Cliquez sur le bouton "Signaler" (drapeau) en face d'un accès.
+Saisissez le motif : "Je n'ai pas consulté ce service ce jour-là", puis validez.
+La ligne affiche désormais un badge orange "Signalement en attente".
+Côté Chef de service :
+Rendez-vous dans le service concerné.
+Dans la section de contrôle, un bloc rouge s'affiche : Signalements d'accès patients (1).
+Cliquez sur "Répondre".
+Saisissez la réponse : "Consultation effectuée dans le cadre de la garde d'urgence suite à votre appel au SAMU".
+Validez.
+Retour Patient :
+Le patient reçoit une notification et le badge passe au vert avec la réponse du Chef de service.
+🟢 Étape 9 : File hors-ligne & SMS sans données médicales (Point 9)
+
+Objectif : Garantir le fonctionnement en zone blanche sans fuite de données de santé par SMS.
+
+Test Hors-ligne :
+Passez votre téléphone ou navigateur en Mode Avion (déconnectez Internet).
+Enregistrez une transmission de relève ou une alerte vitale.
+Comportement attendu : L'action ne crash pas ; elle est enregistrée dans le cache local sécurisé (SharedPreferences).
+Reconnexion :
+Réactivez la connexion Internet.
+L'écouteur réseau (ConnectivityPlus) détecte la reprise et déclenche automatiquement _flushOfflineQueues() : toutes les actions en attente sont synchronisées vers Firebase Firestore.
+Format du SMS d'alerte :
+Si un SMS doit être envoyé pour notifier un médecin injoignable, inspectez le message généré dans les logs :
+Le corps du message est strictement :
+
+"Allô Docteur: Une alerte vous attend. Connectez-vous à l'application."
+
+Aucun nom de médicament, aucun diagnostic ni résultat de laboratoire n'est présent dans le SMS, garantissant le secret médical absolu.

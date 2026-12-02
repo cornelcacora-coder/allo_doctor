@@ -3,6 +3,7 @@ import '/components/patient_prescriptions_widget.dart';
 import '/components/notification_bell_widget.dart';
 import '/components/offline_banner_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -42,6 +43,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
 
     _model.textController2 ??= TextEditingController();
     _model.textFieldFocusNode2 ??= FocusNode();
+    AppI18n.instance.addListener(_onLanguageChanged);
 
     _model.textController3 ??= TextEditingController();
     _model.textFieldFocusNode3 ??= FocusNode();
@@ -49,8 +51,13 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    AppI18n.instance.removeListener(_onLanguageChanged);
     _model.dispose();
 
     super.dispose();
@@ -67,19 +74,19 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Entrez le lien d\'une image ou choisissez un avatar :', style: GoogleFonts.outfit(fontSize: 13)),
+            Text(AppI18n.instance.t('enter_img_or_avatar'), style: GoogleFonts.outfit(fontSize: 13)),
             SizedBox(height: 12),
             TextField(
               controller: controller,
               decoration: InputDecoration(
                 hintText: 'https://...',
-                labelText: 'URL de votre photo',
+                labelText: AppI18n.instance.t('photo_url_label'),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               ),
             ),
             SizedBox(height: 14),
-            Text('Avatars disponibles :', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(AppI18n.instance.t('available_avatars'), style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
             SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -103,7 +110,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogCtx),
-            child: Text('Annuler'),
+            child: Text(AppI18n.instance.t('cancel')),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -111,7 +118,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(dialogCtx, controller.text.trim()),
-            child: Text('Enregistrer'),
+            child: Text(AppI18n.instance.t('save')),
           ),
         ],
       ),
@@ -139,7 +146,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Groupe sanguin mis à jour : $bg'),
+            content: Text('${AppI18n.instance.t('blood_group_updated')} $bg'),
             backgroundColor: const Color(0xFF165AC5),
             duration: const Duration(seconds: 2),
           ),
@@ -186,14 +193,14 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Confirmation'),
+        title: Text(AppI18n.instance.t('confirmation')),
         content: Text('Supprimer "$item" de vos $label ?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppI18n.instance.t('cancel'))),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Supprimer', style: TextStyle(color: Colors.white)),
+            child: Text(AppI18n.instance.t('delete_btn'), style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -358,7 +365,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         Text(
-                          'Ajouter',
+                          AppI18n.instance.t('add_btn'),
                           style: FlutterFlowTheme.of(context).labelSmall.override(
                                 font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
                                 color: Colors.white,
@@ -418,7 +425,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                     ),
                   ),
                   Text(
-                    'Mon Carnet Sante',
+                    AppI18n.instance.t('my_health_record'),
                     style: FlutterFlowTheme.of(context).titleLarge.override(
                           font: GoogleFonts.outfit(
                             fontWeight: FontWeight.w500,
@@ -435,11 +442,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                           lineHeight: 1.4,
                         ),
                   ),
-                  Icon(
-                    Icons.more_vert_sharp,
-                    color: FlutterFlowTheme.of(context).alternate,
-                    size: 24.0,
-                  ),
+                  const SizedBox(width: 24.0),
                 ],
               ),
             ].divide(SizedBox(height: 10.0)),
@@ -569,7 +572,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          'Carnet Santé',
+                          AppI18n.instance.t('health_record'),
                           style: FlutterFlowTheme.of(context)
                               .labelSmall
                               .override(
@@ -640,7 +643,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Mes Rendez-vous Médicaux',
+                                AppI18n.instance.t('my_medical_appts'),
                                 style: GoogleFonts.outfit(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -667,7 +670,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                           child: Row(
                             children: [
                               Text(
-                                'Consulter',
+                                AppI18n.instance.t('consult_btn'),
                                 style: GoogleFonts.outfit(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -723,7 +726,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Mes Ordonnances & Dossiers Reçus',
+                                AppI18n.instance.t('my_prescriptions_received'),
                                 style: GoogleFonts.outfit(
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
@@ -750,7 +753,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                           child: Row(
                             children: [
                               Text(
-                                'Ouvrir',
+                                AppI18n.instance.t('open_btn'),
                                 style: GoogleFonts.outfit(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -788,7 +791,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Groupe Sanguin',
+                              AppI18n.instance.t('blood_group_title'),
                               style: FlutterFlowTheme.of(context)
                                   .headlineSmall
                                   .override(
@@ -841,7 +844,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                                 SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'Groupe sanguin non renseigné. Mettez à jour votre profil.',
+                                    AppI18n.instance.t('blood_group_missing'),
                                     style: GoogleFonts.outfit(
                                       fontSize: 12,
                                       color: Colors.orange.shade700,
@@ -949,7 +952,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                               size: 18.0,
                             ),
                             Text(
-                              'Vos informations sont chiffrées et ne sont partagées qu\'avec \nvotre accord',
+                              AppI18n.instance.t('encrypted_privacy_note'),
                               maxLines: 2,
                               style: FlutterFlowTheme.of(context)
                                   .bodySmall

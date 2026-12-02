@@ -1,3 +1,4 @@
+import '/components/document_download_helper.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/auth/role_guard.dart';
 import '/components/nav_bar_pharma_widget.dart';
@@ -51,8 +52,7 @@ class _TransactionWidgetState extends State<TransactionWidget> {
     final filter = _model.choiceChipsValue ?? 'Toutes';
     Query<Map<String, dynamic>> q = FirebaseFirestore.instance
         .collection('orders')
-        .where('pharmacy_id', isEqualTo: uid)
-        .orderBy('created_at', descending: true);
+        .where('pharmacy_id', isEqualTo: uid);
 
     final now = DateTime.now();
     if (filter == 'Aujourd\'hui') {
@@ -110,10 +110,41 @@ class _TransactionWidgetState extends State<TransactionWidget> {
                         ),
                       ].divide(const SizedBox(width: 10.0)),
                     ),
-                    Icon(
-                      Icons.more_vert_sharp,
-                      color: FlutterFlowTheme.of(context).alternate,
-                      size: 24.0,
+                    PopupMenuButton<String>(
+                      icon: Icon(
+                        Icons.more_vert_sharp,
+                        color: FlutterFlowTheme.of(context).alternate,
+                        size: 24.0,
+                      ),
+                      onSelected: (value) {
+                        if (value == 'refresh') {
+                          safeSetState(() {});
+                        } else if (value == 'back') {
+                          Navigator.of(context).maybePop();
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: 'refresh',
+                          child: Row(
+                            children: [
+                              const Icon(Icons.refresh_rounded, size: 18, color: Color(0xFF007560)),
+                              const SizedBox(width: 8),
+                              Text('Actualiser', style: GoogleFonts.outfit()),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'back',
+                          child: Row(
+                            children: [
+                              const Icon(Icons.arrow_back_rounded, size: 18, color: Color(0xFF007560)),
+                              const SizedBox(width: 8),
+                              Text('Retour', style: GoogleFonts.outfit()),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -437,7 +468,7 @@ class _TransactionWidgetState extends State<TransactionWidget> {
       case 'delivered':
         return const Color(0xFF16CB83);
       case 'confirmed':
-        return const Color(0xFF4954F8);
+        return const Color(0xFF00A884);
       case 'pending':
         return const Color(0xFFF59E0B);
       case 'cancelled':

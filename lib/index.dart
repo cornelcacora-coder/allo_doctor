@@ -29,6 +29,7 @@ export '/common/settings/settings_widget.dart' show SettingsWidget;
 export '/pharmacy/home_pharmacy/home_pharmacy_widget.dart'
     show HomePharmacyWidget;
 export '/doctor/home_doctor/home_doctor_widget.dart' show HomeDoctorWidget;
+export '/doctor/journal/doctor_journal_widget.dart' show DoctorJournalWidget;
 export '/doctor/consultation/consultation_widget.dart' show ConsultationWidget;
 export '/doctor/teleconsultation/teleconsultation_widget.dart' show TeleconsultationWidget;
 export '/doctor/dmp/dmp_widget.dart' show DmpWidget;
@@ -44,6 +45,7 @@ export '/pharmacy/pharma_wallet/pharma_wallet_widget.dart'
     show PharmaWalletWidget;
 export '/pharmacy/add_product_to/add_product_to_widget.dart'
     show AddProductToWidget;
+export '/pharmacy/barcode_scanner/barcode_scanner_widget.dart' show BarcodeScannerWidget;
 export '/clinique/home_clinique/home_clinique_widget.dart'
     show HomeCliniqueWidget;
 export '/clinique/clinic_agenda/clinic_agenda_widget.dart'
@@ -63,9 +65,6 @@ export '/connect/login_pharmacy/login_pharmacy_widget.dart'
 export '/connect/login_doctor/login_doctor_widget.dart' show LoginDoctorWidget;
 export '/connect/login_patient/login_patient_widget.dart'
     show LoginPatientWidget;
-export '/admin/home_admin/home_admin_widget.dart' show HomeAdminWidget;
-export '/admin/admin_user_liste/admin_user_liste_widget.dart'
-    show AdminUserListeWidget;
 export '/connect/intro_copy/intro_copy_widget.dart' show IntroCopyWidget;
 export '/patient/patient_documents/patient_documents_widget.dart' show PatientDocumentsWidget;
 export '/patient/order/patient_orders_widget.dart' show PatientOrdersWidget;
@@ -74,3 +73,9 @@ export '/livreur/login_livreur/login_livreur_widget.dart' show LoginLivreurWidge
 export '/livreur/delivery_tracking/delivery_tracking_widget.dart' show DeliveryTrackingWidget;
 export '/patient/delivery_tracking/patient_delivery_tracking_widget.dart' show PatientDeliveryTrackingWidget;
 export '/pharmacy/assign_delivery/assign_delivery_widget.dart' show AssignDeliveryWidget;
+
+export '/patient/chat/patient_chat_inbox_widget.dart' show PatientChatInboxWidget;
+export '/doctor/chat/doctor_chat_inbox_widget.dart' show DoctorChatInboxWidget;
+export '/pharmacy/chat/pharmacy_chat_inbox_page_widget.dart' show PharmacyChatInboxPageWidget;
+export '/clinique/chat/clinique_chat_inbox_widget.dart' show CliniqueChatInboxWidget;
+export '/livreur/chat/livreur_chat_inbox_widget.dart' show LivreurChatInboxWidget;

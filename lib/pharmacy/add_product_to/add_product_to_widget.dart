@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_choice_chips.dart';
 import '/flutter_flow/flutter_flow_count_controller.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
@@ -18,6 +19,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/auth/firebase_auth/auth_util.dart';
+import '/index.dart';
 export 'add_product_to_model.dart';
 
 class AddProductToWidget extends StatefulWidget {
@@ -130,7 +132,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                   ),
                   child: const Icon(Icons.photo_library_rounded, color: Color(0xFF2E7D32)),
                 ),
-                title: Text('Choisir dans la galerie', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+                title: Text(AppI18n.instance.t('ph_choose_gallery'), style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickAndUploadImage(ImageSource.gallery);
@@ -145,7 +147,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                   ),
                   child: const Icon(Icons.camera_alt_rounded, color: Color(0xFF1565C0)),
                 ),
-                title: Text('Prendre une photo', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+                title: Text(AppI18n.instance.t('ph_take_photo'), style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickAndUploadImage(ImageSource.camera);
@@ -193,6 +195,13 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: AppI18n.instance,
+      builder: (context, _) => _buildPage(context),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
@@ -202,7 +211,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
         key: scaffoldKey,
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         appBar: AppBar(
-          backgroundColor: Color(0xFF4954F8),
+          backgroundColor: Color(0xFF007560),
           automaticallyImplyLeading: false,
           title: Column(
             mainAxisSize: MainAxisSize.max,
@@ -227,7 +236,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                     ),
                   ),
                   Text(
-                    'Nouveau Produit',
+                    AppI18n.instance.t('ph_new_prod_title'),
                     style: FlutterFlowTheme.of(context).titleLarge.override(
                           font: GoogleFonts.outfit(
                             fontWeight: FontWeight.w500,
@@ -244,10 +253,23 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                           lineHeight: 1.4,
                         ),
                   ),
-                  Icon(
-                    Icons.more_vert_sharp,
-                    color: FlutterFlowTheme.of(context).alternate,
-                    size: 24.0,
+                  InkWell(
+                    onTap: () {
+                      try {
+                        context.pushNamed(BarcodeScannerWidget.routeName);
+                      } catch (_) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const BarcodeScannerWidget()),
+                        );
+                      }
+                    },
+                    child: Icon(
+                      Icons.qr_code_scanner_rounded,
+                      color: FlutterFlowTheme.of(context).alternate,
+                      size: 24.0,
+                    ),
                   ),
                 ],
               ),
@@ -263,10 +285,85 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
             child: Column(
               mainAxisSize: MainAxisSize.max,
               children: [
+                // ─── BOUTON SCANNER CODE-BARRES ───
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16.0),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14.0),
+                    onTap: () {
+                      try {
+                        context.pushNamed(BarcodeScannerWidget.routeName);
+                      } catch (_) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const BarcodeScannerWidget()),
+                        );
+                      }
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14.0, vertical: 12.0),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF007560).withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(14.0),
+                        border: Border.all(
+                            color: const Color(0xFF007560).withOpacity(0.35)),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10.0),
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF007560),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.qr_code_scanner_rounded,
+                              color: Colors.white,
+                              size: 22.0,
+                            ),
+                          ),
+                          const SizedBox(width: 12.0),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  AppI18n.instance.t('ph_scan_med_title'),
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 14.5,
+                                    fontWeight: FontWeight.bold,
+                                    color: FlutterFlowTheme.of(context)
+                                        .primaryText,
+                                  ),
+                                ),
+                                Text(
+                                  AppI18n.instance.t('ph_scan_med_sub'),
+                                  style: GoogleFonts.outfit(
+                                    fontSize: 12.0,
+                                    color: FlutterFlowTheme.of(context)
+                                        .secondaryText,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: Color(0xFF007560),
+                            size: 22.0,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 Align(
                   alignment: AlignmentDirectional(-1.0, 0.0),
                   child: Text(
-                    'MEDIA',
+                    AppI18n.instance.t('ph_section_media'),
                     style: FlutterFlowTheme.of(context).labelLarge.override(
                           font: GoogleFonts.outfit(
                             fontWeight: FontWeight.bold,
@@ -305,7 +402,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Image du produit',
+                                AppI18n.instance.t('ph_prod_image'),
                                 style: FlutterFlowTheme.of(context)
                                     .headlineSmall
                                     .override(
@@ -353,7 +450,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                           ),
                                           const SizedBox(width: 8),
                                           Text(
-                                            'Chargement...',
+                                            AppI18n.instance.t('ph_loading'),
                                             style: GoogleFonts.outfit(
                                               color: const Color(0xFF8A0DCE),
                                               fontSize: 12.0,
@@ -371,8 +468,8 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                           const SizedBox(width: 8),
                                           Text(
                                             _pickedImageBytes != null
-                                                ? 'Modifier la photo'
-                                                : 'Télécharger',
+                                                ? AppI18n.instance.t('ph_edit_photo')
+                                                : AppI18n.instance.t('ph_upload'),
                                             style: GoogleFonts.outfit(
                                               color: const Color(0xFF8A0DCE),
                                               fontSize: 12.0,
@@ -467,7 +564,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                     padding:
                         EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
                     child: Text(
-                      'DISPONIBILITE',
+                      AppI18n.instance.t('ph_section_avail'),
                       style: FlutterFlowTheme.of(context).labelLarge.override(
                             font: GoogleFonts.outfit(
                               fontWeight: FontWeight.bold,
@@ -500,7 +597,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                       onChanged: (val) => safeSetState(
                           () => _model.availabilityValue = val?.firstOrNull),
                       selectedChipStyle: ChipStyle(
-                        backgroundColor: const Color(0xFF4954F8),
+                        backgroundColor: const Color(0xFF007560),
                         textStyle: GoogleFonts.outfit(
                           fontWeight: FontWeight.bold,
                           color: Colors.white,
@@ -558,7 +655,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            ' Générale',
+                            AppI18n.instance.t('ph_section_general'),
                             style: FlutterFlowTheme.of(context)
                                 .headlineSmall
                                 .override(
@@ -1045,7 +1142,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                                         (enabled) => Icon(
                                                       Icons.add_rounded,
                                                       color: enabled
-                                                          ? Color(0xFF4954F8)
+                                                          ? Color(0xFF007560)
                                                           : FlutterFlowTheme.of(
                                                                   context)
                                                               .alternate,
@@ -1256,7 +1353,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Diligence',
+                            AppI18n.instance.t('ph_section_diligence'),
                             style: FlutterFlowTheme.of(context)
                                 .headlineSmall
                                 .override(
@@ -1308,7 +1405,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                           size: 22.0,
                                         ),
                                         Text(
-                                          'Ordonnance Obligatoire',
+                                          AppI18n.instance.t('ph_rx_required'),
                                           style: FlutterFlowTheme.of(context)
                                               .bodySmall
                                               .override(
@@ -1378,7 +1475,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Compliance',
+                            AppI18n.instance.t('ph_section_compliance'),
                             style: FlutterFlowTheme.of(context)
                                 .headlineSmall
                                 .override(
@@ -1924,7 +2021,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                       height: 45.0,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Color(0xFF143158), Color(0xFF4954F8)],
+                          colors: [Color(0xFF0F8A7E), Color(0xFF007560)],
                           stops: [0.0, 1.0],
                           begin: AlignmentDirectional(1.0, -1.0),
                           end: AlignmentDirectional(-1.0, 1.0),
@@ -1936,7 +2033,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            'Ajouter le produit',
+                            AppI18n.instance.t('ph_add_prod_btn'),
                             style: FlutterFlowTheme.of(context).labelSmall.override(
                                   font: GoogleFonts.outfit(
                                     fontWeight: FontWeight.w600,

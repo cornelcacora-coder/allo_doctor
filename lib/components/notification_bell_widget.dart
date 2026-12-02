@@ -42,7 +42,9 @@ class NotificationBellWidget extends StatelessWidget {
           final rUid = (data['recipient_uid'] as String?) ?? '';
           final uUid = (data['user_uid'] as String?) ?? '';
           if (uid.isNotEmpty) {
-            return rUid == uid || uUid == uid;
+            final cUid = (data['clinic_uid'] as String?) ?? (data['clinicId'] as String?) ?? '';
+          final recId = (data['recipient_id'] as String?) ?? '';
+          return rUid == uid || uUid == uid || cUid == uid || recId == uid;
           }
           return rUid == 'patient_bitodi_cora' || uUid == 'patient_bitodi_cora';
         }).toList();
@@ -203,7 +205,9 @@ class _NotificationCenterSheet extends StatelessWidget {
                     final data = d.data();
                     final rUid = (data['recipient_uid'] as String?) ?? '';
                     final uUid = (data['user_uid'] as String?) ?? '';
-                    return rUid == userUid || uUid == userUid;
+                    final cUid = (data['clinic_uid'] as String?) ?? (data['clinicId'] as String?) ?? '';
+                    final recId = (data['recipient_id'] as String?) ?? '';
+                    return rUid == userUid || uUid == userUid || cUid == userUid || recId == userUid;
                   }).toList();
 
                   // Tri en mémoire par date décroissante (évite l'erreur d'index Firestore composite)

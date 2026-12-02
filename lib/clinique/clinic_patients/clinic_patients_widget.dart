@@ -1,15 +1,14 @@
-﻿import '/components/patient_card_widget.dart';
+import '/components/patient_card_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/index.dart';
 import '/auth/role_guard.dart';
 import '/auth/firebase_auth/auth_util.dart';
+import '/clinique/clinic_beds_page.dart';
+import '/components/admission_dialog_helper.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'clinic_patients_model.dart';
 export 'clinic_patients_model.dart';
 
@@ -28,7 +27,7 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
   String _searchQuery = '';
-  final _searchController = TextEditingController();
+  int _displayedCount = 10;
 
   @override
   void initState() {
@@ -47,6 +46,16 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
     _model.dispose();
 
     super.dispose();
+  }
+
+  Future<void> _showClinicAdmitDialog() async {
+    await AdmissionDialogHelper.show(
+      context: context,
+      clinicId: currentUserUid,
+      clinicName: currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Établissement',
+      defaultServiceName: 'Accueil & Admissions',
+      isUrgenceDefault: false,
+    );
   }
 
   @override
@@ -103,10 +112,29 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                           lineHeight: 1.4,
                         ),
                   ),
-                  Icon(
-                    Icons.more_vert_sharp,
-                    color: FlutterFlowTheme.of(context).secondaryBackground,
-                    size: 24.0,
+                  InkWell(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const ClinicBedsPage()),
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(8),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.bed_outlined, color: Colors.white, size: 16),
+                          const SizedBox(width: 4),
+                          Text('Lits', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -124,39 +152,134 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                 padding: const EdgeInsetsDirectional.fromSTEB(20.0, 14.0, 20.0, 12.0),
                 child: Row(
                   mainAxisSize: MainAxisSize.max,
-                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Container(
-                      width: 4.0,
-                      height: 24.0,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF165C40),
-                        borderRadius: BorderRadius.circular(2.0),
-                        shape: BoxShape.rectangle,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 4.0,
+                          height: 24.0,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF165C40),
+                            borderRadius: BorderRadius.circular(2.0),
+                            shape: BoxShape.rectangle,
+                          ),
+                        ),
+                        const SizedBox(width: 8.0),
+                        Text(
+                          'Mes Consultations',
+                          style: FlutterFlowTheme.of(context).titleLarge.override(
+                                font: GoogleFonts.outfit(
+                                  fontWeight: FontWeight.bold,
+                                  fontStyle: FlutterFlowTheme.of(context)
+                                      .titleLarge
+                                      .fontStyle,
+                                ),
+                                color: FlutterFlowTheme.of(context).primaryText,
+                                letterSpacing: 0.0,
+                                fontWeight: FontWeight.bold,
+                                fontStyle: FlutterFlowTheme.of(context)
+                                    .titleLarge
+                                    .fontStyle,
+                                lineHeight: 1.4,
+                              ),
+                        ),
+                      ],
+                    ),
+                    ElevatedButton.icon(
+                      onPressed: _showClinicAdmitDialog,
+                      icon: const Icon(Icons.person_add_alt_1_rounded, size: 16, color: Colors.white),
+                      label: Text('Admettre',
+                          style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0F766E),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
-                    Text(
-                      'Mes Consultations',
-                      style: FlutterFlowTheme.of(context).titleLarge.override(
-                            font: GoogleFonts.outfit(
-                              fontWeight: FontWeight.bold,
-                              fontStyle: FlutterFlowTheme.of(context)
-                                  .titleLarge
-                                  .fontStyle,
-                            ),
-                            color: FlutterFlowTheme.of(context).primaryText,
-                            letterSpacing: 0.0,
-                            fontWeight: FontWeight.bold,
-                            fontStyle: FlutterFlowTheme.of(context)
-                                .titleLarge
-                                .fontStyle,
-                            lineHeight: 1.4,
-                          ),
-                    ),
-                  ].divide(const SizedBox(width: 8.0)),
+                  ],
                 ),
               ),
+              // ─── PATIENTS ACTIFS PAR SERVICE (ÉPISODES) ───
+              if (currentUserUid.isNotEmpty)
+                StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                  stream: FirebaseFirestore.instance
+                      .collection('care_episodes')
+                      .where('clinic_id', isEqualTo: currentUserUid)
+                      .where('status', isEqualTo: 'active')
+                      .snapshots(),
+                  builder: (context, epSnap) {
+                    final eps = epSnap.data?.docs ?? [];
+                    if (eps.isEmpty) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Prises en charge actives (${eps.length})',
+                            style: GoogleFonts.outfit(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.bold,
+                              color: const Color(0xFF0F766E),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          ...eps.map((doc) {
+                            final d = doc.data();
+                            final pName = (d['patient_name'] as String?) ?? 'Patient';
+                            final pUid = (d['patient_uid'] as String?) ?? '';
+                            final svcName = (d['current_service_name'] as String?) ?? 'Service';
+                            final motif = (d['motif'] as String?) ?? '';
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: const Color(0xFFDCEEE6)),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(pName, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14)),
+                                        Text(
+                                          '📍 $svcName${motif.isNotEmpty ? ' · $motif' : ''}',
+                                          style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF0F766E)),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    tooltip: 'Ouvrir dossier',
+                                    icon: const Icon(Icons.folder_shared_outlined, color: Color(0xFF0F766E)),
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => ClinicDMPWidget(
+                                            patientUid: pUid,
+                                            patientName: pName,
+                                            symptoms: motif,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               Padding(
                 padding: const EdgeInsets.all(24.0),
                 child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
@@ -209,59 +332,90 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                       );
                     }
 
-                    return ListView.separated(
-                      padding: EdgeInsets.zero,
-                      primary: false,
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: displayedDocs.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 14.0),
-                      itemBuilder: (context, index) {
-                        final data = displayedDocs[index].data();
-                        final patientName = (data['patient_name'] as String?)?.trim().isNotEmpty == true
-                            ? data['patient_name'] as String
-                            : ((data['userName'] as String?) ?? 'Patient');
-                        final patientPhoto = (data['patient_photo'] as String?) ??
-                            (data['photoUrl'] as String?) ??
-                            (data['photo_url'] as String?) ??
-                            '';
-                        final type = (data['consult_mode'] as String?) ??
-                            (data['appointment_type'] as String?) ??
-                            'Domicile';
-                        final day = (data['day'] as String?) ?? '';
-                        final timeSlot = (data['time_slot'] as String?) ?? '';
-                        final sympto = day.isNotEmpty
-                            ? (day + (timeSlot.isNotEmpty ? ' • $timeSlot' : ''))
-                            : ((data['symptoms'] as String?) ?? 'Consultation');
-                        final patientUid = (data['patient_uid'] as String?) ??
-                            (data['patient_id'] as String?) ??
-                            docs[index].id;
+                    final paginatedDocs = displayedDocs.take(_displayedCount).toList();
 
-                        return InkWell(
-                          splashColor: Colors.transparent,
-                          focusColor: Colors.transparent,
-                          hoverColor: Colors.transparent,
-                          highlightColor: Colors.transparent,
-                          onTap: () async {
-                            context.pushNamed(
-                              ClinicDMPWidget.routeName,
-                              queryParameters: {
-                                if (patientUid.isNotEmpty) 'patientUid': patientUid,
-                                'patientName': patientName,
-                                if (patientPhoto.isNotEmpty) 'patientPhoto': patientPhoto,
-                                'symptoms': sympto,
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        ListView.separated(
+                          padding: EdgeInsets.zero,
+                          primary: false,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: paginatedDocs.length,
+                          separatorBuilder: (_, __) => const SizedBox(height: 14.0),
+                          itemBuilder: (context, index) {
+                            final data = paginatedDocs[index].data();
+                            final patientName = (data['patient_name'] as String?)?.trim().isNotEmpty == true
+                                ? data['patient_name'] as String
+                                : ((data['userName'] as String?) ?? 'Patient');
+                            final patientPhoto = (data['patient_photo'] as String?) ??
+                                (data['photoUrl'] as String?) ??
+                                (data['photo_url'] as String?) ??
+                                '';
+                            final type = (data['consult_mode'] as String?) ??
+                                (data['appointment_type'] as String?) ??
+                                'Domicile';
+                            final day = (data['day'] as String?) ?? '';
+                            final timeSlot = (data['time_slot'] as String?) ?? '';
+                            final sympto = day.isNotEmpty
+                                ? (day + (timeSlot.isNotEmpty ? ' • $timeSlot' : ''))
+                                : ((data['symptoms'] as String?) ?? 'Consultation');
+                            final patientUid = (data['patient_uid'] as String?) ??
+                                (data['patient_id'] as String?) ??
+                                paginatedDocs[index].id;
+
+                            return InkWell(
+                              splashColor: Colors.transparent,
+                              focusColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              onTap: () async {
+                                context.pushNamed(
+                                  ClinicDMPWidget.routeName,
+                                  queryParameters: {
+                                    if (patientUid.isNotEmpty) 'patientUid': patientUid,
+                                    'patientName': patientName,
+                                    if (patientPhoto.isNotEmpty) 'patientPhoto': patientPhoto,
+                                    'symptoms': sympto,
+                                  },
+                                );
                               },
+                              child: PatientCardWidget(
+                                photo: patientPhoto,
+                                name: patientName,
+                                sympto: sympto,
+                                type: type,
+                                tagBg: FlutterFlowTheme.of(context).warning,
+                              ),
                             );
                           },
-                          child: PatientCardWidget(
-                            photo: patientPhoto,
-                            name: patientName,
-                            sympto: sympto,
-                            type: type,
-                            tagBg: FlutterFlowTheme.of(context).warning,
+                        ),
+                        if (displayedDocs.length > _displayedCount)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16.0),
+                            child: Center(
+                              child: OutlinedButton.icon(
+                                onPressed: () => setState(() => _displayedCount += 10),
+                                icon: const Icon(Icons.expand_more_rounded, color: Color(0xFF0F766E)),
+                                label: Text(
+                                  'Voir plus (${displayedDocs.length - _displayedCount} restant(s))',
+                                  style: GoogleFonts.outfit(
+                                    color: const Color(0xFF0F766E),
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Color(0xFF0F766E)),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                ),
+                              ),
+                            ),
                           ),
-                        );
-                      },
+                      ],
                     );
                   },
                 ),

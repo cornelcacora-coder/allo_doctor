@@ -4,6 +4,8 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/prescription_service.dart';
+import '/components/universal_chat_sheet.dart';
+import '/components/document_download_helper.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 
 /// Modal d'affichage sécurisé d'une ordonnance avec QR code,
@@ -141,6 +143,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
     String? selectedPharmacyName = pharmaList.first['name'];
     String? selectedPharmacyPhone = pharmaList.first['phone'];
     String deliveryOption = 'delivery'; // 'pickup' ou 'delivery'
+    String selectedPaymentMethod = 'Espèces à la livraison';
     final addressController = TextEditingController();
     
     // Récupérer le numéro de téléphone existant du patient ou fallback
@@ -222,7 +225,12 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                   children: [
                     Expanded(
                       child: InkWell(
-                        onTap: () => setDialogState(() => deliveryOption = 'pickup'),
+                        onTap: () => setDialogState(() {
+                          deliveryOption = 'pickup';
+                          if (selectedPaymentMethod == 'Espèces à la livraison') {
+                            selectedPaymentMethod = 'Paiement en pharmacie';
+                          }
+                        }),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                           decoration: BoxDecoration(
@@ -245,7 +253,12 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: InkWell(
-                        onTap: () => setDialogState(() => deliveryOption = 'delivery'),
+                        onTap: () => setDialogState(() {
+                          deliveryOption = 'delivery';
+                          if (selectedPaymentMethod == 'Paiement en pharmacie') {
+                            selectedPaymentMethod = 'Espèces à la livraison';
+                          }
+                        }),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                           decoration: BoxDecoration(
@@ -290,13 +303,51 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                   controller: phoneController,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
-                    labelText: 'Téléphone (Appels & WhatsApp)',
+                    labelText: 'Téléphone de contact (Appels)',
                     hintText: '+242 ...',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     prefixIcon: const Icon(Icons.phone_in_talk, size: 18, color: Color(0xFF16C583)),
                   ),
                   style: GoogleFonts.outfit(fontSize: 13),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Mode de paiement :',
+                  style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade700),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: (deliveryOption == 'pickup'
+                          ? ['Paiement en pharmacie', 'Mobile Money (MTN / Airtel)']
+                          : ['Espèces à la livraison', 'Mobile Money (MTN / Airtel)'])
+                      .map((mode) {
+                    final active = selectedPaymentMethod == mode;
+                    return InkWell(
+                      onTap: () => setDialogState(() => selectedPaymentMethod = mode),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                        decoration: BoxDecoration(
+                          color: active ? const Color(0xFF16C583) : Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: active ? const Color(0xFF16C583) : Colors.grey.shade300,
+                          ),
+                        ),
+                        child: Text(
+                          mode,
+                          style: GoogleFonts.outfit(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: active ? Colors.white : const Color(0xFF334155),
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
                 ),
               ],
             ),
@@ -330,6 +381,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                     deliveryPhone: chosenPatPhone,
                     pharmacyPhone: chosenPhone,
                     patientPhone: chosenPatPhone,
+                    paymentMethod: selectedPaymentMethod,
                   );
 
                   if (mounted) {
@@ -764,21 +816,27 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              // Bouton WhatsApp Pharmacie
+                              // Bouton Message Pharmacie
                               Expanded(
                                 child: ElevatedButton.icon(
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF25D366),
+                                    backgroundColor: const Color(0xFF0F7A63),
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(vertical: 10),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                     elevation: 0,
                                   ),
                                   icon: const Icon(Icons.chat_bubble_outline_rounded, size: 16),
-                                  label: Text('WhatsApp Pharmacie', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold)),
+                                  label: Text('Message Pharmacie', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold)),
                                   onPressed: () async {
-                                    final phone = (data['pharmacy_phone'] as String? ?? '242067199098').replaceAll(RegExp(r'[^0-9]'), '');
-                                    await launchURL('https://wa.me/$phone');
+                                    final pharmId = (data['pharmacy_id'] as String?) ?? 'pharma_centrale';
+                                    final pharmName = (data['pharmacy_name'] as String?) ?? 'Pharmacie';
+                                    openChat(
+                                      context,
+                                      otherUserId: pharmId,
+                                      otherUserName: pharmName,
+                                      otherUserRole: 'pharmacie',
+                                    );
                                   },
                                 ),
                               ),
@@ -814,6 +872,32 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                     ),
                   ],
                   const SizedBox(height: 24),
+
+                  // Bouton Télécharger / Imprimer l'ordonnance
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF0F7A63),
+                        side: const BorderSide(color: Color(0xFF0F7A63), width: 1.5),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      icon: const Icon(Icons.file_download_outlined, size: 20),
+                      label: Text(
+                        'Télécharger / Imprimer en PDF',
+                        style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold),
+                      ),
+                      onPressed: () {
+                        DocumentDownloadHelper.downloadPrescription(
+                          context,
+                          prescriptionId: widget.prescriptionId,
+                          data: data,
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 12),
 
                   // Bouton Action Patient : Envoyer à une pharmacie
                   if (status == 'active')

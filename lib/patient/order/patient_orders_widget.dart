@@ -1,7 +1,9 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import '/components/document_download_helper.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/components/safe_product_image.dart';
@@ -21,17 +23,22 @@ class PatientOrdersWidget extends StatefulWidget {
 class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  final List<String> _tabs = ['Toutes', 'En attente', 'Confirmées', 'Livrées'];
 
   @override
   void initState() {
     super.initState();
     OrderExpirationService.checkAndCancelExpiredOrders(patientUid: currentUserUid);
-    _tabController = TabController(length: _tabs.length, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
+    AppI18n.instance.addListener(_onLanguageChanged);
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    AppI18n.instance.removeListener(_onLanguageChanged);
     _tabController.dispose();
     super.dispose();
   }
@@ -50,7 +57,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
           onPressed: () => context.safePop(),
         ),
         title: Text(
-          'Mes Commandes',
+          AppI18n.instance.t('my_orders'),
           style: GoogleFonts.outfit(
             color: Colors.white,
             fontSize: 18.0,
@@ -61,7 +68,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
         actions: [
           IconButton(
             icon: const Icon(Icons.delivery_dining_rounded, color: Colors.white),
-            tooltip: 'Suivre mes livraisons',
+            tooltip: AppI18n.instance.t('track_deliveries'),
             onPressed: () => context.pushNamed(PatientDeliveryTrackingWidget.routeName),
           ),
         ],
@@ -73,7 +80,12 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white70,
           labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
-          tabs: _tabs.map((t) => Tab(text: t)).toList(),
+          tabs: [
+            Tab(text: AppI18n.instance.t('filter_all_f')),
+            Tab(text: AppI18n.instance.t('tab_pending')),
+            Tab(text: AppI18n.instance.t('tab_confirmed_f')),
+            Tab(text: AppI18n.instance.t('filter_delivered_pl')),
+          ],
         ),
       ),
       body: TabBarView(
@@ -110,7 +122,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
             child: Padding(
               padding: const EdgeInsets.all(24.0),
               child: Text(
-                'Impossible de charger les commandes: ${snapshot.error}',
+                '${AppI18n.instance.t('error_loading_orders')}${snapshot.error}',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(color: Colors.red),
               ),
@@ -130,7 +142,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                   Icon(Icons.shopping_bag_outlined, size: 72, color: Colors.grey.shade400),
                   const SizedBox(height: 16),
                   Text(
-                    'Aucune commande',
+                    AppI18n.instance.t('no_order'),
                     style: GoogleFonts.outfit(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -140,8 +152,8 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                   const SizedBox(height: 8),
                   Text(
                     filterStatus == null
-                        ? 'Vous n\'avez passé aucune commande pour le moment.'
-                        : 'Aucune commande avec ce statut.',
+                        ? AppI18n.instance.t('no_order_placed')
+                        : AppI18n.instance.t('no_order_status'),
                     textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(
                       fontSize: 14,
@@ -170,7 +182,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
 
   Widget _buildOrderCard(BuildContext context, String orderId, Map<String, dynamic> data) {
     final status = (data['status'] as String?) ?? 'pending';
-    final medicineName = (data['medicine_name'] as String?) ?? 'Médicament';
+    final medicineName = (data['medicine_name'] as String?) ?? AppI18n.instance.t('medicine_default');
     final medicineCover = (data['medicine_cover'] as String?) ?? '';
     final pharmacyName = (data['pharmacy_name'] as String?) ?? 'Pharmacie';
     final pharmacyPhone = (data['pharmacy_phone'] as String?) ?? '';
@@ -195,26 +207,26 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
       case 'confirmed':
         statusColor = const Color(0xFF165AC5);
         statusBg = const Color(0xFFE8F0FE);
-        statusLabel = 'Confirmée / En préparation';
+        statusLabel = AppI18n.instance.t('status_confirmed_prep');
         statusIcon = Icons.autorenew;
         break;
       case 'delivered':
         statusColor = const Color(0xFF16C583);
         statusBg = const Color(0xFFE8F8F1);
-        statusLabel = 'Livrée / Prête';
+        statusLabel = AppI18n.instance.t('status_delivered_ready');
         statusIcon = Icons.check_circle_outline;
         break;
       case 'cancelled':
         statusColor = Colors.red.shade700;
         statusBg = Colors.red.shade50;
-        statusLabel = 'Annulée';
+        statusLabel = AppI18n.instance.t('status_cancelled');
         statusIcon = Icons.cancel_outlined;
         break;
       case 'pending':
       default:
         statusColor = Colors.orange.shade800;
         statusBg = Colors.orange.shade50;
-        statusLabel = 'En attente de validation';
+        statusLabel = AppI18n.instance.t('status_pending_val');
         statusIcon = Icons.hourglass_top_rounded;
         break;
     }
@@ -241,7 +253,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Cmd #${orderId.length > 8 ? orderId.substring(0, 8).toUpperCase() : orderId}',
+                '${AppI18n.instance.t('order_prefix')}${orderId.length > 8 ? orderId.substring(0, 8).toUpperCase() : orderId}',
                 style: GoogleFonts.outfit(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
@@ -301,7 +313,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Pharmacie: $pharmacyName',
+                      '${AppI18n.instance.t('pharmacy_prefix')}$pharmacyName',
                       style: GoogleFonts.outfit(
                         fontSize: 12,
                         color: Colors.grey.shade700,
@@ -309,7 +321,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Quantité: $qty  •  Total: $totalPrice FCFA',
+                      '${AppI18n.instance.t('quantity_label')}: $qty  •  Total: $totalPrice FCFA',
                       style: GoogleFonts.outfit(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -341,8 +353,8 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                 Expanded(
                   child: Text(
                     deliveryMode == 'delivery'
-                        ? 'Livraison : ${deliveryAddress.isNotEmpty ? deliveryAddress : 'À domicile'}'
-                        : 'Retrait sur place en pharmacie',
+                        ? '${AppI18n.instance.t('delivery_prefix')}${deliveryAddress.isNotEmpty ? deliveryAddress : AppI18n.instance.t('at_home')}'
+                        : AppI18n.instance.t('pickup_in_pharma'),
                     style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade800),
                   ),
                 ),
@@ -361,7 +373,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                 ),
                 if (pharmacyPhone.isNotEmpty)
                   Text(
-                    'Tél: $pharmacyPhone',
+                    '${AppI18n.instance.t('tel_prefix')}$pharmacyPhone',
                     style: GoogleFonts.outfit(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
@@ -371,6 +383,40 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
               ],
             ),
           ],
+
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFF0F7A63),
+                side: const BorderSide(color: Color(0xFF0F7A63)),
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              icon: const Icon(Icons.print_outlined, size: 16),
+              label: Text(
+                AppI18n.instance.t('print_receipt'),
+                style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+              onPressed: () {
+                DocumentDownloadHelper.downloadOrderReceipt(
+                  context,
+                  orderId: orderId,
+                  productName: medicineName,
+                  pharmacyName: pharmacyName,
+                  totalPrice: totalPrice,
+                  quantity: qty,
+                  deliveryMode: deliveryMode,
+                  paymentMode: (data['payment_mode'] as String?) ?? 'momo',
+                  momoNumber: (data['momo_number'] as String?),
+                  deliveryAddress: deliveryAddress,
+                  clientName: (data['patient_name'] as String?) ?? 'Patient',
+                  dateStr: dateStr,
+                );
+              },
+            ),
+          ),
 
           if (deliveryMode == 'delivery') ...[
             const SizedBox(height: 10),
@@ -386,7 +432,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                 ),
                 icon: const Icon(Icons.location_searching_rounded, size: 16),
                 label: Text(
-                  'Suivre la livraison',
+                  AppI18n.instance.t('track_delivery'),
                   style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 onPressed: () {

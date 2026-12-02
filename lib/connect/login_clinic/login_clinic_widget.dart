@@ -1,3 +1,5 @@
+import '/auth/firebase_auth/auth_util.dart';
+import '/components/google_sign_in_button.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import '/auth/role_guard.dart';
@@ -574,6 +576,25 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
 
                           const SizedBox(height: 18.0),
 
+                          GoogleSignInButton(
+                            isLoading: _isLoading,
+                            onTap: () async {
+                              setState(() => _isLoading = true);
+                              try {
+                                final cred = await signInWithGoogle(role: 'clinique');
+                                if (cred != null && mounted) {
+                                  context.goNamed(HomeCliniqueWidget.routeName);
+                                }
+                              } catch (e) {
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur Google : $e'), backgroundColor: Colors.red));
+                                }
+                              } finally {
+                                if (mounted) setState(() => _isLoading = false);
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 14.0),
                           // ── CARTE BANNIÈRE : VOUS N'AVEZ PAS DE COMPTE ? ──
                           GestureDetector(
                             onTap: () {

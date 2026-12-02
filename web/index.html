@@ -18,6 +18,33 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+  <!-- Script de protection contre le bug Flutter Web ViewInsets négatifs en émulation mobile -->
+  <script>
+    (function() {
+      if (window.visualViewport) {
+        try {
+          var proto = window.VisualViewport ? window.VisualViewport.prototype : Object.getPrototypeOf(window.visualViewport);
+          var descriptor = Object.getOwnPropertyDescriptor(proto, 'height');
+          if (descriptor && descriptor.get) {
+            var origGet = descriptor.get;
+            Object.defineProperty(window.visualViewport, 'height', {
+              configurable: true,
+              enumerable: true,
+              get: function() {
+                var val = origGet.call(this);
+                var limit = window.innerHeight || (document.documentElement ? document.documentElement.clientHeight : val);
+                return Math.min(val, limit);
+              }
+            });
+          }
+        } catch (e) {
+          console.warn("VisualViewport patch:", e);
+        }
+      }
+    })();
+  </script>
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -53,14 +80,59 @@
   
   <!-- Agora RTC Web SDK & Iris Web Wrapper -->
   <script src="iris-web-rtc_n450_w4220_0.8.6.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #F4F7F6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      width: 100vw;
+    }
+    .loading-logo {
+      width: 90px;
+      height: 90px;
+      margin-bottom: 24px;
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3.5px solid #E0E7E5;
+      border-top: 3.5px solid #0F7A63;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    .loading-text {
+      margin-top: 16px;
+      color: #0F7A63;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+  </style>
 </head>
 <body>
-  
-  
-  
-  
-  
-  
+  <div id="loading" class="loading-container">
+    <img src="Logo_Mini-removebg-preview.png" alt="Allô Docteur" class="loading-logo" onerror="this.style.display='none'">
+    <div class="spinner"></div>
+    <div class="loading-text">Allô Docteur...</div>
+  </div>
+
   <script>
     {{flutter_bootstrap_js}}
   </script>

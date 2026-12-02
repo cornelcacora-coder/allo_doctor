@@ -88,18 +88,9 @@ class _SettingCardChild2WidgetState extends State<SettingCardChild2Widget> {
           model: _model.languageOptionModel2,
           updateCallback: () => safeSetState(() {}),
           child: LanguageOptionWidget(
-            code: 'CD',
-            name: 'Lingála',
-            selected: true,
-          ),
-        ),
-        wrapWithModel(
-          model: _model.languageOptionModel3,
-          updateCallback: () => safeSetState(() {}),
-          child: LanguageOptionWidget(
-            code: 'CG',
-            name: 'Kituba',
-            selected: true,
+            code: 'EN',
+            name: 'English',
+            selected: false,
           ),
         ),
         Text(

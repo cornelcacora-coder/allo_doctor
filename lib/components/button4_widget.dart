@@ -91,7 +91,7 @@ class _Button4WidgetState extends State<Button4Widget> {
                     'ghost',
                   ) ==
                   'secondary') {
-                return Color(0xFF4954F8);
+                return Color(0xFF007560);
               } else if (valueOrDefault<String>(
                     widget!.variant,
                     'ghost',
@@ -111,7 +111,7 @@ class _Button4WidgetState extends State<Button4Widget> {
                   'destructive') {
                 return FlutterFlowTheme.of(context).error;
               } else {
-                return Color(0xFF4954F8);
+                return Color(0xFF007560);
               }
             }(),
             Colors.transparent,

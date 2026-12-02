@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -161,6 +161,9 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
             pharmacyId: params.getParam('pharmacyId', ParamType.String),
             pharmacyName: params.getParam('pharmacyName', ParamType.String),
             description: params.getParam('description', ParamType.String),
+            stock: params.getParam('stock', ParamType.int),
+            availability: params.getParam('availability', ParamType.String),
+            productId: params.getParam('productId', ParamType.String),
           ),
         ),
         FFRoute(
@@ -252,6 +255,11 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           builder: (context, params) => HomeDoctorWidget(),
         ),
         FFRoute(
+          name: DoctorJournalWidget.routeName,
+          path: DoctorJournalWidget.routePath,
+          builder: (context, params) => DoctorJournalWidget(),
+        ),
+        FFRoute(
           name: ConsultationWidget.routeName,
           path: ConsultationWidget.routePath,
           builder: (context, params) => ConsultationWidget(),
@@ -315,6 +323,11 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           path: AddProductToWidget.routePath,
           builder: (context, params) => AddProductToWidget(),
         ),
+          FFRoute(
+            name: BarcodeScannerWidget.routeName,
+            path: BarcodeScannerWidget.routePath,
+            builder: (context, params) => const BarcodeScannerWidget(),
+          ),
         FFRoute(
           name: HomeCliniqueWidget.routeName,
           path: HomeCliniqueWidget.routePath,
@@ -376,16 +389,6 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           builder: (context, params) => LoginPatientWidget(),
         ),
         FFRoute(
-          name: HomeAdminWidget.routeName,
-          path: HomeAdminWidget.routePath,
-          builder: (context, params) => HomeAdminWidget(),
-        ),
-        FFRoute(
-          name: AdminUserListeWidget.routeName,
-          path: AdminUserListeWidget.routePath,
-          builder: (context, params) => AdminUserListeWidget(),
-        ),
-        FFRoute(
           name: IntroCopyWidget.routeName,
           path: IntroCopyWidget.routePath,
           builder: (context, params) => IntroCopyWidget(),
@@ -416,6 +419,31 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           name: AssignDeliveryWidget.routeName,
           path: AssignDeliveryWidget.routePath,
           builder: (context, params) => const AssignDeliveryWidget(),
+        ),
+        FFRoute(
+          name: PatientChatInboxWidget.routeName,
+          path: PatientChatInboxWidget.routePath,
+          builder: (context, params) => const PatientChatInboxWidget(),
+        ),
+        FFRoute(
+          name: DoctorChatInboxWidget.routeName,
+          path: DoctorChatInboxWidget.routePath,
+          builder: (context, params) => const DoctorChatInboxWidget(),
+        ),
+        FFRoute(
+          name: PharmacyChatInboxPageWidget.routeName,
+          path: PharmacyChatInboxPageWidget.routePath,
+          builder: (context, params) => const PharmacyChatInboxPageWidget(),
+        ),
+        FFRoute(
+          name: CliniqueChatInboxWidget.routeName,
+          path: CliniqueChatInboxWidget.routePath,
+          builder: (context, params) => const CliniqueChatInboxWidget(),
+        ),
+        FFRoute(
+          name: LivreurChatInboxWidget.routeName,
+          path: LivreurChatInboxWidget.routePath,
+          builder: (context, params) => const LivreurChatInboxWidget(),
         ),
       ].map((r) => r.toRoute(appStateNotifier)).toList(),
     );

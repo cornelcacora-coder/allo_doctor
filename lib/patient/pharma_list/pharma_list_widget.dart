@@ -1,15 +1,14 @@
 import '/components/nav_bar_user_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'pharma_list_model.dart';
-import '/backend/pharmacy_directory_service.dart';
+import '/backend/city_filter_helper.dart';
+import '/components/universal_chat_sheet.dart';
 export 'pharma_list_model.dart';
 
 class PharmaListWidget extends StatefulWidget {
@@ -37,10 +36,16 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
     _model.textFieldFocusNode ??= FocusNode();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
+    AppI18n.instance.addListener(_onLanguageChanged);
+  }
+
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    AppI18n.instance.removeListener(_onLanguageChanged);
     _model.dispose();
 
     super.dispose();
@@ -79,7 +84,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                           fit: BoxFit.contain,
                         ),
                         Text(
-                          'Pharmacies',
+                          AppI18n.instance.t('pharmacies'),
                           style: FlutterFlowTheme.of(context)
                               .bodyMedium
                               .override(
@@ -101,15 +106,10 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                         ),
                       ].divide(SizedBox(width: 10.0)),
                     ),
-                    Icon(
-                      Icons.more_vert_sharp,
-                      color: FlutterFlowTheme.of(context).alternate,
-                      size: 24.0,
-                    ),
                   ],
                 ),
                 Text(
-                  'Recherchez parmi les différentes pharmacies référencés',
+                  AppI18n.instance.t('pharma_subtitle'),
                   style: FlutterFlowTheme.of(context).bodySmall.override(
                         font: GoogleFonts.outfit(
                           fontWeight:
@@ -188,7 +188,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                             .labelMedium
                                             .fontStyle,
                                       ),
-                                  hintText: 'Recherchez un médicament ...',
+                                  hintText: AppI18n.instance.t('search_medicine_hint'),
                                   hintStyle: FlutterFlowTheme.of(context)
                                       .labelMedium
                                       .override(
@@ -313,7 +313,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'PHARMACIES DISPONIBLES',
+                                    AppI18n.instance.t('available_pharmacies'),
                                     style: FlutterFlowTheme.of(context)
                                         .labelLarge
                                         .override(
@@ -335,30 +335,84 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                           lineHeight: 1.4,
                                         ),
                                   ),
+                                  ActiveCityFilterBar(
+                                    onCityChanged: () => safeSetState(() {}),
+                                  ),
                                   StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                                      stream: FirebaseFirestore.instance
+                                          .collection('users')
+                                          .where('role', whereIn: ['pharmacie', 'pharmacy', 'Pharmacie', 'pharmacien'])
+                                          .snapshots(),
+                                      builder: (context, usersSnap) {
+                                      return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                                       stream: FirebaseFirestore.instance.collection('pharmacies').snapshots(),
                                       builder: (context, snapshot) {
+                                        // Map uid → user data pour enrichir les noms
+                                        final Map<String, Map<String, dynamic>> usersMap = {};
+                                        for (final u in usersSnap.data?.docs ?? []) {
+                                          usersMap[u.id] = u.data();
+                                        }
+
+                                        String _bestName(String docId, Map<String, dynamic> d) {
+                                          String pick(Map<String, dynamic> m) =>
+                                              (m['name'] as String?)?.trim().isNotEmpty == true ? (m['name'] as String).trim() :
+                                              (m['pharmacy_name'] as String?)?.trim().isNotEmpty == true ? (m['pharmacy_name'] as String).trim() :
+                                              (m['display_name'] as String?)?.trim().isNotEmpty == true ? (m['display_name'] as String).trim() :
+                                              (m['nom'] as String?)?.trim().isNotEmpty == true ? (m['nom'] as String).trim() : '';
+                                          final n = pick(d);
+                                          final u = usersMap[docId] ?? {};
+                                          final uName = pick(u);
+                                          if (n.isNotEmpty && n.toLowerCase() != 'pharmacie') return n;
+                                          if (uName.isNotEmpty) return uName;
+                                          return n;
+                                        }
+
                                         final List<Map<String, dynamic>> allPharmacies = [];
+                                        // Depuis pharmacies collection
                                         if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
                                           for (final doc in snapshot.data!.docs) {
-                                            // Ignorer les exemples de démonstration
                                             if (doc.id.startsWith('pharma_')) continue;
                                             final d = doc.data();
+                                            final name = _bestName(doc.id, d);
                                             final item = Map<String, dynamic>.from(d);
                                             item['id'] = doc.id;
+                                            if (name.isNotEmpty) item['name'] = name;
+                                            final u = usersMap[doc.id];
+                                            if (u != null) {
+                                              item['city'] ??= u['city'] ?? u['ville'];
+                                              item['address'] ??= u['address'] ?? u['city'] ?? u['ville'];
+                                            }
                                             allPharmacies.add(item);
                                           }
                                         }
+                                        // Depuis users pharmacie (si pas déjà dans pharmacies)
+                                        final existingIds = allPharmacies.map((p) => p['id'] as String).toSet();
+                                        for (final u in usersSnap.data?.docs ?? []) {
+                                          if (existingIds.contains(u.id)) continue;
+                                          final d = Map<String, dynamic>.from(u.data());
+                                          final name = _bestName(u.id, d);
+                                          if (name.isEmpty) continue;
+                                          d['id'] = u.id;
+                                          d['name'] = name;
+                                          allPharmacies.add(d);
+                                        }
 
                                         final searchText = _model.textController?.text.trim().toLowerCase() ?? '';
-                                       final filteredDocs = searchText.isEmpty
-                                           ? allPharmacies
-                                           : allPharmacies.where((p) {
-                                               final name = (p['name'] as String? ?? '').toLowerCase();
-                                               final city = (p['city'] as String? ?? '').toLowerCase();
-                                               final address = (p['address'] as String? ?? '').toLowerCase();
-                                               return name.contains(searchText) || city.contains(searchText) || address.contains(searchText);
-                                             }).toList();
+                                       final _selPCity = FFAppState().selectedCity;
+                                        final filteredDocs = allPharmacies.where((p) {
+                                          if (_selPCity.isNotEmpty && _selPCity != 'Toutes') {
+                                            final c = ((p['city'] as String?) ?? (p['ville'] as String?) ?? '').toLowerCase().replaceAll('-', ' ').trim();
+                                            final q = _selPCity.toLowerCase().replaceAll('-', ' ').trim();
+                                            if (c.isNotEmpty && !c.contains(q) && !q.contains(c.split(',').first.trim())) return false;
+                                          }
+                                          if (searchText.isNotEmpty) {
+                                            final name = (p['name'] as String? ?? '').toLowerCase();
+                                            final city = (p['city'] as String? ?? '').toLowerCase();
+                                            final address = (p['address'] as String? ?? '').toLowerCase();
+                                            if (!name.contains(searchText) && !city.contains(searchText) && !address.contains(searchText)) return false;
+                                          }
+                                          return true;
+                                        }).toList();
 
                                        if (filteredDocs.isEmpty) {
                                          return Center(
@@ -370,7 +424,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                  Icon(Icons.search_off_rounded, size: 56.0, color: Color(0xFF19BF82)),
                                                  SizedBox(height: 12.0),
                                                  Text(
-                                                   'Aucune pharmacie trouvée pour "' + searchText + '"',
+                                                   AppI18n.instance.t('no_pharma_found') + searchText + '"',
                                                    textAlign: TextAlign.center,
                                                    style: FlutterFlowTheme.of(context).titleMedium.override(
                                                      font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
@@ -378,7 +432,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                  ),
                                                  SizedBox(height: 6.0),
                                                  Text(
-                                                   'Essayez un autre mot-clé ou réinitialisez la recherche.',
+                                                   AppI18n.instance.t('try_other_keyword'),
                                                    textAlign: TextAlign.center,
                                                    style: FlutterFlowTheme.of(context).labelMedium,
                                                  ),
@@ -492,7 +546,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                                      ),
                                                                      padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 2.0),
                                                                      child: Text(
-                                                                       isGuard ? '🟢 De Garde 24h' : address,
+                                                                       isGuard ? AppI18n.instance.t('guard_24h') : address,
                                                                        style: FlutterFlowTheme.of(context).bodyMedium.override(
                                                                          font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
                                                                          color: isGuard ? Color(0xFF19BF82) : Color(0xFFB8A600),
@@ -523,20 +577,24 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                          // Bouton d'appel rapide
                                                          IconButton(
                                                            icon: Icon(Icons.phone_rounded, color: Color(0xFF165AC5), size: 20.0),
-                                                           tooltip: 'Appeler',
+                                                           tooltip: AppI18n.instance.t('call_tooltip'),
                                                            onPressed: () async {
                                                              await launchURL('tel:' + phone);
                                                            },
                                                          ),
-                                                         // Bouton WhatsApp rapide
-                                                         IconButton(
-                                                           icon: Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF25D366), size: 20.0),
-                                                           tooltip: 'WhatsApp',
-                                                           onPressed: () async {
-                                                             final clean = phone.replaceAll(RegExp(r'[^0-9]'), '');
-                                                             await launchURL('https://wa.me/' + clean);
-                                                           },
-                                                         ),
+                                                         // Bouton Message interne
+                                                          IconButton(
+                                                            icon: Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF0F7A63), size: 20.0),
+                                                            tooltip: AppI18n.instance.t('message_tooltip'),
+                                                            onPressed: () async {
+                                                              openChat(
+                                                                context,
+                                                                otherUserId: docId,
+                                                                otherUserName: name,
+                                                                otherUserRole: 'pharmacie',
+                                                              );
+                                                            },
+                                                          ),
                                                        ],
                                                      ),
                                                    ),
@@ -546,6 +604,8 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                            );
                                          }).toList().divide(SizedBox(height: 14.0)),
                                        );
+                                     },
+                                   );
                                      },
                                    ),
                                 ].divide(SizedBox(height: 24.0)),

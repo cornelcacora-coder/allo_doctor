@@ -1,5 +1,7 @@
-﻿import '/flutter_flow/flutter_flow_util.dart';
+import '/flutter_flow/app_i18n.dart';
+import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
+import '/patient/chat/patient_chat_inbox_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'nav_bar_user_model.dart';
@@ -39,7 +41,10 @@ class _NavBarUserWidgetState extends State<NavBarUserWidget> {
 
   @override
   Widget build(BuildContext context) {
-    String currentRoute = '';
+    return ListenableBuilder(
+      listenable: AppI18n.instance,
+      builder: (context, _) {
+        String currentRoute = '';
     try {
       currentRoute = GoRouterState.of(context).matchedLocation.toLowerCase();
     } catch (_) {}
@@ -49,20 +54,25 @@ class _NavBarUserWidgetState extends State<NavBarUserWidget> {
         currentRoute == '/';
     final isPharma = currentRoute.contains('pharma');
     final isSang = currentRoute.contains('blood') || currentRoute.contains('sang');
+    final isMessages = currentRoute.contains('chatinbox') || currentRoute.contains('chat');
     final isProfil = currentRoute.contains('profile') || currentRoute.contains('profil');
 
     const activeColor = Color(0xFF007A55);
     const inactiveColor = Color(0xFF4A6B5E);
 
-    return Align(
-      alignment: const AlignmentDirectional(0.0, 1.0),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14.0, 0.0, 14.0, 12.0),
-        child: Container(
-          height: 72.0,
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.all(Radius.circular(36.0)),
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+    return SafeArea(
+      top: false,
+      bottom: true,
+      child: Align(
+        alignment: const AlignmentDirectional(0.0, 1.0),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(14.0, 0.0, 14.0, bottomInset > 0 ? 4.0 : 12.0),
+          child: Container(
+            height: 64.0,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.all(Radius.circular(32.0)),
             border: Border.fromBorderSide(
               BorderSide(
                 color: Color(0xFFE3EDE7),
@@ -107,7 +117,7 @@ class _NavBarUserWidgetState extends State<NavBarUserWidget> {
                         ),
                         const SizedBox(height: 2.0),
                         Text(
-                          'Accueil',
+                          AppI18n.instance.t('home'),
                           style: GoogleFonts.outfit(
                             fontSize: 11.0,
                             fontWeight: isAccueil ? FontWeight.bold : FontWeight.w500,
@@ -154,7 +164,7 @@ class _NavBarUserWidgetState extends State<NavBarUserWidget> {
                         ),
                         const SizedBox(height: 2.0),
                         Text(
-                          'Pharma',
+                          AppI18n.instance.t('pharma'),
                           style: GoogleFonts.outfit(
                             fontSize: 11.0,
                             fontWeight: isPharma ? FontWeight.bold : FontWeight.w500,
@@ -179,7 +189,7 @@ class _NavBarUserWidgetState extends State<NavBarUserWidget> {
                   ),
                 ),
 
-                // 3. Center Floating Action Button (Carnet de Santé)
+                // 3. Center Floating Action Button (Carnet de SantÃ©)
                 InkWell(
                   splashColor: Colors.transparent,
                   focusColor: Colors.transparent,
@@ -189,8 +199,8 @@ class _NavBarUserWidgetState extends State<NavBarUserWidget> {
                     context.pushNamed(CarnetSanteWidget.routeName);
                   },
                   child: Container(
-                    width: 54.0,
-                    height: 54.0,
+                    width: 46.0,
+                    height: 46.0,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [Color(0xFF007A55), Color(0xFF00A86B)],
@@ -200,7 +210,7 @@ class _NavBarUserWidgetState extends State<NavBarUserWidget> {
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: Colors.white,
-                        width: 3.5,
+                        width: 2.5,
                       ),
                       boxShadow: const [
                         BoxShadow(
@@ -214,12 +224,12 @@ class _NavBarUserWidgetState extends State<NavBarUserWidget> {
                     child: const Icon(
                       Icons.medical_services_rounded,
                       color: Colors.white,
-                      size: 24.0,
+                      size: 20.0,
                     ),
                   ),
                 ),
 
-                // 4. Sang
+                // 4. Messages
                 Expanded(
                   child: InkWell(
                     splashColor: Colors.transparent,
@@ -227,29 +237,36 @@ class _NavBarUserWidgetState extends State<NavBarUserWidget> {
                     hoverColor: Colors.transparent,
                     highlightColor: Colors.transparent,
                     onTap: () async {
-                      context.pushNamed(BloodBankListWidget.routeName);
+                      context.pushNamed(PatientChatInboxWidget.routeName);
                     },
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Icon(
-                          Icons.water_drop_outlined,
-                          size: 23.0,
-                          color: isSang ? activeColor : inactiveColor,
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Icon(
+                              isMessages
+                                  ? Icons.chat_bubble_rounded
+                                  : Icons.chat_bubble_outline_rounded,
+                              size: 23.0,
+                              color: isMessages ? activeColor : inactiveColor,
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 2.0),
                         Text(
-                          'Sang',
+                          AppI18n.instance.t('messages'),
                           style: GoogleFonts.outfit(
-                            fontSize: 11.0,
-                            fontWeight: isSang ? FontWeight.bold : FontWeight.w500,
-                            color: isSang ? activeColor : inactiveColor,
+                            fontSize: 10.5,
+                            fontWeight: isMessages ? FontWeight.bold : FontWeight.w500,
+                            color: isMessages ? activeColor : inactiveColor,
                             letterSpacing: 0.0,
                           ),
                         ),
-                        if (isSang)
+                        if (isMessages)
                           Container(
                             margin: const EdgeInsets.only(top: 2.0),
                             width: 18.0,
@@ -282,13 +299,13 @@ class _NavBarUserWidgetState extends State<NavBarUserWidget> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.person_outline_rounded,
-                          size: 23.0,
+                          isProfil ? Icons.person : Icons.person_outline,
+                          size: 24.0,
                           color: isProfil ? activeColor : inactiveColor,
                         ),
                         const SizedBox(height: 2.0),
                         Text(
-                          'Profil',
+                          AppI18n.instance.t('profile'),
                           style: GoogleFonts.outfit(
                             fontSize: 11.0,
                             fontWeight: isProfil ? FontWeight.bold : FontWeight.w500,
@@ -317,6 +334,9 @@ class _NavBarUserWidgetState extends State<NavBarUserWidget> {
           ),
         ),
       ),
+      ),
+    );
+      },
     );
   }
 }

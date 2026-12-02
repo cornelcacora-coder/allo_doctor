@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/auth/firebase_auth/auth_util.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 
 /// Widget affichant la messagerie de la pharmacie :
@@ -33,7 +34,7 @@ class PharmaChatInboxWidget extends StatelessWidget {
                     size: 56, color: theme.alternate),
                 const SizedBox(height: 12),
                 Text(
-                  'Aucune conversation en cours',
+                  AppI18n.instance.t('ph_msg_empty'),
                   style: GoogleFonts.outfit(
                     color: theme.secondaryText,
                     fontSize: 14,
@@ -42,7 +43,7 @@ class PharmaChatInboxWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Les patients vous contacteront via la messagerie.',
+                  AppI18n.instance.t('ph_msg_empty_sub'),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.outfit(
                     color: theme.secondaryText,
@@ -413,7 +414,7 @@ class _PharmaChatReplySheetState extends State<_PharmaChatReplySheet> {
                                   horizontal: 14, vertical: 10),
                               decoration: BoxDecoration(
                                 color: isMe
-                                    ? const Color(0xFF4954F8)
+                                    ? const Color(0xFF007560)
                                     : theme.secondaryBackground,
                                 borderRadius: BorderRadius.only(
                                   topLeft: const Radius.circular(16),
@@ -506,7 +507,7 @@ class _PharmaChatReplySheetState extends State<_PharmaChatReplySheet> {
                     height: 44,
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xFF4954F8), Color(0xFF7B61FF)],
+                        colors: [Color(0xFF007560), Color(0xFF00C896)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),

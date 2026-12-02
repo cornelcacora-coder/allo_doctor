@@ -1,12 +1,9 @@
-import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
 import '/index.dart';
-import 'dart:math' as math;
+import '/clinique/chat/clinique_chat_inbox_widget.dart';
+import '/patient/profile_user/profile_user_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'nav_bar_clinic_model.dart';
 export 'nav_bar_clinic_model.dart';
 
@@ -37,247 +34,352 @@ class _NavBarClinicWidgetState extends State<NavBarClinicWidget> {
   @override
   void dispose() {
     _model.maybeDispose();
-
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 72.0,
-      decoration: BoxDecoration(
-        color: FlutterFlowTheme.of(context).secondaryBackground,
-        borderRadius: BorderRadius.circular(9999.0),
-        shape: BoxShape.rectangle,
-        border: Border.all(
-          color: FlutterFlowTheme.of(context).alternate,
-          width: 1.0,
-        ),
-      ),
-      child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(16.0, 0.0, 16.0, 0.0),
-        child: Container(
-          child: Row(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                flex: 1,
-                child: InkWell(
-                  splashColor: Colors.transparent,
-                  focusColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                  onTap: () async {
-                    context.pushNamed(HomeCliniqueWidget.routeName);
-                  },
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.home_outlined,
-                        size: 24.0,
-                      ),
-                      Text(
-                        'Accueil',
-                        style: FlutterFlowTheme.of(context).labelSmall.override(
-                              font: GoogleFonts.outfit(
-                                fontWeight: FlutterFlowTheme.of(context)
-                                    .labelSmall
-                                    .fontWeight,
-                                fontStyle: FlutterFlowTheme.of(context)
-                                    .labelSmall
-                                    .fontStyle,
-                              ),
-                              letterSpacing: 0.0,
-                              fontWeight: FlutterFlowTheme.of(context)
-                                  .labelSmall
-                                  .fontWeight,
-                              fontStyle: FlutterFlowTheme.of(context)
-                                  .labelSmall
-                                  .fontStyle,
-                              lineHeight: 1.4,
-                            ),
-                      ),
-                    ].divide(SizedBox(height: 4.0)),
-                  ),
+    String currentRoute = '';
+    try {
+      currentRoute = GoRouterState.of(context).matchedLocation.toLowerCase();
+    } catch (_) {}
+
+    final isAccueil = currentRoute.isEmpty ||
+        currentRoute.contains('homeclinique') ||
+        currentRoute == '/';
+    final isAgenda = currentRoute.contains('agenda');
+    final isPatients = currentRoute.contains('patient');
+    final isLabo = currentRoute.contains('labo');
+    final isMessages = currentRoute.contains('chat');
+    final isProfil = currentRoute.contains('profile') || currentRoute.contains('profil');
+
+    const activeColor = Color(0xFF007A55);
+    const inactiveColor = Color(0xFF4A6B5E);
+
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+    return SafeArea(
+      top: false,
+      bottom: true,
+      child: Align(
+        alignment: const AlignmentDirectional(0.0, 1.0),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(14.0, 0.0, 14.0, bottomInset > 0 ? 4.0 : 12.0),
+          child: Container(
+            height: 64.0,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.all(Radius.circular(32.0)),
+              border: Border.fromBorderSide(
+                BorderSide(
+                  color: Color(0xFFE3EDE7),
+                  width: 1.0,
                 ),
               ),
-              Expanded(
-                flex: 1,
-                child: InkWell(
-                  splashColor: Colors.transparent,
-                  focusColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                  onTap: () async {
-                    context.pushNamed(ClinicAgendaWidget.routeName);
-                  },
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.bookmarks_outlined,
-                        size: 24.0,
-                      ),
-                      Text(
-                        'Agenda',
-                        style: FlutterFlowTheme.of(context).labelSmall.override(
-                              font: GoogleFonts.outfit(
-                                fontWeight: FlutterFlowTheme.of(context)
-                                    .labelSmall
-                                    .fontWeight,
-                                fontStyle: FlutterFlowTheme.of(context)
-                                    .labelSmall
-                                    .fontStyle,
-                              ),
-                              letterSpacing: 0.0,
-                              fontWeight: FlutterFlowTheme.of(context)
-                                  .labelSmall
-                                  .fontWeight,
-                              fontStyle: FlutterFlowTheme.of(context)
-                                  .labelSmall
-                                  .fontStyle,
-                              lineHeight: 1.4,
-                            ),
-                      ),
-                    ].divide(SizedBox(height: 4.0)),
-                  ),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x14000000),
+                  blurRadius: 18.0,
+                  offset: Offset(0.0, 4.0),
                 ),
-              ),
-              Transform.rotate(
-                angle: 0.0 * (math.pi / 180),
-                alignment: AlignmentDirectional(0.0, 0.0),
-                child: InkWell(
-                  splashColor: Colors.transparent,
-                  focusColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                  onTap: () async {
-                    context.pushNamed(ClinicPatientsWidget.routeName);
-                  },
-                  child: Container(
-                    width: 56.0,
-                    height: 56.0,
-                    decoration: BoxDecoration(
-                      boxShadow: [
-                        FlutterFlowTheme.of(context).designToken.shadow.lg
-                      ],
-                      gradient: LinearGradient(
-                        colors: [
-                          Color(0xFF584814),
-                          FlutterFlowTheme.of(context).warning
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // 1. Accueil
+                  Expanded(
+                    child: InkWell(
+                      splashColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      onTap: () async {
+                        if (!isAccueil) {
+                          context.pushNamed(HomeCliniqueWidget.routeName);
+                        }
+                      },
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isAccueil ? Icons.home_rounded : Icons.home_outlined,
+                            size: 23.0,
+                            color: isAccueil ? activeColor : inactiveColor,
+                          ),
+                          const SizedBox(height: 2.0),
+                          Text(
+                            'Accueil',
+                            style: GoogleFonts.outfit(
+                              fontSize: 10.5,
+                              fontWeight: isAccueil ? FontWeight.bold : FontWeight.w500,
+                              color: isAccueil ? activeColor : inactiveColor,
+                              letterSpacing: 0.0,
+                            ),
+                          ),
+                          if (isAccueil)
+                            Container(
+                              margin: const EdgeInsets.only(top: 2.0),
+                              width: 18.0,
+                              height: 2.5,
+                              decoration: BoxDecoration(
+                                color: activeColor,
+                                borderRadius: BorderRadius.circular(2.0),
+                              ),
+                            )
+                          else
+                            const SizedBox(height: 4.5),
                         ],
-                        stops: [0.0, 1.0],
-                        begin: AlignmentDirectional(1.0, -1.0),
-                        end: AlignmentDirectional(-1.0, 1.0),
                       ),
-                      borderRadius: BorderRadius.circular(9999.0),
-                      shape: BoxShape.rectangle,
-                    ),
-                    alignment: AlignmentDirectional(0.0, 0.0),
-                    child: Icon(
-                      Icons.person_search,
-                      color: FlutterFlowTheme.of(context).onPrimary,
-                      size: 28.0,
                     ),
                   ),
-                ),
-              ),
-              Expanded(
-                flex: 1,
-                child: InkWell(
-                  splashColor: Colors.transparent,
-                  focusColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                  onTap: () async {
-                    context.pushNamed(ClinicLaboWidget.routeName);
-                  },
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.biotech,
-                        size: 24.0,
-                      ),
-                      Text(
-                        'Labo',
-                        style: FlutterFlowTheme.of(context).labelSmall.override(
-                              font: GoogleFonts.outfit(
-                                fontWeight: FlutterFlowTheme.of(context)
-                                    .labelSmall
-                                    .fontWeight,
-                                fontStyle: FlutterFlowTheme.of(context)
-                                    .labelSmall
-                                    .fontStyle,
-                              ),
+
+                  // 2. Agenda
+                  Expanded(
+                    child: InkWell(
+                      splashColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      onTap: () async {
+                        if (!isAgenda) {
+                          context.pushNamed(ClinicAgendaWidget.routeName);
+                        }
+                      },
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isAgenda ? Icons.calendar_month_rounded : Icons.calendar_month_outlined,
+                            size: 23.0,
+                            color: isAgenda ? activeColor : inactiveColor,
+                          ),
+                          const SizedBox(height: 2.0),
+                          Text(
+                            'Agenda',
+                            style: GoogleFonts.outfit(
+                              fontSize: 10.5,
+                              fontWeight: isAgenda ? FontWeight.bold : FontWeight.w500,
+                              color: isAgenda ? activeColor : inactiveColor,
                               letterSpacing: 0.0,
-                              fontWeight: FlutterFlowTheme.of(context)
-                                  .labelSmall
-                                  .fontWeight,
-                              fontStyle: FlutterFlowTheme.of(context)
-                                  .labelSmall
-                                  .fontStyle,
-                              lineHeight: 1.4,
                             ),
-                      ),
-                    ].divide(SizedBox(height: 4.0)),
-                  ),
-                ),
-              ),
-              Expanded(
-                flex: 1,
-                child: InkWell(
-                  splashColor: Colors.transparent,
-                  focusColor: Colors.transparent,
-                  hoverColor: Colors.transparent,
-                  highlightColor: Colors.transparent,
-                  onTap: () async {
-                    context.pushNamed(ClinicWalletWidget.routeName);
-                  },
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.diamond_outlined,
-                        size: 24.0,
-                      ),
-                      Text(
-                        'Caisse',
-                        style: FlutterFlowTheme.of(context).labelSmall.override(
-                              font: GoogleFonts.outfit(
-                                fontWeight: FlutterFlowTheme.of(context)
-                                    .labelSmall
-                                    .fontWeight,
-                                fontStyle: FlutterFlowTheme.of(context)
-                                    .labelSmall
-                                    .fontStyle,
+                          ),
+                          if (isAgenda)
+                            Container(
+                              margin: const EdgeInsets.only(top: 2.0),
+                              width: 18.0,
+                              height: 2.5,
+                              decoration: BoxDecoration(
+                                color: activeColor,
+                                borderRadius: BorderRadius.circular(2.0),
                               ),
-                              letterSpacing: 0.0,
-                              fontWeight: FlutterFlowTheme.of(context)
-                                  .labelSmall
-                                  .fontWeight,
-                              fontStyle: FlutterFlowTheme.of(context)
-                                  .labelSmall
-                                  .fontStyle,
-                              lineHeight: 1.4,
-                            ),
+                            )
+                          else
+                            const SizedBox(height: 4.5),
+                        ],
                       ),
-                    ].divide(SizedBox(height: 4.0)),
+                    ),
                   ),
-                ),
+
+                  // 3. Center Floating Action Button (Patients Clinique)
+                  InkWell(
+                    splashColor: Colors.transparent,
+                    focusColor: Colors.transparent,
+                    hoverColor: Colors.transparent,
+                    highlightColor: Colors.transparent,
+                    onTap: () async {
+                      context.pushNamed(ClinicPatientsWidget.routeName);
+                    },
+                    child: Container(
+                      width: 46.0,
+                      height: 46.0,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF007A55), Color(0xFF00A86B)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Colors.white,
+                          width: 2.5,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x33007A55),
+                            blurRadius: 10.0,
+                            offset: Offset(0.0, 4.0),
+                          ),
+                        ],
+                      ),
+                      alignment: Alignment.center,
+                      child: const Icon(
+                        Icons.people_alt_rounded,
+                        color: Colors.white,
+                        size: 21.0,
+                      ),
+                    ),
+                  ),
+
+                  // 4. Labo
+                  Expanded(
+                    child: InkWell(
+                      splashColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      onTap: () async {
+                        if (!isLabo) {
+                          context.pushNamed(ClinicLaboWidget.routeName);
+                        }
+                      },
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isLabo ? Icons.biotech_rounded : Icons.biotech_outlined,
+                            size: 23.0,
+                            color: isLabo ? activeColor : inactiveColor,
+                          ),
+                          const SizedBox(height: 2.0),
+                          Text(
+                            'Labo',
+                            style: GoogleFonts.outfit(
+                              fontSize: 10.5,
+                              fontWeight: isLabo ? FontWeight.bold : FontWeight.w500,
+                              color: isLabo ? activeColor : inactiveColor,
+                              letterSpacing: 0.0,
+                            ),
+                          ),
+                          if (isLabo)
+                            Container(
+                              margin: const EdgeInsets.only(top: 2.0),
+                              width: 18.0,
+                              height: 2.5,
+                              decoration: BoxDecoration(
+                                color: activeColor,
+                                borderRadius: BorderRadius.circular(2.0),
+                              ),
+                            )
+                          else
+                            const SizedBox(height: 4.5),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // 5. Messages
+                  Expanded(
+                    child: InkWell(
+                      splashColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      onTap: () async {
+                        if (!isMessages) {
+                          context.pushNamed(CliniqueChatInboxWidget.routeName);
+                        }
+                      },
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isMessages
+                                ? Icons.chat_bubble_rounded
+                                : Icons.chat_bubble_outline_rounded,
+                            size: 22.0,
+                            color: isMessages ? activeColor : inactiveColor,
+                          ),
+                          const SizedBox(height: 2.0),
+                          Text(
+                            'Messages',
+                            style: GoogleFonts.outfit(
+                              fontSize: 10.5,
+                              fontWeight: isMessages ? FontWeight.bold : FontWeight.w500,
+                              color: isMessages ? activeColor : inactiveColor,
+                              letterSpacing: 0.0,
+                            ),
+                          ),
+                          if (isMessages)
+                            Container(
+                              margin: const EdgeInsets.only(top: 2.0),
+                              width: 18.0,
+                              height: 2.5,
+                              decoration: BoxDecoration(
+                                color: activeColor,
+                                borderRadius: BorderRadius.circular(2.0),
+                              ),
+                            )
+                          else
+                            const SizedBox(height: 4.5),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // 6. Profil
+                  Expanded(
+                    child: InkWell(
+                      splashColor: Colors.transparent,
+                      focusColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      onTap: () async {
+                        if (!isProfil) {
+                          context.pushNamed(ProfileUserWidget.routeName);
+                        }
+                      },
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isProfil
+                                ? Icons.account_circle_rounded
+                                : Icons.account_circle_outlined,
+                            size: 23.0,
+                            color: isProfil ? activeColor : inactiveColor,
+                          ),
+                          const SizedBox(height: 2.0),
+                          Text(
+                            'Profil',
+                            style: GoogleFonts.outfit(
+                              fontSize: 10.5,
+                              fontWeight: isProfil ? FontWeight.bold : FontWeight.w500,
+                              color: isProfil ? activeColor : inactiveColor,
+                              letterSpacing: 0.0,
+                            ),
+                          ),
+                          if (isProfil)
+                            Container(
+                              margin: const EdgeInsets.only(top: 2.0),
+                              width: 18.0,
+                              height: 2.5,
+                              decoration: BoxDecoration(
+                                color: activeColor,
+                                borderRadius: BorderRadius.circular(2.0),
+                              ),
+                            )
+                          else
+                            const SizedBox(height: 4.5),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

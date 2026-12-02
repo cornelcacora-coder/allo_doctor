@@ -1,3 +1,5 @@
+import '/components/nav_bar_livreur_widget.dart';
+import '/components/log_out_widget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,7 +29,7 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     _loadLivreur();
   }
 
@@ -72,11 +74,20 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
       backgroundColor: const Color(0xFFF0F4FF),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : Column(
+          : Stack(
               children: [
+                Column(
+                  children: [
+
                 _buildHeader(),
                 _buildTabBar(),
                 Expanded(child: _buildTabViews()),
+                                ],
+                ),
+                Align(
+                  alignment: const AlignmentDirectional(0.0, 1.0),
+                  child: const NavBarLivreurWidget(),
+                ),
               ],
             ),
     );
@@ -86,7 +97,7 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF0D47A1), Color(0xFF1565C0), Color(0xFF1976D2)],
+          colors: [Color(0xFF0F8A7E), Color(0xFF007560), Color(0xFF00A884)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -100,14 +111,29 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
               Row(
                 children: [
                   Container(
-                    width: 50,
-                    height: 50,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
+                      color: Colors.white,
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white38, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.12),
+                          blurRadius: 6.0,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
-                    child: const Icon(Icons.delivery_dining, color: Colors.white, size: 28),
+                    padding: const EdgeInsets.all(4.0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(22.0),
+                      child: Image.asset(
+                        'assets/images/Logo_Mini-removebg-preview.png',
+                        width: 36.0,
+                        height: 36.0,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -135,6 +161,39 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
                         inactiveTrackColor: Colors.white12,
                       ),
                     ],
+                  ),
+                  const SizedBox(width: 8),
+                  InkWell(
+                    onTap: () async {
+                      await showModalBottomSheet(
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        enableDrag: false,
+                        context: context,
+                        builder: (context) {
+                          return GestureDetector(
+                            onTap: () {
+                              FocusScope.of(context).unfocus();
+                              FocusManager.instance.primaryFocus?.unfocus();
+                            },
+                            child: Padding(
+                              padding: MediaQuery.viewInsetsOf(context),
+                              child: const LogOutWidget(),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      width: 38.0,
+                      height: 38.0,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                      child: const Icon(Icons.logout_rounded, color: Colors.white, size: 20.0),
+                    ),
                   ),
                 ],
               ),
@@ -165,7 +224,7 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
 
   Widget _buildTabBar() {
     return Container(
-      color: const Color(0xFF0D47A1),
+      color: const Color(0xFF007560),
       child: TabBar(
         controller: _tabController,
         indicatorColor: Colors.white,
@@ -173,7 +232,7 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
         labelColor: Colors.white,
         unselectedLabelColor: Colors.white54,
         labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 12),
-        tabs: const [Tab(text: 'Disponibles'), Tab(text: 'En cours'), Tab(text: 'Historique')],
+        tabs: const [Tab(text: 'Disponibles'), Tab(text: 'En cours'), Tab(text: 'Non récup.'), Tab(text: 'Historique')],
       ),
     );
   }
@@ -184,6 +243,7 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
       children: [
         _DeliveryList(livreurId: _livreurId ?? '', statusFilter: 'pending_pickup', showAcceptButton: true, emptyMessage: 'Aucune livraison disponible', emptyIcon: Icons.inbox_outlined),
         _DeliveryList(livreurId: _livreurId ?? '', statusFilter: 'in_progress', emptyMessage: 'Aucune livraison en cours', emptyIcon: Icons.directions_bike_outlined),
+        _DeliveryList(livreurId: _livreurId ?? '', statusFilter: 'non_recupere', emptyMessage: 'Aucune livraison non récupérée', emptyIcon: Icons.hourglass_empty_rounded),
         _DeliveryList(livreurId: _livreurId ?? '', statusFilter: 'delivered', emptyMessage: 'Aucune livraison termin\u00e9e', emptyIcon: Icons.done_all),
       ],
     );
@@ -215,9 +275,16 @@ class _DeliveryList extends StatelessWidget {
 
   Stream<QuerySnapshot> get _stream {
     if (statusFilter == 'pending_pickup') {
-      return FirebaseFirestore.instance.collection('deliveries').where('status', isEqualTo: 'pending_pickup').orderBy('created_at', descending: true).snapshots();
+      return FirebaseFirestore.instance
+          .collection('deliveries')
+          .where('status', isEqualTo: 'pending_pickup')
+          .snapshots();
     }
-    return FirebaseFirestore.instance.collection('deliveries').where('livreur_id', isEqualTo: livreurId).where('status', isEqualTo: statusFilter).orderBy('created_at', descending: true).snapshots();
+    return FirebaseFirestore.instance
+        .collection('deliveries')
+        .where('livreur_id', isEqualTo: livreurId)
+        .where('status', isEqualTo: statusFilter)
+        .snapshots();
   }
 
   @override
@@ -225,7 +292,21 @@ class _DeliveryList extends StatelessWidget {
     return StreamBuilder<QuerySnapshot>(
       stream: _stream,
       builder: (ctx, snap) {
-        if (snap.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+        if (snap.hasError) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(
+                'Erreur de chargement : ${snap.error}',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.outfit(color: Colors.red.shade700, fontSize: 13),
+              ),
+            ),
+          );
+        }
+        if (snap.connectionState == ConnectionState.waiting && !snap.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
         final rawDocs = snap.data?.docs ?? [];
         final docs = rawDocs.where((d) {
           final data = d.data() as Map<String, dynamic>;
@@ -234,7 +315,14 @@ class _DeliveryList extends StatelessWidget {
             return lId == null || lId.isEmpty || lId == livreurId;
           }
           return true;
-        }).toList();
+        }).toList()
+          ..sort((a, b) {
+            final ta = (a.data() as Map<String, dynamic>)['created_at'];
+            final tb = (b.data() as Map<String, dynamic>)['created_at'];
+            final da = ta is Timestamp ? ta.toDate() : DateTime(2000);
+            final db = tb is Timestamp ? tb.toDate() : DateTime(2000);
+            return db.compareTo(da);
+          });
 
         if (docs.isEmpty) {
           return Center(
@@ -249,7 +337,7 @@ class _DeliveryList extends StatelessWidget {
           );
         }
         return ListView.builder(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
           itemCount: docs.length,
           itemBuilder: (_, i) {
             final doc = docs[i];
@@ -270,8 +358,8 @@ class _DeliveryCard extends StatelessWidget {
   const _DeliveryCard({required this.docId, required this.data, required this.livreurId, this.showAcceptButton = false});
   final String docId; final Map<String, dynamic> data; final String livreurId; final bool showAcceptButton;
 
-  Color get _sc { switch(data['status']) { case 'in_progress': return const Color(0xFF1565C0); case 'delivered': return const Color(0xFF16C583); default: return Colors.orange.shade700; } }
-  String get _sl { switch(data['status']) { case 'in_progress': return 'En cours'; case 'delivered': return 'Livr\u00e9e'; default: return '\u00c0 r\u00e9cup\u00e9rer'; } }
+  Color get _sc { switch(data['status']) { case 'in_progress': return const Color(0xFF007560); case 'delivered': return const Color(0xFF00A884); case 'non_recupere': return const Color(0xFFE67E22); default: return Colors.orange.shade700; } }
+  String get _sl { switch(data['status']) { case 'in_progress': return 'En cours'; case 'delivered': return 'Livraison reçue ✓'; case 'non_recupere': return 'Non récupérée'; default: return 'À récupérer'; } }
 
   @override
   Widget build(BuildContext context) {
@@ -338,15 +426,15 @@ class _DeliveryCard extends StatelessWidget {
             decoration: BoxDecoration(color: const Color(0xFFF0F4FF), borderRadius: BorderRadius.circular(10)),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Text('Total', style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade600)),
-              Text('${data['total_price'] ?? '0'} FCFA', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold, color: const Color(0xFF0D47A1))),
+              Text('${data['total_price'] ?? '0'} FCFA', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
             ]),
           ),
           if (showAcceptButton) ...[
             const SizedBox(height: 12),
             SizedBox(width: double.infinity, child: ElevatedButton.icon(
               icon: const Icon(Icons.check_rounded, size: 16),
-              label: Text('Accepter la livraison', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0D47A1), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              label: Text('J\'ai reçu la livraison', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
               onPressed: () => _acceptDelivery(context),
             )),
           ],
@@ -356,17 +444,32 @@ class _DeliveryCard extends StatelessWidget {
               Expanded(child: OutlinedButton.icon(
                 icon: const Icon(Icons.map_outlined, size: 16),
                 label: Text('Voir suivi', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
-                style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF0D47A1), side: const BorderSide(color: Color(0xFF0D47A1)), padding: const EdgeInsets.symmetric(vertical: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF007560), side: const BorderSide(color: Color(0xFF007560)), padding: const EdgeInsets.symmetric(vertical: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                 onPressed: () => context.pushNamed(DeliveryTrackingWidget.routeName, queryParameters: {'deliveryId': docId}),
               )),
               const SizedBox(width: 10),
               Expanded(flex: 2, child: ElevatedButton.icon(
                 icon: const Icon(Icons.done_all, size: 16),
-                label: Text('Marquer livr\u00e9e', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF16C583), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                label: Text('Livraison reçue ✓', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00A884), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                 onPressed: () => _markDelivered(context),
               )),
             ]),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.hourglass_empty_rounded, size: 16),
+                label: Text('Client absent / Non récupérée', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 12.5)),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFFE67E22),
+                  side: const BorderSide(color: Color(0xFFE67E22)),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                onPressed: () => _markNotCollected(context),
+              ),
+            ),
           ],
         ])),
       ]),
@@ -375,10 +478,17 @@ class _DeliveryCard extends StatelessWidget {
 
   Future<void> _acceptDelivery(BuildContext context) async {
     try {
-      await FirebaseFirestore.instance.collection('deliveries').doc(docId).update({'livreur_id': livreurId, 'status': 'in_progress', 'accepted_at': FieldValue.serverTimestamp()});
+      await FirebaseFirestore.instance.collection('deliveries').doc(docId).update({'livreur_id': livreurId, 'status': 'in_progress', 'delivery_status': 'in_progress', 'accepted_at': FieldValue.serverTimestamp()});
       final orderId = data['order_id'] as String?;
       if (orderId != null && orderId.isNotEmpty) await FirebaseFirestore.instance.collection('orders').doc(orderId).update({'delivery_status': 'in_progress'});
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Livraison accept\u00e9e !'), backgroundColor: Color(0xFF0D47A1)));
+      final prescriptionId = data['prescription_id'] as String?;
+      if (prescriptionId != null && prescriptionId.isNotEmpty) {
+        await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).update({
+          'delivery_status': 'in_progress',
+          'updated_at': FieldValue.serverTimestamp(),
+        });
+      }
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Livraison reçue par le livreur — En cours !'), backgroundColor: Color(0xFF007560)));
     } catch (e) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red));
     }
@@ -388,8 +498,52 @@ class _DeliveryCard extends StatelessWidget {
     try {
       await FirebaseFirestore.instance.collection('deliveries').doc(docId).update({'status': 'delivered', 'delivered_at': FieldValue.serverTimestamp()});
       final orderId = data['order_id'] as String?;
-      if (orderId != null && orderId.isNotEmpty) await FirebaseFirestore.instance.collection('orders').doc(orderId).update({'status': 'delivered', 'delivery_status': 'delivered', 'updated_at': FieldValue.serverTimestamp()});
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Livraison marqu\u00e9e comme effectu\u00e9e !'), backgroundColor: Color(0xFF16C583)));
+      if (orderId != null && orderId.isNotEmpty) {
+        await FirebaseFirestore.instance.collection('orders').doc(orderId).update({'status': 'delivered', 'delivery_status': 'delivered', 'updated_at': FieldValue.serverTimestamp()});
+      }
+      final prescriptionId = data['prescription_id'] as String?;
+      if (prescriptionId != null && prescriptionId.isNotEmpty) {
+        await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).update({
+          'status': 'delivered',
+          'delivery_status': 'delivered',
+          'delivered_at': FieldValue.serverTimestamp(),
+          'updated_at': FieldValue.serverTimestamp(),
+        });
+      }
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Livraison marqu\u00e9e comme effectu\u00e9e !'), backgroundColor: Color(0xFF00A884)));
+    } catch (e) {
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red));
+    }
+  }
+
+  Future<void> _markNotCollected(BuildContext context) async {
+    try {
+      await FirebaseFirestore.instance.collection('deliveries').doc(docId).update({
+        'status': 'non_recupere',
+        'delivery_status': 'non_recupere',
+        'updated_at': FieldValue.serverTimestamp(),
+      });
+      final orderId = data['order_id'] as String?;
+      if (orderId != null && orderId.isNotEmpty) {
+        await FirebaseFirestore.instance.collection('orders').doc(orderId).update({
+          'status': 'non_recupere',
+          'delivery_status': 'non_recupere',
+          'updated_at': FieldValue.serverTimestamp(),
+        });
+      }
+      final prescriptionId = data['prescription_id'] as String?;
+      if (prescriptionId != null && prescriptionId.isNotEmpty) {
+        await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).update({
+          'status': 'non_recupere',
+          'delivery_status': 'non_recupere',
+          'updated_at': FieldValue.serverTimestamp(),
+        });
+      }
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Livraison marquée comme Non récupérée'), backgroundColor: Color(0xFFE67E22)),
+        );
+      }
     } catch (e) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red));
     }

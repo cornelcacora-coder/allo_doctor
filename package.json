@@ -3,5 +3,8 @@
   "private": true,
   "scripts": {
     "build": "echo Flutter Web build ready"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
   }
 }

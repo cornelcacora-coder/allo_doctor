@@ -157,6 +157,160 @@ class OfflineService extends ChangeNotifier {
     }
   }
 
+  // ─── Item 9 : File hors-ligne pour relèves, alertes et invitations ──────────
+
+  // Clés des queues hors-ligne
+  static const String _keyOfflineReleves = 'offline_queue_releves';
+  static const String _keyOfflineAlerts = 'offline_queue_alerts';
+  static const String _keyOfflineInvitations = 'offline_queue_invitations';
+
+  /// Ajoute une relève à la file hors-ligne locale.
+  Future<void> queueShiftHandover(Map<String, dynamic> handoverData) async {
+    await _pushToQueue(_keyOfflineReleves, handoverData);
+  }
+
+  /// Ajoute une alerte d'escalade à la file hors-ligne locale.
+  Future<void> queueAlertEscalation(Map<String, dynamic> alertData) async {
+    await _pushToQueue(_keyOfflineAlerts, alertData);
+  }
+
+  /// Ajoute une invitation de service à la file hors-ligne locale.
+  Future<void> queueServiceInvitation(Map<String, dynamic> invData) async {
+    await _pushToQueue(_keyOfflineInvitations, invData);
+  }
+
+  Future<void> _pushToQueue(String key, Map<String, dynamic> item) async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    final raw = prefs.getString(key) ?? '[]';
+    List<dynamic> queue;
+    try {
+      queue = jsonDecode(raw) as List<dynamic>;
+    } catch (_) {
+      queue = [];
+    }
+    item['_queued_at'] = DateTime.now().toIso8601String();
+    queue.add(item);
+    await prefs.setString(key, jsonEncode(queue));
+    debugPrint('[OfflineService] Item ajouté à la file $key (${queue.length} en attente)');
+  }
+
+  /// Vide et retourne tous les éléments d'une file.
+  Future<List<Map<String, dynamic>>> flushQueue(String key) async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    final raw = prefs.getString(key) ?? '[]';
+    List<dynamic> queue;
+    try {
+      queue = jsonDecode(raw) as List<dynamic>;
+    } catch (_) {
+      queue = [];
+    }
+    await prefs.setString(key, '[]');
+    return queue.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  /// Nombre d'éléments en file hors-ligne (toutes queues confondues).
+  Future<int> pendingQueueCount() async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    int total = 0;
+    for (final key in [_keyOfflineReleves, _keyOfflineAlerts, _keyOfflineInvitations]) {
+      final raw = prefs.getString(key) ?? '[]';
+      try {
+        total += (jsonDecode(raw) as List).length;
+      } catch (_) {}
+    }
+    return total;
+  }
+
+  // ─── Item 9 : SMS d'alerte sans données médicales ────────────────────────────
+
+  /// Enregistre une alerte SMS à envoyer (sans aucune donnée médicale).
+  /// Le message ne contient que "Allô Docteur: Une alerte vous attend."
+  /// La logique d'envoi SMS réel doit être connectée à un backend dédié.
+  Future<void> sendMedicalAlertSms({
+    required String recipientPhone,
+    String? recipientName,
+  }) async {
+    // Message conforme au cahier de charge : AUCUNE donnée médicale
+    const smsBody = 'Allô Docteur: Une alerte vous attend. Connectez-vous à l\'application.';
+
+    if (_isOnline) {
+      await _dispatchSms(recipientPhone, smsBody);
+    } else {
+      // Mettre en file hors-ligne pour envoi dès reconnexion
+      await _pushToQueue('offline_queue_sms', {
+        'recipient_phone': recipientPhone,
+        'message': smsBody,
+        'queued_at': DateTime.now().toIso8601String(),
+      });
+      debugPrint('[OfflineService] SMS mis en file hors-ligne pour $recipientPhone');
+    }
+  }
+
+  Future<void> _dispatchSms(String phone, String message) async {
+    // Point d'extension : appeler votre backend SMS (Twilio, Vonage, etc.)
+    // Exemple : POST https://your-backend/api/sms { phone, message }
+    debugPrint('[OfflineService] SMS envoyé à $phone : $message');
+    // TODO: Implémenter l'appel HTTP réel vers le service SMS
+  }
+
+  // Synchronisation des SMS en attente à la reconnexion
+  Future<void> _flushSmsQueue() async {
+    final queue = await flushQueue('offline_queue_sms');
+    for (final item in queue) {
+      try {
+        await _dispatchSms(
+          (item['recipient_phone'] as String?) ?? '',
+          (item['message'] as String?) ?? '',
+        );
+      } catch (e) {
+        debugPrint('[OfflineService] Erreur envoi SMS différé : $e');
+      }
+    }
+  }
+
+  /// Vide les files Firestore (relèves, alertes, invitations) accumulées hors-ligne.
+  Future<void> _flushOfflineQueues() async {
+    final firestore = FirebaseFirestore.instance;
+
+    // 1. Relèves
+    final releves = await flushQueue(_keyOfflineReleves);
+    for (final item in releves) {
+      try {
+        item.remove('_queued_at');
+        await firestore.collection('shift_handovers').add(item);
+      } catch (e) {
+        debugPrint('[OfflineService] Erreur flush relève : $e');
+      }
+    }
+
+    // 2. Alertes
+    final alertes = await flushQueue(_keyOfflineAlerts);
+    for (final item in alertes) {
+      try {
+        item.remove('_queued_at');
+        await firestore.collection('alert_escalations').add(item);
+      } catch (e) {
+        debugPrint('[OfflineService] Erreur flush alerte : $e');
+      }
+    }
+
+    // 3. Invitations
+    final invitations = await flushQueue(_keyOfflineInvitations);
+    for (final item in invitations) {
+      try {
+        item.remove('_queued_at');
+        await firestore.collection('service_invitations').add(item);
+      } catch (e) {
+        debugPrint('[OfflineService] Erreur flush invitation : $e');
+      }
+    }
+
+    final total = releves.length + alertes.length + invitations.length;
+    if (total > 0) {
+      debugPrint('[OfflineService] $total éléments hors-ligne synchronisés vers Firestore.');
+    }
+  }
+
   // ─── Synchronisation à la reconnexion ────────────────────────────────────
 
   Future<void> _syncOnReconnect() async {
@@ -193,6 +347,10 @@ class OfflineService extends ChangeNotifier {
         return data;
       }).toList();
       await cacheAppointments(appointments);
+
+      // Item 9 : Vider les files hors-ligne (relèves, alertes, invitations, SMS)
+      await _flushOfflineQueues();
+      await _flushSmsQueue();
 
       debugPrint(
           '[OfflineService] Synchronisation terminée après reconnexion');

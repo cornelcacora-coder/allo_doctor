@@ -1,4 +1,6 @@
-﻿import 'package:cloud_firestore/cloud_firestore.dart';
+import '/auth/role_guard.dart';
+import '/pharmacy/pharma_wallet/pharma_wallet_widget.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -25,36 +27,39 @@ class PharmacyOrdersWidget extends StatefulWidget {
 class _PharmacyOrdersWidgetState extends State<PharmacyOrdersWidget>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  String? _pharmacyId;
+  List<String> _pharmacyIds = [];
   bool _loadingPharmacy = true;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await guardRole(context, 'pharmacie');
+    });
     _tabController = TabController(length: 3, vsync: this);
     _loadPharmacyId();
   }
 
   Future<void> _loadPharmacyId() async {
     final uid = currentUserUid;
-    // Try pharmacies collection first (keyed by uid)
-    final pharmaDoc = await FirebaseFirestore.instance.collection('pharmacies').doc(uid).get();
-    if (pharmaDoc.exists) {
-      setState(() { _pharmacyId = uid; _loadingPharmacy = false; });
-      OrderExpirationService.checkAndCancelExpiredOrders(pharmacyId: uid);
-      return;
+    final ids = <String>{};
+    if (uid.isNotEmpty) ids.add(uid);
+    try {
+      final pharmaDoc = await FirebaseFirestore.instance.collection('pharmacies').doc(uid).get();
+      if (pharmaDoc.exists) ids.add(pharmaDoc.id);
+      final qOwner = await FirebaseFirestore.instance.collection('pharmacies').where('owner_uid', isEqualTo: uid).get();
+      for (final d in qOwner.docs) { ids.add(d.id); }
+      final qUid = await FirebaseFirestore.instance.collection('pharmacies').where('uid', isEqualTo: uid).get();
+      for (final d in qUid.docs) { ids.add(d.id); }
+    } catch (_) {}
+    if (ids.isNotEmpty) {
+      OrderExpirationService.checkAndCancelExpiredOrders(pharmacyId: ids.first);
     }
-    // Fallback: query by owner_uid
-    final query = await FirebaseFirestore.instance
-        .collection('pharmacies')
-        .where('owner_uid', isEqualTo: uid)
-        .limit(1)
-        .get();
-    if (query.docs.isNotEmpty) {
-      setState(() { _pharmacyId = query.docs.first.id; _loadingPharmacy = false; });
-      OrderExpirationService.checkAndCancelExpiredOrders(pharmacyId: query.docs.first.id);
-    } else {
-      setState(() { _loadingPharmacy = false; });
+    if (mounted) {
+      setState(() {
+        _pharmacyIds = ids.take(10).toList();
+        _loadingPharmacy = false;
+      });
     }
   }
 
@@ -104,14 +109,14 @@ class _PharmacyOrdersWidgetState extends State<PharmacyOrdersWidget>
       ),
       body: _loadingPharmacy
           ? const Center(child: CircularProgressIndicator())
-          : _pharmacyId == null
+          : _pharmacyIds.isEmpty
               ? _noPharmacyFound(context)
               : TabBarView(
                   controller: _tabController,
                   children: [
-                    _OrdersList(pharmacyId: _pharmacyId!, status: 'pending'),
-                    _OrdersList(pharmacyId: _pharmacyId!, status: 'confirmed'),
-                    _OrdersList(pharmacyId: _pharmacyId!, status: 'delivered'),
+                    _OrdersList(pharmacyIds: _pharmacyIds, status: 'pending'),
+                    _OrdersList(pharmacyIds: _pharmacyIds, status: 'confirmed'),
+                    _OrdersList(pharmacyIds: _pharmacyIds, status: 'delivered'),
                   ],
                 ),
     );
@@ -136,8 +141,8 @@ class _PharmacyOrdersWidgetState extends State<PharmacyOrdersWidget>
 //  Orders List
 // ─────────────────────────────────────────────────────────────────────────────
 class _OrdersList extends StatelessWidget {
-  const _OrdersList({required this.pharmacyId, required this.status});
-  final String pharmacyId;
+  const _OrdersList({required this.pharmacyIds, required this.status});
+  final List<String> pharmacyIds;
   final String status;
 
   @override
@@ -145,22 +150,34 @@ class _OrdersList extends StatelessWidget {
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance
           .collection('orders')
-          .where('pharmacy_id', isEqualTo: pharmacyId)
-          .where('status', isEqualTo: status)
-          .orderBy('created_at', descending: true)
+          .where('pharmacy_id', whereIn: pharmacyIds)
           .snapshots(),
       builder: (ctx, snap) {
-        if (snap.connectionState == ConnectionState.waiting) {
+        if (snap.connectionState == ConnectionState.waiting && !snap.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-        if (!snap.hasData || snap.data!.docs.isEmpty) {
+        if (snap.hasError) {
+          return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text('Erreur : ${snap.error}', style: GoogleFonts.outfit(color: Colors.red))));
+        }
+        final filtered = (snap.data?.docs ?? []).where((d) {
+          final data = d.data() as Map<String, dynamic>;
+          final st = (data['status'] as String? ?? 'pending').toLowerCase().trim(); if (status == 'confirmed') { return st == 'confirmed' || st == 'in_preparation' || st == 'ready' || st == 'out_for_delivery'; } return st == status;
+        }).toList()..sort((a, b) {
+          final ta = (a.data() as Map<String, dynamic>)['created_at'] as Timestamp?;
+          final tb = (b.data() as Map<String, dynamic>)['created_at'] as Timestamp?;
+          if (ta == null && tb == null) return 0;
+          if (ta == null) return 1;
+          if (tb == null) return -1;
+          return tb.compareTo(ta);
+        });
+        if (filtered.isEmpty) {
           return _EmptyState(status: status);
         }
         return ListView.builder(
           padding: const EdgeInsets.all(16),
-          itemCount: snap.data!.docs.length,
+          itemCount: filtered.length,
           itemBuilder: (_, i) {
-            final doc = snap.data!.docs[i];
+            final doc = filtered[i];
             final data = doc.data() as Map<String, dynamic>;
             return _OrderCard(docId: doc.id, data: data, status: status);
           },
@@ -399,22 +416,45 @@ class _OrderCard extends StatelessWidget {
                   ),
                 ],
 
-                // Mark as delivered (for confirmed)
+                // Mark as delivered or open cashier (for confirmed)
                 if (status == 'confirmed') ...[
                   const SizedBox(height: 14),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton.icon(
-                      icon: const Icon(Icons.done_all, size: 16),
-                      label: Text('Marquer comme remise/livree',
-                          style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
+                      icon: Icon(
+                        data['delivery_mode'] != 'delivery' ? Icons.point_of_sale_rounded : Icons.done_all,
+                        size: 16,
+                      ),
+                      label: Text(
+                        data['delivery_mode'] != 'delivery'
+                            ? 'Encaisser en caisse'
+                            : 'Marquer comme remise/livree',
+                        style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF16C583),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         padding: const EdgeInsets.symmetric(vertical: 10),
                       ),
-                      onPressed: () => _updateStatus(context, docId, 'delivered'),
+                      onPressed: () {
+                        if (data['delivery_mode'] != 'delivery') {
+                          final q = data['quantity'];
+                          final qty = q is int ? q : (int.tryParse(q?.toString() ?? '1') ?? 1);
+                          PharmaWalletWidget.showDirectSaleModal(
+                            context,
+                            initialProductName: (data['medicine_name'] ?? '').toString(),
+                            initialPrice: (data['unit_price'] ?? data['total_price'] ?? '').toString().replaceAll(RegExp(r'[^0-9.]'), ''),
+                            initialQuantity: qty,
+                            initialClientName: (data['patient_name'] ?? 'Patient').toString(),
+                            initialPaymentMethod: _paymentLabel,
+                            orderId: docId,
+                          );
+                        } else {
+                          _updateStatus(context, docId, 'delivered');
+                        }
+                      },
                     ),
                   ),
                 ],

@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import '/auth/firebase_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/components/forgot_password_sheet.dart';
 import '/livreur/home_livreur/home_livreur_widget.dart';
@@ -39,6 +41,13 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
     {'id': 'Vélo', 'label': 'Vélo', 'icon': Icons.pedal_bike_rounded},
     {'id': 'À pied', 'label': 'À pied', 'icon': Icons.directions_walk_rounded},
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _passCtrl.addListener(() => setState(() {}));
+    _confirmPassCtrl.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
@@ -113,8 +122,8 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
       _showError('Veuillez remplir tous les champs obligatoires.');
       return;
     }
-    if (pass.length < 6) {
-      _showError('Le mot de passe doit contenir au moins 6 caractères.');
+    if (pass.length < 8) {
+      _showError('Le mot de passe doit contenir au moins 8 caractères.');
       return;
     }
     if (pass != confirm) {
@@ -234,6 +243,43 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
     }
   }
 
+  Future<void> _googleSignIn() async {
+    setState(() => _loading = true);
+    try {
+      final cred = await signInWithGoogle(role: 'livreur', forceRole: true);
+      final uid = cred?.user?.uid;
+      if (uid != null) {
+        await FirebaseFirestore.instance.collection('livreurs').doc(uid).set({
+          'id': uid,
+          'uid': uid,
+          'name': cred?.user?.displayName ?? 'Livreur',
+          'email': cred?.user?.email ?? '',
+          'is_online': true,
+          'vehicle': 'Moto',
+          'rating': 5.0,
+          'deliveries_count': 0,
+          'created_at': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+
+        if (mounted) context.goNamed(HomeLivreurWidget.routeName);
+      }
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'account-not-found') {
+        _showError(e.message ?? 'Aucun compte Allô Docteur trouvé pour cette adresse Google. Veuillez utiliser l\'adresse de votre inscription.');
+      } else if (e.code == 'popup-closed-by-user') {
+        _showError('Connexion Google annulée.');
+      } else if (e.code == 'operation-not-allowed') {
+        _showError('L\'authentification Google n\'est pas encore activée dans Firebase Console.');
+      } else {
+        _showError(_authError(e.code));
+      }
+    } catch (e) {
+      _showError('Erreur Google Sign-In : $e');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
   void _showError(String msg) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -253,7 +299,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
       case 'invalid-email':
         return 'Adresse email invalide.';
       case 'weak-password':
-        return 'Le mot de passe doit comporter au moins 6 caractères.';
+        return 'Le mot de passe doit comporter au moins 8 caractères.';
       default:
         return 'Erreur d\'authentification ($code). Réessayez.';
     }
@@ -615,7 +661,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                             const SizedBox(height: 8.0),
                             _buildInputBox(
                               controller: _passCtrl,
-                              hint: 'Minimum 6 caractères',
+                              hint: 'Minimum 8 caractères',
                               icon: Icons.lock_outline_rounded,
                               obscure: _obscurePassword,
                               suffixIcon: GestureDetector(
@@ -645,7 +691,8 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 24.0),
+                            _buildPasswordValidationIndicators(),
+                            const SizedBox(height: 20.0),
 
                             // Bouton Inscription
                             _buildActionButton(
@@ -711,6 +758,82 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                             _buildActionButton(
                               text: 'Se connecter',
                               onTap: _signIn,
+                            ),
+
+                            const SizedBox(height: 14.0),
+
+                            // ── SÉPARATEUR OU ──
+                            Row(
+                              children: [
+                                const Expanded(
+                                  child: Divider(
+                                    color: Color(0xFFD6EAE0),
+                                    thickness: 1.2,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                                  child: Text(
+                                    'OU',
+                                    style: GoogleFonts.outfit(
+                                      fontSize: 12.0,
+                                      fontWeight: FontWeight.w700,
+                                      color: const Color(0xFF94A3B8),
+                                      letterSpacing: 1.0,
+                                    ),
+                                  ),
+                                ),
+                                const Expanded(
+                                  child: Divider(
+                                    color: Color(0xFFD6EAE0),
+                                    thickness: 1.2,
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            const SizedBox(height: 14.0),
+
+                            // ── BOUTON : CONTINUER AVEC GOOGLE ──
+                            GestureDetector(
+                              onTap: _loading ? null : _googleSignIn,
+                              child: Container(
+                                height: 50.0,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(28.0),
+                                  border: Border.all(
+                                    color: const Color(0xFFD6EAE0),
+                                    width: 1.3,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x0A000000),
+                                      blurRadius: 10.0,
+                                      offset: Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const FaIcon(
+                                      FontAwesomeIcons.google,
+                                      color: Color(0xFFEA4335),
+                                      size: 18.0,
+                                    ),
+                                    const SizedBox(width: 10.0),
+                                    Text(
+                                      'Continuer avec Google',
+                                      style: GoogleFonts.outfit(
+                                        fontWeight: FontWeight.w700,
+                                        color: const Color(0xFF132A20),
+                                        fontSize: 14.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
 
                             const SizedBox(height: 12.0),
@@ -938,6 +1061,124 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                 ],
               ),
       ),
+    );
+  }
+
+  // ─── VÉRIFICATEURS DYNAMIQUES DE COMPATIBILITÉ ET SÉCURITÉ DU MOT DE PASSE ───
+  Widget _buildPasswordValidationIndicators() {
+    final password = _passCtrl.text;
+    final confirm = _confirmPassCtrl.text;
+
+    if (password.isEmpty && confirm.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final bool hasMinLength = password.length >= 8;
+    final bool hasLetters = RegExp(r'[a-zA-Z]').hasMatch(password);
+    final bool hasDigits = RegExp(r'[0-9]').hasMatch(password);
+    final bool isMatching = password.isNotEmpty && confirm.isNotEmpty && password == confirm;
+    final bool mismatch = confirm.isNotEmpty && password != confirm;
+
+    return Container(
+      margin: const EdgeInsets.only(top: 8.0, bottom: 4.0),
+      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FCFA),
+        borderRadius: BorderRadius.circular(16.0),
+        border: Border.all(
+          color: (hasMinLength && hasLetters && hasDigits && (confirm.isEmpty || isMatching))
+              ? const Color(0xFF00B96B).withValues(alpha: 0.35)
+              : Colors.grey.shade300,
+          width: 1.1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                (hasMinLength && hasLetters && hasDigits && isMatching)
+                    ? Icons.verified_user_rounded
+                    : Icons.shield_outlined,
+                size: 15.0,
+                color: (hasMinLength && hasLetters && hasDigits && isMatching)
+                    ? const Color(0xFF00B96B)
+                    : const Color(0xFF0F7A63),
+              ),
+              const SizedBox(width: 6.0),
+              Text(
+                'Compatibilité & sécurité du mot de passe :',
+                style: GoogleFonts.outfit(
+                  fontSize: 12.0,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF132A20),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 7.0),
+          _buildRequirementRow(
+            isValid: hasMinLength,
+            label: '8 caractères minimum (${password.length}/8)',
+          ),
+          const SizedBox(height: 4.0),
+          _buildRequirementRow(
+            isValid: hasLetters,
+            label: 'Au moins une lettre',
+          ),
+          const SizedBox(height: 4.0),
+          _buildRequirementRow(
+            isValid: hasDigits,
+            label: 'Au moins un chiffre',
+          ),
+          if (confirm.isNotEmpty) ...[
+            const SizedBox(height: 4.0),
+            _buildRequirementRow(
+              isValid: isMatching,
+              isError: mismatch,
+              label: isMatching
+                  ? 'Mots de passe identiques et compatibles'
+                  : 'Les mots de passe ne correspondent pas',
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRequirementRow({
+    required bool isValid,
+    required String label,
+    bool isError = false,
+  }) {
+    Color color;
+    IconData icon;
+
+    if (isValid) {
+      color = const Color(0xFF00B96B);
+      icon = Icons.check_circle_rounded;
+    } else if (isError) {
+      color = Colors.red.shade600;
+      icon = Icons.cancel_rounded;
+    } else {
+      color = const Color(0xFF94A3B8);
+      icon = Icons.radio_button_unchecked_rounded;
+    }
+
+    return Row(
+      children: [
+        Icon(icon, size: 14.5, color: color),
+        const SizedBox(width: 7.0),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            fontSize: 11.5,
+            fontWeight: isValid ? FontWeight.w600 : FontWeight.w500,
+            color: color,
+          ),
+        ),
+      ],
     );
   }
 }

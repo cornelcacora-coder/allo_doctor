@@ -786,7 +786,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                               ),
                               iconBg: Color(0xFFE3F2FD),
                               subtitle:
-                                  'Français · Lingala · Kituba, mode sombre',
+                                  'Français · English, mode sombre',
                               title: 'Langue & affichage',
                             ),
                           ),

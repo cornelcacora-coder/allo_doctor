@@ -7,6 +7,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'backend/firebase/firebase_config.dart';
 import 'backend/offline_service.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
+import 'flutter_flow/app_i18n.dart';
 import 'flutter_flow/flutter_flow_util.dart';
 import 'flutter_flow/nav/nav.dart';
 import 'index.dart';
@@ -19,6 +20,7 @@ void main() async {
   await initFirebase();
 
   await FlutterFlowTheme.initialize();
+  await AppI18n.instance.init();
 
   // Initialiser le service hors-ligne (cache Firestore + détection réseau)
   await OfflineService().initialize();
@@ -81,9 +83,24 @@ class _MyAppState extends State<MyApp> {
 
     _appStateNotifier = AppStateNotifier.instance;
     _router = createRouter(_appStateNotifier);
+    AppI18n.instance.addListener(_onI18nChanged);
 
     Future.delayed(Duration(milliseconds: 1000),
         () => safeSetState(() => _appStateNotifier.stopShowingSplashImage()));
+  }
+
+  @override
+  void dispose() {
+    AppI18n.instance.removeListener(_onI18nChanged);
+    super.dispose();
+  }
+
+  void _onI18nChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void setLocale(String languageCode) {
+    AppI18n.instance.setLanguage(languageCode);
   }
 
   void setThemeMode(ThemeMode mode) => safeSetState(() {
@@ -102,7 +119,8 @@ class _MyAppState extends State<MyApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: const [Locale('en', '')],
+      locale: AppI18n.instance.materialLocale,
+      supportedLocales: const [Locale('fr', ''), Locale('en', '')],
       theme: ThemeData(
         brightness: Brightness.light,
       ),

@@ -19,6 +19,8 @@ class ProductCardWidget extends StatefulWidget {
     String? category,
     String? name,
     String? price,
+    this.stock,
+    this.availability,
     required this.cover,
   })  : this.imageDesc = imageDesc ?? '',
         this.isFavorite = isFavorite ?? false,
@@ -32,6 +34,8 @@ class ProductCardWidget extends StatefulWidget {
   final String name;
   final String price;
   final String? cover;
+  final int? stock;
+  final String? availability;
 
   @override
   State<ProductCardWidget> createState() => _ProductCardWidgetState();
@@ -123,7 +127,9 @@ class _ProductCardWidgetState extends State<ProductCardWidget> {
                         child: Container(
                           child: Container(
                             decoration: BoxDecoration(
-                              color: FlutterFlowTheme.of(context).primary,
+                              color: (widget.availability == 'En Rupture' || (widget.stock != null && widget.stock! <= 0))
+                              ? const Color(0xFFD32F2F)
+                              : FlutterFlowTheme.of(context).primary,
                               borderRadius: BorderRadius.circular(4.0),
                               shape: BoxShape.rectangle,
                             ),
@@ -132,7 +138,9 @@ class _ProductCardWidgetState extends State<ProductCardWidget> {
                                   8.0, 4.0, 8.0, 4.0),
                               child: Container(
                                 child: Text(
-                                  widget!.category,
+                                  (widget.availability == 'En Rupture' || (widget.stock != null && widget.stock! <= 0))
+                                      ? 'RUPTURE'
+                                      : widget.category,
                                   style: FlutterFlowTheme.of(context)
                                       .labelSmall
                                       .override(

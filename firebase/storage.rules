@@ -1,19 +1,37 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Photos de profil utilisateur
+    // Photos de profil utilisateur (visibles pour affichage profil/chat)
     match /users/{userId}/{allPaths=**} {
       allow read: if true;
       allow write: if request.auth.uid == userId;
     }
-    // Photos des medecins
+
+    // Photos des praticiens et médecins
     match /doctors/{userId}/{allPaths=**} {
       allow read: if true;
       allow write: if request.auth.uid == userId;
     }
-    // Fallback: refuser tout le reste
+
+    // Documents médicaux & Ordonnances (réservés aux utilisateurs connectés)
+    match /prescriptions/{userId}/{allPaths=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Produits et médicaments de pharmacie
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Pièces jointes du Chat
+    match /chats/{allPaths=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Fallback : uniquement les utilisateurs connectés
     match /{allPaths=**} {
-      allow read, write: if false;
+      allow read, write: if request.auth != null;
     }
   }
 }

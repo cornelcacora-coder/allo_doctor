@@ -1,22 +1,420 @@
-import '/auth/firebase_auth/auth_util.dart';
+import '/components/document_download_helper.dart';
 import '/auth/role_guard.dart';
+import '/auth/firebase_auth/auth_util.dart';
 import '/components/nav_bar_pharma_widget.dart';
+import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import 'dart:ui';
+import '/index.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'pharma_wallet_model.dart';
+
 export 'pharma_wallet_model.dart';
 
+/// Caisse & Trésorerie Pharmacie 100% Dynamique
 class PharmaWalletWidget extends StatefulWidget {
   const PharmaWalletWidget({super.key});
 
   static String routeName = 'pharmaWallet';
   static String routePath = '/pharmaWallet';
+
+  /// Ouvre le modal d'encaissement en caisse, éventuellement pré-rempli depuis une ordonnance ou commande.
+  static Future<bool?> showDirectSaleModal(
+    BuildContext context, {
+    String? initialProductName,
+    String? initialPrice,
+    int initialQuantity = 1,
+    String? initialClientName,
+    String? initialPaymentMethod,
+    String? prescriptionId,
+    String? orderId,
+  }) async {
+    final uid = currentUserUid;
+    final nameController = TextEditingController(text: initialProductName ?? '');
+    final clientController = TextEditingController(text: initialClientName ?? '');
+    final priceController = TextEditingController(text: initialPrice ?? '');
+    int quantity = initialQuantity > 0 ? initialQuantity : 1;
+    final String paymentMethod = (initialPaymentMethod != null && initialPaymentMethod.isNotEmpty)
+        ? initialPaymentMethod
+        : 'Espèces';
+    bool isSaving = false;
+
+    int parseIntVal(dynamic v) {
+      if (v == null) return 0;
+      if (v is int) return v;
+      if (v is double) return v.toInt();
+      return int.tryParse(v.toString()) ?? 0;
+    }
+
+    return showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (modalCtx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final unitPrice = double.tryParse(priceController.text.trim()) ?? 0.0;
+          final totalPrice = unitPrice * quantity;
+
+          return Container(
+            padding: EdgeInsets.only(
+              top: 20,
+              left: 20,
+              right: 20,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+            ),
+            decoration: BoxDecoration(
+              color: FlutterFlowTheme.of(ctx).secondaryBackground,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF0F8A7E).withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.point_of_sale_rounded, color: Color(0xFF0F8A7E), size: 24),
+                          ),
+                          const SizedBox(width: 12),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppI18n.instance.t('ph_cashier_modal_title'),
+                                style: GoogleFonts.outfit(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: FlutterFlowTheme.of(ctx).primaryText,
+                                ),
+                              ),
+                              Text(
+                                AppI18n.instance.t('ph_cashier_modal_sub'),
+                                style: GoogleFonts.outfit(
+                                  fontSize: 12,
+                                  color: FlutterFlowTheme.of(ctx).secondaryText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.close, color: FlutterFlowTheme.of(ctx).secondaryText),
+                        onPressed: () => Navigator.pop(modalCtx, false),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 24),
+
+                  InkWell(
+                    onTap: () {
+                      Navigator.pop(modalCtx, false);
+                      context.pushNamed(BarcodeScannerWidget.routeName);
+                    },
+                    borderRadius: BorderRadius.circular(10),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F8A7E).withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFF0F8A7E).withOpacity(0.3)),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.qr_code_scanner_rounded, color: Color(0xFF0F8A7E), size: 20),
+                          const SizedBox(width: 8),
+                          Text(
+                            AppI18n.instance.t('ph_scan_barcode'),
+                            style: GoogleFonts.outfit(
+                              color: const Color(0xFF0F8A7E),
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  TextField(
+                    controller: nameController,
+                    onChanged: (_) => setModalState(() {}),
+                    decoration: InputDecoration(
+                      labelText: AppI18n.instance.t('ph_med_name_req'),
+                      hintText: AppI18n.instance.t('ph_med_name_hint'),
+                      prefixIcon: const Icon(Icons.medication_rounded, color: Color(0xFF0F8A7E)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: TextField(
+                          controller: priceController,
+                          keyboardType: TextInputType.number,
+                          decoration: InputDecoration(
+                            labelText: AppI18n.instance.t('ph_unit_price_req'),
+                            hintText: AppI18n.instance.t('ph_unit_price_hint'),
+                            prefixIcon: const Icon(Icons.payments_outlined, color: Color(0xFF0F8A7E)),
+                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          ),
+                          onChanged: (_) => setModalState(() {}),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 2,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: FlutterFlowTheme.of(ctx).alternate),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  if (quantity > 1) {
+                                    setModalState(() => quantity--);
+                                  }
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: FlutterFlowTheme.of(ctx).primaryBackground,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.remove, size: 16),
+                                ),
+                              ),
+                              Text(
+                                '$quantity',
+                                style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16),
+                              ),
+                              InkWell(
+                                onTap: () {
+                                  setModalState(() => quantity++);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: const BoxDecoration(
+                                    color: Color(0xFF0F8A7E),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(Icons.add, size: 16, color: Colors.white),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  TextField(
+                    controller: clientController,
+                    decoration: InputDecoration(
+                      labelText: AppI18n.instance.t('ph_client_name_opt'),
+                      hintText: AppI18n.instance.t('ph_client_name_hint'),
+                      prefixIcon: const Icon(Icons.person_outline_rounded, color: Colors.grey),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0F8A7E).withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          AppI18n.instance.t('ph_total_to_collect'),
+                          style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 14),
+                        ),
+                        Text(
+                          '${totalPrice.toStringAsFixed(0)} F CFA',
+                          style: GoogleFonts.outfit(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                            color: const Color(0xFF0F8A7E),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      icon: isSaving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                            )
+                          : const Icon(Icons.check_circle_rounded, color: Colors.white),
+                      label: Text(
+                        isSaving
+                            ? AppI18n.instance.t('ph_saving')
+                            : '${AppI18n.instance.t('ph_validate_collection')} (${totalPrice.toStringAsFixed(0)} F)',
+                        style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 14),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0F8A7E),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: (isSaving || nameController.text.trim().isEmpty || unitPrice <= 0)
+                          ? null
+                          : () async {
+                              setModalState(() => isSaving = true);
+                              try {
+                                final now = DateTime.now();
+                                final salePayload = {
+                                  'type': prescriptionId != null
+                                      ? 'ordonnance'
+                                      : (orderId != null ? 'commande' : 'vente_directe'),
+                                  'status': 'completed',
+                                  'product_name': nameController.text.trim(),
+                                  'title': 'Vente comptoir - ${nameController.text.trim()}',
+                                  'quantity': quantity,
+                                  'unit_price': unitPrice,
+                                  'amount': totalPrice,
+                                  'total_price': totalPrice,
+                                  'payment_method': paymentMethod,
+                                  'client_name': clientController.text.trim().isNotEmpty ? clientController.text.trim() : 'Client comptoir',
+                                  'pharmacy_id': uid,
+                                  'pharmacy_uid': uid,
+                                  if (prescriptionId != null) 'prescription_id': prescriptionId,
+                                  if (orderId != null) 'order_id': orderId,
+                                  'createdAt': FieldValue.serverTimestamp(),
+                                  'created_at': FieldValue.serverTimestamp(),
+                                  'date': '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}',
+                                };
+
+                                await FirebaseFirestore.instance.collection('transactions').add(salePayload);
+                                if (orderId != null && orderId.isNotEmpty) {
+                                  await FirebaseFirestore.instance.collection('orders').doc(orderId).update({
+                                    'status': 'delivered',
+                                    'delivery_status': 'delivered',
+                                    'updated_at': FieldValue.serverTimestamp(),
+                                  });
+                                } else {
+                                  await FirebaseFirestore.instance.collection('orders').add({
+                                    ...salePayload,
+                                    'order_type': 'comptoir',
+                                    'delivery_mode': 'retrait_pharmacie',
+                                  });
+                                }
+
+                                if (prescriptionId != null && prescriptionId.isNotEmpty) {
+                                  await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).update({
+                                    'status': 'delivered',
+                                    'total_price': totalPrice,
+                                    'payment_method': paymentMethod,
+                                    'updated_at': FieldValue.serverTimestamp(),
+                                  });
+                                }
+
+                                final prodName = nameController.text.trim();
+                                if (prodName.isNotEmpty) {
+                                  try {
+                                    final pQuery = await FirebaseFirestore.instance
+                                        .collection('pharmacies')
+                                        .doc(uid)
+                                        .collection('products')
+                                        .where('name', isEqualTo: prodName)
+                                        .limit(1)
+                                        .get();
+                                    if (pQuery.docs.isNotEmpty) {
+                                      final pDoc = pQuery.docs.first;
+                                      final curSt = parseIntVal(pDoc.data()['stock'] ?? 10);
+                                      final newSt = (curSt - quantity).clamp(0, 999999);
+                                      final isAv = newSt > 0;
+                                      await pDoc.reference.update({
+                                        'stock': newSt,
+                                        'is_in_stock': isAv,
+                                        'availability': isAv ? 'En Stock' : 'En Rupture',
+                                        'updated_at': FieldValue.serverTimestamp(),
+                                      });
+                                    }
+                                  } catch (_) {}
+                                }
+
+                                if (ctx.mounted) Navigator.pop(modalCtx, true);
+                                if (context.mounted) {
+                                  final phName = currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Pharmacie Allô Docteur';
+                                  final clName = clientController.text.trim().isNotEmpty ? clientController.text.trim() : 'Client comptoir';
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Vente de ${totalPrice.toStringAsFixed(0)} F CFA encaissée avec succès !'),
+                                      backgroundColor: const Color(0xFF16CB83),
+                                      action: SnackBarAction(
+                                        label: 'REÇU',
+                                        textColor: Colors.white,
+                                        onPressed: () {
+                                          DocumentDownloadHelper.downloadOrderReceipt(
+                                            context,
+                                            orderId: orderId ?? prescriptionId ?? 'VENTE-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}',
+                                            productName: prodName.isNotEmpty ? prodName : 'Médicament',
+                                            pharmacyName: phName,
+                                            totalPrice: totalPrice.toStringAsFixed(0),
+                                            quantity: quantity,
+                                            deliveryMode: 'Comptoir Officine',
+                                            paymentMode: paymentMethod,
+                                            clientName: clName,
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  );
+                                }
+                              } catch (e) {
+                                setModalState(() => isSaving = false);
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('Erreur : $e'), backgroundColor: Colors.red),
+                                  );
+                                }
+                              }
+                            },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
 
   @override
   State<PharmaWalletWidget> createState() => _PharmaWalletWidgetState();
@@ -24,440 +422,45 @@ class PharmaWalletWidget extends StatefulWidget {
 
 class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
   late PharmaWalletModel _model;
-
   final scaffoldKey = GlobalKey<ScaffoldState>();
+
+  String _filterType = 'all'; // 'all', 'vente_directe', 'commande', 'ordonnance', 'retrait'
+  String? _pharmacyId;
 
   @override
   void initState() {
     super.initState();
-    _model = createModel(context, () => PharmaWalletModel());
-
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      safeSetState(() {});
       await guardRole(context, 'pharmacie');
     });
+    _model = createModel(context, () => PharmaWalletModel());
+    _loadPharmacyId();
+  }
+
+  Future<void> _loadPharmacyId() async {
+    final uid = currentUserUid;
+    if (uid.isEmpty) return;
+    try {
+      final pharmaDoc = await FirebaseFirestore.instance.collection('pharmacies').doc(uid).get();
+      if (pharmaDoc.exists) {
+        if (mounted) setState(() => _pharmacyId = uid);
+        return;
+      }
+      final query = await FirebaseFirestore.instance
+          .collection('pharmacies')
+          .where('owner_uid', isEqualTo: uid)
+          .limit(1)
+          .get();
+      if (query.docs.isNotEmpty && mounted) {
+        setState(() => _pharmacyId = query.docs.first.id);
+      }
+    } catch (_) {}
   }
 
   @override
   void dispose() {
     _model.dispose();
     super.dispose();
-  }
-
-  Widget _statBadge(String value, BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: FlutterFlowTheme.of(context).accent2,
-        borderRadius: BorderRadius.circular(6.0),
-      ),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(10.0, 5.0, 10.0, 5.0),
-        child: Text(
-          value,
-          textAlign: TextAlign.end,
-          style: FlutterFlowTheme.of(context).bodyMedium.override(
-                font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-                color: FlutterFlowTheme.of(context).success,
-                fontSize: 12.0,
-                letterSpacing: 0.0,
-                fontWeight: FontWeight.w600,
-              ),
-        ),
-      ),
-    );
-  }
-
-  Widget _statRow({
-    required IconData icon,
-    required Color iconColor,
-    required String label,
-    required String value,
-    bool currencyF = false,
-    required BuildContext context,
-  }) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: FlutterFlowTheme.of(context).primaryBackground,
-        borderRadius: BorderRadius.circular(8.0),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Icon(icon, color: iconColor, size: 22.0),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: FlutterFlowTheme.of(context).bodySmall.override(
-                        font: GoogleFonts.outfit(fontWeight: FontWeight.w500),
-                        color: iconColor,
-                        fontSize: 12.0,
-                        letterSpacing: 0.0,
-                        fontWeight: FontWeight.w500,
-                      ),
-                ),
-              ],
-            ),
-            Container(
-              decoration: BoxDecoration(
-                color: FlutterFlowTheme.of(context).accent2,
-                borderRadius: BorderRadius.circular(6.0),
-              ),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(10.0, 5.0, 10.0, 5.0),
-                child: Text(
-                  currencyF ? '$value F' : value,
-                  textAlign: TextAlign.end,
-                  style: FlutterFlowTheme.of(context).bodyMedium.override(
-                        font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-                        color: FlutterFlowTheme.of(context).success,
-                        fontSize: 12.0,
-                        letterSpacing: 0.0,
-                        fontWeight: FontWeight.w600,
-                      ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final uid = currentUserUid;
-
-    return GestureDetector(
-      onTap: () {
-        FocusScope.of(context).unfocus();
-        FocusManager.instance.primaryFocus?.unfocus();
-      },
-      child: Scaffold(
-        key: scaffoldKey,
-        backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-        // ─── AppBar avec solde total en temps réel ─────────────────────────
-        appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(150.0),
-          child: AppBar(
-            backgroundColor: const Color(0xFF4954F8),
-            automaticallyImplyLeading: false,
-            title: Column(
-              mainAxisSize: MainAxisSize.max,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          'Ma Caisse ',
-                          style: FlutterFlowTheme.of(context).bodyMedium.override(
-                                font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-                                color: FlutterFlowTheme.of(context).onPrimary,
-                                fontSize: 18.0,
-                                letterSpacing: 0.0,
-                                fontWeight: FontWeight.w600,
-                                lineHeight: 1.5,
-                              ),
-                        ),
-                      ],
-                    ),
-                    Icon(
-                      Icons.account_balance_wallet_outlined,
-                      color: FlutterFlowTheme.of(context).alternate,
-                      size: 24.0,
-                    ),
-                  ],
-                ),
-                // Solde = somme des total_price des commandes 'delivered'
-                uid.isEmpty
-                    ? Text('0F', style: _balanceTextStyle(context))
-                    : StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                        stream: FirebaseFirestore.instance
-                            .collection('orders')
-                            .where('pharmacy_id', isEqualTo: uid)
-                            .where('status', isEqualTo: 'delivered')
-                            .snapshots(),
-                        builder: (ctx, snap) {
-                          double total = 0;
-                          if (snap.hasData) {
-                            for (final doc in snap.data!.docs) {
-                              final d = doc.data();
-                              final price = _toDouble(d['total_price']);
-                              total += price;
-                            }
-                          }
-                          return Text(
-                            '${total.toStringAsFixed(0)}F',
-                            style: _balanceTextStyle(context),
-                          );
-                        },
-                      ),
-                Text(
-                  'Solde Total',
-                  style: FlutterFlowTheme.of(context).bodySmall.override(
-                        font: GoogleFonts.outfit(),
-                        color: FlutterFlowTheme.of(context).onprimary80,
-                        letterSpacing: 0.0,
-                        lineHeight: 1.5,
-                      ),
-                ),
-              ].divide(const SizedBox(height: 10.0)),
-            ),
-            actions: const [],
-            centerTitle: false,
-            toolbarHeight: double.infinity,
-            elevation: 4.0,
-          ),
-        ),
-        // ─── Body ──────────────────────────────────────────────────────────
-        body: uid.isEmpty
-            ? const Center(child: CircularProgressIndicator())
-            : StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                stream: FirebaseFirestore.instance
-                    .collection('orders')
-                    .where('pharmacy_id', isEqualTo: uid)
-                    .snapshots(),
-                builder: (ctx, ordersSnap) {
-                  // Calculs en temps réel
-                  int commandesEnCours = 0;
-                  int produitVendu = 0;
-                  double recette = 0;
-
-                  if (ordersSnap.hasData) {
-                    for (final doc in ordersSnap.data!.docs) {
-                      final d = doc.data();
-                      final status = (d['status'] as String?) ?? '';
-                      final qty = _toInt(d['quantity']);
-                      final price = _toDouble(d['total_price']);
-
-                      if (status == 'pending' || status == 'confirmed') {
-                        commandesEnCours++;
-                      }
-                      if (status == 'delivered') {
-                        produitVendu += qty;
-                        recette += price;
-                      }
-                    }
-                  }
-
-                  return Stack(
-                    children: [
-                      Container(
-                        decoration: const BoxDecoration(),
-                        child: SingleChildScrollView(
-                          primary: false,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(12.0),
-                                child: Container(
-                                  child: SingleChildScrollView(
-                                    primary: false,
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        // Bouton retrait
-                                        Padding(
-                                          padding: const EdgeInsetsDirectional.fromSTEB(0.0, 4.0, 0.0, 0.0),
-                                          child: Container(
-                                            width: double.infinity,
-                                            height: 40.0,
-                                            decoration: BoxDecoration(
-                                              gradient: const LinearGradient(
-                                                colors: [Color(0xFF142858), Color(0xFF4954F8)],
-                                                stops: [0.0, 1.0],
-                                                begin: AlignmentDirectional(1.0, -1.0),
-                                                end: AlignmentDirectional(-1.0, 1.0),
-                                              ),
-                                              borderRadius: BorderRadius.circular(5.0),
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
-                                              children: [
-                                                Text(
-                                                  'Effectuer un retrait',
-                                                  style: FlutterFlowTheme.of(context).labelSmall.override(
-                                                        font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-                                                        color: FlutterFlowTheme.of(context).secondaryBackground,
-                                                        fontSize: 12.0,
-                                                        letterSpacing: 0.0,
-                                                        fontWeight: FontWeight.w600,
-                                                        lineHeight: 1.3,
-                                                      ),
-                                                ),
-                                                const Icon(Icons.arrow_downward_outlined, color: Colors.white, size: 14.0),
-                                              ].divide(const SizedBox(width: 10.0)),
-                                            ),
-                                          ),
-                                        ),
-                                        // Titre section
-                                        Text(
-                                          'TABLEAU DE BORD',
-                                          style: FlutterFlowTheme.of(context).labelLarge.override(
-                                                font: GoogleFonts.outfit(fontWeight: FontWeight.bold),
-                                                color: FlutterFlowTheme.of(context).secondaryText,
-                                                letterSpacing: 0.0,
-                                                fontWeight: FontWeight.bold,
-                                                lineHeight: 1.4,
-                                              ),
-                                        ),
-                                        // ── Mes Ventes ──────────────────────────
-                                        Container(
-                                          width: double.infinity,
-                                          decoration: BoxDecoration(
-                                            color: FlutterFlowTheme.of(context).secondaryBackground,
-                                            borderRadius: BorderRadius.circular(12.0),
-                                            border: Border.all(color: FlutterFlowTheme.of(context).alternate),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(14.0),
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  'Mes Ventes',
-                                                  style: FlutterFlowTheme.of(context).headlineSmall.override(
-                                                        font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-                                                        color: FlutterFlowTheme.of(context).primaryText,
-                                                        fontSize: 14.0,
-                                                        letterSpacing: 0.0,
-                                                        fontWeight: FontWeight.w600,
-                                                      ),
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                                _statRow(
-                                                  icon: Icons.shopping_cart_checkout,
-                                                  iconColor: FlutterFlowTheme.of(context).tertiary,
-                                                  label: 'COMMANDE EN COURS',
-                                                  value: '$commandesEnCours',
-                                                  context: context,
-                                                ),
-                                                _statRow(
-                                                  icon: Icons.shopping_bag_outlined,
-                                                  iconColor: FlutterFlowTheme.of(context).tertiary,
-                                                  label: 'PRODUIT VENDU',
-                                                  value: '$produitVendu',
-                                                  context: context,
-                                                ),
-                                                // Ordonnances reçues — stream séparé
-                                                StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                                                  stream: FirebaseFirestore.instance
-                                                      .collection('prescriptions')
-                                                      .where('pharmacy_uid', isEqualTo: uid)
-                                                      .snapshots(),
-                                                  builder: (ctx2, presSnap) {
-                                                    final count = presSnap.data?.docs.length ?? 0;
-                                                    return _statRow(
-                                                      icon: Icons.file_open_outlined,
-                                                      iconColor: FlutterFlowTheme.of(context).tertiary,
-                                                      label: 'ORDONNANCES RECU',
-                                                      value: '$count',
-                                                      context: context,
-                                                    );
-                                                  },
-                                                ),
-                                              ].divide(const SizedBox(height: 10.0)),
-                                            ),
-                                          ),
-                                        ),
-                                        // ── Cashflow ────────────────────────────
-                                        Container(
-                                          width: double.infinity,
-                                          decoration: BoxDecoration(
-                                            color: FlutterFlowTheme.of(context).secondaryBackground,
-                                            borderRadius: BorderRadius.circular(12.0),
-                                            border: Border.all(color: FlutterFlowTheme.of(context).alternate),
-                                          ),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(14.0),
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  'Cashflow',
-                                                  style: FlutterFlowTheme.of(context).headlineSmall.override(
-                                                        font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-                                                        color: FlutterFlowTheme.of(context).primaryText,
-                                                        fontSize: 14.0,
-                                                        letterSpacing: 0.0,
-                                                        fontWeight: FontWeight.w600,
-                                                      ),
-                                                  overflow: TextOverflow.ellipsis,
-                                                ),
-                                                _statRow(
-                                                  icon: Icons.repeat_one,
-                                                  iconColor: const Color(0xFF8A0DCE),
-                                                  label: 'RECETTE',
-                                                  value: recette.toStringAsFixed(0),
-                                                  currencyF: true,
-                                                  context: context,
-                                                ),
-                                                // RETRAIT — pour l'instant 0F (pas de table de retraits)
-                                                _statRow(
-                                                  icon: Icons.task_alt_sharp,
-                                                  iconColor: const Color(0xFF8A0DCE),
-                                                  label: 'RETRAIT',
-                                                  value: '0',
-                                                  currencyF: true,
-                                                  context: context,
-                                                ),
-                                              ].divide(const SizedBox(height: 10.0)),
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 100.0),
-                                      ].divide(const SizedBox(height: 24.0)),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Align(
-                        alignment: AlignmentDirectional.bottomCenter,
-                        child: Padding(
-                          padding: const EdgeInsets.all(10.0),
-                          child: Container(
-                            decoration: const BoxDecoration(),
-                            child: wrapWithModel(
-                              model: _model.navBarPharmaModel,
-                              updateCallback: () => safeSetState(() {}),
-                              child: const NavBarPharmaWidget(),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-      ),
-    );
-  }
-
-  TextStyle _balanceTextStyle(BuildContext context) {
-    return FlutterFlowTheme.of(context).bodyMedium.override(
-          font: GoogleFonts.outfit(fontWeight: FontWeight.bold),
-          color: Colors.white,
-          fontSize: 32.0,
-          letterSpacing: 0.0,
-          fontWeight: FontWeight.bold,
-          lineHeight: 1.4,
-        );
   }
 
   double _toDouble(dynamic value) {
@@ -472,5 +475,724 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
     if (value is int) return value;
     if (value is double) return value.toInt();
     return int.tryParse(value.toString()) ?? 0;
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  // MODAL : NOUVELLE VENTE DIRECTE (COMPTOIR / CAISSE)
+  // ══════════════════════════════════════════════════════════════
+  Future<void> _showDirectSaleModal(BuildContext context) async {
+    await PharmaWalletWidget.showDirectSaleModal(context);
+    if (mounted) safeSetState(() {});
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  // MODAL : EFFECTUER UN RETRAIT
+  // ══════════════════════════════════════════════════════════════
+  Future<void> _showWithdrawalModal(BuildContext context, double currentBalance) async {
+    final uid = currentUserUid;
+    final amountController = TextEditingController();
+    final phoneController = TextEditingController();
+    String operator = 'MTN Mobile Money'; // 'MTN Mobile Money', 'Airtel Money'
+    bool isSaving = false;
+
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (modalCtx) => StatefulBuilder(
+        builder: (ctx, setModalState) {
+          final amount = double.tryParse(amountController.text.trim()) ?? 0.0;
+          final isOver = amount > currentBalance;
+
+          return Container(
+            padding: EdgeInsets.only(
+              top: 20,
+              left: 20,
+              right: 20,
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+            ),
+            decoration: BoxDecoration(
+              color: FlutterFlowTheme.of(ctx).secondaryBackground,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF8A0DCE).withOpacity(0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.account_balance_wallet_rounded, color: Color(0xFF8A0DCE), size: 24),
+                          ),
+                          const SizedBox(width: 12),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Demander un retrait',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                  color: FlutterFlowTheme.of(ctx).primaryText,
+                                ),
+                              ),
+                              Text(
+                                'Vers votre compte Mobile Money',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 12,
+                                  color: FlutterFlowTheme.of(ctx).secondaryText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.close, color: FlutterFlowTheme.of(ctx).secondaryText),
+                        onPressed: () => Navigator.pop(modalCtx),
+                      ),
+                    ],
+                  ),
+                  const Divider(height: 24),
+
+                  // Solde disponible actuel
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF8A0DCE).withOpacity(0.08),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Solde disponible :', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600)),
+                        Text('${currentBalance.toStringAsFixed(0)} F CFA',
+                            style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF8A0DCE))),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Opérateur
+                  Text('Opérateur Mobile Money :', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13)),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ChoiceChip(
+                          avatar: const Icon(Icons.phone_android, size: 16, color: Color(0xFFE67E22)),
+                          label: Text('MTN MoMo', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold)),
+                          selected: operator == 'MTN Mobile Money',
+                          selectedColor: const Color(0xFFFFF3CD),
+                          onSelected: (val) {
+                            if (val) setModalState(() => operator = 'MTN Mobile Money');
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ChoiceChip(
+                          avatar: const Icon(Icons.phone_iphone, size: 16, color: Colors.red),
+                          label: Text('Airtel Money', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold)),
+                          selected: operator == 'Airtel Money',
+                          selectedColor: const Color(0xFFFFE5E5),
+                          onSelected: (val) {
+                            if (val) setModalState(() => operator = 'Airtel Money');
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Montant
+                  TextField(
+                    controller: amountController,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(
+                      labelText: 'Montant à retirer (F CFA)',
+                      prefixIcon: const Icon(Icons.payments_rounded, color: Color(0xFF8A0DCE)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                      errorText: isOver ? 'Le montant dépasse votre solde disponible' : null,
+                    ),
+                    onChanged: (_) => setModalState(() {}),
+                  ),
+                  const SizedBox(height: 14),
+
+                  // Numéro
+                  TextField(
+                    controller: phoneController,
+                    keyboardType: TextInputType.phone,
+                    decoration: InputDecoration(
+                      labelText: 'Numéro de réception (ex: 06 123 45 67)',
+                      prefixIcon: const Icon(Icons.phone, color: Color(0xFF8A0DCE)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Bouton Valider Retrait
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton.icon(
+                      icon: isSaving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                            )
+                          : const Icon(Icons.check, color: Colors.white),
+                      label: Text(
+                        isSaving ? 'Envoi...' : 'Confirmer la demande de retrait',
+                        style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 14),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF8A0DCE),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      onPressed: (isSaving || amount <= 0 || isOver || phoneController.text.trim().isEmpty)
+                          ? null
+                          : () async {
+                              setModalState(() => isSaving = true);
+                              try {
+                                final now = DateTime.now();
+                                await FirebaseFirestore.instance.collection('transactions').add({
+                                  'type': 'retrait',
+                                  'status': 'completed',
+                                  'title': 'Retrait $operator',
+                                  'amount': amount,
+                                  'phone': phoneController.text.trim(),
+                                  'operator': operator,
+                                  'pharmacy_id': uid,
+                                  'pharmacy_uid': uid,
+                                  'createdAt': FieldValue.serverTimestamp(),
+                                  'created_at': FieldValue.serverTimestamp(),
+                                  'date': '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}',
+                                });
+
+                                if (ctx.mounted) Navigator.pop(modalCtx);
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Retrait de ${amount.toStringAsFixed(0)} F CFA envoyé avec succès !'),
+                                      backgroundColor: const Color(0xFF16CB83),
+                                    ),
+                                  );
+                                }
+                                safeSetState(() {});
+                              } catch (e) {
+                                setModalState(() => isSaving = false);
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('Erreur : $e'), backgroundColor: Colors.red),
+                                  );
+                                }
+                              }
+                            },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final uid = currentUserUid;
+
+    return ListenableBuilder(
+      listenable: AppI18n.instance,
+      builder: (context, _) => Scaffold(
+      key: scaffoldKey,
+      backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF007560),
+        automaticallyImplyLeading: false,
+        elevation: 2.0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+          tooltip: 'Retour accueil pharmacie',
+          onPressed: () => context.pushNamed(HomePharmacyWidget.routeName),
+        ),
+        title: Text(
+          AppI18n.instance.t('ph_wallet_title'),
+          style: GoogleFonts.outfit(
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            fontSize: 18.0,
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.qr_code_scanner_rounded, color: Colors.white),
+            tooltip: 'Scanner code-barres',
+            onPressed: () => context.pushNamed(BarcodeScannerWidget.routeName),
+          ),
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+            tooltip: 'Actualiser',
+            onPressed: () => safeSetState(() {}),
+          ),
+        ],
+      ),
+      body: uid.isEmpty
+          ? const Center(child: CircularProgressIndicator(color: Color(0xFF007560)))
+          : Builder(
+              builder: (context) {
+                final pharmacyIds = <String>{
+                  uid,
+                  if (_pharmacyId != null && _pharmacyId!.isNotEmpty) _pharmacyId!,
+                }.toList();
+                return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                  stream: FirebaseFirestore.instance
+                      .collection('transactions')
+                      .where('pharmacy_id', whereIn: pharmacyIds)
+                      .snapshots(),
+                  builder: (ctxTrans, transSnap) {
+                    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                      stream: FirebaseFirestore.instance
+                          .collection('orders')
+                          .where('pharmacy_id', whereIn: pharmacyIds)
+                          .snapshots(),
+                      builder: (ctxOrders, ordersSnap) {
+                        return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                          stream: FirebaseFirestore.instance
+                              .collection('prescriptions')
+                              .where('pharmacy_uid', whereIn: pharmacyIds)
+                              .snapshots(),
+                          builder: (ctxPres, presSnap) {
+                        // 1. Calculs dynamiques de caisse
+                        double totalEncaisse = 0.0;
+                        double totalRetraits = 0.0;
+                        double recetteAujourdhui = 0.0;
+                        int commandesEnCours = 0;
+                        int produitsVendus = 0;
+
+                        final now = DateTime.now();
+                        final todayStr = '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}';
+
+                        // Parsing des transactions manuelles / comptoir
+                        final transDocs = transSnap.data?.docs ?? [];
+                        for (final doc in transDocs) {
+                          final d = doc.data();
+                          final type = (d['type'] as String?) ?? '';
+                          final amount = _toDouble(d['amount'] ?? d['total_price']);
+                          final dDate = (d['date'] as String?) ?? '';
+
+                          if (type == 'retrait') {
+                            totalRetraits += amount;
+                          } else {
+                            totalEncaisse += amount;
+                            if (dDate == todayStr) {
+                              recetteAujourdhui += amount;
+                            }
+                            produitsVendus += _toInt(d['quantity'] ?? 1);
+                          }
+                        }
+
+                        // Parsing des commandes en ligne
+                        final orderDocs = ordersSnap.data?.docs ?? [];
+                        for (final doc in orderDocs) {
+                          final d = doc.data();
+                          final status = (d['status'] as String?) ?? '';
+                          final amount = _toDouble(d['total_price']);
+                          final qty = _toInt(d['quantity'] ?? 1);
+                          final orderType = (d['order_type'] as String?) ?? '';
+
+                          // Éviter le double compte si déjà inséré en vente comptoir
+                          if (orderType == 'comptoir') continue;
+
+                          if (status == 'pending' || status == 'confirmed' || status == 'in_preparation') {
+                            commandesEnCours++;
+                          }
+                          if (status == 'delivered') {
+                            totalEncaisse += amount;
+                            produitsVendus += qty;
+                            final createdAt = d['created_at'] ?? d['createdAt'];
+                            if (createdAt is Timestamp) {
+                              final dt = createdAt.toDate();
+                              if (dt.day == now.day && dt.month == now.month && dt.year == now.year) {
+                                recetteAujourdhui += amount;
+                              }
+                            }
+                          }
+                        }
+
+                        final currentBalance = (totalEncaisse - totalRetraits) > 0 ? (totalEncaisse - totalRetraits) : 0.0;
+                        final presCount = presSnap.data?.docs.length ?? 0;
+
+                        // Liste unifiée des transactions
+                        final List<Map<String, dynamic>> combinedList = [];
+                        final Set<String> seenOrderIds = {};
+                        for (final doc in transDocs) {
+                          final d = Map<String, dynamic>.from(doc.data());
+                          d['doc_id'] = doc.id;
+                          final oid = d['order_id'] as String?;
+                          if (oid != null && oid.isNotEmpty) {
+                            seenOrderIds.add(oid);
+                            // Enrichir le titre avec le statut réel de la commande si disponible
+                            final matchedOrder = orderDocs.where((o) => o.id == oid).firstOrNull;
+                            if (matchedOrder != null) {
+                              final st = (matchedOrder.data()['status'] as String?) ?? '';
+                              String statusLabel = '';
+                              if (st == 'pending') statusLabel = ' • En attente';
+                              else if (st == 'confirmed') statusLabel = ' • Confirmée';
+                              else if (st == 'in_preparation') statusLabel = ' • En préparation';
+                              else if (st == 'out_for_delivery') statusLabel = ' • En livraison';
+                              else if (st == 'delivered') statusLabel = ' • Livrée';
+                              else if (st == 'completed') statusLabel = ' • Terminée';
+                              else if (st == 'cancelled') statusLabel = ' • Annulée';
+                              final prod = (d['product_name'] as String?) ?? '';
+                              d['title'] = (prod.isNotEmpty ? prod : 'Commande #${oid.substring(0, oid.length > 5 ? 5 : oid.length).toUpperCase()}') + statusLabel;
+                            }
+                          }
+                          combinedList.add(d);
+                        }
+                        for (final doc in orderDocs) {
+                          if (seenOrderIds.contains(doc.id)) continue;
+                          final d = Map<String, dynamic>.from(doc.data());
+                          final orderStatus = (d['status'] as String?) ?? '';
+                          final orderType = (d['order_type'] as String?) ?? '';
+                          // Inclure toutes les commandes en ligne (pas comptoir) dans l'historique
+                          if (orderType != 'comptoir') {
+                            d['doc_id'] = doc.id;
+                            d['type'] = 'commande';
+                            // Libellé statut lisible
+                            String statusLabel = '';
+                            if (orderStatus == 'pending') statusLabel = ' • En attente';
+                            else if (orderStatus == 'confirmed') statusLabel = ' • Confirmée';
+                            else if (orderStatus == 'in_preparation') statusLabel = ' • En préparation';
+                            else if (orderStatus == 'out_for_delivery') statusLabel = ' • En livraison';
+                            else if (orderStatus == 'delivered') statusLabel = ' • Livrée';
+                            else if (orderStatus == 'completed') statusLabel = ' • Terminée';
+                            else if (orderStatus == 'cancelled') statusLabel = ' • Annulée';
+                            d['title'] = 'Commande #${doc.id.substring(0, doc.id.length > 5 ? 5 : doc.id.length).toUpperCase()}$statusLabel';
+                            d['amount'] = _toDouble(d['total_price']);
+                            combinedList.add(d);
+                          }
+                        }
+                        // Inclure les ordonnances livrées
+                        for (final doc in presSnap.data?.docs ?? []) {
+                          final d = Map<String, dynamic>.from(doc.data());
+                          final status = (d['status'] as String?) ?? '';
+                          final isDelivered = status == 'delivered' ||
+                              status == 'livré' ||
+                              status == 'livrée' ||
+                              status == 'completed';
+                          if (!isDelivered) continue;
+                          d['doc_id'] = doc.id;
+                          d['type'] = 'ordonnance';
+                          d['title'] = 'Ordonnance #${doc.id.substring(0, doc.id.length > 5 ? 5 : doc.id.length).toUpperCase()}';
+                          d['amount'] = _toDouble(d['total_price'] ?? d['amount']);
+                          combinedList.add(d);
+                        }
+
+                        // Filtrer
+                        final filteredList = combinedList.where((item) {
+                          if (_filterType == 'all') return true;
+                          return item['type'] == _filterType;
+                        }).toList();
+
+                        // Trier par timestamp descendant
+                        filteredList.sort((a, b) {
+                          final tA = a['createdAt'] ?? a['created_at'];
+                          final tB = b['createdAt'] ?? b['created_at'];
+                          if (tA is Timestamp && tB is Timestamp) return tB.compareTo(tA);
+                          return 0;
+                        });
+
+                        return Stack(
+                          children: [
+                            SingleChildScrollView(
+                              padding: const EdgeInsets.only(bottom: 90),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  // ─── CARTE SOLDE EN TEMPS RÉEL ───────────────────────
+                                  Container(
+                                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+                                    decoration: const BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [Color(0xFF007560), Color(0xFF0F8A7E)],
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                      ),
+                                      borderRadius: BorderRadius.only(
+                                        bottomLeft: Radius.circular(24),
+                                        bottomRight: Radius.circular(24),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          AppI18n.instance.t('ph_total_avail_balance'),
+                                          style: GoogleFonts.outfit(
+                                            color: Colors.white70,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: 1.0,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          '${currentBalance.toStringAsFixed(0)} F CFA',
+                                          style: GoogleFonts.outfit(
+                                            color: Colors.white,
+                                            fontSize: 32,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        // 2 BOUTONS D'ACTION CLÉS
+                                        Row(
+                                          children: [
+                                            Expanded(
+                                              child: ElevatedButton.icon(
+                                                icon: const Icon(Icons.add_shopping_cart_rounded, color: Color(0xFF007560), size: 18),
+                                                label: Text(
+                                                  AppI18n.instance.t('ph_collect_sale'),
+                                                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13, color: const Color(0xFF007560)),
+                                                ),
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: Colors.white,
+                                                  elevation: 0,
+                                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                                ),
+                                                onPressed: () => _showDirectSaleModal(context),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Barre de navigation du bas
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Padding(
+                                padding: const EdgeInsets.all(10.0),
+                                child: wrapWithModel(
+                                  model: _model.navBarPharmaModel,
+                                  updateCallback: () => safeSetState(() {}),
+                                  child: const NavBarPharmaWidget(),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            );
+              },
+            ),
+      ),
+    );
+  }
+
+  Widget _buildKpiCard({
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color color,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: FlutterFlowTheme.of(context).secondaryBackground,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: FlutterFlowTheme.of(context).alternate),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: color, size: 20),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.outfit(fontSize: 11, color: FlutterFlowTheme.of(context).secondaryText),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  value,
+                  style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold, color: FlutterFlowTheme.of(context).primaryText),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterChip(String type, String label) {
+    final isSel = _filterType == type;
+    return ChoiceChip(
+      label: Text(
+        label,
+        style: GoogleFonts.outfit(
+          fontSize: 12,
+          fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
+          color: isSel ? Colors.white : FlutterFlowTheme.of(context).primaryText,
+        ),
+      ),
+      selected: isSel,
+      selectedColor: const Color(0xFF007560),
+      backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
+      onSelected: (val) {
+        if (val) setState(() => _filterType = type);
+      },
+    );
+  }
+
+  Widget _buildTransactionRow(Map<String, dynamic> item, BuildContext context) {
+    final type = (item['type'] as String?) ?? '';
+    final isWithdrawal = type == 'retrait';
+    final amount = _toDouble(item['amount'] ?? item['total_price']);
+    final title = (item['title'] as String?) ?? (item['product_name'] as String?) ?? 'Transaction';
+    final paymentMethod = (item['payment_method'] as String?) ?? (item['operator'] as String?) ?? 'Espèces';
+
+    IconData icon;
+    Color iconColor;
+    if (isWithdrawal) {
+      icon = Icons.arrow_outward_rounded;
+      iconColor = const Color(0xFF8A0DCE);
+    } else if (type == 'commande') {
+      icon = Icons.local_shipping_rounded;
+      iconColor = const Color(0xFF007560);
+    } else if (type == 'ordonnance') {
+      icon = Icons.receipt_long_rounded;
+      iconColor = const Color(0xFF0F8A7E);
+    } else {
+      icon = Icons.point_of_sale_rounded;
+      iconColor = const Color(0xFF16CB83);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: FlutterFlowTheme.of(context).secondaryBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: FlutterFlowTheme.of(context).alternate),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: iconColor.withOpacity(0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: iconColor, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: FlutterFlowTheme.of(context).primaryBackground,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        paymentMethod,
+                        style: GoogleFonts.outfit(fontSize: 10, color: FlutterFlowTheme.of(context).secondaryText, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    if (item['client_name'] != null && item['client_name'].toString().isNotEmpty) ...[
+                      const SizedBox(width: 6),
+                      Text(
+                        '· ${item['client_name']}',
+                        style: GoogleFonts.outfit(fontSize: 11, color: FlutterFlowTheme.of(context).secondaryText),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Text(
+            isWithdrawal ? '- ${amount.toStringAsFixed(0)} F' : '+ ${amount.toStringAsFixed(0)} F',
+            style: GoogleFonts.outfit(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: isWithdrawal ? const Color(0xFFE67E22) : const Color(0xFF16CB83),
+            ),
+          ),
+          if (!isWithdrawal) ...[
+            const SizedBox(width: 8),
+            IconButton(
+              icon: const Icon(Icons.print_outlined, size: 20, color: Color(0xFF007560)),
+              tooltip: 'Imprimer le reçu',
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+              onPressed: () {
+                DocumentDownloadHelper.downloadOrderReceipt(
+                  context,
+                  orderId: item['doc_id']?.toString() ?? 'TICKET',
+                  productName: title,
+                  pharmacyName: currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Pharmacie',
+                  totalPrice: amount.toStringAsFixed(0),
+                  quantity: _toInt(item['quantity'] ?? 1),
+                  deliveryMode: item['delivery_mode']?.toString() ?? 'Comptoir Pharmacie',
+                  paymentMode: paymentMethod,
+                  clientName: item['client_name']?.toString() ?? 'Client',
+                );
+              },
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }

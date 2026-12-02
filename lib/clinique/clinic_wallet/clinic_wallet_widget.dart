@@ -1,3 +1,4 @@
+import '/components/document_download_helper.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/auth/role_guard.dart';
 import '/components/nav_bar_clinic_widget.dart';
@@ -51,6 +52,266 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
   }
 
   /// Boîte de dialogue pour effectuer une demande de retrait
+  
+  /// Boîte de dialogue pour encaisser une prestation à la clinique (Caisse)
+  void _showCashCollectionDialog(BuildContext context) {
+    final patientController = TextEditingController();
+    final prestationController = TextEditingController(text: 'Consultation générale');
+    final amountController = TextEditingController(text: '5000');
+    String paymentMethod = 'Chez le caissier (Espèces)';
+    bool isSubmitting = false;
+
+    final prestations = [
+      'Consultation générale',
+      'Consultation spécialisée',
+      'Examen Laboratoire / Analyse',
+      'Soins Infirmiers & Urgence',
+      'Hospitalisation & Chambre',
+      'Échographie / Radiologie',
+    ];
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => Container(
+          decoration: BoxDecoration(
+            color: FlutterFlowTheme.of(context).secondaryBackground,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            top: 20,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF0F8A7E).withOpacity(0.12),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.point_of_sale_rounded, color: Color(0xFF0F8A7E)),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Encaisser une Prestation',
+                      style: GoogleFonts.outfit(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: FlutterFlowTheme.of(context).primaryText,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Patient
+                TextField(
+                  controller: patientController,
+                  decoration: InputDecoration(
+                    labelText: 'Nom du patient *',
+                    hintText: 'Ex: Jean Dupont',
+                    prefixIcon: const Icon(Icons.person_outline),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Prestation
+                DropdownButtonFormField<String>(
+                  value: prestationController.text,
+                  decoration: InputDecoration(
+                    labelText: 'Type de prestation',
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    prefixIcon: const Icon(Icons.medical_services_outlined),
+                  ),
+                  items: prestations
+                      .map((p) => DropdownMenuItem(value: p, child: Text(p, style: GoogleFonts.outfit(fontSize: 13))))
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) {
+                      setModalState(() {
+                        prestationController.text = val;
+                        if (val.contains('spécialisée')) amountController.text = '10000';
+                        else if (val.contains('générale')) amountController.text = '5000';
+                        else if (val.contains('Laboratoire')) amountController.text = '8000';
+                        else if (val.contains('Hospitalisation')) amountController.text = '15000';
+                        else if (val.contains('Échographie')) amountController.text = '12000';
+                      });
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+
+                // Montant
+                TextField(
+                  controller: amountController,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    labelText: 'Montant à encaisser (F CFA) *',
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    prefixIcon: const Icon(Icons.payments_outlined),
+                  ),
+                ),
+                const SizedBox(height: 14),
+
+                // Modes de paiement
+                Text(
+                  'Mode de règlement :',
+                  style: GoogleFonts.outfit(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: FlutterFlowTheme.of(ctx).primaryText,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    {'label': 'Chez le caissier (Espèces)', 'icon': Icons.point_of_sale_rounded},
+                    {'label': 'Au livreur / Domicile', 'icon': Icons.delivery_dining_rounded},
+                    {'label': 'Mobile Money (MoMo)', 'icon': Icons.phone_android_rounded},
+                  ].map((mode) {
+                    final isSel = paymentMethod == mode['label'];
+                    return ChoiceChip(
+                      avatar: Icon(mode['icon'] as IconData, size: 16, color: isSel ? Colors.white : const Color(0xFF0F8A7E)),
+                      label: Text(
+                        mode['label'] as String,
+                        style: GoogleFonts.outfit(
+                          fontSize: 12,
+                          fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
+                          color: isSel ? Colors.white : FlutterFlowTheme.of(ctx).primaryText,
+                        ),
+                      ),
+                      selected: isSel,
+                      selectedColor: const Color(0xFF0F8A7E),
+                      backgroundColor: FlutterFlowTheme.of(ctx).primaryBackground,
+                      onSelected: (val) {
+                        if (val) setModalState(() => paymentMethod = mode['label'] as String);
+                      },
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 20),
+
+                // Bouton Valider
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF0F8A7E),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    icon: isSubmitting
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                        : const Icon(Icons.check_circle_outline, color: Colors.white),
+                    label: Text(
+                      isSubmitting ? 'Enregistrement...' : 'Encaisser & Imprimer Reçu',
+                      style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
+                    onPressed: isSubmitting
+                        ? null
+                        : () async {
+                            final patientName = patientController.text.trim();
+                            final prest = prestationController.text.trim();
+                            final amount = double.tryParse(amountController.text.trim()) ?? 0.0;
+
+                            if (patientName.isEmpty || amount <= 0) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Veuillez renseigner le nom du patient et un montant valide')),
+                              );
+                              return;
+                            }
+
+                            setModalState(() => isSubmitting = true);
+
+                            try {
+                              final uid = currentUserUid;
+                              final clinicDoc = await FirebaseFirestore.instance.collection('clinique').doc(uid).get();
+                              final clinicName = clinicDoc.data()?['name']?.toString() ?? 'Clinique Allô Docteur';
+                              final ticketId = 'CLIN-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+
+                              await FirebaseFirestore.instance.collection('clinic_transactions').add({
+                                'clinic_uid': uid,
+                                'clinic_name': clinicName,
+                                'ticket_id': ticketId,
+                                'patient_name': patientName,
+                                'prestation': prest,
+                                'amount': amount,
+                                'payment_method': paymentMethod,
+                                'status': 'completed',
+                                'type': 'prestation',
+                                'created_at': FieldValue.serverTimestamp(),
+                              });
+
+                              if (context.mounted) {
+                                Navigator.pop(ctx);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Encaissement de ${amount.toStringAsFixed(0)} F CFA enregistré !'),
+                                    backgroundColor: const Color(0xFF0F8A7E),
+                                    action: SnackBarAction(
+                                      label: 'REÇU',
+                                      textColor: Colors.white,
+                                      onPressed: () {
+                                        DocumentDownloadHelper.downloadOrderReceipt(
+                                          context,
+                                          orderId: ticketId,
+                                          productName: prest,
+                                          quantity: 1,
+                                          totalPrice: amount.toStringAsFixed(0),
+                                          deliveryMode: 'Sur place',
+                                          paymentMode: paymentMethod,
+                                          dateStr: DateTime.now().toString().substring(0, 16),
+                                          pharmacyName: clinicName,
+                                          clientName: patientName,
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              setModalState(() => isSubmitting = false);
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red),
+                                );
+                              }
+                            }
+                          },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showWithdrawDialog(BuildContext context, double currentBalance) {
     final amountController = TextEditingController();
     final phoneController = TextEditingController();
@@ -354,47 +615,83 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                         }
                       }
 
-                      return InkWell(
-                        onTap: () => _showWithdrawDialog(context, currentBalance),
-                        child: Container(
-                          width: double.infinity,
-                          height: 44.0,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                const Color(0xFF584814),
-                                FlutterFlowTheme.of(context).warning,
-                              ],
-                              stops: const [0.0, 1.0],
-                              begin: AlignmentDirectional.topEnd,
-                              end: AlignmentDirectional.bottomStart,
-                            ),
-                            borderRadius: BorderRadius.circular(8.0),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                'Effectuer un retrait',
-                                style: FlutterFlowTheme.of(context).labelSmall.override(
-                                      font: GoogleFonts.outfit(
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                      color: FlutterFlowTheme.of(context).secondaryBackground,
-                                      fontSize: 13.0,
-                                      letterSpacing: 0.0,
+                      return Row(
+                        children: [
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => _showCashCollectionDialog(context),
+                              child: Container(
+                                height: 46.0,
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFF007560), Color(0xFF00A86B)],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  borderRadius: BorderRadius.circular(10.0),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF007560).withOpacity(0.25),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
                                     ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.point_of_sale_rounded, color: Colors.white, size: 18.0),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Encaisser Prestation',
+                                      style: GoogleFonts.outfit(
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              const SizedBox(width: 8),
-                              const Icon(
-                                Icons.arrow_downward_outlined,
-                                color: Colors.white,
-                                size: 16.0,
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: InkWell(
+                              onTap: () => _showWithdrawDialog(context, currentBalance),
+                              child: Container(
+                                height: 46.0,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      const Color(0xFF584814),
+                                      FlutterFlowTheme.of(context).warning,
+                                    ],
+                                    stops: const [0.0, 1.0],
+                                    begin: AlignmentDirectional.topEnd,
+                                    end: AlignmentDirectional.bottomStart,
+                                  ),
+                                  borderRadius: BorderRadius.circular(10.0),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.arrow_downward_outlined, color: Colors.white, size: 17.0),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Effectuer Retrait',
+                                      style: GoogleFonts.outfit(
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       );
                     },
                   ),
@@ -622,6 +919,182 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                           },
                         );
                       },
+                    ),
+                  ),
+
+                  
+                  const SizedBox(height: 24.0),
+
+                  // ─── Dernières Transactions & Reçus ───
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: FlutterFlowTheme.of(context).secondaryBackground,
+                      borderRadius: BorderRadius.circular(12.0),
+                      border: Border.all(
+                        color: FlutterFlowTheme.of(context).alternate,
+                      ),
+                    ),
+                    padding: const EdgeInsets.all(14.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Transactions & Reçus de Caisse',
+                              style: FlutterFlowTheme.of(context).headlineSmall.override(
+                                    font: GoogleFonts.outfit(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    color: FlutterFlowTheme.of(context).primaryText,
+                                    fontSize: 14.0,
+                                  ),
+                            ),
+                            Icon(Icons.receipt_long_rounded, color: const Color(0xFF0F8A7E), size: 20),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                          stream: FirebaseFirestore.instance
+                              .collection('clinic_transactions')
+                              .where('clinic_uid', isEqualTo: uid)
+                              .snapshots(),
+                          builder: (context, transSnap) {
+                            if (!transSnap.hasData) {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(12),
+                                  child: CircularProgressIndicator(color: Color(0xFF0F8A7E)),
+                                ),
+                              );
+                            }
+
+                            final docs = transSnap.data!.docs.toList();
+                            docs.sort((a, b) {
+                              final ta = (a.data()['created_at'] as Timestamp?)?.toDate() ?? DateTime.fromMillisecondsSinceEpoch(0);
+                              final tb = (b.data()['created_at'] as Timestamp?)?.toDate() ?? DateTime.fromMillisecondsSinceEpoch(0);
+                              return tb.compareTo(ta);
+                            });
+
+                            if (docs.isEmpty) {
+                              return Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    children: [
+                                      Icon(Icons.receipt_outlined, color: Colors.grey.shade400, size: 36),
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        'Aucun encaissement pour le moment',
+                                        style: GoogleFonts.outfit(color: Colors.grey, fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }
+
+                            return ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: docs.length > 10 ? 10 : docs.length,
+                              separatorBuilder: (_, __) => const Divider(height: 12),
+                              itemBuilder: (context, idx) {
+                                final d = docs[idx].data();
+                                final patient = d['patient_name']?.toString() ?? 'Patient';
+                                final prest = d['prestation']?.toString() ?? 'Prestation';
+                                final amt = (d['amount'] as num?)?.toDouble() ?? 0.0;
+                                final mode = d['payment_method']?.toString() ?? 'Espèces';
+                                final ticketId = d['ticket_id']?.toString() ?? 'TICKET';
+                                final clinic = d['clinic_name']?.toString() ?? 'Clinique Allô Docteur';
+                                final ts = (d['created_at'] as Timestamp?)?.toDate();
+                                final dateStr = ts != null
+                                    ? '${ts.day.toString().padLeft(2, '0')}/${ts.month.toString().padLeft(2, '0')}/${ts.year} ${ts.hour.toString().padLeft(2, '0')}:${ts.minute.toString().padLeft(2, '0')}'
+                                    : 'Aujourd\'hui';
+
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            prest,
+                                            style: GoogleFonts.outfit(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 13,
+                                              color: FlutterFlowTheme.of(context).primaryText,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Patient : $patient • $dateStr',
+                                            style: GoogleFonts.outfit(
+                                              fontSize: 11,
+                                              color: FlutterFlowTheme.of(context).secondaryText,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFF0F8A7E).withOpacity(0.1),
+                                              borderRadius: BorderRadius.circular(4),
+                                            ),
+                                            child: Text(
+                                              mode,
+                                              style: GoogleFonts.outfit(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w600,
+                                                color: const Color(0xFF0F8A7E),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          '+${amt.toStringAsFixed(0)} F',
+                                          style: GoogleFonts.outfit(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.bold,
+                                            color: const Color(0xFF0F8A7E),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        IconButton(
+                                          icon: const Icon(Icons.print_outlined, size: 20, color: Color(0xFF0F8A7E)),
+                                          tooltip: 'Imprimer le reçu',
+                                          onPressed: () {
+                                            DocumentDownloadHelper.downloadOrderReceipt(
+                                              context,
+                                              orderId: ticketId,
+                                              productName: prest,
+                                              quantity: 1,
+                                              totalPrice: amt.toStringAsFixed(0),
+                                              deliveryMode: 'Sur place',
+                                              paymentMode: mode,
+                                              dateStr: dateStr,
+                                              pharmacyName: clinic,
+                                              clientName: patient,
+                                            );
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ],
                     ),
                   ),
 

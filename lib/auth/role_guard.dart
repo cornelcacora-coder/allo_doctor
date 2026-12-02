@@ -9,9 +9,22 @@ import '/index.dart';
 /// Le role 'admin' n'existe que dans la console web.
 const kAppRoles = ['patient', 'medecin', 'pharmacie', 'clinique', 'livreur'];
 
+/// Normalise un libellé de rôle (supporte les synonymes français et anglais).
+String normalizeRole(String? raw) {
+  if (raw == null) return 'patient';
+  final r = raw.trim().toLowerCase();
+  if (r == 'pharmacie' || r == 'pharmacien' || r == 'pharmacy') return 'pharmacie';
+  if (r == 'medecin' || r == 'docteur' || r == 'doctor' || r == 'praticien') return 'medecin';
+  if (r == 'clinique' || r == 'clinic' || r == 'hopital') return 'clinique';
+  if (r == 'livreur' || r == 'delivery') return 'livreur';
+  if (r == 'admin' || r == 'administrateur') return 'admin';
+  return r;
+}
+
 /// Route d'accueil correspondant a un role.
 String homeRouteForRole(String? role) {
-  switch (role) {
+  final norm = normalizeRole(role);
+  switch (norm) {
     case 'medecin':
       return HomeDoctorWidget.routeName;
     case 'pharmacie':
@@ -27,7 +40,8 @@ String homeRouteForRole(String? role) {
 
 /// Libelle lisible d'un role.
 String roleLabel(String? role) {
-  switch (role) {
+  final norm = normalizeRole(role);
+  switch (norm) {
     case 'medecin':
       return 'médecin';
     case 'pharmacie':
@@ -36,6 +50,8 @@ String roleLabel(String? role) {
       return 'clinique';
     case 'livreur':
       return 'livreur';
+    case 'admin':
+      return 'administrateur';
     default:
       return 'patient';
   }
@@ -44,8 +60,7 @@ String roleLabel(String? role) {
 /// Lit le role de l'utilisateur connecte (null si inconnu / illisible).
 ///
 /// Le profil Firestore fait foi. En complement, un dossier d'agrement
-/// VALIDE dans 'practitioners' prime sur un role 'patient' heredite : c'est
-/// l'administration qui active l'accès d'un praticien.
+/// VALIDE dans 'practitioners' ou une pharmacie dans 'pharmacies' prime.
 Future<String?> currentUserRole() async {
   final uid = FirebaseAuth.instance.currentUser?.uid;
   if (uid == null) return null;
@@ -57,13 +72,25 @@ Future<String?> currentUserRole() async {
     final data = snap.data();
     if (data != null) {
       final value = (data['role'] ?? data['userCategory'] ?? '').toString();
-      if (value.isNotEmpty) role = value;
+      if (value.isNotEmpty) role = normalizeRole(value);
     }
   } catch (_) {
     role = null;
   }
 
-  if (role == null || role == 'patient') {
+  // Si rôle non défini ou égal à 'patient', vérifier s'il existe une pharmacie enregistrée
+  if (role == null || role.isEmpty || role == 'patient') {
+    try {
+      final pharmaSnap =
+          await FirebaseFirestore.instance.collection('pharmacies').doc(uid).get();
+      if (pharmaSnap.exists) {
+        return 'pharmacie';
+      }
+    } catch (_) {}
+  }
+
+  // Vérifier par repli dans 'practitioners'
+  if (role == null || role.isEmpty || role == 'patient') {
     try {
       final snap = await FirebaseFirestore.instance
           .collection('practitioners')
@@ -71,10 +98,11 @@ Future<String?> currentUserRole() async {
           .get();
       final data = snap.data();
       if (snap.exists && data != null) {
-        final status = (data['status'] ?? '').toString();
-        if (status == 'validé' || status == 'valide') {
-          final type = (data['type'] ?? '').toString();
-          if (kAppRoles.contains(type) && type != 'patient') role = type;
+        final status = (data['status'] ?? '').toString().toLowerCase();
+        if (status == 'validé' || status == 'valide' || status == 'active') {
+          final type = (data['type'] ?? '').toString().trim();
+          final norm = normalizeRole(type);
+          if (norm != 'patient') role = norm;
         }
       }
     } catch (_) {
@@ -82,18 +110,15 @@ Future<String?> currentUserRole() async {
     }
   }
 
-  return role;
+  return role != null ? normalizeRole(role) : null;
 }
 
 /// L'utilisateur connecte a-t-il le role attendu ?
-/// Le role provient du profil Firestore (que les regles rendent immuable
-/// pour son proprietaire) : il ne peut pas etre usurpe depuis l'URL.
-/// Un administrateur passe partout.
 Future<bool> hasRole(String expectedRole) async {
   final role = await currentUserRole();
   if (role == null) return false;
   if (role == 'admin') return true;
-  return role == expectedRole;
+  return role == normalizeRole(expectedRole);
 }
 
 /// Redirige l'utilisateur vers l'accueil correspondant a son role.
@@ -104,20 +129,21 @@ Future<void> redirectToOwnHome(BuildContext context) async {
 }
 
 /// Verifie l'acces a un espace de role.
-/// Retourne true si l'acces est autorise. Sinon, l'utilisateur est
-/// redirige vers son propre accueil et la fonction retourne false.
+/// Retourne true si l'acces est autorise.
 Future<bool> guardRole(BuildContext context, String expectedRole) async {
   try {
     final user = FirebaseAuth.instance.currentUser;
+    final normExpected = normalizeRole(expectedRole);
+
     if (user == null) {
       if (!context.mounted) return false;
-      if (expectedRole == 'medecin') {
+      if (normExpected == 'medecin') {
         context.goNamed(LoginDoctorWidget.routeName);
-      } else if (expectedRole == 'pharmacie') {
+      } else if (normExpected == 'pharmacie') {
         context.goNamed(LoginPharmacyWidget.routeName);
-      } else if (expectedRole == 'clinique') {
+      } else if (normExpected == 'clinique') {
         context.goNamed(LoginClinicWidget.routeName);
-      } else if (expectedRole == 'livreur') {
+      } else if (normExpected == 'livreur') {
         context.goNamed('LoginLivreur');
       } else {
         context.goNamed(WelcomeWidget.routeName);
@@ -125,20 +151,30 @@ Future<bool> guardRole(BuildContext context, String expectedRole) async {
       return false;
     }
 
-    final role = await currentUserRole();
+    final rawRole = await currentUserRole();
+    final role = normalizeRole(rawRole);
+
     // Un administrateur n'est pas bloque par un garde-fou de role.
-    if (role == expectedRole || role == 'admin') return true;
+    if (role == normExpected || role == 'admin') return true;
+
+    // Si on attend une pharmacie, vérifier aussi dans la collection 'pharmacies'
+    if (normExpected == 'pharmacie') {
+      try {
+        final pDoc = await FirebaseFirestore.instance.collection('pharmacies').doc(user.uid).get();
+        if (pDoc.exists) return true;
+      } catch (_) {}
+    }
 
     if (!context.mounted) return false;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Cet espace est réservé aux comptes ${roleLabel(expectedRole)}. '
+          'Cet espace est réservé aux comptes ${roleLabel(normExpected)}. '
           'Vous êtes connecté en tant que ${roleLabel(role)}.',
-          style: TextStyle(color: Colors.white),
+          style: const TextStyle(color: Colors.white),
         ),
-        backgroundColor: Color(0xFF14563C),
+        backgroundColor: const Color(0xFF14563C),
       ),
     );
 

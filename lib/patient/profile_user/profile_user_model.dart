@@ -12,7 +12,24 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 class ProfileUserModel extends FlutterFlowModel<ProfileUserWidget> {
-  ///  State fields for stateful widgets in this page.
+  // User fields
+  String? photoUrl;
+  String? displayName;
+  String? email;
+  String? role;
+  String? feeTeleconsult;
+  String? feeHome;
+  String? feeClinic;
+  String? slots;
+  Map<String, dynamic>? doctorData;
+  bool isPharmacyAvailable = true;
+
+  // Getters for convenience
+  String get photoUrlOrEmpty => photoUrl ?? '';
+  String get displayNameOrEmpty => displayName ?? 'Utilisateur';
+  String get emailOrEmpty => email ?? '';
+  String get roleOrEmpty => role ?? '';
+
 
   // Model for Stateitem component.
   late StateitemModel stateitemModel1;
