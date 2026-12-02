@@ -9,6 +9,7 @@ import '/index.dart';
 import '/auth/role_guard.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/auth/firebase_auth/auth_util.dart';
+import '/clinique/clinic_services_manager.dart';
 import '/clinique/service_workspace_page.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -442,11 +443,17 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                   ),
                 ),
               ),
+              TextButton.icon(
+                onPressed: () => showServiceEditor(context, clinicId: uid),
+                icon: const Icon(Icons.add_rounded, size: 18, color: Color(0xFF0F766E)),
+                label: Text('Ajouter',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: const Color(0xFF0F766E))),
+              ),
             ],
           ),
           const SizedBox(height: 8.0),
           SizedBox(
-            height: 180.0,
+            height: 240.0,
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
               stream: FirebaseFirestore.instance
                   .collection('clinics')
@@ -455,18 +462,47 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                   .orderBy('name')
                   .snapshots(),
               builder: (context, snap) {
-                final rawDocs = snap.data?.docs ?? [];
-                final seenNames = <String>{};
-                final docs = rawDocs.where((d) {
-                  final n = (d.data()['name']?.toString() ?? 'Service').trim().toLowerCase();
-                  if (n == 'accueil & caisse') return false;
-                  return seenNames.add(n);
-                }).toList();
+                if (!snap.hasData) return const Center(child: CircularProgressIndicator());
+                final docs = snap.data!.docs;
                 if (docs.isEmpty) {
                   return Center(
-                    child: Text(
-                      'Aucun service configuré.',
-                      style: GoogleFonts.outfit(fontSize: 13.0, color: Colors.grey),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Aucun service pour l\'instant',
+                          style: GoogleFonts.outfit(fontSize: 14.0, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Créez vos services avant d\'inscrire le personnel et d\'admettre des patients.',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.outfit(fontSize: 12.5, color: Colors.grey.shade600),
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            ElevatedButton.icon(
+                              onPressed: () => showServiceEditor(context, clinicId: uid),
+                              icon: const Icon(Icons.add_rounded, size: 18),
+                              label: const Text('Ajouter un service'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF0F766E),
+                                foregroundColor: Colors.white,
+                              ),
+                            ),
+                            OutlinedButton.icon(
+                              onPressed: () => confirmApplySuggestedServices(context, uid),
+                              icon: const Icon(Icons.playlist_add_rounded, size: 18),
+                              label: const Text('Utiliser la liste suggérée'),
+                              style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF0F766E)),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   );
                 }
@@ -510,7 +546,21 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                                 style: GoogleFonts.outfit(fontSize: 14.0, fontWeight: FontWeight.w600),
                               ),
                             ),
-                            const Icon(Icons.chevron_right_rounded, color: Colors.grey),
+                            PopupMenuButton<String>(
+                              tooltip: 'Gérer le service',
+                              icon: const Icon(Icons.more_vert_rounded, color: Colors.grey),
+                              onSelected: (action) {
+                                if (action == 'rename') {
+                                  showServiceEditor(context, clinicId: uid, serviceId: sDoc.id, initialName: sName);
+                                } else if (action == 'delete') {
+                                  confirmDeleteService(context, clinicId: uid, serviceId: sDoc.id, serviceName: sName);
+                                }
+                              },
+                              itemBuilder: (_) => const [
+                                PopupMenuItem(value: 'rename', child: Text('Renommer')),
+                                PopupMenuItem(value: 'delete', child: Text('Supprimer')),
+                              ],
+                            ),
                           ],
                         ),
                       ),

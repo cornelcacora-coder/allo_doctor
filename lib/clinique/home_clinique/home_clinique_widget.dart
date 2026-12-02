@@ -18,6 +18,7 @@ import 'package:provider/provider.dart';
 import '/backend/establishment_service.dart';
 import '/clinique/clinic_beds_page.dart';
 import '/clinique/clinic_blood_bank_page.dart';
+import '/clinique/clinic_services_manager.dart';
 import '/clinique/clinic_team_page.dart';
 import '/clinique/service_workspace_page.dart';
 import '/components/admission_dialog_helper.dart';
@@ -80,9 +81,8 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       safeSetState(() {});
       await guardRole(context, 'clinique');
-      // Initialise les services de base si l'établissement débute
       if (currentUserUid.isNotEmpty) {
-        await EstablishmentService.seedDefaultServicesIfEmpty(currentUserUid);
+        await EstablishmentService.ensureOwnerMembership(currentUserUid);
       }
       // Synchronise le doc clinics/{uid} pour la liste patient.
       _syncClinicDocument();
@@ -758,8 +758,6 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
     final uid = currentUserUid;
     if (uid.isEmpty) return;
 
-    await EstablishmentService.seedDefaultServicesIfEmpty(uid);
-
     final svcSnap = await FirebaseFirestore.instance
         .collection('clinics')
         .doc(uid)
@@ -777,11 +775,14 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
       }
     }
 
-    if (urgenceId.isEmpty && svcSnap.docs.isNotEmpty) {
-      urgenceId = svcSnap.docs.first.id;
-    }
-
     if (!context.mounted) return;
+    if (urgenceId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Aucun service Urgences : créez-le dans « Pôles & services » (type Urgences).'),
+        backgroundColor: Color(0xFFDC2626),
+      ));
+      return;
+    }
 
     Navigator.push(
       context,
@@ -793,240 +794,6 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
           serviceName: 'Urgences',
           role: 'chef_service',
         ),
-      ),
-    );
-  }
-
-  // ─── 🏥 LISTE DES PÔLES & SERVICES DE L'ÉTABLISSEMENT ─────────────────────
-
-  Widget _buildServicesListSection(BuildContext context, String clinicName) {
-    final uid = currentUserUid;
-    if (uid.isEmpty) return const SizedBox.shrink();
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 4.0,
-                    height: 20.0,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0F766E),
-                      borderRadius: BorderRadius.circular(2.0),
-                    ),
-                  ),
-                  const SizedBox(width: 8.0),
-                  Text(
-                    'PÔLES & SERVICES DE L\'ÉTABLISSEMENT',
-                    style: GoogleFonts.outfit(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                      color: FlutterFlowTheme.of(context).primaryText,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                ],
-              ),
-              IconButton(
-                tooltip: 'Actualiser les services',
-                icon: const Icon(Icons.refresh_rounded, size: 20, color: Color(0xFF0F766E)),
-                onPressed: () async {
-                  await EstablishmentService.seedDefaultServicesIfEmpty(uid);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Services synchronisés ✓'), backgroundColor: Color(0xFF0F766E)),
-                    );
-                  }
-                },
-              ),
-            ],
-          ),
-          const SizedBox(height: 8.0),
-          StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-            stream: FirebaseFirestore.instance
-                .collection('clinics')
-                .doc(uid)
-                .collection('services')
-                .snapshots(),
-            builder: (context, snap) {
-              final docs = snap.data?.docs ?? [];
-              if (docs.isEmpty) {
-                EstablishmentService.seedDefaultServicesIfEmpty(uid);
-                return Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade200),
-                  ),
-                  child: Center(
-                    child: Text(
-                      'Chargement des services...',
-                      style: GoogleFonts.outfit(fontSize: 13, color: Colors.grey.shade600),
-                    ),
-                  ),
-                );
-              }
-
-              return ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: docs.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 8.0),
-                itemBuilder: (context, i) {
-                  final sDoc = docs[i];
-                  final sData = sDoc.data();
-                  final sName = (sData['name'] is String ? sData['name'] as String : sData['name']?.toString() ?? 'Service');
-                  final _sTypeRaw = sData['type'] ?? sData['code'] ?? '';
-                  final sType = (_sTypeRaw is String ? _sTypeRaw : _sTypeRaw.toString()).toLowerCase();
-                  final is24h = sData['is_24h'] == true;
-
-                  IconData sIcon = Icons.medical_services_rounded;
-                  Color sColor = const Color(0xFF0F766E);
-
-                  if (sType.contains('urgence')) {
-                    sIcon = Icons.emergency_rounded;
-                    sColor = const Color(0xFFDC2626);
-                  } else if (sType.contains('mater')) {
-                    sIcon = Icons.pregnant_woman_rounded;
-                    sColor = const Color(0xFFDB2777);
-                  } else if (sType.contains('chir')) {
-                    sIcon = Icons.healing_rounded;
-                    sColor = const Color(0xFF2563EB);
-                  } else if (sType.contains('labo')) {
-                    sIcon = Icons.biotech_rounded;
-                    sColor = const Color(0xFFD97706);
-                  } else if (sType.contains('pharma')) {
-                    sIcon = Icons.local_pharmacy_rounded;
-                    sColor = const Color(0xFF059669);
-                  } else if (sType.contains('hospit') || sType.contains('lit')) {
-                    sIcon = Icons.bed_rounded;
-                    sColor = const Color(0xFF7C3AED);
-                  } else if (sType.contains('caisse') || sType.contains('accueil')) {
-                    sIcon = Icons.receipt_long_rounded;
-                    sColor = const Color(0xFF475569);
-                  }
-
-                  return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                    stream: FirebaseFirestore.instance
-                        .collection('care_episodes')
-                        .where('clinic_id', isEqualTo: uid)
-                        .where('current_service_id', isEqualTo: sDoc.id)
-                        .where('status', isEqualTo: 'active')
-                        .snapshots(),
-                    builder: (context, epSnap) {
-                      final activePatients = epSnap.data?.docs.length ?? 0;
-
-                      return InkWell(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ServiceWorkspacePage(
-                                clinicId: uid,
-                                clinicName: clinicName,
-                                serviceId: sDoc.id,
-                                serviceName: sName,
-                                role: 'chef_service',
-                              ),
-                            ),
-                          );
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 12.0),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: sType.contains('urgence') ? Colors.red.shade200 : FlutterFlowTheme.of(context).alternate,
-                              width: sType.contains('urgence') ? 1.5 : 1.0,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.02),
-                                blurRadius: 4,
-                                offset: const Offset(0, 1),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 38,
-                                height: 38,
-                                decoration: BoxDecoration(
-                                  color: sColor.withOpacity(0.12),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Icon(sIcon, color: sColor, size: 20),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Flexible(
-                                          child: Text(
-                                            sName,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: GoogleFonts.outfit(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.bold,
-                                              color: FlutterFlowTheme.of(context).primaryText,
-                                            ),
-                                          ),
-                                        ),
-                                        if (is24h) ...[
-                                          const SizedBox(width: 6),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                            decoration: BoxDecoration(
-                                              color: Colors.red.shade50,
-                                              borderRadius: BorderRadius.circular(4),
-                                              border: Border.all(color: Colors.red.shade200),
-                                            ),
-                                            child: Text('24h/24',
-                                                style: GoogleFonts.outfit(fontSize: 9, fontWeight: FontWeight.bold, color: Colors.red.shade700)),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                    Text(
-                                      activePatients == 0
-                                          ? 'Aucun patient actuellement'
-                                          : '$activePatients patient${activePatients > 1 ? 's' : ''} pris en charge',
-                                      style: GoogleFonts.outfit(
-                                        fontSize: 11.5,
-                                        color: activePatients > 0 ? const Color(0xFF0F766E) : FlutterFlowTheme.of(context).secondaryText,
-                                        fontWeight: activePatients > 0 ? FontWeight.w600 : FontWeight.normal,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.grey),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              );
-            },
-          ),
-        ],
       ),
     );
   }

@@ -5,6 +5,7 @@ import '/auth/firebase_auth/auth_util.dart';
 import '/backend/establishment_service.dart';
 import '/clinique/clinic_d_m_p/clinic_d_m_p_widget.dart';
 import '/clinique/service_workspace_page.dart';
+import '/components/episode_attending_panel.dart';
 
 /// Espace de travail Établissement pour le soignant (Garde, Patients du service,
 /// Invitations inter-services et Relève d'équipe).
@@ -98,6 +99,14 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
               ? '🟢 Prise de garde activée pour $serviceName'
               : '⚪ Garde terminée pour $serviceName'),
           backgroundColor: val ? const Color(0xFF0F766E) : Colors.grey.shade700,
+        ));
+      }
+    } on StateError catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(e.message),
+          backgroundColor: Colors.red.shade700,
+          duration: const Duration(seconds: 6),
         ));
       }
     } finally {
@@ -777,6 +786,19 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             ),
             onPressed: () async {
               if (summaryCtrl.text.trim().isEmpty) return;
+              try {
+                await EstablishmentService.ensureNoHeldDossiers(clinicId: clinicId, userUid: widget.userUid);
+              } on StateError catch (e) {
+                if (ctx.mounted) Navigator.pop(ctx);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(e.message),
+                    backgroundColor: Colors.red.shade700,
+                    duration: const Duration(seconds: 6),
+                  ));
+                }
+                return;
+              }
               await EstablishmentService.submitShiftHandover(
                 clinicId: clinicId,
                 clinicName: clinicName,
@@ -1253,34 +1275,28 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                           fontSize: 11.5, color: Colors.red.shade700, fontWeight: FontWeight.w600),
                                     ),
                                   ),
+                                EpisodeAttendingPanel(
+                                  episodeId: epDoc.id,
+                                  episode: ep,
+                                  clinicId: clinicId,
+                                  serviceId: serviceId,
+                                  role: role,
+                                  onOpenDossier: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ClinicDMPWidget(
+                                        patientUid: pUid,
+                                        patientName: pName,
+                                        symptoms: motif,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                                 const SizedBox(height: 8),
                                 Row(
                                   children: [
-                                    Expanded(
-                                      child: OutlinedButton.icon(
-                                        onPressed: () {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) => ClinicDMPWidget(
-                                                patientUid: pUid,
-                                                patientName: pName,
-                                                symptoms: motif,
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                        icon: const Icon(Icons.folder_shared_outlined, size: 15),
-                                        label: Text('Dossier', style: GoogleFonts.outfit(fontSize: 11.5)),
-                                        style: OutlinedButton.styleFrom(
-                                          foregroundColor: const Color(0xFF0F766E),
-                                          side: const BorderSide(color: Color(0xFF0F766E)),
-                                          padding: const EdgeInsets.symmetric(vertical: 6),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 6),
-                                    if ((ep['current_service_id'] as String?) == serviceId) ...[
+                                    if ((ep['current_service_id'] as String?) == serviceId &&
+                                        EpisodeAttendingPanel.canWorkOn(ep, serviceId, role)) ...[
                                       Expanded(
                                         child: OutlinedButton.icon(
                                           onPressed: () => _showInviteServiceDialog(ep, epDoc.id),

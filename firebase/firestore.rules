@@ -127,12 +127,99 @@ service cloud.firestore {
       allow create: if isClinicOwner(request.resource.data.clinic_id)
         || isActiveMember(request.resource.data.clinic_id);
       // Mises à jour : établissement d'origine, ou établissement destinataire d'un transfert externe.
-      allow update: if isClinicOwner(resource.data.clinic_id)
-        || isActiveMember(resource.data.clinic_id)
-        || isClinicOwner(request.resource.data.clinic_id)
-        || isActiveMember(request.resource.data.clinic_id)
-        || resource.data.get('patient_uid', '') == request.auth.uid;
+      // Le médecin titulaire ne change que par l'un des chemins de validAttendingChange().
+      allow update: if (isClinicOwner(resource.data.clinic_id)
+          || isActiveMember(resource.data.clinic_id)
+          || isClinicOwner(request.resource.data.clinic_id)
+          || isActiveMember(request.resource.data.clinic_id)
+          || resource.data.get('patient_uid', '') == request.auth.uid)
+        && (!touchesAttending() || validAttendingChange());
       allow delete: if isClinicOwner(resource.data.clinic_id);
+    }
+
+    // ─── MÉDECIN TITULAIRE & RELAIS DE DOSSIER ───
+    function touchesAttending() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny(
+        ['attending_uid', 'attending_name', 'attending_since', 'pending_handover', 'handover_proof', 'reassign_log_id']);
+    }
+
+    function memberOf(clinicId, userUid) {
+      return get(/databases/$(database)/documents/establishment_memberships/$(clinicId + '_' + userUid)).data;
+    }
+
+    function isServiceDoctor(clinicId, serviceId, userUid) {
+      let m = memberOf(clinicId, userUid);
+      return exists(/databases/$(database)/documents/establishment_memberships/$(clinicId + '_' + userUid))
+        && m.get('status', '') == 'active'
+        && m.get('service_id', '') == serviceId
+        && m.get('role', '') in ['medecin', 'chef_service', 'interne'];
+    }
+
+    function isOnDutyDoctor(clinicId, serviceId, userUid) {
+      return isServiceDoctor(clinicId, serviceId, userUid)
+        && memberOf(clinicId, userUid).get('is_on_duty', false) == true;
+    }
+
+    function handoverCodePath(id) {
+      return /databases/$(database)/documents/episode_handover_codes/$(id);
+    }
+
+    function validAttendingChange() {
+      let r = resource.data;
+      let d = request.resource.data;
+      let me = request.auth.uid;
+      let clinic = r.clinic_id;
+      let svc = r.get('current_service_id', '');
+      let attending = r.get('attending_uid', '');
+      return
+        // 1. Un médecin en garde du service prend en charge un dossier sans titulaire.
+        (attending == ''
+          && d.get('attending_uid', '') == me
+          && isOnDutyDoctor(clinic, svc, me)
+          && onlyChanges(['attending_uid', 'attending_name', 'attending_since', 'updated_at']))
+        // 2. Le titulaire lance un relais vers un médecin en garde, ou l'annule.
+        || (attending == me
+          && d.get('attending_uid', '') == me
+          && onlyChanges(['pending_handover', 'handover_proof', 'updated_at'])
+          && (!('pending_handover' in d)
+              || (d.pending_handover.from_uid == me
+                  && d.pending_handover.to_uid != me
+                  && d.pending_handover.expires_at < request.time + duration.value(31, 'm')
+                  && isOnDutyDoctor(clinic, svc, d.pending_handover.to_uid)
+                  && getAfter(handoverCodePath(d.pending_handover.id)).data.to_uid == d.pending_handover.to_uid
+                  && getAfter(handoverCodePath(d.pending_handover.id)).data.episode_id == resource.id)))
+        // 3. Le médecin désigné, en garde, saisit le bon code avant expiration. L'accès doit être
+        //    inscrit au journal du patient ET notifié au responsable dans le même lot d'écritures.
+        || ('pending_handover' in r
+          && r.pending_handover.to_uid == me
+          && request.time < r.pending_handover.expires_at
+          && isOnDutyDoctor(clinic, svc, me)
+          && d.get('attending_uid', '') == me
+          && !('pending_handover' in d)
+          && d.get('handover_proof', '') == get(handoverCodePath(r.pending_handover.id)).data.code
+          && getAfter(/databases/$(database)/documents/patient_audit_logs/$(r.pending_handover.id)).data.actor_uid == me
+          && getAfter(/databases/$(database)/documents/notifications/$(r.pending_handover.id)).data.recipient_uid == clinic
+          && onlyChanges(['attending_uid', 'attending_name', 'attending_since', 'pending_handover', 'handover_proof', 'updated_at']))
+        // 4. Transfert vers un autre service : le titulaire est remis à zéro.
+        || (d.get('current_service_id', '') != svc
+          && d.get('attending_uid', '') == ''
+          && !('pending_handover' in d))
+        // 5. Réattribution par le responsable, ou par le chef du service (notification au responsable obligatoire).
+        || ((isClinicOwner(clinic)
+              || (inService(clinic, svc)
+                  && get(membershipPath(clinic)).data.get('role', '') == 'chef_service'
+                  && getAfter(/databases/$(database)/documents/notifications/$(d.get('reassign_log_id', 'none'))).data.recipient_uid == clinic))
+          && isServiceDoctor(clinic, svc, d.get('attending_uid', ''))
+          && !('pending_handover' in d));
+    }
+
+    // Codes de relais : jamais lisibles, seules les règles ci-dessus les comparent.
+    match /episode_handover_codes/{codeId} {
+      allow read: if false;
+      allow create: if isAuthenticated()
+        && request.resource.data.from_uid == request.auth.uid
+        && get(/databases/$(database)/documents/care_episodes/$(request.resource.data.episode_id)).data.get('attending_uid', '') == request.auth.uid;
+      allow update, delete: if false;
     }
 
     // Demandes d'avis / transferts entre services.
@@ -350,7 +437,7 @@ service cloud.firestore {
       return coll in ['users', 'User', 'clinics', 'establishment_memberships',
         'establishment_invitations', 'care_episodes', 'service_invitations',
         'shift_handovers', 'alert_escalations', 'intern_acts', 'audit_reports',
-        'patient_audit_logs'];
+        'patient_audit_logs', 'episode_handover_codes'];
     }
 
     match /{coll}/{docId} {

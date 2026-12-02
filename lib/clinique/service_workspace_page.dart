@@ -6,6 +6,7 @@ import '/backend/establishment_service.dart';
 import '/clinique/clinic_d_m_p/clinic_d_m_p_widget.dart';
 import '/clinique/clinic_labo/clinic_labo_widget.dart';
 import '/components/admission_dialog_helper.dart';
+import '/components/episode_attending_panel.dart';
 
 /// Interface dédiée d'un service dans un établissement.
 /// S'adapte automatiquement au rôle du soignant :
@@ -180,11 +181,22 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                     Switch.adaptive(
                       value: isOnDuty,
                       activeColor: const Color(0xFF0F766E),
-                      onChanged: (v) => EstablishmentService.setDutyStatus(
-                        clinicId: widget.clinicId,
-                        userUid: uid,
-                        isOnDuty: v,
-                      ),
+                      onChanged: (v) async {
+                        try {
+                          await EstablishmentService.setDutyStatus(
+                            clinicId: widget.clinicId,
+                            userUid: uid,
+                            isOnDuty: v,
+                          );
+                        } on StateError catch (e) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text(e.message),
+                            backgroundColor: Colors.red.shade700,
+                            duration: const Duration(seconds: 6),
+                          ));
+                        }
+                      },
                     ),
                   ],
                 ),
@@ -1592,6 +1604,24 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                             ),
                           ),
                         ),
+                      if (_canSeeMedicalDossier && !_isNurse && !isPendingConsent)
+                        EpisodeAttendingPanel(
+                          episodeId: epDoc.id,
+                          episode: ep,
+                          clinicId: widget.clinicId,
+                          serviceId: widget.serviceId,
+                          role: widget.role,
+                          onOpenDossier: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ClinicDMPWidget(
+                                patientUid: pUid,
+                                patientName: pName,
+                                symptoms: motif,
+                              ),
+                            ),
+                          ),
+                        ),
                       const SizedBox(height: 10),
                       Wrap(
                         spacing: 8,
@@ -1640,28 +1670,8 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                             ),
-                          if (_canSeeMedicalDossier && !_isNurse && !isPendingConsent)
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => ClinicDMPWidget(
-                                      patientUid: pUid,
-                                      patientName: pName,
-                                      symptoms: motif,
-                                    ),
-                                  ),
-                                );
-                              },
-                              icon: const Icon(Icons.folder_shared_outlined, size: 16, color: Colors.white),
-                              label: Text('Ouvrir le dossier', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0F766E),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                              ),
-                            ),
-                          if (_canSeeMedicalDossier && !isPendingConsent) ...[
+                          if (_canSeeMedicalDossier && !isPendingConsent &&
+                              EpisodeAttendingPanel.canWorkOn(ep, widget.serviceId, widget.role)) ...[
                             OutlinedButton.icon(
                               onPressed: () => _showInviteServiceDialog(ep, epDoc.id),
                               icon: const Icon(Icons.send_rounded, size: 15, color: Color(0xFF0F766E)),

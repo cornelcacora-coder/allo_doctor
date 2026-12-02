@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import '/backend/dossier_relay_service.dart';
 import '/backend/notification_service.dart';
 
 /// Service centralisant la gestion des Établissements de santé (Cliniques, Hôpitaux, Laboratoires),
@@ -131,59 +132,153 @@ class EstablishmentService {
     }
   }
 
-  /// Initialise les services de base pour un établissement s'il en manque (Urgences, Labo, etc.)
-  static Future<void> seedDefaultServicesIfEmpty(String clinicId, {String establishmentType = 'clinique'}) async {
+  /// Les services sont saisis par le responsable : cette liste suggérée n'est appliquée
+  /// que lorsqu'il le demande explicitement.
+  static Future<void> applySuggestedServices(String clinicId, {String establishmentType = 'clinique'}) async {
+    if (clinicId.isEmpty) return;
+    final servCol = _firestore.collection('clinics').doc(clinicId).collection('services');
+    final existing = await servCol.get();
+    final existingCodes = existing.docs
+        .map((d) => ((d.data()['code'] ?? d.data()['type'] ?? '') as String).toLowerCase())
+        .toSet();
+    final existingNames = existing.docs
+        .map((d) => ((d.data()['name'] ?? '') as String).toLowerCase())
+        .toSet();
+
+    final batch = _firestore.batch();
+    for (final s in getDefaultServices(establishmentType)) {
+      final code = (s['code'] as String? ?? '').toLowerCase();
+      final name = (s['name'] as String? ?? '').toLowerCase();
+      if (!existingCodes.contains(code) && !existingNames.contains(name)) {
+        batch.set(servCol.doc(), {
+          ...s,
+          'clinic_id': clinicId,
+          'created_by': clinicId,
+          'created_at': FieldValue.serverTimestamp(),
+          'is_active': true,
+        });
+      }
+    }
+    await batch.commit();
+  }
+
+  /// Le compte établissement dispose d'une adhésion de pilotage (sans service).
+  static Future<void> ensureOwnerMembership(String clinicId) async {
     if (clinicId.isEmpty) return;
     try {
-      final servCol = _firestore.collection('clinics').doc(clinicId).collection('services');
-      final existing = await servCol.get();
-      final defaultList = getDefaultServices(establishmentType);
-
-      final existingCodes = existing.docs
-          .map((d) => ((d.data()['code'] ?? d.data()['type'] ?? '') as String).toLowerCase())
-          .toSet();
-      final existingNames = existing.docs
-          .map((d) => ((d.data()['name'] ?? '') as String).toLowerCase())
-          .toSet();
-
-      final batch = _firestore.batch();
-      bool needsCommit = false;
-
-      for (final s in defaultList) {
-        final code = (s['code'] as String? ?? '').toLowerCase();
-        final name = (s['name'] as String? ?? '').toLowerCase();
-        if (!existingCodes.contains(code) && !existingNames.contains(name)) {
-          final docRef = servCol.doc();
-          batch.set(docRef, {
-            ...s,
-            'clinic_id': clinicId,
-            'created_at': FieldValue.serverTimestamp(),
-            'is_active': true,
-          });
-          needsCommit = true;
-        }
-      }
-      if (needsCommit) {
-        await batch.commit();
-      }
-
-      // S'assure que le compte établissement a une adhésion chef de service active
       final memRef = _firestore.collection('establishment_memberships').doc('${clinicId}_$clinicId');
-      final memSnap = await memRef.get();
-      if (!memSnap.exists) {
-        await memRef.set({
-          'clinic_id': clinicId,
-          'clinic_name': 'Établissement',
-          'user_uid': clinicId,
-          'role': 'chef_service',
-          'status': 'active',
-          'is_on_duty': true,
-          'updated_at': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-      }
-    } catch (e) {
-      // Ignorer silencieusement si problème réseau passager
+      if ((await memRef.get()).exists) return;
+      await memRef.set({
+        'clinic_id': clinicId,
+        'clinic_name': 'Établissement',
+        'user_uid': clinicId,
+        'role': 'chef_service',
+        'status': 'active',
+        'is_on_duty': true,
+        'updated_at': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (_) {}
+  }
+
+  static Future<void> addService({
+    required String clinicId,
+    required String name,
+    required String type,
+    bool is24h = false,
+  }) async {
+    await _firestore.collection('clinics').doc(clinicId).collection('services').add({
+      'name': name.trim(),
+      'type': type,
+      'code': type,
+      'is_24h': is24h,
+      'can_admit': type == 'administration' || type == 'urgences',
+      'clinic_id': clinicId,
+      'created_by': clinicId,
+      'is_active': true,
+      'created_at': FieldValue.serverTimestamp(),
+    });
+  }
+
+  /// Renomme un service et met à jour le nom recopié chez ses membres et ses patients.
+  static Future<void> renameService({
+    required String clinicId,
+    required String serviceId,
+    required String newName,
+  }) async {
+    final name = newName.trim();
+    final batch = _firestore.batch();
+    batch.update(_firestore.collection('clinics').doc(clinicId).collection('services').doc(serviceId), {
+      'name': name,
+      'updated_at': FieldValue.serverTimestamp(),
+    });
+    final members = await _firestore
+        .collection('establishment_memberships')
+        .where('clinic_id', isEqualTo: clinicId)
+        .where('service_id', isEqualTo: serviceId)
+        .get();
+    for (final m in members.docs) {
+      batch.update(m.reference, {'service_name': name});
     }
+    final staffUsers = await _firestore
+        .collection('users')
+        .where('clinic_id', isEqualTo: clinicId)
+        .where('service_id', isEqualTo: serviceId)
+        .get();
+    for (final u in staffUsers.docs) {
+      batch.update(u.reference, {'service_name': name});
+    }
+    final staff = await _firestore
+        .collection('clinics')
+        .doc(clinicId)
+        .collection('staff')
+        .where('service_id', isEqualTo: serviceId)
+        .get();
+    for (final s in staff.docs) {
+      batch.update(s.reference, {'service_name': name});
+    }
+    final episodes = await _firestore
+        .collection('care_episodes')
+        .where('clinic_id', isEqualTo: clinicId)
+        .where('current_service_id', isEqualTo: serviceId)
+        .get();
+    for (final e in episodes.docs) {
+      batch.update(e.reference, {'current_service_name': name, 'service_name': name});
+    }
+    await batch.commit();
+  }
+
+  /// Supprime un service vide. Refuse s'il a encore du personnel, des invitations ou des patients.
+  static Future<void> deleteService({required String clinicId, required String serviceId}) async {
+    final members = await _firestore
+        .collection('establishment_memberships')
+        .where('clinic_id', isEqualTo: clinicId)
+        .where('service_id', isEqualTo: serviceId)
+        .where('status', isEqualTo: 'active')
+        .get();
+    if (members.docs.any((m) => m.data()['user_uid'] != clinicId)) {
+      throw StateError('Ce service a encore ${members.docs.length} membre(s) actif(s). '
+          'Réaffectez ou retirez le personnel avant de le supprimer.');
+    }
+    final invitations = await _firestore
+        .collection('establishment_invitations')
+        .where('clinic_id', isEqualTo: clinicId)
+        .where('service_id', isEqualTo: serviceId)
+        .where('status', isEqualTo: 'pending')
+        .get();
+    if (invitations.docs.isNotEmpty) {
+      throw StateError('Des invitations sont en attente pour ce service. Annulez-les avant de le supprimer.');
+    }
+    final episodes = await _firestore
+        .collection('care_episodes')
+        .where('clinic_id', isEqualTo: clinicId)
+        .where('current_service_id', isEqualTo: serviceId)
+        .get();
+    final open = episodes.docs.where((e) => ['active', 'pending_consent'].contains(e.data()['status'])).length;
+    if (open > 0) {
+      throw StateError('$open patient(s) sont encore pris en charge dans ce service. '
+          'Transférez-les ou faites leur sortie avant de le supprimer.');
+    }
+    await _firestore.collection('clinics').doc(clinicId).collection('services').doc(serviceId).delete();
   }
 
   /// Inviter un membre dans un service avec un rôle précis
@@ -299,6 +394,7 @@ class EstablishmentService {
       'clinic_id': clinicId,
       'clinic_name': clinicName,
       'user_uid': userUid,
+      'user_name': (data['member_name'] as String?) ?? '',
       'invitation_id': invitationId,
       'service_id': serviceId ?? '',
       'service_name': serviceName ?? '',
@@ -309,12 +405,29 @@ class EstablishmentService {
     }, SetOptions(merge: true));
   }
 
+  /// Un médecin titulaire de dossiers ne quitte pas sa garde sans avoir passé le relais.
+  static Future<void> ensureNoHeldDossiers({required String clinicId, required String userUid}) async {
+    final mem = await _firestore.collection('establishment_memberships').doc('${clinicId}_$userUid').get();
+    final held = await DossierRelayService.heldEpisodeCount(
+      clinicId: clinicId,
+      serviceId: (mem.data()?['service_id'] as String?) ?? '',
+      uid: userUid,
+    );
+    if (held > 0) {
+      throw StateError(
+        'Vous êtes titulaire de $held dossier(s). Passez le relais à un collègue en garde '
+        'avant de quitter votre garde (bouton « Passer le relais » sur chaque patient).',
+      );
+    }
+  }
+
   /// Prise de poste / Début de garde d'un membre
   static Future<void> setDutyStatus({
     required String clinicId,
     required String userUid,
     required bool isOnDuty,
   }) async {
+    if (!isOnDuty) await ensureNoHeldDossiers(clinicId: clinicId, userUid: userUid);
     await _firestore.collection('establishment_memberships').doc('${clinicId}_$userUid').update({
       'is_on_duty': isOnDuty,
       'last_duty_toggle': FieldValue.serverTimestamp(),
@@ -1372,6 +1485,10 @@ class EstablishmentService {
           if (isExternal) 'counter_reference_sent': false,
           'current_service_id': toServiceId,
           'current_service_name': toServiceName,
+          // Le service d'accueil désigne son propre médecin titulaire.
+          'attending_uid': '',
+          'attending_name': '',
+          'pending_handover': FieldValue.delete(),
           'updated_at': FieldValue.serverTimestamp(),
         });
       } else {
@@ -1498,6 +1615,8 @@ class EstablishmentService {
     required List<String> activeEpisodeIds,
     String criticalAlerts = '',
   }) async {
+    await ensureNoHeldDossiers(clinicId: clinicId, userUid: outgoingUid);
+
     // 1. Enregistre la fiche de relève
     await _firestore.collection('shift_handovers').add({
       'clinic_id': clinicId,

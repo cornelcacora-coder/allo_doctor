@@ -27,7 +27,6 @@ class AdmissionDialogHelper {
     String selectedServiceName = defaultServiceName;
 
     try {
-      await EstablishmentService.seedDefaultServicesIfEmpty(uid);
       final sSnap = await FirebaseFirestore.instance
           .collection('clinics')
           .doc(uid)
@@ -50,6 +49,13 @@ class AdmissionDialogHelper {
     } catch (_) {}
 
     if (!context.mounted) return;
+    if (services.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Aucun service créé : le responsable doit d\'abord créer les services de l\'établissement.'),
+        backgroundColor: Color(0xFFDC2626),
+      ));
+      return;
+    }
 
     await showDialog(
       context: context,
