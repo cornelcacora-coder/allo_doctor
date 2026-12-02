@@ -1,11 +1,91 @@
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import '/backend/notification_service.dart';
 
 /// Service centralisant la gestion des Établissements de santé (Cliniques, Hôpitaux, Laboratoires),
 /// de leurs services métiers, de leurs membres (personnel) et des rôles associés.
 class EstablishmentService {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  /// Inscrit directement un membre du personnel dans un service avec un mot de passe par défaut,
+  /// envoie un e-mail de réinitialisation/connexion et force le changement de mot de passe à la 1ʳᵉ connexion.
+  static Future<String> registerStaffMember({
+    required String clinicId,
+    required String clinicName,
+    required String serviceId,
+    required String serviceName,
+    required String fullName,
+    required String email,
+    required String role,
+    String defaultPassword = r'AlloDoc@2026',
+  }) async {
+    FirebaseApp? secondaryApp;
+    try {
+      secondaryApp = Firebase.apps.any((a) => a.name == 'staff_creator')
+          ? Firebase.app('staff_creator')
+          : await Firebase.initializeApp(name: 'staff_creator', options: Firebase.app().options);
+      final secAuth = FirebaseAuth.instanceFor(app: secondaryApp);
+      final cred = await secAuth.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: defaultPassword,
+      );
+      final newUid = cred.user!.uid;
+      await cred.user!.updateDisplayName(fullName.trim());
+
+      // Envoie l'e-mail de définition/réinitialisation du mot de passe
+      try {
+        await secAuth.sendPasswordResetEmail(email: email.trim());
+      } catch (_) {}
+      await secAuth.signOut();
+
+      // 1. Fiche utilisateur avec restriction au service attribué + changement de mot de passe obligatoire
+      await _firestore.collection('users').doc(newUid).set({
+        'uid': newUid,
+        'email': email.trim(),
+        'display_name': fullName.trim(),
+        'role': 'staff_etablissement',
+        'staff_role': role,
+        'clinic_id': clinicId,
+        'clinic_name': clinicName,
+        'service_id': serviceId,
+        'service_name': serviceName,
+        'must_change_password': true,
+        'created_at': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      // 2. Adhésion active dans le service
+      await _firestore.collection('establishment_memberships').doc('${clinicId}_$newUid').set({
+        'clinic_id': clinicId,
+        'clinic_name': clinicName,
+        'user_uid': newUid,
+        'user_name': fullName.trim(),
+        'service_id': serviceId,
+        'service_name': serviceName,
+        'role': role,
+        'is_on_duty': false,
+        'status': 'active',
+        'joined_at': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      // 3. Fiche staff de la clinique
+      await _firestore.collection('clinics').doc(clinicId).collection('staff').add({
+        'name': fullName.trim(),
+        'email': email.trim(),
+        'role': role,
+        'service_id': serviceId,
+        'service_name': serviceName,
+        'user_uid': newUid,
+        'status': 'active',
+        'created_at': FieldValue.serverTimestamp(),
+      });
+
+      return defaultPassword;
+    } finally {
+      // Garde l'app secondaire prête ou nettoyée sans déconnecter l'admin
+    }
+  }
 
   /// Modèles par défaut selon le type d'établissement
   static List<Map<String, dynamic>> getDefaultServices(String establishmentType) {
@@ -38,7 +118,8 @@ class EstablishmentService {
       case 'clinique':
       default:
         return [
-          {'name': 'Accueil & Caisse', 'type': 'administration', 'code': 'accueil_caisse', 'can_admit': true},
+          {'name': 'Accueil', 'type': 'administration', 'code': 'accueil', 'can_admit': true},
+          {'name': 'Caisse', 'type': 'administration', 'code': 'caisse', 'can_admit': false},
           {'name': 'Urgences', 'type': 'urgences', 'code': 'urgences', 'can_admit': true, 'is_24h': true},
           {'name': 'Consultations Générales & Spécialisées', 'type': 'consultation', 'code': 'consultations'},
           {'name': 'Chirurgie & Bloc', 'type': 'chirurgie', 'code': 'chirurgie'},
@@ -218,6 +299,7 @@ class EstablishmentService {
       'clinic_id': clinicId,
       'clinic_name': clinicName,
       'user_uid': userUid,
+      'invitation_id': invitationId,
       'service_id': serviceId ?? '',
       'service_name': serviceName ?? '',
       'role': role,

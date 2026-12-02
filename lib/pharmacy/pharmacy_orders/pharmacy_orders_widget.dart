@@ -345,7 +345,7 @@ class _OrderCard extends StatelessWidget {
                     _Chip(
                       icon: data['delivery_mode'] == 'delivery' ? Icons.delivery_dining : Icons.storefront,
                       label: _deliveryLabel,
-                      color: const Color(0xFF165AC5),
+                      color: const Color(0xFF0F766E),
                     ),
                     const SizedBox(width: 8),
                     _Chip(

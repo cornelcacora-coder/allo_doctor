@@ -11,12 +11,216 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
+    // ─── ÉTABLISSEMENTS : propriétaire, adhésions et services ───
+    // Le compte établissement a pour uid l'identifiant de la clinique.
+    function isClinicOwner(clinicId) {
+      return isAuthenticated() && request.auth.uid == clinicId;
+    }
+
+    function membershipPath(clinicId) {
+      return /databases/$(database)/documents/establishment_memberships/$(clinicId + '_' + request.auth.uid);
+    }
+
+    function isActiveMember(clinicId) {
+      return isAuthenticated()
+        && exists(membershipPath(clinicId))
+        && get(membershipPath(clinicId)).data.status == 'active';
+    }
+
+    function myServiceId(clinicId) {
+      return get(membershipPath(clinicId)).data.get('service_id', '');
+    }
+
+    // Membre actif affecté à ce service précis.
+    function inService(clinicId, serviceId) {
+      return isActiveMember(clinicId) && myServiceId(clinicId) == serviceId;
+    }
+
+    function isChief(clinicId) {
+      return isActiveMember(clinicId)
+        && get(membershipPath(clinicId)).data.get('role', '') == 'chef_service';
+    }
+
+    // Accueil / caisse : voit les admissions en attente de consentement, jamais le reste.
+    function isFrontDesk(clinicId) {
+      let m = get(membershipPath(clinicId)).data;
+      return isActiveMember(clinicId)
+        && (m.get('role', '') in ['accueil', 'caisse', 'secretaire']
+            || m.get('service_name', '').lower().matches('.*(accueil|caisse).*'));
+    }
+
+    function onlyChanges(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
     // ─── PROFILES & UTILISATEURS ───
     match /users/{userId} {
       allow read: if isAuthenticated();
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId) || (isAuthenticated() && request.auth.token.role == 'admin');
+      // L'établissement crée la fiche du personnel qu'il inscrit, uniquement pour lui-même.
+      allow create: if isOwner(userId)
+        || (isAuthenticated()
+            && request.resource.data.role == 'staff_etablissement'
+            && request.resource.data.clinic_id == request.auth.uid);
+      // Un membre du personnel ne peut pas changer seul son rôle, son établissement ou son service.
+      allow update: if (isOwner(userId)
+            && (resource.data.get('role', '') != 'staff_etablissement'
+                || !request.resource.data.diff(resource.data).affectedKeys()
+                      .hasAny(['role', 'staff_role', 'clinic_id', 'service_id', 'service_name'])))
+        || (isAuthenticated() && request.auth.token.role == 'admin')
+        || (resource.data.get('role', '') == 'staff_etablissement'
+            && isClinicOwner(resource.data.get('clinic_id', '')));
       allow delete: if isAuthenticated() && request.auth.token.role == 'admin';
+    }
+
+    // Adhésion d'un soignant à UN service d'un établissement : c'est elle qui fait foi.
+    match /establishment_memberships/{membershipId} {
+      allow get: if isAuthenticated() && membershipId.matches('.*_' + request.auth.uid);
+      allow read: if isAuthenticated()
+        && (resource.data.user_uid == request.auth.uid
+            || isClinicOwner(resource.data.clinic_id)
+            || inService(resource.data.clinic_id, resource.data.get('service_id', '')));
+
+      allow create: if isClinicOwner(request.resource.data.clinic_id)
+        || validInvitationAcceptance();
+      allow update: if isClinicOwner(resource.data.clinic_id)
+        || (resource.data.user_uid == request.auth.uid
+            && onlyChanges(['is_on_duty', 'last_duty_toggle', 'shared_device_pin_hash', 'pin_set_at']))
+        || validInvitationAcceptance();
+      allow delete: if isClinicOwner(resource.data.clinic_id);
+    }
+
+    // Un soignant ne rejoint un service que via une invitation de l'établissement qui lui est adressée.
+    function validInvitationAcceptance() {
+      let d = request.resource.data;
+      let invPath = /databases/$(database)/documents/establishment_invitations/$(d.get('invitation_id', 'none'));
+      let inv = get(invPath).data;
+      return isAuthenticated()
+        && d.user_uid == request.auth.uid
+        && exists(invPath)
+        && inv.user_uid == request.auth.uid
+        && inv.clinic_id == d.clinic_id
+        && inv.get('service_id', '') == d.get('service_id', '')
+        && inv.get('role', '') == d.get('role', '');
+    }
+
+    match /establishment_invitations/{invId} {
+      allow read: if isAuthenticated();
+      allow create: if isClinicOwner(request.resource.data.clinic_id);
+      allow update: if isClinicOwner(resource.data.clinic_id)
+        || (isAuthenticated()
+            && resource.data.get('user_uid', '') in ['', request.auth.uid]
+            && request.resource.data.get('user_uid', '') in ['', request.auth.uid]
+            && onlyChanges(['status', 'user_uid', 'accepted_at', 'rejected_at']));
+      allow delete: if isClinicOwner(resource.data.clinic_id);
+    }
+
+    // Séjours patients : visibles uniquement par le service responsable ou consulté.
+    match /care_episodes/{episodeId} {
+      allow read: if isAuthenticated()
+        && (resource.data.get('patient_uid', '') == request.auth.uid
+            || isClinicOwner(resource.data.clinic_id)
+            || inService(resource.data.clinic_id, resource.data.get('current_service_id', ''))
+            || (isActiveMember(resource.data.clinic_id)
+                && myServiceId(resource.data.clinic_id) in resource.data.get('consulting_service_ids', []))
+            || (resource.data.get('status', '') == 'pending_consent'
+                && isFrontDesk(resource.data.clinic_id)));
+      allow create: if isClinicOwner(request.resource.data.clinic_id)
+        || isActiveMember(request.resource.data.clinic_id);
+      // Mises à jour : établissement d'origine, ou établissement destinataire d'un transfert externe.
+      allow update: if isClinicOwner(resource.data.clinic_id)
+        || isActiveMember(resource.data.clinic_id)
+        || isClinicOwner(request.resource.data.clinic_id)
+        || isActiveMember(request.resource.data.clinic_id)
+        || resource.data.get('patient_uid', '') == request.auth.uid;
+      allow delete: if isClinicOwner(resource.data.clinic_id);
+    }
+
+    // Demandes d'avis / transferts entre services.
+    match /service_invitations/{invId} {
+      allow read: if isAuthenticated()
+        && (resource.data.get('patient_uid', '') == request.auth.uid
+            || isClinicOwner(resource.data.clinic_id)
+            || isClinicOwner(resource.data.get('target_clinic_id', ''))
+            || inService(resource.data.clinic_id, resource.data.get('from_service_id', ''))
+            || inService(resource.data.clinic_id, resource.data.get('to_service_id', ''))
+            || inService(resource.data.get('target_clinic_id', ''), resource.data.get('to_service_id', ''))
+            || isChief(resource.data.clinic_id));
+      allow create: if isClinicOwner(request.resource.data.clinic_id)
+        || isActiveMember(request.resource.data.clinic_id);
+      allow update: if resource.data.get('patient_uid', '') == request.auth.uid
+        || isClinicOwner(resource.data.clinic_id)
+        || isClinicOwner(resource.data.get('target_clinic_id', ''))
+        || isActiveMember(resource.data.clinic_id)
+        || isActiveMember(resource.data.get('target_clinic_id', ''));
+      allow delete: if isClinicOwner(resource.data.clinic_id);
+    }
+
+    // Relèves, alertes et actes d'interne : propres à un service.
+    match /shift_handovers/{docId} {
+      allow read, update: if isClinicOwner(resource.data.clinic_id)
+        || inService(resource.data.clinic_id, resource.data.get('service_id', ''));
+      allow create: if isClinicOwner(request.resource.data.clinic_id)
+        || isActiveMember(request.resource.data.clinic_id);
+    }
+
+    match /alert_escalations/{docId} {
+      allow read, update: if isClinicOwner(resource.data.clinic_id)
+        || inService(resource.data.clinic_id, resource.data.get('service_id', ''));
+      allow create: if isClinicOwner(request.resource.data.clinic_id)
+        || isActiveMember(request.resource.data.clinic_id);
+    }
+
+    match /intern_acts/{docId} {
+      allow read, update: if isClinicOwner(resource.data.clinic_id)
+        || inService(resource.data.clinic_id, resource.data.get('service_id', ''));
+      allow create: if isClinicOwner(request.resource.data.clinic_id)
+        || isActiveMember(request.resource.data.clinic_id);
+    }
+
+    match /audit_reports/{docId} {
+      allow read: if isAuthenticated()
+        && (resource.data.get('patient_uid', '') == request.auth.uid
+            || isClinicOwner(resource.data.clinic_id)
+            || isChief(resource.data.clinic_id));
+      allow create: if isClinicOwner(request.resource.data.clinic_id)
+        || isActiveMember(request.resource.data.clinic_id);
+      allow update: if isClinicOwner(resource.data.clinic_id) || isChief(resource.data.clinic_id);
+    }
+
+    // Journal d'accès au dossier : lisible par le patient et l'établissement, jamais modifiable.
+    match /patient_audit_logs/{docId} {
+      allow read: if isAuthenticated()
+        && (resource.data.get('patient_uid', '') == request.auth.uid
+            || isClinicOwner(resource.data.clinic_id));
+      allow create: if isAuthenticated() && request.resource.data.actor_uid == request.auth.uid;
+    }
+
+    // Sous-collections d'un établissement.
+    match /clinics/{clinicId}/staff/{staffId} {
+      allow read, write: if isClinicOwner(clinicId);
+      // Le soignant invité active sa propre fiche en acceptant l'invitation.
+      allow update: if isAuthenticated()
+        && resource.data.get('user_uid', '') in ['', request.auth.uid]
+        && request.resource.data.user_uid == request.auth.uid
+        && onlyChanges(['status', 'user_uid', 'joined_at']);
+    }
+
+    match /clinics/{clinicId}/services/{serviceId} {
+      allow read: if isAuthenticated();
+      allow write: if isClinicOwner(clinicId);
+    }
+
+    match /clinics/{clinicId}/beds/{bedId} {
+      allow read, write: if isClinicOwner(clinicId) || isActiveMember(clinicId);
+    }
+
+    match /clinics/{clinicId}/prestations/{id} {
+      allow read: if true;
+      allow write: if isClinicOwner(clinicId);
+    }
+
+    match /clinics/{clinicId}/{sub}/{docId=**} {
+      allow read, write: if isClinicOwner(clinicId);
     }
 
     match /User/{userId} {
@@ -139,10 +343,22 @@ service cloud.firestore {
       allow read, write: if isAuthenticated();
     }
 
-    // ─── FALLBACK SÉCURISÉ ───
-    match /{document=**} {
-      allow read: if isAuthenticated();
-      allow write: if isAuthenticated();
+    // ─── FALLBACK ───
+    // Les règles Firestore s'additionnent : un « tout autoriser » global annulerait les
+    // restrictions ci-dessus. Le repli exclut donc les collections protégées.
+    function isProtected(coll) {
+      return coll in ['users', 'User', 'clinics', 'establishment_memberships',
+        'establishment_invitations', 'care_episodes', 'service_invitations',
+        'shift_handovers', 'alert_escalations', 'intern_acts', 'audit_reports',
+        'patient_audit_logs'];
+    }
+
+    match /{coll}/{docId} {
+      allow read, write: if isAuthenticated() && !isProtected(coll);
+    }
+
+    match /{coll}/{docId}/{rest=**} {
+      allow read, write: if isAuthenticated() && !isProtected(coll);
     }
   }
 }

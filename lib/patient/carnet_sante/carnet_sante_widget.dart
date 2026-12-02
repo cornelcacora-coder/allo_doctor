@@ -147,7 +147,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('${AppI18n.instance.t('blood_group_updated')} $bg'),
-            backgroundColor: const Color(0xFF165AC5),
+            backgroundColor: const Color(0xFF0F766E),
             duration: const Duration(seconds: 2),
           ),
         );
@@ -329,13 +329,13 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                           ),
                       enabledBorder: const UnderlineInputBorder(
                         borderSide: BorderSide(
-                          color: Color(0xFF165AC5),
+                          color: Color(0xFF0F766E),
                           width: 1.0,
                         ),
                       ),
                       focusedBorder: const UnderlineInputBorder(
                         borderSide: BorderSide(
-                          color: Color(0xFF165AC5),
+                          color: Color(0xFF0F766E),
                           width: 2.0,
                         ),
                       ),
@@ -355,7 +355,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                     height: 32.0,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF1E1458), Color(0xFF165AC5)],
+                        colors: [Color(0xFF1E1458), Color(0xFF0F766E)],
                         begin: AlignmentDirectional(1.0, -1.0),
                         end: AlignmentDirectional(-1.0, 1.0),
                       ),
@@ -400,7 +400,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
         key: scaffoldKey,
         backgroundColor: Color(0xFFF8F9FA),
         appBar: AppBar(
-          backgroundColor: Color(0xFF165AC5),
+          backgroundColor: Color(0xFF0F766E),
           automaticallyImplyLeading: false,
           title: Column(
             mainAxisSize: MainAxisSize.max,
@@ -613,14 +613,14 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                     padding: EdgeInsets.all(14.0),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xFF165AC5), Color(0xFF1E1458)],
+                        colors: [Color(0xFF0F766E), Color(0xFF1E1458)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       borderRadius: BorderRadius.circular(14.0),
                       boxShadow: [
                         BoxShadow(
-                          color: Color(0xFF165AC5).withOpacity(0.25),
+                          color: Color(0xFF0F766E).withOpacity(0.25),
                           blurRadius: 10,
                           offset: Offset(0, 4),
                         ),
@@ -674,10 +674,10 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                                 style: GoogleFonts.outfit(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF165AC5),
+                                  color: Color(0xFF0F766E),
                                 ),
                               ),
-                              Icon(Icons.chevron_right_rounded, size: 16, color: Color(0xFF165AC5)),
+                              Icon(Icons.chevron_right_rounded, size: 16, color: Color(0xFF0F766E)),
                             ],
                           ),
                         ),
@@ -809,7 +809,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                               Container(
                                 padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: Color(0xFF165AC5),
+                                  color: Color(0xFF0F766E),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Row(
@@ -867,12 +867,12 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                               child: Container(
                                 decoration: BoxDecoration(
                                   color: isSelected
-                                      ? const Color(0xFF165AC5)
+                                      ? const Color(0xFF0F766E)
                                       : FlutterFlowTheme.of(context).secondaryBackground,
                                   borderRadius: BorderRadius.circular(8.0),
                                   border: Border.all(
                                     color: isSelected
-                                        ? const Color(0xFF165AC5)
+                                        ? const Color(0xFF0F766E)
                                         : const Color(0x4D14583D),
                                     width: isSelected ? 2 : 1,
                                   ),
@@ -948,7 +948,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                           children: [
                             Icon(
                               Icons.verified_user_outlined,
-                              color: Color(0xFF165AC5),
+                              color: Color(0xFF0F766E),
                               size: 18.0,
                             ),
                             Text(

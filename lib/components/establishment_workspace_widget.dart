@@ -1133,8 +1133,14 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
               stream: FirebaseFirestore.instance
                   .collection('care_episodes')
-                  .where('clinic_id', isEqualTo: clinicId)
-                  .where('status', isEqualTo: 'active')
+                  .where(Filter.and(
+                    Filter('clinic_id', isEqualTo: clinicId),
+                    Filter('status', isEqualTo: 'active'),
+                    Filter.or(
+                      Filter('current_service_id', isEqualTo: serviceId),
+                      Filter('consulting_service_ids', arrayContains: serviceId),
+                    ),
+                  ))
                   .snapshots(),
               builder: (context, epSnap) {
                 final allActive = epSnap.data?.docs ?? [];
@@ -1343,6 +1349,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
               stream: FirebaseFirestore.instance
                   .collection('care_episodes')
                   .where('clinic_id', isEqualTo: clinicId)
+                  .where('current_service_id', isEqualTo: serviceId)
                   .where('counter_reference_pending', isEqualTo: true)
                   .snapshots(),
               builder: (context, crSnap) {

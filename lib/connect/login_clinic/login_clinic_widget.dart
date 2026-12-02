@@ -3,6 +3,7 @@ import '/components/google_sign_in_button.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import '/auth/role_guard.dart';
+import '/auth/staff_access.dart';
 import '/components/forgot_password_sheet.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -66,6 +67,14 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
         email: email,
         password: password,
       );
+
+      // Personnel ajouté par l'établissement : mot de passe à changer puis accès à son seul service.
+      final staff = await currentStaffProfile();
+      if (staff != null) {
+        if (!mounted) return;
+        await continueStaffLogin(context, staff);
+        return;
+      }
 
       // Contrôle du rôle : seul un compte établissement/clinique accède à cet espace.
       if (await hasRole('clinique')) {

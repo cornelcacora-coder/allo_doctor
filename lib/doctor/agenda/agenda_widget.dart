@@ -413,7 +413,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
         actions: [
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFF165AC5),
+              backgroundColor: Color(0xFF0F766E),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),

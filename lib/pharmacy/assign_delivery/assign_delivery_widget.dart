@@ -424,7 +424,7 @@ class _OrderDeliveryCard extends StatelessWidget {
                             'Course en cours par : $livreurName',
                             style: GoogleFonts.outfit(
                               fontSize: 12,
-                              color: const Color(0xFF0D47A1),
+                              color: const Color(0xFF0F766E),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -446,7 +446,7 @@ class _OrderDeliveryCard extends StatelessWidget {
                         style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0D47A1),
+                        backgroundColor: const Color(0xFF0F766E),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -714,7 +714,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                         style: GoogleFonts.outfit(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0D47A1),
+                          color: const Color(0xFF0F766E),
                         ),
                       ),
                       Text(
@@ -768,7 +768,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                             icon: const Icon(Icons.add_rounded),
                             label: const Text('Générer des livreurs de test'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0D47A1),
+                              backgroundColor: const Color(0xFF0F766E),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             ),
@@ -874,7 +874,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: onlineCount > 0 ? const Color(0xFF0D47A1) : Colors.grey.shade600,
+                              color: onlineCount > 0 ? const Color(0xFF0F766E) : Colors.grey.shade600,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(Icons.podcasts_rounded, color: Colors.white, size: 20),
@@ -891,7 +891,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                                   style: GoogleFonts.outfit(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
-                                    color: onlineCount > 0 ? const Color(0xFF0D47A1) : Colors.grey.shade700,
+                                    color: onlineCount > 0 ? const Color(0xFF0F766E) : Colors.grey.shade700,
                                   ),
                                 ),
                                 Text(
@@ -908,7 +908,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                           ),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: onlineCount > 0 ? const Color(0xFF0D47A1) : Colors.grey.shade500,
+                              backgroundColor: onlineCount > 0 ? const Color(0xFF0F766E) : Colors.grey.shade500,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               elevation: 0,
@@ -1090,7 +1090,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                                   // Bouton Sélectionner
                                   ElevatedButton(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF0D47A1),
+                                      backgroundColor: const Color(0xFF0F766E),
                                       foregroundColor: Colors.white,
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

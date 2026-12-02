@@ -1070,7 +1070,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                                     subtitle:
                                         '$presDelivered ${AppI18n.instance.t('ph_kpi_processed')} • $presPending ${AppI18n.instance.t('ph_kpi_pending')}',
                                     icon: Icons.receipt_long_rounded,
-                                    color: const Color(0xFF165AC5),
+                                    color: const Color(0xFF0F766E),
                                   ),
                                 ],
                               ),
@@ -1230,7 +1230,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                                               ? const Color(0xFF007560)
                                               : _chartMetric == 'commandes'
                                                   ? const Color(0xFF00A651)
-                                                  : const Color(0xFF165AC5),
+                                                  : const Color(0xFF0F766E),
                                           barWidth: 3,
                                           dotData: const FlDotData(show: true),
                                           belowBarData: BarAreaData(
@@ -1243,7 +1243,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                                                         ? const Color(0xFF007560)
                                                         : _chartMetric == 'commandes'
                                                             ? const Color(0xFF00A651)
-                                                            : const Color(0xFF165AC5))
+                                                            : const Color(0xFF0F766E))
                                                     .withOpacity(0.24),
                                                 Colors.transparent,
                                               ],

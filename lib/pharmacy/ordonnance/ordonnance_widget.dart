@@ -1182,7 +1182,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
       return {'label': AppI18n.instance.t('ph_badge_ready'), 'color': const Color(0xFFE67E22)};
     }
     if (status == 'out_for_delivery') {
-      return {'label': AppI18n.instance.t('ph_badge_delivering'), 'color': const Color(0xFF165AC5)};
+      return {'label': AppI18n.instance.t('ph_badge_delivering'), 'color': const Color(0xFF0F766E)};
     }
     if (status == 'in_preparation' || status == 'preparing') {
       return {'label': AppI18n.instance.t('ph_badge_preparing'), 'color': const Color(0xFFD97706)};

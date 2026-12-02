@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '/index.dart';
+import 'staff_access.dart';
 
 /// Roles applicatifs de l'app mobile.
 /// Le role 'admin' n'existe que dans la console web.
@@ -153,6 +154,12 @@ Future<bool> guardRole(BuildContext context, String expectedRole) async {
 
     final rawRole = await currentUserRole();
     final role = normalizeRole(rawRole);
+
+    if (role == kStaffRole) {
+      final staff = await currentStaffProfile();
+      if (staff != null && context.mounted) await continueStaffLogin(context, staff);
+      return false;
+    }
 
     // Un administrateur n'est pas bloque par un garde-fou de role.
     if (role == normExpected || role == 'admin') return true;

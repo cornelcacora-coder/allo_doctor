@@ -311,7 +311,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
 
                         final allDocs = snapshot.data?.docs.where((doc) {
                               final data = doc.data();
-                              final clinicId = data['clinic_uid'] as String?;
+                              final clinicId = (data['clinic_uid'] as String?) ?? (data['clinic_id'] as String?);
                               final doctorId = data['doctor_uid'] as String?;
                               return (clinicId != null && clinicId == currentUserUid) ||
                                   (doctorId != null && doctorId == currentUserUid);
@@ -455,7 +455,13 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                   .orderBy('name')
                   .snapshots(),
               builder: (context, snap) {
-                final docs = snap.data?.docs ?? [];
+                final rawDocs = snap.data?.docs ?? [];
+                final seenNames = <String>{};
+                final docs = rawDocs.where((d) {
+                  final n = (d.data()['name']?.toString() ?? 'Service').trim().toLowerCase();
+                  if (n == 'accueil & caisse') return false;
+                  return seenNames.add(n);
+                }).toList();
                 if (docs.isEmpty) {
                   return Center(
                     child: Text(

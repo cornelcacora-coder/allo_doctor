@@ -29,7 +29,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
     final nameCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
     String? selectedUserUid;
-    bool manualMode = false;
+    bool manualMode = true;
     String? errorMessage;
 
     const roles = [
@@ -118,7 +118,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Inviter un Collaborateur',
+                    'Inscrire un Collaborateur',
                     style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.bold),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -156,7 +156,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                     ),
                     const SizedBox(height: 10),
                   ],
-                  if (!accountSelected) ...[
+                  if (false && !accountSelected) ...[
                     Text('Rechercher dans Allô Docteur',
                         style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade600, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
@@ -261,9 +261,10 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                     const SizedBox(height: 10),
                     TextField(
                       controller: phoneCtrl,
-                      keyboardType: TextInputType.phone,
+                      keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
-                        labelText: 'Téléphone *',
+                        labelText: 'Adresse e-mail *',
+                        hintText: 'Ex: medecin@clinique.com',
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       ),
                     ),
@@ -330,7 +331,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                       return;
                     }
                     if (phone.isEmpty && selectedUserUid == null) {
-                      setDialogState(() => errorMessage = 'Le numéro de téléphone est requis.');
+                      setDialogState(() => errorMessage = 'L\'adresse e-mail est requise.');
                       return;
                     }
                     if (selectedServiceId == null) {
@@ -338,6 +339,30 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                       return;
                     }
                     final clinicName = currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Établissement';
+                    if (phone.contains('@')) {
+                      try {
+                        final defPwd = await EstablishmentService.registerStaffMember(
+                          clinicId: uid,
+                          clinicName: clinicName,
+                          serviceId: selectedServiceId!,
+                          serviceName: selectedServiceName,
+                          fullName: name,
+                          email: phone,
+                          role: selectedRole,
+                        );
+                        if (ctx.mounted) {
+                          Navigator.pop(ctx);
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            content: Text('$name inscrit dans $selectedServiceName ✓ · Mot de passe par défaut : $defPwd (e-mail envoyé)'),
+                            backgroundColor: const Color(0xFF0F766E),
+                            duration: const Duration(seconds: 6),
+                          ));
+                        }
+                      } catch (e) {
+                        setDialogState(() => errorMessage = 'Erreur inscription : $e');
+                      }
+                      return;
+                    }
                     await EstablishmentService.inviteMember(
                       clinicId: uid,
                       clinicName: clinicName,
@@ -356,7 +381,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                       ));
                     }
                   },
-                  child: Text('Inviter', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
+                  child: Text('Inscrire', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
                 ),
             ],
           );
@@ -377,7 +402,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
           TextButton.icon(
             onPressed: () => _showAddStaffDialog(context),
             icon: const Icon(Icons.person_add_alt_1_rounded, color: Colors.white, size: 18),
-            label: Text('Inviter', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
+            label: Text('Inscrire', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
           ),
         ],
       ),

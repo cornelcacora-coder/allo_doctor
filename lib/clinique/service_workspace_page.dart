@@ -37,7 +37,16 @@ class ServiceWorkspacePage extends StatefulWidget {
 
 class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
   String get _role => widget.role.toLowerCase();
-  bool get _isAdminOrCashier => _role == 'accueil' || _role == 'caisse' || _role == 'secretaire';
+  bool get _isCaisseOnly =>
+      widget.serviceName.toLowerCase().contains('caisse') &&
+      !widget.serviceName.toLowerCase().contains('accueil');
+
+  bool get _isAdminOrCashier =>
+      _role == 'accueil' ||
+      _role == 'caisse' ||
+      _role == 'secretaire' ||
+      widget.serviceName.toLowerCase().contains('accueil') ||
+      widget.serviceName.toLowerCase().contains('caisse');
   bool get _isSupport => _role == 'aide_soignant' || _role == 'brancardier';
   bool get _isNurse => _role == 'infirmier' || _role == 'infirmiere';
   bool get _isLab => _role == 'biologiste' || _role == 'technicien' || _role == 'preleveur';
@@ -97,6 +106,22 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           final isOwner = uid == widget.clinicId;
           final isOnDuty = (memData?['is_on_duty'] as bool?) ?? isOwner;
           final status = (memData?['status'] as String?) ?? 'active';
+
+          if (!isOwner && memSnap.connectionState == ConnectionState.waiting) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (!isOwner && memData?['service_id'] != widget.serviceId) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  'Accès refusé : vous n\'êtes pas affecté au service ${widget.serviceName}.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.outfit(fontSize: 15, color: Colors.red.shade700, fontWeight: FontWeight.w600),
+                ),
+              ),
+            );
+          }
 
           if (status != 'active') {
             return Center(
@@ -226,6 +251,10 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                 // Bloc Chef de service : Équipe & Accès d'urgence
                 if (_isChief) _buildChiefSection(),
 
+                // Rendez-vous entrants à orienter depuis l'Accueil
+                if (widget.serviceName.toLowerCase().contains('accueil'))
+                  _buildAccueilAppointmentsSection(),
+
                 // Transferts & invitations entrants pour ce service
                 _buildIncomingInvitationsSection(),
 
@@ -295,6 +324,156 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   child: Text('⚠ Points critiques : $alerts',
                       style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.red.shade700)),
                 ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildAccueilAppointmentsSection() {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance.collection('appointments').snapshots(),
+      builder: (context, snap) {
+        final docs = (snap.data?.docs ?? []).where((d) {
+          final data = d.data();
+          final cId = (data['clinic_uid'] as String?) ?? (data['clinic_id'] as String?) ?? '';
+          final st = (data['status'] as String?) ?? '';
+          return cId == widget.clinicId && st != 'transferred' && st != 'cancelled';
+        }).toList();
+        if (docs.isEmpty) return const SizedBox.shrink();
+
+        return Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.teal.shade50,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.teal.shade200),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.event_available_rounded, color: Colors.teal.shade800, size: 18),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Rendez-vous à orienter (${docs.length})',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.teal.shade900),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              ...docs.map((doc) {
+                final d = doc.data();
+                final pName = (d['patient_name'] as String?) ?? (d['patientName'] as String?) ?? 'Patient';
+                final pUid = (d['patient_uid'] as String?) ?? (d['patientId'] as String?) ?? '';
+                final motif = (d['motif'] as String?) ?? (d['reason'] as String?) ?? 'Rendez-vous';
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.teal.shade100),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(pName, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13)),
+                            Text(motif, style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade700)),
+                          ],
+                        ),
+                      ),
+                      ElevatedButton.icon(
+                        onPressed: () async {
+                          final svcSnap = await FirebaseFirestore.instance
+                              .collection('clinics')
+                              .doc(widget.clinicId)
+                              .collection('services')
+                              .orderBy('name')
+                              .get();
+                          final services = svcSnap.docs
+                              .where((s) => s.id != widget.serviceId)
+                              .map((s) => {'id': s.id, 'name': (s.data()['name'] as String?) ?? 'Service'})
+                              .toList();
+                          if (services.isEmpty || !context.mounted) return;
+                          String targetId = services.first['id']!;
+                          String targetName = services.first['name']!;
+                          await showDialog(
+                            context: context,
+                            builder: (ctx) => StatefulBuilder(
+                              builder: (ctx, setDlg) => AlertDialog(
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                                title: Text('Orienter $pName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15)),
+                                content: DropdownButtonFormField<String>(
+                                  value: targetId,
+                                  decoration: InputDecoration(
+                                    labelText: 'Service destinataire',
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                  ),
+                                  items: services
+                                      .map((s) => DropdownMenuItem(value: s['id'], child: Text(s['name']!)))
+                                      .toList(),
+                                  onChanged: (v) {
+                                    if (v != null) {
+                                      final found = services.firstWhere((s) => s['id'] == v);
+                                      setDlg(() {
+                                        targetId = v;
+                                        targetName = found['name']!;
+                                      });
+                                    }
+                                  },
+                                ),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+                                  ElevatedButton(
+                                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+                                    onPressed: () async {
+                                      await EstablishmentService.openCareEpisode(
+                                        clinicId: widget.clinicId,
+                                        clinicName: widget.clinicName,
+                                        serviceId: targetId,
+                                        serviceName: targetName,
+                                        patientUid: pUid,
+                                        patientName: pName,
+                                        actorUid: currentUserUid,
+                                        actorName: currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Accueil',
+                                        motif: motif,
+                                        accessMode: targetName.toLowerCase().contains('urgence') ? 'urgence' : 'code',
+                                        requirePatientConsent: false,
+                                      );
+                                      await doc.reference.update({'status': 'transferred'});
+                                      if (ctx.mounted) {
+                                        Navigator.pop(ctx);
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text('$pName orienté vers $targetName ✓'), backgroundColor: const Color(0xFF0F766E)),
+                                        );
+                                      }
+                                    },
+                                    child: const Text('Transférer', style: TextStyle(color: Colors.white)),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.send_rounded, size: 14, color: Colors.white),
+                        label: Text('Transférer', style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.white)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF0F766E),
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
             ],
           ),
         );
@@ -1246,7 +1425,19 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
           .collection('care_episodes')
-          .where('clinic_id', isEqualTo: widget.clinicId)
+          .where(Filter.and(
+            Filter('clinic_id', isEqualTo: widget.clinicId),
+            _isAdminOrCashier
+                ? Filter.or(
+                    Filter('current_service_id', isEqualTo: widget.serviceId),
+                    Filter('consulting_service_ids', arrayContains: widget.serviceId),
+                    Filter('status', isEqualTo: 'pending_consent'),
+                  )
+                : Filter.or(
+                    Filter('current_service_id', isEqualTo: widget.serviceId),
+                    Filter('consulting_service_ids', arrayContains: widget.serviceId),
+                  ),
+          ))
           .snapshots(),
       builder: (context, snap) {
         final all = snap.data?.docs ?? [];
@@ -1480,6 +1671,24 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                             ),
+                            if (_isCaisseOnly)
+                              ElevatedButton.icon(
+                                onPressed: () {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Paiement encaissé pour $pName ✓'),
+                                      backgroundColor: const Color(0xFF0F766E),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.payments_rounded, size: 15, color: Colors.white),
+                                label: Text('Encaisser', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF0F766E),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                              )
+                            else ...[
                             OutlinedButton.icon(
                               onPressed: () => _showAssignBedDialog(epDoc.id, pName, bed),
                               icon: const Icon(Icons.bed_rounded, size: 15, color: Color(0xFF0F766E)),
@@ -1498,6 +1707,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                             ),
+                            ],
                           ],
                         ],
                       ),
