@@ -6,6 +6,7 @@ import '/backend/establishment_service.dart';
 import '/clinique/clinic_d_m_p/clinic_d_m_p_widget.dart';
 import '/clinique/clinic_labo/clinic_labo_widget.dart';
 import '/components/admission_dialog_helper.dart';
+import '/components/clinic_invoices_widgets.dart';
 import '/components/episode_attending_panel.dart';
 
 /// Interface dédiée d'un service dans un établissement.
@@ -38,16 +39,16 @@ class ServiceWorkspacePage extends StatefulWidget {
 
 class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
   String get _role => widget.role.toLowerCase();
-  bool get _isCaisseOnly =>
-      widget.serviceName.toLowerCase().contains('caisse') &&
-      !widget.serviceName.toLowerCase().contains('accueil');
-
   bool get _isAdminOrCashier =>
       _role == 'accueil' ||
       _role == 'caisse' ||
       _role == 'secretaire' ||
       widget.serviceName.toLowerCase().contains('accueil') ||
       widget.serviceName.toLowerCase().contains('caisse');
+  bool get _isAccueilService =>
+      widget.serviceName.toLowerCase().contains('accueil') || _role == 'accueil' || _role == 'secretaire';
+  bool get _isCaisseService => widget.serviceName.toLowerCase().contains('caisse') || _role == 'caisse';
+  bool get _isCashierOnly => _isCaisseService && !_isAccueilService;
   bool get _isSupport => _role == 'aide_soignant' || _role == 'brancardier';
   bool get _isNurse => _role == 'infirmier' || _role == 'infirmiere';
   bool get _isLab => _role == 'biologiste' || _role == 'technicien' || _role == 'preleveur';
@@ -263,15 +264,19 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                 // Bloc Chef de service : Équipe & Accès d'urgence
                 if (_isChief) _buildChiefSection(),
 
-                // Rendez-vous entrants à orienter depuis l'Accueil
-                if (widget.serviceName.toLowerCase().contains('accueil'))
-                  _buildAccueilAppointmentsSection(),
+                // Accueil : patients attendus, envoyés vers le service choisi au rendez-vous
+                if (_isAccueilService) _buildAccueilAppointmentsSection(),
 
-                // Transferts & invitations entrants pour ce service
-                _buildIncomingInvitationsSection(),
+                // Caisse : uniquement les factures émises par les autres services
+                if (_isCaisseService) _buildCashierInvoicesSection(),
 
-                // Liste des patients du service filtrée selon le rôle
-                _buildServicePatientsList(),
+                if (!_isCashierOnly) ...[
+                  // Transferts & invitations entrants pour ce service
+                  _buildIncomingInvitationsSection(),
+
+                  // Liste des patients du service filtrée selon le rôle
+                  _buildServicePatientsList(),
+                ],
               ],
             ],
           );
@@ -280,7 +285,10 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     );
   }
 
+  Widget _buildCashierInvoicesSection() => CashierInvoicesSection(clinicId: widget.clinicId);
+
   String _roleScopeDescription() {
+    if (_isCashierOnly) return 'Vue caisse : encaissement des factures émises par les services.';
     if (_isAdminOrCashier) return 'Vue administrative & admissions (contenu médical masqué).';
     if (_isSupport) return 'Vue missions, lit et consignes (dossier médical masqué).';
     if (_isNurse) return 'Vue plan de soins, constantes & allergies.';
@@ -343,17 +351,21 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     );
   }
 
+  /// Accueil : voit seulement qui arrive et pour quel service, puis l'y envoie.
   Widget _buildAccueilAppointmentsSection() {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance.collection('appointments').snapshots(),
+      stream: FirebaseFirestore.instance
+          .collection('appointments')
+          .where(Filter.or(
+            Filter('clinic_id', isEqualTo: widget.clinicId),
+            Filter('clinic_uid', isEqualTo: widget.clinicId),
+          ))
+          .snapshots(),
       builder: (context, snap) {
-        final docs = (snap.data?.docs ?? []).where((d) {
-          final data = d.data();
-          final cId = (data['clinic_uid'] as String?) ?? (data['clinic_id'] as String?) ?? '';
-          final st = (data['status'] as String?) ?? '';
-          return cId == widget.clinicId && st != 'transferred' && st != 'cancelled';
-        }).toList();
-        if (docs.isEmpty) return const SizedBox.shrink();
+        const closed = ['transferred', 'cancelled', 'rejected', 'completed', 'refused'];
+        final docs = (snap.data?.docs ?? [])
+            .where((d) => !closed.contains((d.data()['status'] as String?) ?? ''))
+            .toList();
 
         return Container(
           margin: const EdgeInsets.only(bottom: 14),
@@ -371,17 +383,26 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   Icon(Icons.event_available_rounded, color: Colors.teal.shade800, size: 18),
                   const SizedBox(width: 6),
                   Text(
-                    'Rendez-vous à orienter (${docs.length})',
+                    'Patients attendus (${docs.length})',
                     style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.teal.shade900),
                   ),
                 ],
               ),
+              const SizedBox(height: 4),
+              Text(
+                'À l\'arrivée du patient, envoyez-le vers le service choisi lors de son rendez-vous.',
+                style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.teal.shade900),
+              ),
               const SizedBox(height: 8),
+              if (docs.isEmpty)
+                Text('Aucun rendez-vous en attente.',
+                    style: GoogleFonts.outfit(fontSize: 12.5, color: Colors.grey.shade700)),
               ...docs.map((doc) {
                 final d = doc.data();
                 final pName = (d['patient_name'] as String?) ?? (d['patientName'] as String?) ?? 'Patient';
-                final pUid = (d['patient_uid'] as String?) ?? (d['patientId'] as String?) ?? '';
-                final motif = (d['motif'] as String?) ?? (d['reason'] as String?) ?? 'Rendez-vous';
+                final serviceId = (d['service_id'] as String?) ?? '';
+                final serviceName = (d['service_name'] as String?) ?? '';
+                final when = [d['day'], d['time_slot']].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
                 return Container(
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.all(10),
@@ -397,85 +418,28 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(pName, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13)),
-                            Text(motif, style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade700)),
+                            Text(
+                              serviceName.isNotEmpty ? '→ $serviceName' : 'Service non précisé',
+                              style: GoogleFonts.outfit(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: serviceName.isNotEmpty ? const Color(0xFF0F766E) : Colors.orange.shade800,
+                              ),
+                            ),
+                            if (when.isNotEmpty)
+                              Text(when, style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey.shade700)),
                           ],
                         ),
                       ),
                       ElevatedButton.icon(
-                        onPressed: () async {
-                          final svcSnap = await FirebaseFirestore.instance
-                              .collection('clinics')
-                              .doc(widget.clinicId)
-                              .collection('services')
-                              .orderBy('name')
-                              .get();
-                          final services = svcSnap.docs
-                              .where((s) => s.id != widget.serviceId)
-                              .map((s) => {'id': s.id, 'name': (s.data()['name'] as String?) ?? 'Service'})
-                              .toList();
-                          if (services.isEmpty || !context.mounted) return;
-                          String targetId = services.first['id']!;
-                          String targetName = services.first['name']!;
-                          await showDialog(
-                            context: context,
-                            builder: (ctx) => StatefulBuilder(
-                              builder: (ctx, setDlg) => AlertDialog(
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                                title: Text('Orienter $pName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15)),
-                                content: DropdownButtonFormField<String>(
-                                  value: targetId,
-                                  decoration: InputDecoration(
-                                    labelText: 'Service destinataire',
-                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                                  ),
-                                  items: services
-                                      .map((s) => DropdownMenuItem(value: s['id'], child: Text(s['name']!)))
-                                      .toList(),
-                                  onChanged: (v) {
-                                    if (v != null) {
-                                      final found = services.firstWhere((s) => s['id'] == v);
-                                      setDlg(() {
-                                        targetId = v;
-                                        targetName = found['name']!;
-                                      });
-                                    }
-                                  },
-                                ),
-                                actions: [
-                                  TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
-                                  ElevatedButton(
-                                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
-                                    onPressed: () async {
-                                      await EstablishmentService.openCareEpisode(
-                                        clinicId: widget.clinicId,
-                                        clinicName: widget.clinicName,
-                                        serviceId: targetId,
-                                        serviceName: targetName,
-                                        patientUid: pUid,
-                                        patientName: pName,
-                                        actorUid: currentUserUid,
-                                        actorName: currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Accueil',
-                                        motif: motif,
-                                        accessMode: targetName.toLowerCase().contains('urgence') ? 'urgence' : 'code',
-                                        requirePatientConsent: false,
-                                      );
-                                      await doc.reference.update({'status': 'transferred'});
-                                      if (ctx.mounted) {
-                                        Navigator.pop(ctx);
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text('$pName orienté vers $targetName ✓'), backgroundColor: const Color(0xFF0F766E)),
-                                        );
-                                      }
-                                    },
-                                    child: const Text('Transférer', style: TextStyle(color: Colors.white)),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.send_rounded, size: 14, color: Colors.white),
-                        label: Text('Transférer', style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.white)),
+                        onPressed: () => serviceId.isNotEmpty
+                            ? _sendArrivedPatient(doc, pName, serviceId, serviceName)
+                            : _pickServiceForArrival(doc, pName),
+                        icon: const Icon(Icons.how_to_reg_rounded, size: 15, color: Colors.white),
+                        label: Text(
+                          serviceId.isNotEmpty ? 'Arrivé : envoyer' : 'Choisir le service',
+                          style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.bold),
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF0F766E),
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -491,6 +455,79 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
         );
       },
     );
+  }
+
+  Future<void> _sendArrivedPatient(
+    QueryDocumentSnapshot<Map<String, dynamic>> doc,
+    String pName,
+    String serviceId,
+    String serviceName,
+  ) async {
+    final d = doc.data();
+    final pUid = (d['patient_uid'] as String?) ?? (d['patient_id'] as String?) ?? (d['patientId'] as String?) ?? '';
+    final motif = [d['appointment_cause'], d['symptoms'], d['motif'], d['reason']]
+        .whereType<String>()
+        .firstWhere((s) => s.trim().isNotEmpty, orElse: () => 'Rendez-vous');
+    try {
+      final episodeId = await EstablishmentService.openCareEpisode(
+        clinicId: widget.clinicId,
+        clinicName: widget.clinicName,
+        serviceId: serviceId,
+        serviceName: serviceName,
+        patientUid: pUid,
+        patientName: pName,
+        actorUid: currentUserUid,
+        actorName: currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Accueil',
+        motif: motif,
+        accessMode: serviceName.toLowerCase().contains('urgence') ? 'urgence' : 'code',
+        requirePatientConsent: false,
+      );
+      await doc.reference.update({
+        'status': 'transferred',
+        'arrived_at': FieldValue.serverTimestamp(),
+        'care_episode_id': episodeId,
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('$pName envoyé vers $serviceName ✓'),
+        backgroundColor: const Color(0xFF0F766E),
+      ));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Envoi impossible : $e'),
+        backgroundColor: Colors.red.shade700,
+      ));
+    }
+  }
+
+  /// Anciens rendez-vous sans service : l'accueil choisit le service destinataire.
+  Future<void> _pickServiceForArrival(QueryDocumentSnapshot<Map<String, dynamic>> doc, String pName) async {
+    final svcSnap = await FirebaseFirestore.instance
+        .collection('clinics')
+        .doc(widget.clinicId)
+        .collection('services')
+        .orderBy('name')
+        .get();
+    final services = svcSnap.docs
+        .where((s) => s.id != widget.serviceId)
+        .map((s) => {'id': s.id, 'name': (s.data()['name'] as String?) ?? 'Service'})
+        .toList();
+    if (services.isEmpty || !mounted) return;
+    final picked = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text('Envoyer $pName vers…', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15)),
+        children: services
+            .map((s) => SimpleDialogOption(
+                  onPressed: () => Navigator.pop(ctx, s),
+                  child: Text(s['name']!, style: GoogleFonts.outfit(fontSize: 14)),
+                ))
+            .toList(),
+      ),
+    );
+    if (picked == null) return;
+    await _sendArrivedPatient(doc, pName, picked['id']!, picked['name']!);
   }
 
   Widget _buildIncomingInvitationsSection() {
@@ -1681,24 +1718,26 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                             ),
-                            if (_isCaisseOnly)
-                              ElevatedButton.icon(
-                                onPressed: () {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text('Paiement encaissé pour $pName ✓'),
-                                      backgroundColor: const Color(0xFF0F766E),
-                                    ),
-                                  );
-                                },
-                                icon: const Icon(Icons.payments_rounded, size: 15, color: Colors.white),
-                                label: Text('Encaisser', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF0F766E),
+                            if ((ep['current_service_id'] as String?) == widget.serviceId)
+                              OutlinedButton.icon(
+                                onPressed: () => showIssueInvoiceDialog(
+                                  context,
+                                  clinicId: widget.clinicId,
+                                  clinicName: widget.clinicName,
+                                  serviceId: widget.serviceId,
+                                  serviceName: widget.serviceName,
+                                  episodeId: epDoc.id,
+                                  patientUid: pUid,
+                                  patientName: pName,
+                                ),
+                                icon: const Icon(Icons.receipt_long_rounded, size: 15, color: Color(0xFFB45309)),
+                                label: Text('Facturer', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFFB45309))),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(color: Color(0xFFB45309)),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                 ),
-                              )
-                            else ...[
+                              ),
+                            ...[
                             OutlinedButton.icon(
                               onPressed: () => _showAssignBedDialog(epDoc.id, pName, bed),
                               icon: const Icon(Icons.bed_rounded, size: 15, color: Color(0xFF0F766E)),

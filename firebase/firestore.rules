@@ -213,6 +213,36 @@ service cloud.firestore {
           && !('pending_handover' in d));
     }
 
+    // ─── FACTURES PATIENT : émises par un service de soins, encaissées par la Caisse ───
+    function isCashier(clinicId) {
+      let m = get(membershipPath(clinicId)).data;
+      return isActiveMember(clinicId)
+        && (m.get('role', '') == 'caisse' || m.get('service_name', '').lower().matches('.*caisse.*'));
+    }
+
+    match /clinic_invoices/{invoiceId} {
+      allow read: if isAuthenticated()
+        && (resource.data.get('patient_uid', '') == request.auth.uid
+            || isClinicOwner(resource.data.clinic_id)
+            || isCashier(resource.data.clinic_id)
+            || inService(resource.data.clinic_id, resource.data.get('from_service_id', '')));
+      allow create: if isAuthenticated()
+        && (isClinicOwner(request.resource.data.clinic_id)
+            || inService(request.resource.data.clinic_id, request.resource.data.from_service_id))
+        && request.resource.data.status == 'pending'
+        && request.resource.data.created_by_uid == request.auth.uid;
+      allow update: if resource.data.status == 'pending'
+        && ((request.resource.data.status == 'paid'
+              && (isClinicOwner(resource.data.clinic_id) || isCashier(resource.data.clinic_id))
+              && request.resource.data.paid_by_uid == request.auth.uid
+              && onlyChanges(['status', 'payment_method', 'ticket_id', 'paid_by_uid', 'paid_by_name', 'paid_at']))
+          || (request.resource.data.status == 'cancelled'
+              && (isClinicOwner(resource.data.clinic_id)
+                  || inService(resource.data.clinic_id, resource.data.get('from_service_id', '')))
+              && onlyChanges(['status', 'cancelled_at'])));
+      allow delete: if false;
+    }
+
     // Codes de relais : jamais lisibles, seules les règles ci-dessus les comparent.
     match /episode_handover_codes/{codeId} {
       allow read: if false;
@@ -437,7 +467,7 @@ service cloud.firestore {
       return coll in ['users', 'User', 'clinics', 'establishment_memberships',
         'establishment_invitations', 'care_episodes', 'service_invitations',
         'shift_handovers', 'alert_escalations', 'intern_acts', 'audit_reports',
-        'patient_audit_logs', 'episode_handover_codes'];
+        'patient_audit_logs', 'episode_handover_codes', 'clinic_invoices'];
     }
 
     match /{coll}/{docId} {

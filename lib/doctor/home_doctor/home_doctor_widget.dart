@@ -1694,8 +1694,8 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                               final dUid = (p['doctor_uid'] as String?) ?? '';
                               final dName = (p['doctor_name'] as String?) ?? '';
                               if (dUid.isNotEmpty && currentUserUid.isNotEmpty && dUid == currentUserUid) return true;
-                              if (dName.isNotEmpty && displayName.isNotEmpty && dName.toLowerCase() == displayName.toLowerCase()) return true;
-                              return dUid.isEmpty && dName.isEmpty;
+                              if (dUid.isEmpty && dName.isNotEmpty && displayName.isNotEmpty && dName.toLowerCase() == displayName.toLowerCase()) return true;
+                              return false;
                             }).toList();
 
                             final allApts = aptSnap.data?.docs ?? [];
@@ -1705,8 +1705,8 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           final docId = (a['doctor_id'] as String?) ?? '';
                           final docName = (a['doctor_name'] as String?) ?? '';
                           if (docId.isNotEmpty && currentUserUid.isNotEmpty && docId == currentUserUid) return true;
-                          if (docName.isNotEmpty && displayName.isNotEmpty && docName.toLowerCase() == displayName.toLowerCase()) return true;
-                          return docId.isEmpty && docName.isEmpty;
+                          if (docId.isEmpty && docName.isNotEmpty && displayName.isNotEmpty && docName.toLowerCase() == displayName.toLowerCase()) return true;
+                          return false;
                         }).toList();
 
                         // Trier par created_at descendant

@@ -1,475 +1,241 @@
-import '/flutter_flow/flutter_flow_theme.dart';
-import '/flutter_flow/flutter_flow_util.dart';
-import '/flutter_flow/flutter_flow_widgets.dart';
-import '/components/universal_chat_sheet.dart';
-import 'dart:ui';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
-import 'clinic_card_model.dart';
+
+import '/backend/clinic_services_util.dart';
+import '/components/universal_chat_sheet.dart';
+import '/flutter_flow/flutter_flow_theme.dart';
+
 export 'clinic_card_model.dart';
 
+/// Couleur unique de la carte : un seul accent, le reste en tons neutres.
+const _accent = Color(0xFF0F5C4D);
+
+/// Carte d'une clinique : le patient choisit directement l'un de ses services pour prendre rendez-vous.
 class ClinicCardWidget extends StatefulWidget {
   const ClinicCardWidget({
     super.key,
-    String? name,
-    String? location,
-    String? distance,
+    required this.name,
+    required this.location,
+    required this.clinicId,
     this.cover,
-    this.bookMeet,
-    this.contactClinic,
-    this.services,
     this.clinicUserId,
-  })  : this.name = name ?? 'City General Hospital',
-        this.location = location ?? 'Downtown Medical Plaza',
-        this.distance = distance ?? '1.2 km';
+    this.contactClinic,
+    this.onSelectService,
+  });
 
   final String name;
   final String location;
-  final String distance;
+  final String clinicId;
   final String? cover;
-  final List<String>? services;
   final String? clinicUserId;
-
-  /// book  an appointement
-  final Future Function()? bookMeet;
-
   final Future Function()? contactClinic;
+  final void Function(String serviceId, String serviceName)? onSelectService;
 
   @override
   State<ClinicCardWidget> createState() => _ClinicCardWidgetState();
 }
 
 class _ClinicCardWidgetState extends State<ClinicCardWidget> {
-  late ClinicCardModel _model;
+  static const _collapsedCount = 4;
+  bool _expanded = false;
 
-  @override
-  void setState(VoidCallback callback) {
-    super.setState(callback);
-    _model.onUpdate();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _model = createModel(context, () => ClinicCardModel());
-
-    WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _model.maybeDispose();
-
-    super.dispose();
-  }
-
-  // ── Affichage dynamique des services de la clinique ──
-  Widget _buildServiceTags(BuildContext context) {
-    final allServices = widget.services ?? [];
-
-    if (allServices.isEmpty) {
-      // Fallback : tags génériques si aucun service n'est renseigné
-      return Wrap(
-        spacing: 8.0,
-        runSpacing: 8.0,
-        children: [
-          _serviceChip(context, 'Consultation', isHighlight: false),
-        ],
-      );
+  void _contact() {
+    if ((widget.clinicUserId ?? '').isNotEmpty) {
+      openChat(context, otherUserId: widget.clinicUserId!, otherUserName: widget.name, otherUserRole: 'clinique');
+    } else {
+      widget.contactClinic?.call();
     }
-
-    return Wrap(
-      spacing: 8.0,
-      runSpacing: 8.0,
-      children: allServices.map((service) {
-        final label = service.isNotEmpty
-            ? service[0].toUpperCase() + service.substring(1)
-            : service;
-        // Mise en avant des services "Analyse" avec couleur verte
-        final isAnalyse = service.toLowerCase().contains('analyse') ||
-            service.toLowerCase().contains('laboratoire');
-        return _serviceChip(context, label, isHighlight: isAnalyse);
-      }).toList(),
-    );
   }
 
-  Widget _serviceChip(BuildContext context, String label,
-      {bool isHighlight = false}) {
-    if (isHighlight) {
-      return Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFFE6F7F1),
-          borderRadius: BorderRadius.circular(8.0),
-          border: Border.all(
-            color: const Color(0xFF00A86B).withValues(alpha: 0.3),
-          ),
-        ),
-        padding: const EdgeInsetsDirectional.fromSTEB(10.0, 3.0, 10.0, 3.0),
-        child: Text(
-          label,
-          style: GoogleFonts.outfit(
-            color: const Color(0xFF007A3E),
-            fontWeight: FontWeight.w600,
-            fontSize: 12.0,
-          ),
-        ),
-      );
-    }
-    return Container(
-      decoration: BoxDecoration(
-        color: FlutterFlowTheme.of(context).accent2,
-        borderRadius: BorderRadius.circular(8.0),
-        border: Border.all(
-          color: const Color(0x62397BD2),
-        ),
-      ),
-      padding: const EdgeInsetsDirectional.fromSTEB(10.0, 3.0, 10.0, 3.0),
-      child: Text(
-        label,
-        style: FlutterFlowTheme.of(context).bodyMedium.override(
-              font: GoogleFonts.outfit(
-                fontWeight:
-                    FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-                fontStyle:
-                    FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-              ),
-              color: const Color(0xFF165AC5),
-              letterSpacing: 0.0,
-              fontWeight:
-                  FlutterFlowTheme.of(context).bodyMedium.fontWeight,
-              fontStyle:
-                  FlutterFlowTheme.of(context).bodyMedium.fontStyle,
-            ),
-      ),
-    );
+  String get _initials {
+    final words = widget.name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return '+';
+    if (words.length == 1) return words.first.substring(0, 1).toUpperCase();
+    return (words[0][0] + words[1][0]).toUpperCase();
   }
 
   @override
   Widget build(BuildContext context) {
+    final theme = FlutterFlowTheme.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: FlutterFlowTheme.of(context).secondaryBackground,
-        borderRadius: BorderRadius.circular(12.0),
-        shape: BoxShape.rectangle,
-        border: Border.all(
-          color: FlutterFlowTheme.of(context).alternate,
-          width: 1.0,
-        ),
+        color: theme.secondaryBackground,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: theme.alternate),
       ),
-      child: Padding(
-        padding: EdgeInsets.all(12.0),
-        child: Container(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(padding: const EdgeInsets.fromLTRB(16, 16, 12, 16), child: _header(theme)),
+          Divider(height: 1, thickness: 1, color: theme.alternate),
+          _services(theme),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(FlutterFlowTheme theme) {
+    return Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: _accent,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(
+            _initials,
+            style: GoogleFonts.outfit(fontSize: 17, fontWeight: FontWeight.w700, color: Colors.white, letterSpacing: 0.5),
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text(
+                widget.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.outfit(fontSize: 16.5, fontWeight: FontWeight.w700, color: theme.primaryText),
+              ),
+              const SizedBox(height: 3),
               Row(
-                mainAxisSize: MainAxisSize.max,
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Builder(
-                    builder: (context) {
-                      final hasValidCover = widget.cover != null &&
-                          widget.cover!.trim().isNotEmpty &&
-                          !widget.cover!.contains('ANd9GcS-LQ2') &&
-                          (widget.cover!.startsWith('http://') ||
-                              widget.cover!.startsWith('https://'));
-                      return Container(
-                        width: 48.0,
-                        height: 48.0,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFEEF4FF),
-                          borderRadius: BorderRadius.circular(10.0),
-                          border: Border.all(
-                            color: const Color(0xFFD6E4FF),
-                            width: 1.0,
-                          ),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(9.0),
-                          child: hasValidCover
-                              ? Image.network(
-                                  widget.cover!,
-                                  width: double.infinity,
-                                  height: double.infinity,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      Center(
-                                    child: Image.asset(
-                                      'assets/images/5987354.png',
-                                      width: 28.0,
-                                      height: 28.0,
-                                      fit: BoxFit.contain,
-                                    ),
-                                  ),
-                                )
-                              : Center(
-                                  child: Image.asset(
-                                    'assets/images/5987354.png',
-                                    width: 28.0,
-                                    height: 28.0,
-                                    fit: BoxFit.contain,
-                                  ),
-                                ),
-                        ),
-                      );
-                    },
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          valueOrDefault<String>(
-                            widget!.name,
-                            'City General Hospital',
-                          ),
-                          maxLines: 1,
-                          style: FlutterFlowTheme.of(context)
-                              .titleMedium
-                              .override(
-                                font: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.bold,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .titleMedium
-                                      .fontStyle,
-                                ),
-                                color: FlutterFlowTheme.of(context).primaryText,
-                                letterSpacing: 0.0,
-                                fontWeight: FontWeight.bold,
-                                fontStyle: FlutterFlowTheme.of(context)
-                                    .titleMedium
-                                    .fontStyle,
-                                lineHeight: 1.4,
-                              ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.location_on_rounded,
-                              color: Color(0xFF165AC5),
-                              size: 14.0,
-                            ),
-                            Text(
-                              valueOrDefault<String>(
-                                widget!.location,
-                                'Centre Ville ',
-                              ),
-                              style: FlutterFlowTheme.of(context)
-                                  .bodySmall
-                                  .override(
-                                    font: GoogleFonts.outfit(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodySmall
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodySmall
-                                          .fontStyle,
-                                    ),
-                                    color: Color(0xFF165AC5),
-                                    letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .bodySmall
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodySmall
-                                        .fontStyle,
-                                    lineHeight: 1.4,
-                                  ),
-                            ),
-                          ].divide(SizedBox(width: 4.0)),
-                        ),
-                      ].divide(SizedBox(height: 4.0)),
+                  Icon(Icons.place_outlined, size: 14, color: theme.secondaryText),
+                  const SizedBox(width: 3),
+                  Flexible(
+                    child: Text(
+                      widget.location,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(fontSize: 13, color: theme.secondaryText),
                     ),
                   ),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: FlutterFlowTheme.of(context).accent2,
-                      borderRadius: BorderRadius.circular(8.0),
-                      shape: BoxShape.rectangle,
-                    ),
-                    child: Padding(
-                      padding:
-                          EdgeInsetsDirectional.fromSTEB(8.0, 4.0, 8.0, 4.0),
-                      child: Container(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.max,
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 6.0,
-                              height: 6.0,
-                              decoration: BoxDecoration(
-                                color: FlutterFlowTheme.of(context).success,
-                                borderRadius: BorderRadius.circular(9999.0),
-                                shape: BoxShape.rectangle,
-                              ),
-                            ),
-                            Text(
-                              'Ouvert',
-                              style: FlutterFlowTheme.of(context)
-                                  .labelSmall
-                                  .override(
-                                    font: GoogleFonts.outfit(
-                                      fontWeight: FontWeight.bold,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelSmall
-                                          .fontStyle,
-                                    ),
-                                    color: FlutterFlowTheme.of(context)
-                                        .secondaryText,
-                                    letterSpacing: 0.0,
-                                    fontWeight: FontWeight.bold,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .labelSmall
-                                        .fontStyle,
-                                    lineHeight: 1.3,
-                                  ),
-                            ),
-                          ].divide(SizedBox(width: 4.0)),
-                        ),
-                      ),
-                    ),
-                  ),
-                ].divide(SizedBox(width: 16.0)),
+                ],
               ),
-              Divider(
-                height: 16.0,
-                thickness: 1.0,
-                indent: 0.0,
-                endIndent: 0.0,
-                color: FlutterFlowTheme.of(context).alternate,
+            ],
+          ),
+        ),
+        OutlinedButton.icon(
+          onPressed: _contact,
+          icon: Icon(Icons.chat_bubble_outline_rounded, size: 16, color: theme.primaryText),
+          label: Text('Contacter',
+              style: GoogleFonts.outfit(fontSize: 12.5, fontWeight: FontWeight.w600, color: theme.primaryText)),
+          style: OutlinedButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            side: BorderSide(color: theme.alternate),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _services(FlutterFlowTheme theme) {
+    return StreamBuilder<List<QueryDocumentSnapshot<Map<String, dynamic>>>>(
+      stream: bookableClinicServices(widget.clinicId),
+      builder: (context, snap) {
+        if (!snap.hasData) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
+          );
+        }
+        final services = snap.data!;
+        if (services.isEmpty) {
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text('Aucun service disponible pour le moment.',
+                style: GoogleFonts.outfit(fontSize: 13, color: theme.secondaryText)),
+          );
+        }
+        final visible = _expanded ? services : services.take(_collapsedCount).toList();
+        final hidden = services.length - visible.length;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+              child: Text(
+                'Choisissez un service',
+                style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: theme.secondaryText),
               ),
-              _buildServiceTags(context),
-              Align(
-                alignment: AlignmentDirectional(-0.08, 0.1),
-                child: Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(0.0, 10.0, 0.0, 0.0),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () {
-                          if (widget.clinicUserId != null &&
-                              widget.clinicUserId!.isNotEmpty) {
-                            openChat(
-                              context,
-                              otherUserId: widget.clinicUserId!,
-                              otherUserName: widget.name,
-                              otherUserRole: 'clinique',
-                            );
-                          } else {
-                            widget.contactClinic?.call();
-                          }
-                        },
-                        child: Container(
-                          width: 150.0,
-                          height: 38.0,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFE6F7F1),
-                            borderRadius: BorderRadius.circular(10.0),
-                            border: Border.all(
-                              color: const Color(0xFF00A86B).withValues(alpha: 0.5),
-                              width: 1.2,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                'Contacter',
-                                style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF00583A),
-                                  fontSize: 13.0,
-                                ),
-                              ),
-                              const SizedBox(width: 8.0),
-                              const Icon(
-                                Icons.chat_bubble_outline_rounded,
-                                color: Color(0xFF00583A),
-                                size: 16.0,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 12.0),
-                      InkWell(
-                        splashColor: Colors.transparent,
-                        focusColor: Colors.transparent,
-                        hoverColor: Colors.transparent,
-                        highlightColor: Colors.transparent,
-                        onTap: () async {
-                          await widget.bookMeet?.call();
-                        },
-                        child: Container(
-                          width: 150.0,
-                          height: 38.0,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF00583A), Color(0xFF00A86B)],
-                              stops: [0.0, 1.0],
-                              begin: AlignmentDirectional(1.0, -1.0),
-                              end: AlignmentDirectional(-1.0, 1.0),
-                            ),
-                            borderRadius: BorderRadius.circular(10.0),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF00A86B).withValues(alpha: 0.25),
-                                blurRadius: 8.0,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                'Rendez-vous',
-                                style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                  fontSize: 13.0,
-                                ),
-                              ),
-                              const SizedBox(width: 6.0),
-                              const Icon(
-                                Icons.calendar_today_rounded,
-                                color: Colors.white,
-                                size: 14.0,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+            ),
+            for (var i = 0; i < visible.length; i++) ...[
+              if (i > 0) Divider(height: 1, thickness: 1, indent: 16, endIndent: 16, color: theme.alternate),
+              _serviceRow(theme, visible[i]),
+            ],
+            if (services.length > _collapsedCount)
+              InkWell(
+                onTap: () => setState(() => _expanded = !_expanded),
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(16)),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(border: Border(top: BorderSide(color: theme.alternate))),
+                  alignment: Alignment.center,
+                  child: Text(
+                    _expanded ? 'Voir moins' : 'Voir les $hidden autres services',
+                    style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: _accent),
                   ),
                 ),
+              )
+            else
+              const SizedBox(height: 6),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _serviceRow(FlutterFlowTheme theme, QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+    final data = doc.data();
+    final name = (data['name'] ?? 'Service').toString();
+    final is24h = data['is_24h'] == true;
+
+    return InkWell(
+      onTap: () => widget.onSelectService?.call(doc.id, name),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        child: Row(
+          children: [
+            Icon(_serviceIcon((data['type'] ?? data['code'] ?? name).toString().toLowerCase()),
+                size: 20, color: theme.secondaryText),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.outfit(fontSize: 14.5, fontWeight: FontWeight.w500, color: theme.primaryText),
               ),
-            ].divide(const SizedBox(height: 12.0)),
-          ),
+            ),
+            if (is24h)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Text('24h/24',
+                    style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w500, color: theme.secondaryText)),
+              ),
+            Icon(Icons.chevron_right_rounded, size: 22, color: theme.secondaryText),
+          ],
         ),
       ),
     );
+  }
+
+  static IconData _serviceIcon(String t) {
+    if (t.contains('urgence')) return Icons.emergency_outlined;
+    if (t.contains('mater') || t.contains('gyn')) return Icons.pregnant_woman_outlined;
+    if (t.contains('pedia') || t.contains('pédia')) return Icons.child_care_outlined;
+    if (t.contains('chir') || t.contains('bloc')) return Icons.healing_outlined;
+    if (t.contains('labo')) return Icons.biotech_outlined;
+    if (t.contains('imag') || t.contains('radio')) return Icons.monitor_heart_outlined;
+    if (t.contains('pharma')) return Icons.local_pharmacy_outlined;
+    if (t.contains('hospit') || t.contains('rea') || t.contains('réa')) return Icons.bed_outlined;
+    return Icons.medical_services_outlined;
   }
 }

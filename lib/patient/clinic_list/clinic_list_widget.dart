@@ -582,34 +582,36 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                            final cover = (data['cover'] as String?) ?? (data['photo_url'] as String?);
                                            final phone = (data['phone_number'] as String?) ?? (data['phone'] as String?) ?? (data['phoneNumber'] as String?) ?? '';
 
+                                           Future<void> openBooking({String? serviceId, String? serviceName}) async {
+                                             await showModalBottomSheet(
+                                               isScrollControlled: true,
+                                               backgroundColor: Colors.transparent,
+                                               enableDrag: false,
+                                               context: context,
+                                               builder: (context) => GestureDetector(
+                                                 onTap: () => FocusScope.of(context).unfocus(),
+                                                 child: Padding(
+                                                   padding: MediaQuery.viewInsetsOf(context),
+                                                   child: GetMedicalAppointmentWidget(
+                                                     isDoctorView: false,
+                                                     clinicId: doc.id,
+                                                     clinicName: name,
+                                                     initialServiceId: serviceId,
+                                                     initialServiceName: serviceName,
+                                                   ),
+                                                 ),
+                                               ),
+                                             );
+                                             safeSetState(() {});
+                                           }
+
                                            return ClinicCardWidget(
                                              name: name,
                                              location: location,
                                              cover: cover,
-                                             bookMeet: () async {
-                                               await showModalBottomSheet(
-                                                 isScrollControlled: true,
-                                                 backgroundColor: Colors.transparent,
-                                                 enableDrag: false,
-                                                 context: context,
-                                                 builder: (context) {
-                                                   return GestureDetector(
-                                                     onTap: () {
-                                                       FocusScope.of(context).unfocus();
-                                                       FocusManager.instance.primaryFocus?.unfocus();
-                                                     },
-                                                     child: Padding(
-                                                       padding: MediaQuery.viewInsetsOf(context),
-                                                       child: GetMedicalAppointmentWidget(
-                                                          isDoctorView: false,
-                                                          clinicId: doc.id,
-                                                          clinicName: name,
-                                                        ),
-                                                     ),
-                                                   );
-                                                 },
-                                               ).then((value) => safeSetState(() {}));
-                                             },
+                                             clinicId: doc.id,
+                                             onSelectService: (id, svcName) =>
+                                                 openBooking(serviceId: id, serviceName: svcName),
                                              contactClinic: () async {
                                                if (phone.isNotEmpty) {
                                                  await launchURL('https://wa.me/$phone');

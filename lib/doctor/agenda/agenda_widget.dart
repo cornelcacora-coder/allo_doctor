@@ -515,8 +515,8 @@ class _AgendaWidgetState extends State<AgendaWidget>
       final docId = a.doctorId;
       final docName = a.doctorName;
       if (docId.isNotEmpty && currentUserUid.isNotEmpty && docId == currentUserUid) return true;
-      if (docName.isNotEmpty && currentUserDisplayName.isNotEmpty && docName.toLowerCase() == currentUserDisplayName.toLowerCase()) return true;
-      return docId.isEmpty && docName.isEmpty;
+      if (docId.isEmpty && docName.isNotEmpty && currentUserDisplayName.isNotEmpty && docName.toLowerCase() == currentUserDisplayName.toLowerCase()) return true;
+      return false;
     }).toList()
       ..sort((a, b) => (b.createdAt ?? DateTime(0)).compareTo(a.createdAt ?? DateTime(0)));
 

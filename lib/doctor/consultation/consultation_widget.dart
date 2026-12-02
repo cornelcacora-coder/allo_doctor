@@ -236,8 +236,8 @@ class _ConsultationWidgetState extends State<ConsultationWidget> {
                             final docId = (a['doctor_id'] as String?) ?? '';
                             final docName = (a['doctor_name'] as String?) ?? '';
                             if (docId.isNotEmpty && currentUserUid.isNotEmpty && docId == currentUserUid) return true;
-                            if (docName.isNotEmpty && currentUserDisplayName.isNotEmpty && docName.toLowerCase() == currentUserDisplayName.toLowerCase()) return true;
-                            return docId.isEmpty && docName.isEmpty;
+                            if (docId.isEmpty && docName.isNotEmpty && currentUserDisplayName.isNotEmpty && docName.toLowerCase() == currentUserDisplayName.toLowerCase()) return true;
+                            return false;
                           }).toList();
 
                           final displayedDocs = _searchQuery.isEmpty ? docs : docs.where((doc) {
