@@ -400,6 +400,11 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
           builder: (context, params) => const HomeLivreurWidget(),
         ),
         FFRoute(
+          name: AdminHomePage.routeName,
+          path: AdminHomePage.routePath,
+          builder: (context, params) => const AdminHomePage(),
+        ),
+        FFRoute(
           name: LoginLivreurWidget.routeName,
           path: LoginLivreurWidget.routePath,
           builder: (context, params) => const LoginLivreurWidget(),

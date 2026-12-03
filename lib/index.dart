@@ -79,3 +79,4 @@ export '/doctor/chat/doctor_chat_inbox_widget.dart' show DoctorChatInboxWidget;
 export '/pharmacy/chat/pharmacy_chat_inbox_page_widget.dart' show PharmacyChatInboxPageWidget;
 export '/clinique/chat/clinique_chat_inbox_widget.dart' show CliniqueChatInboxWidget;
 export '/livreur/chat/livreur_chat_inbox_widget.dart' show LivreurChatInboxWidget;
+export '/admin_space/admin_home_page.dart' show AdminHomePage;

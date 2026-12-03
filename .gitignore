@@ -39,3 +39,12 @@ firebase-debug.log*
 # Clés de compte de service Firebase (accès administrateur)
 serviceAccountKey.json
 **/serviceAccountKey*.json
+
+# Données personnelles exportées et anciens écrans d'administration
+users_export.json
+*_export.json
+.admin_backup/
+
+# Secrets locaux
+.env
+.env.*

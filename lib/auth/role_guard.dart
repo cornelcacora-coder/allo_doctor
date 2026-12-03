@@ -34,6 +34,8 @@ String homeRouteForRole(String? role) {
       return HomeCliniqueWidget.routeName;
     case 'livreur':
       return 'HomeLivreur';
+    case 'admin':
+      return 'AdminHome';
     default:
       return HomeHubWidget.routeName;
   }
