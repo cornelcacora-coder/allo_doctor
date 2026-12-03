@@ -36,6 +36,29 @@ Future<void> recordOrderPayment(String orderId, Map<String, dynamic> order) asyn
   });
 }
 
+/// Vente sur ordonnance : une seule transaction `rx_<id>`, au montant fixé par la pharmacie.
+Future<void> recordPrescriptionPayment(String prescriptionId, Map<String, dynamic> rx) async {
+  if (prescriptionId.isEmpty) return;
+  final ref = _db.collection('transactions').doc('rx_$prescriptionId');
+  if ((await ref.get()).exists) return;
+  final total = rx['total_price'] ?? 0;
+  final meds = (rx['reserved_items'] as List? ?? const []).map((e) => e is Map ? e['name'] : e).join(', ');
+  await ref.set({
+    'prescription_id': prescriptionId,
+    'pharmacy_id': rx['pharmacy_uid'] ?? rx['pharmacy_id'] ?? '',
+    'pharmacy_name': rx['pharmacy_name'] ?? '',
+    'client_name': rx['patient_name'] ?? 'Patient',
+    'product_name': meds.isNotEmpty ? 'Ordonnance : $meds' : 'Ordonnance',
+    'quantity': 1,
+    'amount': total,
+    'total_price': total,
+    'payment_method': rx['payment_method'] ?? 'Chez le caissier',
+    'delivery_mode': rx['delivery_mode'] ?? rx['delivery_type'] ?? '',
+    'type': 'ordonnance',
+    'created_at': FieldValue.serverTimestamp(),
+  });
+}
+
 /// Étapes de livraison signées par le livreur.
 enum DeliveryStep { pickup, inTransit, delivered }
 
@@ -124,6 +147,10 @@ Future<void> signDeliveryStep({
     final order = await _db.collection('orders').doc(orderId).get();
     await recordOrderPayment(orderId, order.data() ?? delivery);
     await _recordCourierCash(orderId, order.data() ?? delivery);
+  }
+  if (step == DeliveryStep.delivered && prescriptionId.isNotEmpty) {
+    final rx = await _db.collection('prescriptions').doc(prescriptionId).get();
+    await recordPrescriptionPayment(prescriptionId, rx.data() ?? delivery);
   }
 }
 

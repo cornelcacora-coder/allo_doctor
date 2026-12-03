@@ -1,4 +1,5 @@
 import '/components/nav_bar_user_widget.dart';
+import '/backend/pharmacy_directory_service.dart';
 import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/components/header_waves_background.dart';
@@ -377,6 +378,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                           for (final doc in snapshot.data!.docs) {
                                             if (doc.id.startsWith('pharma_')) continue;
                                             final d = doc.data();
+                                            if (!PharmacyDirectoryService.isListed(d)) continue;
                                             final name = _bestName(doc.id, d);
                                             final item = Map<String, dynamic>.from(d);
                                             item['id'] = doc.id;

@@ -355,7 +355,6 @@ class _OrderSheetState extends State<_OrderSheet> {
               'payment_method': _readablePaymentModeName(_paymentMode),
               'delivery_type': _deliveryMode,
               'delivery_mode': _deliveryMode,
-              'total_amount': _totalPrice,
               'updated_at': FieldValue.serverTimestamp(),
             }, SetOptions(merge: true));
           } else if (_prescriptionImageDataUri != null) {
@@ -378,10 +377,8 @@ class _OrderSheetState extends State<_OrderSheet> {
                 {
                   'name': widget.productName,
                   'quantity': '$_qty',
-                  'price': _totalPrice,
                 }
               ],
-              'total_amount': _totalPrice,
               'payment_method': _readablePaymentModeName(_paymentMode),
               'delivery_mode': _deliveryMode,
               'delivery_address': _deliveryMode == 'delivery' ? _addressCtrl.text.trim() : '',

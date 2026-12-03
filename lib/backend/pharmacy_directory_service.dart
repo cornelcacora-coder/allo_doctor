@@ -13,6 +13,11 @@ class PharmacyDirectoryService {
     return;
   }
 
+  /// Une pharmacie n'apparaît aux patients qu'une fois vérifiée par l'administrateur
+  /// (les pharmacies inscrites avant la vérification n'ont pas ce champ et restent visibles).
+  static bool isListed(Map<String, dynamic> d) =>
+      !const ['pending', 'rejected'].contains(d['verification_status']);
+
   /// Extrait le meilleur nom disponible dans un document pharmacie ou user
   static String _extractName(Map<String, dynamic> d) {
     return ((d['name'] as String?)?.trim().isNotEmpty == true
@@ -59,6 +64,7 @@ class PharmacyDirectoryService {
       for (final doc in snap.docs) {
         if (doc.id.startsWith('pharma_')) continue; // Ignore les anciens mocks
         final d = doc.data();
+        if (!isListed(d)) continue; // Pharmacie pas encore vérifiée
         final uData = usersData[doc.id] ?? {};
         // Priorité : éviter le générique 'Pharmacie' si users a un vrai nom
         String name = _extractName(d);

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/backend/pharmacy_directory_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -93,6 +94,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
       for (final doc in snap.docs) {
         if (doc.id.startsWith('pharma_')) continue;
         final d = doc.data();
+        if (!PharmacyDirectoryService.isListed(d)) continue;
         final name = (d['name'] as String?)?.trim() ?? 'Pharmacie';
         final phone = (d['phone'] as String?) ?? (d['phone_number'] as String?) ?? '';
         final addr = (d['address'] as String?) ?? (d['city'] as String?) ?? 'Brazzaville';

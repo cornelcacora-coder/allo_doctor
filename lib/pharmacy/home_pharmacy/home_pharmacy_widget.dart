@@ -1,4 +1,5 @@
 import '/components/log_out_widget.dart';
+import '/components/verification_pending_banner.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/nav_bar_pharma_widget.dart';
@@ -121,8 +122,8 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
               'is_open': true,
               'is_available': true,
               'is_guard': false,
-              'rating': 5.0,
               'status': 'actif',
+              'verification_status': (ud['verification_status'] ?? 'verified').toString() == 'verified' ? 'verified' : 'pending',
               'guard_hours': '08h00 - 20h00',
               'hours': '08h00 - 20h00',
               'created_at': FieldValue.serverTimestamp(),
@@ -276,6 +277,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                 child: Column(
                   mainAxisSize: MainAxisSize.max,
                   children: [
+                    const VerificationPendingBanner(),
                     StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
                       stream: currentUserUid.isNotEmpty
                           ? FirebaseFirestore.instance.collection('users').doc(currentUserUid).snapshots()
@@ -292,16 +294,9 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                             final userStatus = ((userData?['status'] as String?) ?? '').toLowerCase().trim();
                             final practStatus = ((practData?['status'] as String?) ?? '').toLowerCase().trim();
 
-                            final isValidated = userStatus == 'validé' ||
-                                userStatus == 'valide' ||
-                                userStatus == 'active' ||
-                                userData?['isValidated'] == true ||
-                                userData?['is_validated'] == true ||
-                                practStatus == 'validé' ||
-                                practStatus == 'valide' ||
-                                practStatus == 'active' ||
-                                practData?['isValidated'] == true ||
-                                practData?['is_validated'] == true;
+                            // Seule la vérification par l'administrateur fait foi (comptes antérieurs : sans champ = vérifiés).
+                            final vs = (userData?['verification_status'] ?? 'verified').toString();
+                            final isValidated = vs == 'verified' && userStatus != 'rejeté' && practStatus != 'rejeté';
 
                             final rawName = (practData?['name'] as String?) ??
                                 (userData?['displayName'] as String?) ??

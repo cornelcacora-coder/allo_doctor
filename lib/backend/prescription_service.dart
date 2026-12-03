@@ -1,5 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
+import '/backend/pharmacy_delivery_service.dart';
+import '/backend/pharmacy_stock_service.dart';
 
 /// Service pour la gestion des ordonnances, des identifiants uniques patients,
 /// et du cycle de vie des commandes en pharmacie (avec livraison).
@@ -191,7 +193,55 @@ class PrescriptionService {
       updateData['pharmacy_phone'] = pharmacyPhone;
     }
 
-    await _firestore.collection('prescriptions').doc(prescriptionId).update(updateData);
+    // ─── Stock : retiré une seule fois quand l'ordonnance est préparée, rendu si elle est annulée ───
+    final rxRef = _firestore.collection('prescriptions').doc(prescriptionId);
+    final rx = (await rxRef.get()).data() ?? {};
+    final pharmacyId = (pharmacyUid?.isNotEmpty == true ? pharmacyUid! : (rx['pharmacy_uid'] ?? '').toString());
+    final reserved = rx['stock_reserved'] == true;
+    if ((newStatus == 'ready' || newStatus == 'out_for_delivery' || newStatus == 'delivered') &&
+        !reserved && pharmacyId.isNotEmpty) {
+      final chosen = (availableMedications ?? (rx['available_medications'] as List?)?.map((e) => e.toString()).toList())
+          ?.map((e) => e.toLowerCase().trim())
+          .toSet();
+      final items = <Map<String, dynamic>>[];
+      for (final m in (rx['medications'] as List? ?? const [])) {
+        final med = m is Map ? Map<String, dynamic>.from(m) : {'name': m.toString()};
+        final name = (med['name'] ?? '').toString();
+        if (name.isEmpty) continue;
+        if (chosen != null && !chosen.contains(name.toLowerCase().trim())) continue;
+        final q = med['quantity'];
+        final qty = q is num ? q.toInt() : (int.tryParse(RegExp(r'\d+').firstMatch('${q ?? ''}')?.group(0) ?? '') ?? 1);
+        items.add({'name': name, 'qty': qty > 0 ? qty : 1});
+      }
+      final taken = <Map<String, dynamic>>[];
+      for (final it in items) {
+        final ok = await PharmacyStockService.adjust(pharmacyId, name: it['name'] as String, delta: -(it['qty'] as int));
+        if (!ok) {
+          // Rien n'est retiré à moitié : on rend ce qui a déjà été pris.
+          for (final t in taken) {
+            await PharmacyStockService.adjust(pharmacyId, name: t['name'] as String, delta: t['qty'] as int);
+          }
+          throw Exception('Stock insuffisant ou produit absent du catalogue : ${it['name']}');
+        }
+        taken.add(it);
+      }
+      updateData['stock_reserved'] = true;
+      updateData['reserved_items'] = taken;
+    } else if (newStatus == 'cancelled' && reserved && pharmacyId.isNotEmpty) {
+      for (final t in (rx['reserved_items'] as List? ?? const [])) {
+        if (t is! Map) continue;
+        await PharmacyStockService.adjust(pharmacyId,
+            name: (t['name'] ?? '').toString(), delta: (t['qty'] as num?)?.toInt() ?? 1);
+      }
+      updateData['stock_reserved'] = false;
+    }
+
+    await rxRef.update(updateData);
+
+    // ─── Caisse : une seule vente par ordonnance remise, au prix fixé par la pharmacie ───
+    if (newStatus == 'delivered' && pharmacyId.isNotEmpty) {
+      await recordPrescriptionPayment(prescriptionId, {...rx, ...updateData});
+    }
 
     String statusText = 'mise à jour';
     if (newStatus == 'in_preparation') statusText = 'est en cours de préparation par la pharmacie';

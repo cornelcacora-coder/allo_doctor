@@ -210,7 +210,9 @@ class _PharmacyPrescriptionProcessingSheetState
     final data = widget.prescriptionData;
     final patientName = data['patient_name'] ?? 'Patient';
     final patientId = data['patient_id'] ?? 'ALLO-PAT-00000';
-    final doctorName = data['doctor_name'] ?? 'Médecin';
+    final doctorName = data['verified'] == false
+        ? '⚠️ Ordonnance NON VÉRIFIÉE (photo envoyée par le patient) : contrôlez l\'original'
+        : (data['doctor_name'] ?? 'Médecin');
     final qrData = data['qr_code_data'] ?? 'ALLO-DOC-${widget.prescriptionId}';
     final rawDelivery = (data['delivery_type'] as String?) ?? (data['delivery_mode'] as String?) ?? 'pickup';
     final payLower = (_selectedPaymentMethod.isNotEmpty ? _selectedPaymentMethod : (data['payment_mode']?.toString() ?? '')).toLowerCase();
@@ -609,7 +611,7 @@ class _PharmacyPrescriptionProcessingSheetState
               ),
             ),
             Text(
-              'Dr. $doctorName',
+              doctorName.startsWith('⚠️') ? doctorName : 'Dr. $doctorName',
               style: GoogleFonts.outfit(fontSize: 12, color: Colors.blueGrey),
             ),
           ],

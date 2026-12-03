@@ -873,7 +873,9 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
                                                             children: [
                                                               Expanded(
                                                                 child: Text(
-                                                                  'Dr. $docName • $patPhone',
+                                                                  data['verified'] == false
+                                                                      ? '⚠️ Ordonnance NON VÉRIFIÉE : contrôlez l\'original • $patPhone'
+                                                                      : 'Dr. $docName • $patPhone',
                                                                   style: GoogleFonts.outfit(fontSize: 12, color: Colors.blueGrey),
                                                                   maxLines: 1,
                                                                   overflow: TextOverflow.ellipsis,
@@ -1573,7 +1575,7 @@ class _AvailableLivreursModalState extends State<_AvailableLivreursModal> {
           const Divider(height: 1),
           Expanded(
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              stream: FirebaseFirestore.instance.collection('livreurs').snapshots(),
+              stream: FirebaseFirestore.instance.collection('livreurs').where('is_online', isEqualTo: true).snapshots(),
               builder: (context, snap) {
                 if (snap.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());

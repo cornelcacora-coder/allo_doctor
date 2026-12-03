@@ -170,7 +170,14 @@ class _VerificationsTab extends StatelessWidget {
       'verified_at': FieldValue.serverTimestamp(),
       if (!accept) 'rejection_reason': reason,
     });
-    batch.set(db.collection('practitioners').doc(uid), {'status': status}, SetOptions(merge: true));
+    final role = (d['role'] ?? d['userCategory'] ?? '').toString();
+    if (role == 'pharmacie') {
+      // La pharmacie n'apparaît aux patients qu'une fois vérifiée.
+      batch.set(db.collection('pharmacies').doc(uid),
+          {'verification_status': accept ? 'verified' : 'rejected'}, SetOptions(merge: true));
+    } else {
+      batch.set(db.collection('practitioners').doc(uid), {'status': status}, SetOptions(merge: true));
+    }
     _log(batch,
         action: accept ? 'compte_valide' : 'compte_refuse',
         targetId: uid,
@@ -224,10 +231,10 @@ class _VerificationsTab extends StatelessWidget {
             return _card(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Icon(role == 'clinique' ? Icons.local_hospital_rounded : Icons.medical_services_rounded, color: _teal),
+                  Icon(role == 'clinique' ? Icons.local_hospital_rounded : role == 'pharmacie' ? Icons.local_pharmacy_rounded : Icons.medical_services_rounded, color: _teal),
                   const SizedBox(width: 8),
                   Expanded(child: Text(name, style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w700, color: _ink))),
-                  Text(role == 'clinique' ? 'Établissement' : 'Médecin',
+                  Text(role == 'clinique' ? 'Établissement' : role == 'pharmacie' ? 'Pharmacie' : 'Médecin',
                       style: GoogleFonts.outfit(fontSize: 12, color: _muted)),
                 ]),
                 const SizedBox(height: 8),

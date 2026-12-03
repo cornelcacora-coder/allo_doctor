@@ -708,7 +708,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
           // Stream list
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              stream: FirebaseFirestore.instance.collection('livreurs').snapshots(),
+              stream: FirebaseFirestore.instance.collection('livreurs').where('is_online', isEqualTo: true).snapshots(),
               builder: (ctx, snap) {
                 if (snap.connectionState == ConnectionState.waiting) {
                   return const Center(child: CircularProgressIndicator());
@@ -1232,7 +1232,7 @@ class _LivreursDirectoryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance.collection('livreurs').snapshots(),
+      stream: FirebaseFirestore.instance.collection('livreurs').where('is_online', isEqualTo: true).snapshots(),
       builder: (ctx, snap) {
         if (snap.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
