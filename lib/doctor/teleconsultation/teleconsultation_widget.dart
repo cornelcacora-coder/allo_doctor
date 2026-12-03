@@ -21,9 +21,10 @@ const String _agoraAppId = '9e739b91c1a74213a364c259f66fb305';
 // Une salle privée par rendez-vous : « appt_<id> ». Plus de salle ni de jeton partagés.
 String _channelFor(String appointmentId) => 'appt_$appointmentId';
 
-/// Serveur de jetons (fonction Vercel). Sur Firebase Hosting, passer l'adresse complète :
-/// flutter build web --dart-define=AGORA_TOKEN_URL=https://<projet>.vercel.app/api/agora-token
-const String _tokenUrl = String.fromEnvironment('AGORA_TOKEN_URL', defaultValue: '/api/agora-token');
+/// Serveur de jetons (fonction Vercel), adresse complète pour marcher aussi depuis Firebase Hosting.
+/// Autre serveur : flutter build web --dart-define=AGORA_TOKEN_URL=https://...
+const String _tokenUrl = String.fromEnvironment('AGORA_TOKEN_URL',
+    defaultValue: 'https://allodoctor.vercel.app/api/agora-token');
 
 /// Jeton de la salle, délivré par le serveur après vérification (participant, rendez-vous du jour).
 /// Renvoie '' si le serveur n'est pas encore configuré ; lève une erreur lisible s'il refuse.
