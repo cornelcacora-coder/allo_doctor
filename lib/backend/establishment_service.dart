@@ -432,7 +432,7 @@ class EstablishmentService {
     if (held > 0) {
       throw StateError(
         'Vous êtes titulaire de $held dossier(s). Passez le relais à un collègue en garde '
-        'avant de quitter votre garde (bouton « Passer le relais » sur chaque patient).',
+        'avant de quitter votre garde (bouton « Attribuer à un collègue » sur chaque patient).',
       );
     }
   }

@@ -59,15 +59,22 @@ class DossierRelayService {
     required String uid,
   }) async {
     if (serviceId.isEmpty) return 0;
-    final snap = await _db
-        .collection('care_episodes')
-        .where('clinic_id', isEqualTo: clinicId)
-        .where('current_service_id', isEqualTo: serviceId)
-        .where('attending_uid', isEqualTo: uid)
-        .where('status', isEqualTo: 'active')
-        .get();
+    final snap = await heldEpisodes(clinicId: clinicId, serviceId: serviceId, uid: uid).get();
     return snap.docs.length;
   }
+
+  /// Dossiers actifs dont l'utilisateur est titulaire dans son service.
+  static Query<Map<String, dynamic>> heldEpisodes({
+    required String clinicId,
+    required String serviceId,
+    required String uid,
+  }) =>
+      _db
+          .collection('care_episodes')
+          .where('clinic_id', isEqualTo: clinicId)
+          .where('current_service_id', isEqualTo: serviceId)
+          .where('attending_uid', isEqualTo: uid)
+          .where('status', isEqualTo: 'active');
 
   /// Un médecin en garde prend en charge un dossier sans titulaire.
   static Future<void> claim({
@@ -85,6 +92,7 @@ class DossierRelayService {
         'attending_uid': uid,
         'attending_name': name,
         'attending_since': FieldValue.serverTimestamp(),
+        'handover_from_name': FieldValue.delete(),
         'updated_at': FieldValue.serverTimestamp(),
       });
     });
@@ -185,6 +193,7 @@ class DossierRelayService {
       'attending_since': FieldValue.serverTimestamp(),
       'pending_handover': FieldValue.delete(),
       'handover_proof': code.trim().toUpperCase(),
+      'handover_from_name': fromName,
       'updated_at': FieldValue.serverTimestamp(),
     });
     batch.set(_db.collection('patient_audit_logs').doc(handoverId), {
@@ -234,7 +243,7 @@ class DossierRelayService {
     await NotificationService.sendNotification(
       recipientUid: (pending['from_uid'] ?? '').toString(),
       title: '✅ Relais effectué',
-      message: '$name est désormais titulaire du dossier de $patientName.',
+      message: 'Le dossier de $patientName est attribué à $name depuis le ${formatWhen(now)}.',
       type: 'dossier_relais_effectue',
       referenceId: episodeId,
     );
@@ -265,6 +274,7 @@ class DossierRelayService {
       'attending_since': FieldValue.serverTimestamp(),
       'pending_handover': FieldValue.delete(),
       'reassign_log_id': logId,
+      'handover_from_name': previous.isNotEmpty ? previous : FieldValue.delete(),
       'updated_at': FieldValue.serverTimestamp(),
     });
     batch.set(_db.collection('patient_audit_logs').doc(logId), {

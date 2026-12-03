@@ -1,3 +1,4 @@
+import '/components/leave_duty_dialog.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
@@ -191,6 +192,11 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                       activeColor: const Color(0xFF007560),
                       onChanged: (v) async {
                         try {
+                          // Pas de repos tant que des patients n'ont pas été attribués à un collègue.
+                          if (!v &&
+                              !await ensureDossiersTransferred(context, clinicId: widget.clinicId, userUid: uid)) {
+                            return;
+                          }
                           await EstablishmentService.setDutyStatus(
                             clinicId: widget.clinicId,
                             userUid: uid,

@@ -1,3 +1,4 @@
+import '/components/leave_duty_dialog.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
@@ -88,6 +89,9 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
   bool get isOnDuty => (widget.membership['is_on_duty'] as bool?) ?? false;
 
   Future<void> _toggleDuty(bool val) async {
+    // Pas de repos tant que des patients n'ont pas été attribués à un collègue.
+    if (!val && !await ensureDossiersTransferred(context, clinicId: clinicId, userUid: widget.userUid)) return;
+    if (!mounted) return;
     setState(() => _toggling = true);
     try {
       await EstablishmentService.setDutyStatus(
@@ -788,19 +792,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             ),
             onPressed: () async {
               if (summaryCtrl.text.trim().isEmpty) return;
-              try {
-                await EstablishmentService.ensureNoHeldDossiers(clinicId: clinicId, userUid: widget.userUid);
-              } on StateError catch (e) {
-                if (ctx.mounted) Navigator.pop(ctx);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text(e.message),
-                    backgroundColor: Colors.red.shade700,
-                    duration: const Duration(seconds: 6),
-                  ));
-                }
-                return;
-              }
+              if (!await ensureDossiersTransferred(ctx, clinicId: clinicId, userUid: widget.userUid)) return;
               await EstablishmentService.submitShiftHandover(
                 clinicId: clinicId,
                 clinicName: clinicName,

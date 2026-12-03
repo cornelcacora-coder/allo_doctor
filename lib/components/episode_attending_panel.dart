@@ -22,6 +22,7 @@ class EpisodeAttendingPanel extends StatelessWidget {
     required this.serviceId,
     required this.role,
     required this.onOpenDossier,
+    this.showOpenDossier = true,
   });
 
   final String episodeId;
@@ -30,6 +31,7 @@ class EpisodeAttendingPanel extends StatelessWidget {
   final String serviceId;
   final String role;
   final VoidCallback onOpenDossier;
+  final bool showOpenDossier;
 
   String get _me => currentUserUid;
   String get _myName => currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Médecin';
@@ -58,16 +60,17 @@ class EpisodeAttendingPanel extends StatelessWidget {
     final pendingActive = pending != null && pendingExpiry != null && DateTime.now().isBefore(pendingExpiry);
     final iAmAttending = _attendingUid.isNotEmpty && _attendingUid == _me;
     final since = (episode['attending_since'] as Timestamp?)?.toDate();
+    final from = (episode['handover_from_name'] ?? '').toString();
 
     final actions = <Widget>[
       if (_attendingUid.isEmpty && _canHold)
         _button(context, 'Prendre en charge', Icons.how_to_reg_rounded, () => _claim(context)),
       if (iAmAttending) ...[
-        _button(context, 'Ouvrir le dossier', Icons.folder_shared_outlined, onOpenDossier),
+        if (showOpenDossier) _button(context, 'Ouvrir le dossier', Icons.folder_shared_outlined, onOpenDossier),
         if (pendingActive)
           _button(context, 'Annuler le relais', Icons.undo_rounded, () => _cancel(context), filled: false)
         else
-          _button(context, 'Passer le relais', Icons.swap_horiz_rounded, () => _startHandover(context), filled: false),
+          _button(context, 'Attribuer à un collègue', Icons.swap_horiz_rounded, () => _startHandover(context), filled: false),
       ],
       if (pendingActive && pending['to_uid'] == _me)
         _button(context, 'Saisir le code de relais', Icons.key_rounded, () => _accept(context), color: Colors.orange.shade800),
@@ -96,6 +99,14 @@ class EpisodeAttendingPanel extends StatelessWidget {
                     : '👨‍⚕️ Titulaire : $_attendingName',
             style: GoogleFonts.outfit(fontSize: 12.5, fontWeight: FontWeight.bold, color: _teal),
           ),
+          if (from.isNotEmpty && _attendingUid.isNotEmpty && since != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: Text(
+                '📌 Patient transmis par $from à ${iAmAttending ? 'vous' : _attendingName} le ${DossierRelayService.formatWhen(since)}',
+                style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87),
+              ),
+            ),
           if (pendingActive)
             Padding(
               padding: const EdgeInsets.only(top: 3),
@@ -240,7 +251,7 @@ class EpisodeAttendingPanel extends StatelessWidget {
   }
 
   Future<void> _startHandover(BuildContext context) async {
-    final target = await _pickDoctor(context, title: 'Passer le relais à…', onDutyOnly: true);
+    final target = await _pickDoctor(context, title: 'Attribuer le patient à…', onDutyOnly: true);
     if (target == null || !context.mounted) return;
     final toName = (target['user_name'] ?? 'Médecin').toString();
     try {

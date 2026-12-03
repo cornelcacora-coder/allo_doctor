@@ -301,7 +301,8 @@ service cloud.firestore {
     // ─── MÉDECIN TITULAIRE & RELAIS DE DOSSIER ───
     function touchesAttending() {
       return request.resource.data.diff(resource.data).affectedKeys().hasAny(
-        ['attending_uid', 'attending_name', 'attending_since', 'pending_handover', 'handover_proof', 'reassign_log_id']);
+        ['attending_uid', 'attending_name', 'attending_since', 'pending_handover', 'handover_proof', 'reassign_log_id',
+         'handover_from_name']);
     }
 
     function memberOf(clinicId, userUid) {
@@ -337,7 +338,8 @@ service cloud.firestore {
         (attending == ''
           && d.get('attending_uid', '') == me
           && isOnDutyDoctor(clinic, svc, me)
-          && onlyChanges(['attending_uid', 'attending_name', 'attending_since', 'updated_at']))
+          && (!d.diff(r).affectedKeys().hasAny(['handover_from_name']) || !('handover_from_name' in d))
+          && onlyChanges(['attending_uid', 'attending_name', 'attending_since', 'handover_from_name', 'updated_at']))
         // 2. Le titulaire lance un relais vers un médecin en garde, ou l'annule.
         || (attending == me
           && d.get('attending_uid', '') == me
@@ -360,7 +362,10 @@ service cloud.firestore {
           && d.get('handover_proof', '') == get(handoverCodePath(r.pending_handover.id)).data.code
           && getAfter(/databases/$(database)/documents/patient_audit_logs/$(r.pending_handover.id)).data.actor_uid == me
           && getAfter(/databases/$(database)/documents/notifications/$(r.pending_handover.id)).data.recipient_uid == clinic
-          && onlyChanges(['attending_uid', 'attending_name', 'attending_since', 'pending_handover', 'handover_proof', 'updated_at']))
+          && (!d.diff(r).affectedKeys().hasAny(['handover_from_name'])
+              || d.get('handover_from_name', '') == r.pending_handover.from_name)
+          && onlyChanges(['attending_uid', 'attending_name', 'attending_since', 'pending_handover', 'handover_proof',
+              'handover_from_name', 'updated_at']))
         // 4. Transfert vers un autre service : le titulaire est remis à zéro.
         || (d.get('current_service_id', '') != svc
           && d.get('attending_uid', '') == ''
