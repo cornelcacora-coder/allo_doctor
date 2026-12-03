@@ -61,6 +61,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
     final patientController = TextEditingController();
     final prestationController = TextEditingController(text: 'Consultation générale');
     final amountController = TextEditingController(text: '5000');
+    final cashierController = TextEditingController(text: currentUserDisplayName);
     String paymentMethod = 'Chez le caissier (Espèces)';
     bool isSubmitting = false;
 
@@ -178,6 +179,17 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                 )),
                 const SizedBox(height: 14),
 
+                // Personne qui encaisse (imprimée sur le reçu)
+                Field3D(child: TextField(
+                  controller: cashierController,
+                  decoration: InputDecoration(
+                    labelText: 'Votre nom (qui encaisse) *',
+                    prefixIcon: const Icon(Icons.badge_outlined),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                )),
+                const SizedBox(height: 14),
+
                 // Modes de paiement
                 Text(
                   'Mode de règlement :',
@@ -241,9 +253,10 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                             final prest = prestationController.text.trim();
                             final amount = double.tryParse(amountController.text.trim()) ?? 0.0;
 
-                            if (patientName.isEmpty || amount <= 0) {
+                            final cashier = cashierController.text.trim();
+                            if (patientName.isEmpty || amount <= 0 || cashier.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Veuillez renseigner le nom du patient et un montant valide')),
+                                const SnackBar(content: Text('Renseignez le patient, un montant valide et votre nom.')),
                               );
                               return;
                             }
@@ -266,6 +279,8 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                                 'payment_method': paymentMethod,
                                 'status': 'completed',
                                 'type': 'prestation',
+                                'cashier_uid': uid,
+                                'cashier_name': cashier,
                                 'created_at': FieldValue.serverTimestamp(),
                               });
 
@@ -290,6 +305,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                                           dateStr: DateTime.now().toString().substring(0, 16),
                                           pharmacyName: clinicName,
                                           clientName: patientName,
+                                          cashierName: cashier,
                                         );
                                       },
                                     ),
@@ -1054,7 +1070,8 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                                           ),
                                           const SizedBox(height: 2),
                                           Text(
-                                            'Patient : $patient • $dateStr',
+                                            'Patient : $patient • $dateStr'
+                                            '${(d['cashier_name'] ?? '').toString().isEmpty ? '' : '\nEncaissé par ${d['cashier_name']}'}',
                                             style: GoogleFonts.outfit(
                                               fontSize: 11,
                                               color: FlutterFlowTheme.of(context).secondaryText,
@@ -1106,6 +1123,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                                               dateStr: dateStr,
                                               pharmacyName: clinic,
                                               clientName: patient,
+                                              cashierName: d['cashier_name']?.toString(),
                                             );
                                           },
                                         ),

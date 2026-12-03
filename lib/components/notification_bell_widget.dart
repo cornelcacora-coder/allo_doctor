@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/notification_service.dart';
+import '/components/clinic_invoices_widgets.dart';
 
 /// Widget de cloche de notification avec badge dynamique en temps réel
 /// et affichage du Centre de Notifications complet.
@@ -133,6 +134,8 @@ class _NotificationCenterSheet extends StatelessWidget {
         return Icons.delivery_dining_rounded;
       case 'payment':
         return Icons.account_balance_wallet_rounded;
+      case 'clinic_receipt':
+        return Icons.receipt_long_rounded;
       default:
         return Icons.notifications_rounded;
     }
@@ -281,6 +284,17 @@ class _NotificationCenterSheet extends StatelessWidget {
                         onTap: () async {
                           if (!isRead) {
                             await NotificationService.markAsRead(doc.id);
+                          }
+                          // Reçu de paiement : on l'ouvre pour le télécharger ou l'imprimer.
+                          final invoiceId = (data['reference_id'] ?? '').toString();
+                          if (type == 'clinic_receipt' && invoiceId.isNotEmpty) {
+                            final invoice = await FirebaseFirestore.instance
+                                .collection('clinic_invoices')
+                                .doc(invoiceId)
+                                .get();
+                            if (invoice.exists && context.mounted) {
+                              await showClinicReceipt(context, invoice.data()!);
+                            }
                           }
                         },
                         borderRadius: BorderRadius.circular(12),

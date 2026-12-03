@@ -48,6 +48,16 @@ class ClinicBillingService {
   }
 
   /// Encaissement par la Caisse : la facture passe à « payée » et la recette entre au portefeuille.
+  /// Nom de la personne qui encaisse : sa fiche dans l'établissement, sinon son compte.
+  static Future<String> cashierName(String clinicId, String uid, String fallback) async {
+    try {
+      final member = await _db.collection('establishment_memberships').doc('${clinicId}_$uid').get();
+      final name = (member.data()?['user_name'] ?? '').toString().trim();
+      if (name.isNotEmpty) return name;
+    } catch (_) {}
+    return fallback.trim().isNotEmpty ? fallback.trim() : 'Caisse';
+  }
+
   static Future<void> payInvoice({
     required String invoiceId,
     required Map<String, dynamic> invoice,
@@ -89,6 +99,21 @@ class ClinicBillingService {
       });
     }
     await batch.commit();
+
+    // Reçu envoyé au patient. Le paiement reste enregistré même si l'envoi échoue.
+    final patientUid = (invoice['patient_uid'] ?? '').toString();
+    if (patientUid.isNotEmpty) {
+      try {
+        await NotificationService.sendNotification(
+          recipientUid: patientUid,
+          title: '🧾 Reçu de paiement $ticketId',
+          message: '${invoice['clinic_name'] ?? 'Établissement'} : ${invoice['total'] ?? 0} F CFA payés ($method) '
+              'pour ${invoice['from_service_name'] ?? 'vos soins'}. Encaissé par $actorName. Touchez pour le reçu.',
+          type: 'clinic_receipt',
+          referenceId: invoiceId,
+        );
+      } catch (_) {}
+    }
   }
 
   static Future<void> cancelInvoice(String invoiceId) async {

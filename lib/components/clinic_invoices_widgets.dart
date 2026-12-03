@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/clinic_billing_service.dart';
+import '/components/document_download_helper.dart';
 
 const _teal = Color(0xFF007560);
 final _fcfa = NumberFormat.decimalPattern('fr');
@@ -144,6 +145,28 @@ Future<void> showIssueInvoiceDialog(
       ));
     }
   }
+}
+
+/// Reçu d'une facture payée (caisse et patient), avec le nom de la personne qui a encaissé.
+Future<void> showClinicReceipt(BuildContext context, Map<String, dynamic> d) {
+  final items = ((d['items'] as List?) ?? [])
+      .whereType<Map>()
+      .map((i) => '${i['label']} (${i['amount']} F)')
+      .join(', ');
+  final paid = (d['paid_at'] as Timestamp?)?.toDate();
+  return DocumentDownloadHelper.downloadOrderReceipt(
+    context,
+    orderId: (d['ticket_id'] ?? 'RECU').toString(),
+    productName: items.isEmpty ? 'Facture ${d['from_service_name'] ?? ''}' : items,
+    pharmacyName: (d['clinic_name'] ?? 'Établissement').toString(),
+    totalPrice: d['total'] ?? 0,
+    quantity: 1,
+    deliveryMode: 'Sur place',
+    paymentMode: (d['payment_method'] ?? 'Espèces').toString(),
+    clientName: (d['patient_name'] ?? 'Patient').toString(),
+    dateStr: paid == null ? null : DateFormat('dd/MM/yyyy HH:mm').format(paid),
+    cashierName: (d['paid_by_name'] ?? 'Caisse').toString(),
+  );
 }
 
 /// Vue de la Caisse : factures à encaisser et encaissements du jour.
@@ -291,9 +314,17 @@ class CashierInvoicesSection extends StatelessWidget {
                 style: ElevatedButton.styleFrom(backgroundColor: _teal, foregroundColor: Colors.white),
               ),
             ),
-          ] else
+          ] else ...[
             Text('Payée · ${d['payment_method'] ?? ''} · reçu ${d['ticket_id'] ?? ''}',
                 style: GoogleFonts.outfit(fontSize: 11.5, color: _teal, fontWeight: FontWeight.w600)),
+            Text('Encaissé par ${d['paid_by_name'] ?? '—'}',
+                style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey.shade700)),
+            TextButton.icon(
+              onPressed: () => showClinicReceipt(context, d),
+              icon: const Icon(Icons.receipt_long_rounded, size: 16, color: _teal),
+              label: const Text('Reçu', style: TextStyle(color: _teal)),
+            ),
+          ],
         ],
       ),
     );
@@ -315,16 +346,18 @@ class CashierInvoicesSection extends StatelessWidget {
     );
     if (method == null || !context.mounted) return;
     try {
+      final name = await ClinicBillingService.cashierName(clinicId, currentUserUid, currentUserDisplayName);
       await ClinicBillingService.payInvoice(
         invoiceId: doc.id,
         invoice: doc.data(),
         method: method,
         actorUid: currentUserUid,
-        actorName: _actorName(),
+        actorName: name,
       );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Paiement de ${formatFcfa(total)} enregistré ($method).'),
+          content: Text('Paiement de ${formatFcfa(total)} enregistré ($method). '
+              '${(doc.data()['patient_uid'] ?? '').toString().isEmpty ? 'Patient sans compte : imprimez son reçu.' : 'Reçu envoyé au patient.'}'),
           backgroundColor: _teal,
         ));
       }

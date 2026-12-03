@@ -229,8 +229,12 @@ ${instructions.isNotEmpty ? '<p class="label">Instructions</p><p>${_e(instructio
     String? deliveryAddress,
     String? clientName,
     String? dateStr,
+    // Reçu de caisse : nom de la personne qui a encaissé.
+    String? cashierName,
   }) async {
-    final code = orderId.length > 8 ? orderId.substring(0, 8).toUpperCase() : orderId.toUpperCase();
+    final cashier = (cashierName ?? '').trim();
+    final isCash = cashier.isNotEmpty;
+    final code = !isCash && orderId.length > 8 ? orderId.substring(0, 8).toUpperCase() : orderId.toUpperCase();
     final effectiveClient = (clientName != null && clientName.isNotEmpty) ? clientName : 'Client';
     final now = DateTime.now();
     final effectiveDate = (dateStr != null && dateStr.isNotEmpty)
@@ -246,6 +250,8 @@ ${instructions.isNotEmpty ? '<p class="label">Instructions</p><p>${_e(instructio
       readablePayment = 'Chez le caissier (Comptoir / Espèces)';
     }
 
+    if (isCash) readablePayment = paymentMode;
+
     final readableDelivery = (deliveryMode == 'delivery' || deliveryMode.contains('domicile'))
         ? 'Livraison à domicile${deliveryAddress != null && deliveryAddress.isNotEmpty ? " ($deliveryAddress)" : ""}'
         : 'Retrait sur place (Officine / Clinique)';
@@ -258,14 +264,15 @@ ${instructions.isNotEmpty ? '<p class="label">Instructions</p><p>${_e(instructio
     buffer.writeln('          RÉPUBLIQUE DU CONGO           ');
     buffer.writeln('        ALLÔ DOCTEUR - CAISSE           ');
     buffer.writeln('========================================');
-    buffer.writeln('REÇU DE COMMANDE N° $code');
+    buffer.writeln(isCash ? 'REÇU DE PAIEMENT N° $code' : 'REÇU DE COMMANDE N° $code');
     buffer.writeln('Date : $effectiveDate\n');
     buffer.writeln('STRUCTURE : $pharmacyName');
     buffer.writeln('CLIENT    : $effectiveClient\n');
+    if (isCash) buffer.writeln('ENCAISSÉ PAR : $cashier');
     buffer.writeln('----------------------------------------');
     buffer.writeln('DÉSIGNATION : $productName');
     buffer.writeln('QUANTITÉ    : $quantity');
-    buffer.writeln('LIVRAISON   : $readableDelivery');
+    if (!isCash) buffer.writeln('LIVRAISON   : $readableDelivery');
     buffer.writeln('MODE PAIEMT : $readablePayment');
     buffer.writeln('----------------------------------------');
     buffer.writeln('TOTAL PAYÉ  : $totalFormatted');
@@ -282,16 +289,16 @@ ${instructions.isNotEmpty ? '<p class="label">Instructions</p><p>${_e(instructio
       docType: 'Reçu de paiement',
       code: code,
       date: effectiveDate,
-      parties: [('Émis par', pharmacyName), ('Client', effectiveClient)],
+      parties: [('Émis par', pharmacyName), ('Client', effectiveClient), if (isCash) ('Encaissé par', cashier)],
       body: '''
 <table class="grid"><thead><tr><th>Désignation</th><th class="r">Qté</th><th class="r">Montant</th></tr></thead>
 <tbody><tr><td>${_e(productName)}</td><td class="r">$quantity</td><td class="r">${_e(totalFormatted)}</td></tr></tbody>
 <tfoot><tr><td colspan="2" class="r"><b>TOTAL</b></td><td class="r"><b>${_e(totalFormatted)}</b></td></tr></tfoot></table>
 <table class="kv"><tr><td>Mode de paiement</td><td>${_e(readablePayment)}</td></tr>
-<tr><td>Retrait</td><td>${_e(readableDelivery)}</td></tr>
+${isCash ? '' : '<tr><td>Retrait</td><td>${_e(readableDelivery)}</td></tr>'}
 <tr><td>Réf. transaction</td><td>${_e(orderId)}</td></tr></table>''',
-      signLabel: 'Cachet et signature',
-      signName: pharmacyName,
+      signLabel: isCash ? 'Signature du caissier' : 'Cachet et signature',
+      signName: isCash ? cashier : pharmacyName,
       narrow: true,
       footerNote: 'Merci de votre confiance. Conservez ce reçu pour toute réclamation.',
     );
