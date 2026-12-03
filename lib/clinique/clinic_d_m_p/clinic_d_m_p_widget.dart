@@ -1923,6 +1923,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
     final priceCtrl = TextEditingController();
     // Urgence : le laboratoire peut prélever avant le passage à la caisse.
     final urgent = ValueNotifier<bool>(false);
+    final urgentReasonCtrl = TextEditingController();
     await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1956,9 +1957,21 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
             activeColor: Colors.red.shade700,
             onChanged: (x) => urgent.value = x == true,
             title: Text('🚨 Urgent', style: GoogleFonts.outfit(fontWeight: FontWeight.w700, color: Colors.red.shade700)),
-            subtitle: Text('Prélèvement sans attendre le paiement (facture réglée ensuite).',
+            subtitle: Text('Prélèvement sans attendre le paiement (facture réglée ensuite). Réservé aux médecins.',
                 style: GoogleFonts.outfit(fontSize: 11.5)),
           ),
+        ),
+        ValueListenableBuilder<bool>(
+          valueListenable: urgent,
+          builder: (_, v, __) => v
+              ? Field3D(child: TextField(
+                  controller: urgentReasonCtrl,
+                  decoration: InputDecoration(
+                    labelText: 'Motif de l\'urgence (obligatoire)',
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                ))
+              : const SizedBox.shrink(),
         ),
         ]),
         actions: [
@@ -1971,6 +1984,25 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
               final staff = await currentStaffProfile();
               final clinicId = (staff?['clinic_id'] ?? currentUserUid).toString();
               final price = int.tryParse(priceCtrl.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+              final isOwner = staff == null; // compte de l'établissement lui-même
+              final myRole = (staff?['staff_role'] ?? '').toString();
+              void err(String m) => ScaffoldMessenger.of(context)
+                  .showSnackBar(SnackBar(content: Text(m), backgroundColor: Colors.orange));
+              // Tarif obligatoire : seul le responsable peut accorder un examen gratuit.
+              if (price <= 0 && !isOwner) {
+                err('Indiquez le tarif de l\'examen (transmis à la caisse).');
+                return;
+              }
+              if (urgent.value) {
+                if (!isOwner && !['medecin', 'chef_service', 'interne'].contains(myRole)) {
+                  err('Seul un médecin peut prescrire un examen en urgence.');
+                  return;
+                }
+                if (urgentReasonCtrl.text.trim().length < 3) {
+                  err('Indiquez le motif de l\'urgence.');
+                  return;
+                }
+              }
               final low = exName.toLowerCase();
               final isImagerie = low.contains('radio') ||
                   low.contains('echo') ||
@@ -2001,6 +2033,8 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                 'status': 'pending',
                 'lab_stage': 'pending',
                 'urgent': urgent.value,
+                if (urgent.value) 'urgent_reason': urgentReasonCtrl.text.trim(),
+                if (price <= 0) 'free': true,
                 'invoice_id': invoiceRef?.id ?? '',
                 'paid': false,
                 'created_at': FieldValue.serverTimestamp(),
@@ -2020,6 +2054,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                   ],
                   'total': price,
                   'status': 'pending',
+                  'urgent': urgent.value,
                   'created_by_uid': currentUserUid,
                   'created_by_name': currentUserDisplayName,
                   'created_at': FieldValue.serverTimestamp(),

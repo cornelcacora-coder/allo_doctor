@@ -41,8 +41,11 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
   int _selectedTab = 0;
   String _clinicId = currentUserUid;
   String _staffRole = '';
+  String _staffService = '';
+  bool get _isLabService => RegExp(r'labo|imagerie|radio|biolog').hasMatch(_staffService.toLowerCase());
+  // Validation : établissement, biologiste, ou chef du service Laboratoire / Imagerie.
   bool get _canValidate =>
-      _staffRole.isEmpty || _staffRole == 'biologiste' || _staffRole == 'chef_service';
+      _staffRole.isEmpty || _staffRole == 'biologiste' || (_staffRole == 'chef_service' && _isLabService);
 
   @override
   void initState() {
@@ -60,6 +63,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
       if (staff != null) {
         _clinicId = (staff['clinic_id'] ?? currentUserUid).toString();
         _staffRole = (staff['staff_role'] ?? '').toString();
+        _staffService = (staff['service_name'] ?? '').toString();
         safeSetState(() {});
         return;
       }
@@ -729,7 +733,17 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
     final unpaid = (data['invoice_id'] ?? '').toString().isNotEmpty && data['paid'] != true && data['urgent'] != true;
     String selectedStage = isDone ? 'done' : ((data['lab_stage'] as String?) ?? 'pending');
     bool isCritical = data['is_critical'] == true;
-    final resultCtrl = TextEditingController(text: (data['result_summary'] as String?) ?? '');
+    // Avant validation, le résultat saisi est un brouillon rangé à part (invisible du patient).
+    final draftRef = FirebaseFirestore.instance.collection('lab_orders').doc(orderId).collection('drafts').doc('current');
+    String draftText = (data['result_summary'] as String?) ?? '';
+    if (!isDone) {
+      try {
+        final dr = await draftRef.get();
+        draftText = (dr.data()?['result_summary'] as String?) ?? draftText;
+      } catch (_) {}
+    }
+    if (!mounted) return;
+    final resultCtrl = TextEditingController(text: draftText);
     final criticalCtrl = TextEditingController(text: (data['critical_note'] as String?) ?? '');
 
     final allStages = [
@@ -746,7 +760,11 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
             ? allStages.where((s) => s['id'] == 'pending').toList()
             : _canValidate
                 ? allStages
-                : allStages.where((s) => s['id'] != 'validation_biologiste' && s['id'] != 'done').toList();
+                : allStages
+                    .where((s) => s['id'] != 'validation_biologiste' && s['id'] != 'done')
+                    // Pas de retour en arrière (réservé au validateur).
+                    .skipWhile((s) => s['id'] != selectedStage)
+                    .toList();
 
     await showDialog3D(
       context: context,
@@ -880,12 +898,18 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                     doctorUid: data['prescriber_uid'] as String?,
                   );
                 } else {
-                  await FirebaseFirestore.instance.collection('lab_orders').doc(orderId).update({
+                  final batch = FirebaseFirestore.instance.batch();
+                  batch.update(FirebaseFirestore.instance.collection('lab_orders').doc(orderId), {
                     'lab_stage': selectedStage,
                     'status': selectedStage == 'pending' ? 'pending' : 'accepted',
-                    'result_summary': resultCtrl.text.trim(),
                     'updated_at': FieldValue.serverTimestamp(),
                   });
+                  batch.set(draftRef, {
+                    'result_summary': resultCtrl.text.trim(),
+                    'updated_by_uid': currentUserUid,
+                    'updated_at': FieldValue.serverTimestamp(),
+                  });
+                  await batch.commit();
                 }
                 if (ctx.mounted) {
                   Navigator.pop(ctx);

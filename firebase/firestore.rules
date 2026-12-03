@@ -880,30 +880,82 @@ service cloud.firestore {
       return isClinicOwner(clinicId) || isActiveMember(clinicId);
     }
 
+    // Membre affecté au Laboratoire ou à l'Imagerie (ou biologiste / technicien).
+    function labServiceMember(clinicId) {
+      let m = get(membershipPath(clinicId)).data;
+      return isActiveMember(clinicId)
+        && (m.get('role', '') in ['biologiste', 'technicien']
+            || m.get('service_name', '').lower().matches('.*(labo|imagerie|radio|biolog).*'));
+    }
+    // Traitement des examens : responsable ou personnel du labo.
+    function inLab(clinicId) {
+      return isClinicOwner(clinicId) || labServiceMember(clinicId);
+    }
+    // Validation : responsable, biologiste, ou chef du service Laboratoire / Imagerie.
     function labValidator(clinicId) {
+      let m = get(membershipPath(clinicId)).data;
       return isClinicOwner(clinicId)
         || (isActiveMember(clinicId)
-            && get(membershipPath(clinicId)).data.role in ['biologiste', 'chef_service']);
+            && (m.get('role', '') == 'biologiste'
+                || (m.get('role', '') == 'chef_service'
+                    && m.get('service_name', '').lower().matches('.*(labo|imagerie|radio|biolog).*'))));
+    }
+    // Soignant habilité à prescrire un examen (ni accueil, ni caisse).
+    function labPrescriber(clinicId) {
+      return isClinicOwner(clinicId)
+        || (isActiveMember(clinicId)
+            && get(membershipPath(clinicId)).data.get('role', '') in ['medecin', 'chef_service', 'interne', 'infirmier', 'biologiste']);
+    }
+    // Ordre des étapes du laboratoire.
+    function labStageRank(s) {
+      return {'pending': 0, 'prelevement': 1, 'paillasse': 2, 'validation_biologiste': 3, 'done': 4}.get(s, 0);
     }
 
     match /lab_orders/{docId} {
       allow read: if isAuthenticated() && (
-        labStaff(resource.data.get('clinic_uid', ''))
+        inLab(resource.data.get('clinic_uid', ''))
         || resource.data.get('patient_uid', '') == request.auth.uid
-        || resource.data.get('prescriber_uid', '') == request.auth.uid);
+        || resource.data.get('prescriber_uid', '') == request.auth.uid
+        || inService(resource.data.get('clinic_uid', ''), resource.data.get('service_id', ''))
+        || isCashier(resource.data.get('clinic_uid', '')));
       // Prescrit pour un patient suivi par l'établissement ; facture créée dans la même opération.
       allow create: if isAuthenticated()
-        && labStaff(request.resource.data.clinic_uid)
+        && labPrescriber(request.resource.data.clinic_uid)
         && request.resource.data.prescriber_uid == request.auth.uid
         && clinicLinked(request.resource.data.get('patient_uid', ''))
         && request.resource.data.get('paid', false) != true
-        && request.resource.data.get('status', '') != 'done'
-        && (request.resource.data.get('invoice_id', '') == ''
-            || getAfter(/databases/$(database)/documents/clinic_invoices/$(request.resource.data.invoice_id)).data.get('lab_order_id', '') == docId);
+        && request.resource.data.get('status', '') == 'pending'
+        && request.resource.data.get('lab_stage', 'pending') == 'pending'
+        && !request.resource.data.keys().hasAny(['result_summary', 'validated_by_uid'])
+        // Facture obligatoire, du montant de l'examen ; gratuité accordée par le responsable seul.
+        && ((request.resource.data.price is int && request.resource.data.price > 0
+              && getAfter(/databases/$(database)/documents/clinic_invoices/$(request.resource.data.get('invoice_id', 'none'))).data.get('lab_order_id', '') == docId
+              && getAfter(/databases/$(database)/documents/clinic_invoices/$(request.resource.data.get('invoice_id', 'none'))).data.get('total', -1) == request.resource.data.price)
+            || (request.resource.data.get('price', 0) == 0
+                && request.resource.data.get('invoice_id', '') == ''
+                && request.resource.data.get('free', false) == true
+                && isClinicOwner(request.resource.data.clinic_uid)))
+        // Urgence : médecin seulement, avec motif.
+        && (request.resource.data.get('urgent', false) != true
+            || ((isClinicOwner(request.resource.data.clinic_uid)
+                 || get(membershipPath(request.resource.data.clinic_uid)).data.get('role', '') in ['medecin', 'chef_service', 'interne'])
+                && request.resource.data.get('urgent_reason', '').size() >= 3));
+      // Caisse : marque l'examen payé, en même temps que sa facture.
       allow update: if isAuthenticated()
-        && labStaff(resource.data.get('clinic_uid', ''))
+        && isCashier(resource.data.get('clinic_uid', ''))
+        && onlyChanges(['paid', 'paid_at', 'updated_at'])
+        && request.resource.data.paid == true
+        && getAfter(/databases/$(database)/documents/clinic_invoices/$(resource.data.invoice_id)).data.get('status', '') == 'paid';
+      allow update: if isAuthenticated()
+        && inLab(resource.data.get('clinic_uid', ''))
         && !request.resource.data.diff(resource.data).affectedKeys()
-             .hasAny(['clinic_uid', 'clinic_id', 'patient_uid', 'prescriber_uid', 'invoice_id', 'urgent'])
+             .hasAny(['clinic_uid', 'clinic_id', 'patient_uid', 'prescriber_uid', 'invoice_id', 'urgent', 'urgent_reason', 'free'])
+        // Étapes dans l'ordre ; seul un validateur revient en arrière.
+        && (labStageRank(request.resource.data.get('lab_stage', 'pending')) >= labStageRank(resource.data.get('lab_stage', 'pending'))
+            || labValidator(resource.data.get('clinic_uid', '')))
+        // Le résultat n'est écrit dans la fiche (lue par le patient) qu'à la validation.
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['result_summary'])
+            || request.resource.data.get('status', '') == 'done')
         // Prix : propriétaire seulement, tant que l'examen n'est pas payé.
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['price'])
             || (isClinicOwner(resource.data.get('clinic_uid', '')) && resource.data.get('paid', false) != true))
@@ -931,6 +983,11 @@ service cloud.firestore {
                        && request.resource.data.diff(resource.data).affectedKeys().hasAny(['result_history'])
                        && request.resource.data.get('result_history', []).size() > resource.data.get('result_history', []).size()))));
       allow delete: if false;
+    }
+
+    match /lab_orders/{orderId}/drafts/{draftId} {
+      allow read, write: if isAuthenticated()
+        && inLab(get(/databases/$(database)/documents/lab_orders/$(orderId)).data.get('clinic_uid', ''));
     }
 
     match /lab_results/{docId} {
