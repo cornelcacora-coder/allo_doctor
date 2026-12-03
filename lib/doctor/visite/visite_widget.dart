@@ -1,6 +1,7 @@
 import '/components/nav_bar_doctor_widget.dart';
 import '/components/header_waves_background.dart';
 import '/backend/backend.dart';
+import '/backend/slot_counter_service.dart';
 import '/doctor/appointment_actions.dart';
 import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -84,6 +85,9 @@ class _VisiteWidgetState extends State<VisiteWidget> {
   }
 
   static DateTime? _visitDate(AppointmentsRecord a) {
+    // Les anciennes demandes au calendrier ont une mauvaise « appointment_date » : le texte prime.
+    final written = SlotCounterService.dateIn(a.day);
+    if (written != null) return written;
     final value = a.snapshotData['appointment_date'];
     if (value is Timestamp) return value.toDate();
     if (value is DateTime) return value;

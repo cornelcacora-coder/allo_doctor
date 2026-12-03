@@ -19,11 +19,21 @@ class SlotCounterService {
 
   /// Prochaine date (aujourd'hui compris) correspondant au jour choisi, ex. « Jeudi ».
   static DateTime nextDateFor(String dayName) {
+    // Date choisie au calendrier (« 04/12/2026 ») : c'est elle qui compte.
+    final exact = dateIn(dayName);
+    if (exact != null) return exact;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final target = _weekdays[dayName.toLowerCase().trim()] ?? today.weekday;
     final diff = (target - today.weekday + 7) % 7;
     return today.add(Duration(days: diff));
+  }
+
+  /// Date « jj/mm/aaaa » écrite dans un texte, sinon null.
+  static DateTime? dateIn(String text) {
+    final m = RegExp(r'(\d{1,2})/(\d{1,2})/(\d{4})').firstMatch(text);
+    if (m == null) return null;
+    return DateTime(int.parse(m[3]!), int.parse(m[2]!), int.parse(m[1]!));
   }
 
   static String dateKey(DateTime d) =>

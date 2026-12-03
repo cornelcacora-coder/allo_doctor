@@ -13,9 +13,10 @@ const ALLOWED_ORIGINS = [
   'https://allo-doctor-app-92745.firebaseapp.com',
 ];
 const EXPIRE_SECONDS = 2 * 3600;
-// Fenêtre d'accès autour de l'heure du rendez-vous.
+// Fenêtre d'accès. « appointment_date » est le jour à 00 h (sans l'heure) :
+// la salle reste donc ouverte toute la journée, avec une marge avant et après.
 const BEFORE_MS = 2 * 3600 * 1000;
-const AFTER_MS = 6 * 3600 * 1000;
+const AFTER_MS = 30 * 3600 * 1000;
 
 function initAdmin() {
   if (admin.apps.length) return true;

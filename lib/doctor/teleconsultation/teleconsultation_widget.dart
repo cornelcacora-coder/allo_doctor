@@ -191,7 +191,10 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
             if (mounted) {
               setState(() {
                 _isInitializing = false;
-                _errorMessage = 'Erreur Agora: $err — $msg';
+                // Le compte Agora exige un jeton : sans serveur, l'entrée est refusée.
+                _errorMessage = token.isEmpty
+                    ? 'La vidéo n\'est pas encore activée : le serveur vidéo n\'est pas configuré.'
+                    : 'La vidéo ne peut pas se connecter. Revenez en arrière puis réessayez. ($err)';
               });
             }
           },
