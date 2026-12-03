@@ -17,6 +17,7 @@ import 'home_hub_model.dart';
 import '/auth/firebase_auth/auth_util.dart' show currentUserDisplayName, currentUserUid;
 import '/components/notification_bell_widget.dart';
 import '/patient/components/active_care_episodes_section.dart';
+import '/patient/components/reschedule_banner.dart';
 export 'home_hub_model.dart';
 
 class HomeHubWidget extends StatefulWidget {
@@ -435,6 +436,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                   // 1b. PRISE EN CHARGE EN COURS (care episodes actifs)
                   // ═══════════════════════════════════════════════════
 
+                  const RescheduleBanner(),
                   PendingConsentReminder(onOpen: () => context.pushNamed(ProfileUserWidget.routeName)),
                   _buildAuditLogShortcut(context),
 

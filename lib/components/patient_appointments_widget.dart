@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/backend/notification_service.dart';
 import '/components/deposit_pay_dialog.dart';
+import '/patient/components/reschedule_banner.dart';
 
 class PatientAppointmentsWidget extends StatefulWidget {
   const PatientAppointmentsWidget({super.key});
@@ -568,28 +569,14 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
             // Report proposé par le médecin : le patient accepte ou refuse
             if (status == 'rescheduled') ...[
               SizedBox(height: 8),
-              Text('Nouveau créneau proposé : ${data['day'] ?? ''} ${data['time_slot'] ?? ''}',
+              Text('Nouveau créneau proposé : ${data['rescheduled_day'] ?? data['day'] ?? ''} ${data['time_slot'] ?? ''}',
                   style: GoogleFonts.outfit(fontSize: 12.5, fontWeight: FontWeight.w600)),
               SizedBox(height: 6),
               Row(children: [
                 Expanded(
                   child: OutlinedButton3D(
                     style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
-                    onPressed: () async {
-                      await ref.update({
-                        'status': 'cancelled',
-                        'cancelled_at': FieldValue.serverTimestamp(),
-                        'updated_at': FieldValue.serverTimestamp(),
-                      });
-                      await SlotCounterService.release(data);
-                      await NotificationService.sendNotification(
-                        recipientUid: (data['doctor_id'] ?? data['doctor_uid'] ?? '').toString(),
-                        title: '📅 Report refusé',
-                        message: 'Le patient a refusé le nouveau créneau proposé.',
-                        type: 'appointment',
-                        referenceId: ref.id,
-                      );
-                    },
+                    onPressed: () => answerReschedule(context, ref, data, false),
                     child: const Text('Refuser'),
                   ),
                 ),
@@ -597,16 +584,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                 Expanded(
                   child: ElevatedButton3D(
                     style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560), foregroundColor: Colors.white),
-                    onPressed: () async {
-                      await ref.update({'status': 'confirmed', 'updated_at': FieldValue.serverTimestamp()});
-                      await NotificationService.sendNotification(
-                        recipientUid: (data['doctor_id'] ?? data['doctor_uid'] ?? '').toString(),
-                        title: '✅ Report accepté',
-                        message: 'Le patient a accepté le nouveau créneau proposé.',
-                        type: 'appointment',
-                        referenceId: ref.id,
-                      );
-                    },
+                    onPressed: () => answerReschedule(context, ref, data, true),
                     child: const Text('Accepter'),
                   ),
                 ),
