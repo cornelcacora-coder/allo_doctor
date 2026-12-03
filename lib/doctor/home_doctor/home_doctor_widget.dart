@@ -2838,7 +2838,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
     required IconData icon,
     required Color color,
   }) {
-    return Expanded(
+    return card3DExpanded(Expanded(
       child: Container(
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
@@ -2887,7 +2887,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
           ],
         ),
       ),
-    );
+    ));
   }
 
   Widget _buildModeLegendDot(String label, String value, Color color) {

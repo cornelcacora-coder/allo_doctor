@@ -1366,7 +1366,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
     required IconData icon,
     required Color color,
   }) {
-    return Expanded(
+    return card3DExpanded(Expanded(
       child: Container(
         padding: const EdgeInsets.all(13),
         decoration: BoxDecoration(
@@ -1433,7 +1433,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

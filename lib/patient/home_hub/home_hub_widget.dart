@@ -943,7 +943,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
 
 
   Widget _buildAuditLogShortcut(BuildContext context) {
-    return const SizedBox.shrink();
+    return Card3D(child: const SizedBox.shrink());
   }
 
   // â”€â”€â”€ HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -986,7 +986,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
     required Color borderColor,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return Card3D(child: GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 12.0),
@@ -1054,7 +1054,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
           ],
         ),
       ),
-    );
+    ));
   }
 }
 

@@ -179,3 +179,7 @@ class Entrance3D extends StatelessWidget {
     );
   }
 }
+
+/// Pour une tuile qui est un [Expanded] : garde l'Expanded à l'extérieur
+/// et anime son contenu en 3D.
+Widget card3DExpanded(Expanded e) => Expanded(flex: e.flex, child: Card3D(child: e.child));

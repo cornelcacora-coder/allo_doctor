@@ -255,7 +255,7 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-    child: Container(
+    child: Card3D(child: Container(
       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(12)),
       child: Column(children: [
@@ -264,7 +264,7 @@ class _StatCard extends StatelessWidget {
         Text(value, style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
         Text(label, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 11)),
       ]),
-    ),
+    )),
   );
 }
 

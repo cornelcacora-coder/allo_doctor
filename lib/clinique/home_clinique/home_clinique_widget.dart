@@ -561,7 +561,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
     final uid = currentUserUid;
     if (uid.isEmpty) return const SizedBox.shrink();
 
-    return Padding(
+    return Card3D(child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance
@@ -754,7 +754,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
           );
         },
       ),
-    );
+    ));
   }
 
   Future<void> _openEmergencyService(BuildContext context, String clinicName) async {
@@ -1526,7 +1526,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
     required Color color,
     VoidCallback? onTap,
   }) {
-    return Expanded(
+    return card3DExpanded(Expanded(
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(14),
@@ -1593,6 +1593,6 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
           ),
         ),
       ),
-    );
+    ));
   }
 }
