@@ -1021,6 +1021,83 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
 
   // ─── Item 5 : Cosignatures en attente ────────────────────────────────────────
 
+  /// L'interne rédige un acte ; il part en cosignature chez le médecin titulaire du dossier.
+  Future<void> _submitInternActDialog(
+      String episodeId, Map<String, dynamic> ep, String patientUid, String patientName) async {
+    final contentCtrl = TextEditingController();
+    String actType = 'prescription';
+    const types = {
+      'prescription': 'Prescription',
+      'consultation_note': 'Note de consultation',
+      'procedure': 'Acte / geste',
+    };
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dCtx) => StatefulBuilder(
+        builder: (dCtx, setD) => AlertDialog(
+          title: Text('Acte à cosigner — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Wrap(
+                spacing: 6,
+                children: types.entries
+                    .map((e) => ChoiceChip(
+                          label: Text(e.value, style: GoogleFonts.outfit(fontSize: 12)),
+                          selected: actType == e.key,
+                          onSelected: (_) => setD(() => actType = e.key),
+                        ))
+                    .toList(),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: contentCtrl,
+                maxLines: 5,
+                decoration: const InputDecoration(hintText: 'Contenu de l\'acte…', border: OutlineInputBorder()),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                (ep['attending_name'] ?? '').toString().isNotEmpty
+                    ? 'Sera envoyé au Dr ${ep['attending_name']} (titulaire du dossier).'
+                    : 'Aucun titulaire : l\'acte sera visible par les médecins et le chef de service.',
+                style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey.shade700),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dCtx, false), child: const Text('Annuler')),
+            ElevatedButton(onPressed: () => Navigator.pop(dCtx, true), child: const Text('Soumettre')),
+          ],
+        ),
+      ),
+    );
+    final content = contentCtrl.text.trim();
+    contentCtrl.dispose();
+    if (ok != true || content.isEmpty) return;
+    try {
+      await EstablishmentService.submitInternAct(
+        clinicId: widget.clinicId,
+        serviceId: widget.serviceId,
+        serviceName: widget.serviceName,
+        episodeId: episodeId,
+        patientUid: patientUid,
+        patientName: patientName,
+        internUid: currentUserUid,
+        internName: currentUserDisplayName,
+        responsibleDoctorUid: (ep['attending_uid'] ?? '').toString(),
+        actType: actType,
+        content: content,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Acte envoyé en cosignature ✓'), backgroundColor: Color(0xFF7B1FA2)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur : $e'), backgroundColor: Colors.red));
+    }
+  }
+
   Widget _buildCosignatureSection() {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
@@ -1664,6 +1741,14 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
+                          // Item 5 : l'interne rédige un acte soumis à la cosignature du titulaire.
+                          if (_role == 'interne' && !isPendingConsent)
+                            OutlinedButton.icon(
+                              onPressed: () => _submitInternActDialog(epDoc.id, ep, pUid, pName),
+                              icon: const Icon(Icons.draw_outlined, size: 16),
+                              label: Text('Acte à cosigner', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
+                              style: OutlinedButton.styleFrom(foregroundColor: Colors.purple.shade700),
+                            ),
                           // Item 4 : Carte d'urgence (accès sans code en mode urgence)
                           if (isUrgence && pUid.isNotEmpty)
                             OutlinedButton.icon(
