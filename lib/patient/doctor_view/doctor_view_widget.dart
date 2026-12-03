@@ -1117,6 +1117,16 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
     );
   }
 
+  // Replie les accents pour comparer « Francais » et « Français » comme une même langue.
+  String _foldAccents(String s) => s
+      .toLowerCase()
+      .replaceAll(RegExp('[éèêë]'), 'e')
+      .replaceAll(RegExp('[àâ]'), 'a')
+      .replaceAll(RegExp('[îï]'), 'i')
+      .replaceAll(RegExp('[ôö]'), 'o')
+      .replaceAll(RegExp('[ùûü]'), 'u')
+      .replaceAll('ç', 'c');
+
   Widget _buildScheduleAndLanguagesSection(Map<String, dynamic>? data, String city) {
     List<String> languages = [];
     if (data != null) {
@@ -1130,6 +1140,14 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
             .where((e) => e.isNotEmpty)
             .toList();
       }
+      // Une même langue, parfois enregistrée deux fois (avec et sans accent) : on ne garde qu'une entrée.
+      final Map<String, String> uniqueLangs = {};
+      for (final lang in languages) {
+        final key = _foldAccents(lang);
+        final hasAccent = lang.toLowerCase() != key;
+        if (!uniqueLangs.containsKey(key) || hasAccent) uniqueLangs[key] = lang;
+      }
+      languages = uniqueLangs.values.toList();
     }
 
     final displayCity = city.isNotEmpty ? '$city, Congo' : 'Brazzaville, Congo';

@@ -553,8 +553,21 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
     );
     final rawDocLangs = (data?['languages'] as String?) ?? '';
     final availableDoctorLangs = ['Français', 'Anglais'];
+    // Replie les accents pour qu'une langue déjà enregistrée sans accent (bug passé)
+    // corresponde quand même à la puce correspondante, au lieu de rester doublée.
+    String foldAccents(String s) => s
+        .toLowerCase()
+        .replaceAll(RegExp('[éèêë]'), 'e')
+        .replaceAll(RegExp('[àâ]'), 'a')
+        .replaceAll('ç', 'c');
     final List<String> selectedDoctorLangs = rawDocLangs.isNotEmpty
-        ? rawDocLangs.split(RegExp(r'[,;•\n/|]')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
+        ? rawDocLangs.split(RegExp(r'[,;•\n/|]')).map((e) => e.trim()).where((e) => e.isNotEmpty).map((raw) {
+            final match = availableDoctorLangs.firstWhere(
+              (known) => foldAccents(known) == foldAccents(raw),
+              orElse: () => raw,
+            );
+            return match;
+          }).toSet().toList()
         : [];
     final slotsController = TextEditingController(
       text: (data?['slots'] as String?) ?? '8h - 14h',
