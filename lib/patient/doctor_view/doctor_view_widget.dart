@@ -8,6 +8,7 @@ import '/auth/firebase_auth/auth_util.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '/backend/doctor_fees.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'doctor_view_model.dart';
@@ -390,6 +391,8 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
                                     key == 'hours' ||
                                     key == 'feeTeleconsult' ||
                                     key == 'feeHome' ||
+                                    key == 'feeClinic' ||
+                                    key == 'feeCabinet' ||
                                     key == 'specialty' ||
                                     key == 'speciality' ||
                                     key == 'bio' ||
@@ -1020,21 +1023,10 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
   }
 
   Widget _buildPricingSection(Map<String, dynamic>? data) {
-    final feeTeleStr = data?['feeTeleconsult']?.toString().trim();
-    final feeTele = (feeTeleStr != null && feeTeleStr.isNotEmpty)
-        ? feeTeleStr
-        : (data?['fee_teleconsult'] != null)
-            ? '${data!['fee_teleconsult']} FCFA'
-            : '2 000 FCFA';
-
-    final feeCabinetStr = data?['feeHome']?.toString().trim();
-    final feeCabinet = (feeCabinetStr != null && feeCabinetStr.isNotEmpty)
-        ? feeCabinetStr
-        : (data?['fee_home'] != null)
-            ? '${data!['fee_home']} FCFA'
-            : (data?['consultation_price'] != null)
-                ? '${data!['consultation_price']} FCFA'
-                : '5 000 FCFA';
+    String price(String mode) {
+      final fee = doctorFee(data, mode);
+      return fee == null ? 'Non renseigné' : '$fee FCFA';
+    }
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -1072,14 +1064,20 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
             const SizedBox(height: 12),
             _buildPriceRow(
               icon: Icons.videocam_outlined,
-              label: 'Téléconsultation vidéo',
-              price: feeTele,
+              label: 'Téléconsultation',
+              price: price('teleconsultation'),
             ),
             const Divider(height: 16),
             _buildPriceRow(
-              icon: Icons.home_work_outlined,
-              label: 'Consultation en cabinet / Domicile',
-              price: feeCabinet,
+              icon: Icons.home_outlined,
+              label: 'À domicile',
+              price: price('domicile'),
+            ),
+            const Divider(height: 16),
+            _buildPriceRow(
+              icon: Icons.local_hospital_outlined,
+              label: 'Au cabinet',
+              price: price('cabinet'),
             ),
           ],
         ),

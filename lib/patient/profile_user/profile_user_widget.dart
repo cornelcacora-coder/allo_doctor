@@ -84,7 +84,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
             if (fsHome.isNotEmpty) {
               _model.feeHome = fsHome;
             }
-            final fsClinic = (data['feeClinic']?.toString().trim() ?? '');
+            final fsClinic = ((data['feeClinic'] ?? data['feeCabinet'])?.toString().trim() ?? '');
             if (fsClinic.isNotEmpty) {
               _model.feeClinic = fsClinic;
             }
@@ -130,7 +130,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
               if ((_model.feeHome ?? '').isEmpty && pHome.isNotEmpty) {
                 _model.feeHome = pHome;
               }
-              final pClinic = pData['feeClinic']?.toString().trim() ?? '';
+              final pClinic = (pData['feeClinic'] ?? pData['feeCabinet'])?.toString().trim() ?? '';
               if ((_model.feeClinic ?? '').isEmpty && pClinic.isNotEmpty) {
                 _model.feeClinic = pClinic;
               }
@@ -952,6 +952,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                                 'feeTeleconsult': newTele,
                                 'feeHome': newHome,
                                 'feeClinic': newClinic,
+                                'feeCabinet': newClinic,
                                 'updated_at': FieldValue.serverTimestamp(),
                               };
                               await FirebaseFirestore.instance

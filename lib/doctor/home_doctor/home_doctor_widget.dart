@@ -543,7 +543,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       text: (data?['bio'] as String?) ?? 'Praticien medical certifie sur Allo Docteur.',
     );
     final feeCabinetController = TextEditingController(
-      text: data?['feeCabinet']?.toString() ?? '15000',
+      text: (data?['feeClinic'] ?? data?['feeCabinet'])?.toString() ?? '15000',
     );
     final feeTeleconsultController = TextEditingController(
       text: data?['feeTeleconsult']?.toString() ?? '2000',
@@ -819,6 +819,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                                 'specialty': specialtyController.text.trim(),
                                 'bio': bioController.text.trim(),
                                 'feeCabinet': feeCabinetController.text.trim(),
+                                'feeClinic': feeCabinetController.text.trim(),
                                 'feeTeleconsult': feeTeleconsultController.text.trim(),
                                 'feeHome': feeHomeController.text.trim(),
                                 'languages': selectedDoctorLangs.join(', '),
@@ -1341,7 +1342,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
 
   Future<void> _showEditDoctorFeesDialog(BuildContext context, Map<String, dynamic>? data) async {
     final feeCabinetController = TextEditingController(
-      text: data?['feeCabinet']?.toString() ?? '15000',
+      text: (data?['feeClinic'] ?? data?['feeCabinet'])?.toString() ?? '15000',
     );
     final feeTeleconsultController = TextEditingController(
       text: data?['feeTeleconsult']?.toString() ?? '2000',
@@ -1477,6 +1478,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                             try {
                               final updatePayload = {
                                 'feeCabinet': feeCabinetController.text.trim(),
+                                'feeClinic': feeCabinetController.text.trim(),
                                 'feeTeleconsult': feeTeleconsultController.text.trim(),
                                 'feeHome': feeHomeController.text.trim(),
                                 'updated_at': FieldValue.serverTimestamp(),

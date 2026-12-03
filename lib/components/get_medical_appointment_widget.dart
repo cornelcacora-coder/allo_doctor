@@ -13,6 +13,7 @@ import 'dart:ui';
 import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '/backend/doctor_fees.dart';
 import 'package:provider/provider.dart';
 import 'get_medical_appointment_model.dart';
 import '/backend/notification_service.dart';
@@ -74,6 +75,10 @@ class _GetMedicalAppointmentWidgetState
   final Set<String> _selectedPrestationIds = {};
   final List<Map<String, dynamic>> _selectedPrestations = [];
 
+  // Tarifs du médecin choisi (vide pour un établissement).
+  Map<String, dynamic> _doctorFees = const {};
+  Future<void>? _feesLoading;
+
   double _calculateTotalPrice() {
     double total = 0.0;
     for (final p in _selectedPrestations) {
@@ -81,7 +86,7 @@ class _GetMedicalAppointmentWidgetState
       total += double.tryParse(priceRaw) ?? 0.0;
     }
     if (total <= 0.0) {
-      total = 15000.0;
+      total = (doctorFee(_doctorFees, _consultMode) ?? 15000).toDouble();
     }
     return total;
   }
@@ -96,6 +101,12 @@ class _GetMedicalAppointmentWidgetState
   void initState() {
     super.initState();
     _model = createModel(context, () => GetMedicalAppointmentModel());
+    final doctorId = widget.doctorId ?? '';
+    if (doctorId.isNotEmpty) {
+      _feesLoading = loadDoctorFees(doctorId).then((fees) {
+        if (mounted) safeSetState(() => _doctorFees = fees);
+      });
+    }
     if ((widget.initialServiceId ?? '').isNotEmpty) {
       _selectedServiceId = widget.initialServiceId;
       _selectedServiceName = widget.initialServiceName ?? '';
@@ -587,6 +598,7 @@ class _GetMedicalAppointmentWidgetState
                         }
 
                         // ── Acompte de 30%, à régler par MoMo depuis « Mes rendez-vous » ; le solde se paie sur place.
+                        await _feesLoading;
                         final totalPrice = _calculateTotalPrice();
                         final depositAmount = (totalPrice * 0.3).round();
 
@@ -858,6 +870,14 @@ class _GetMedicalAppointmentWidgetState
                   ],
                 ),
               ),
+              if ((widget.doctorId ?? '').isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Text(
+                    doctorFee(_doctorFees, mode) == null ? '' : '${doctorFee(_doctorFees, mode)} FCFA',
+                    style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold, color: accent),
+                  ),
+                ),
               Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
                   size: 20, color: selected ? accent : theme.secondaryText),
             ],
@@ -873,6 +893,11 @@ class _GetMedicalAppointmentWidgetState
         option('domicile', Icons.home_outlined, 'À domicile', 'Le médecin vient chez moi'),
         const SizedBox(height: 8),
         option('teleconsultation', Icons.videocam_outlined, 'Téléconsultation', 'Consultation en vidéo'),
+        const SizedBox(height: 8),
+        Text(
+          'Prix : ${_calculateTotalPrice().round()} FCFA — acompte (30 %) : ${(_calculateTotalPrice() * 0.3).round()} FCFA',
+          style: GoogleFonts.outfit(fontSize: 12.5, fontWeight: FontWeight.w600, color: accent),
+        ),
       ],
     );
   }
