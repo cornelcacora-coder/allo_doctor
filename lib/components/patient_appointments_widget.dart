@@ -242,23 +242,52 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
   /// Démonstration : aucun argent débité, le rendez-vous est seulement marqué « acompte payé (test) ».
   Future<void> _payDeposit(BuildContext context, DocumentReference ref, Map<String, dynamic> data) async {
     final deposit = data['deposit_amount'] ?? 0;
-    final ok = await showDialog<bool>(
+    final phoneCtrl = TextEditingController();
+    String? phoneError;
+    final phone = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('MoMo — MODE TEST'),
-        content: Text('Simuler le paiement de l\'acompte de $deposit FCFA ?\n\n'
-            "Aucun argent n'est débité. Ne saisissez jamais votre code secret MoMo ici."),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Simuler le paiement')),
-        ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialog) => AlertDialog(
+          title: const Text('MoMo — MODE TEST'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text('Acompte à payer : $deposit FCFA\n\n'
+                "Aucun argent n'est débité. Ne saisissez jamais votre code secret MoMo ici."),
+            const SizedBox(height: 14),
+            TextField(
+              controller: phoneCtrl,
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(
+                labelText: 'Votre numéro MTN',
+                hintText: '06 123 45 67',
+                errorText: phoneError,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+            FilledButton(
+              onPressed: () {
+                final digits = phoneCtrl.text.replaceAll(RegExp(r'[^0-9]'), '').replaceFirst(RegExp(r'^(00)?242'), '');
+                if (!RegExp(r'^06\d{7}$').hasMatch(digits)) {
+                  setDialog(() => phoneError = 'Numéro MTN invalide (9 chiffres, commence par 06)');
+                  return;
+                }
+                Navigator.pop(ctx, digits);
+              },
+              child: const Text('Payer (test)'),
+            ),
+          ],
+        ),
       ),
     );
-    if (ok != true || !mounted) return;
+    Future.delayed(const Duration(seconds: 1), phoneCtrl.dispose); // après la fermeture
+    if (phone == null || !mounted) return;
     try {
       await ref.update({
         'payment_status': 'deposit_paid_30',
         'momo_simulated': true,
+        'momo_number': phone,
         'updated_at': FieldValue.serverTimestamp(),
       });
       final docId = (data['doctor_id'] ?? data['doctor_uid'] ?? '').toString();

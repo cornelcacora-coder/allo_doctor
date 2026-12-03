@@ -726,7 +726,9 @@ service cloud.firestore {
         || (momoSimulationAllowed() && apptPatient(resource.data)
             && resource.data.get('payment_status', '') == 'to_pay_deposit'
             && resource.data.get('status', '') in ['pending', 'confirmed']
-            && onlyChanges(['payment_status', 'momo_simulated', 'updated_at'])
+            && onlyChanges(['payment_status', 'momo_simulated', 'momo_number', 'updated_at'])
+            && request.resource.data.get('momo_number', '') is string
+            && request.resource.data.get('momo_number', '').size() <= 20
             && request.resource.data.payment_status == 'deposit_paid_30'
             && request.resource.data.momo_simulated == true));
       allow delete: if false;
