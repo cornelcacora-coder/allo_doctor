@@ -1,4 +1,5 @@
 import '/backend/pharmacy_delivery_service.dart';
+import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
 import '/pharmacy/pharma_wallet/pharma_wallet_widget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -76,7 +77,8 @@ class _PharmacyOrdersWidgetState extends State<PharmacyOrdersWidget>
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: theme.primary,
+        backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
         automaticallyImplyLeading: false,
         title: Row(
           children: [

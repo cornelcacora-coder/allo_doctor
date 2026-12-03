@@ -1,4 +1,5 @@
 import '/components/log_out_widget.dart';
+import '/components/header_waves_background.dart';
 import '/components/nav_bar_pharma_widget.dart';
 import '/components/stateitem_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -155,7 +156,8 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
         key: scaffoldKey,
         backgroundColor: Color(0xFFF8F9FA),
         appBar: AppBar(
-          backgroundColor: Color(0xFF007560),
+          backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
           titleSpacing: 16.0,
           title: Column(

@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/components/header_waves_background.dart';
 import '/index.dart';
 import '/pharmacy/pharmacy_orders/pharmacy_orders_widget.dart';
 import '/pharmacy/pharma_wallet/pharma_wallet_widget.dart';
@@ -89,7 +90,8 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
         appBar: PreferredSize(
           preferredSize: Size.fromHeight(150.0),
           child: AppBar(
-            backgroundColor: Color(0xFF007560),
+            backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
             automaticallyImplyLeading: false,
             title: Column(
               mainAxisSize: MainAxisSize.max,

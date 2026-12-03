@@ -1,4 +1,5 @@
 import '/components/document_download_helper.dart';
+import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/components/nav_bar_pharma_widget.dart';
@@ -721,7 +722,8 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
       key: scaffoldKey,
       backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF007560),
+        backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
         automaticallyImplyLeading: false,
         elevation: 2.0,
         leading: IconButton(

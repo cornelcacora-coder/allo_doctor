@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -74,7 +75,8 @@ class _PharmacyJournalWidgetState extends State<PharmacyJournalWidget> {
         return Scaffold(
           backgroundColor: theme.primaryBackground,
           appBar: AppBar(
-            backgroundColor: const Color(0xFF007560),
+            backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
             elevation: 2,
             leading: IconButton(
               icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),

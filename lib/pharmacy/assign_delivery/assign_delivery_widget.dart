@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/components/header_waves_background.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -59,7 +60,8 @@ class _AssignDeliveryWidgetState extends State<AssignDeliveryWidget>
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: theme.primary,
+        backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
         automaticallyImplyLeading: false,
         elevation: 1,
         title: Row(
