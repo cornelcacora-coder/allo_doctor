@@ -892,7 +892,7 @@ class EstablishmentService {
         'patient_uid': patientUid,
         'patient_name': patientName,
         'alert_type': 'lab_critical',
-        'description': ' — Valeur critique : ',
+        'description': '$examName — Valeur critique : ${criticalNote.isNotEmpty ? criticalNote : results}',
         'actor_uid': actorUid,
         'actor_name': actorName,
         'chief_uid': chiefUid ?? '',
@@ -939,12 +939,12 @@ class EstablishmentService {
       await NotificationService.sendNotification(
         recipientUid: doctorUid,
         title: isCorrection
-            ? '✏️ RÉSULTAT CORRIGÉ :  — '
+            ? '✏️ RÉSULTAT CORRIGÉ : $examName — $patientName'
             : isCritical
             ? '🔴 RÉSULTAT CRITIQUE : $examName — $patientName'
             : '✅ Résultat validé : $examName — $patientName',
         message: isCorrection
-            ? 'Le laboratoire a corrigé ce résultat (motif : ). Nouveau résultat : '
+            ? 'Le laboratoire a corrigé ce résultat (motif : $correctionReason). Nouveau résultat : $results'
             : isCritical
             ? 'Valeur critique détectée. ${criticalNote.isNotEmpty ? criticalNote : results}'
             : results.isNotEmpty ? results : 'Résultat disponible.',

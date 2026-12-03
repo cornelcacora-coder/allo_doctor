@@ -986,9 +986,9 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
         ),
       ),
     );
-    feeTeleconsultController.dispose();
-    feeHomeController.dispose();
-    feeClinicController.dispose();
+    Future.delayed(const Duration(seconds: 1), feeTeleconsultController.dispose); // après la fermeture
+    Future.delayed(const Duration(seconds: 1), feeHomeController.dispose); // après la fermeture
+    Future.delayed(const Duration(seconds: 1), feeClinicController.dispose); // après la fermeture
   }
 
   Future<void> _showEditDoctorScheduleDialog(BuildContext context) async {
@@ -1141,7 +1141,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
         ),
       ),
     );
-    slotsController.dispose();
+    Future.delayed(const Duration(seconds: 1), slotsController.dispose); // après la fermeture
   }
 
   Future<void> _showAddServiceDialog(BuildContext context) async {

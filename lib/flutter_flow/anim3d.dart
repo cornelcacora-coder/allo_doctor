@@ -338,7 +338,10 @@ class _Field3DState extends State<Field3D> {
       child: Focus(
         canRequestFocus: false,
         skipTraversal: true,
-        onFocusChange: (f) => setState(() => _focused = f),
+        onFocusChange: (f) {
+          // Le focus peut changer pendant la fermeture d’une fenêtre.
+          if (mounted) setState(() => _focused = f);
+        },
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: _focused ? 1 : 0),
           duration: const Duration(milliseconds: 260),

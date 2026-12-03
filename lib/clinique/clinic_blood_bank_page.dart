@@ -193,7 +193,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
         ],
       ),
     );
-    ctrl.dispose();
+    Future.delayed(const Duration(seconds: 1), ctrl.dispose); // après la fermeture
 
     if (result != null) {
       final updated = Map<String, int>.from(allStock);

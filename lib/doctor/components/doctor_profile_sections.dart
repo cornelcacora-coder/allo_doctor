@@ -328,8 +328,8 @@ class _DoctorProfileSectionsWidgetState
         ),
       ),
     );
-    reasonController.dispose();
-    returnTimeController.dispose();
+    Future.delayed(const Duration(seconds: 1), reasonController.dispose); // après la fermeture
+    Future.delayed(const Duration(seconds: 1), returnTimeController.dispose); // après la fermeture
   }
 
   Future<void> _showAddDoctorPrestationDialog(
@@ -557,10 +557,10 @@ class _DoctorProfileSectionsWidgetState
         ),
       ),
     );
-    titleCtrl.dispose();
-    priceCtrl.dispose();
-    durationCtrl.dispose();
-    descCtrl.dispose();
+    Future.delayed(const Duration(seconds: 1), titleCtrl.dispose); // après la fermeture
+    Future.delayed(const Duration(seconds: 1), priceCtrl.dispose); // après la fermeture
+    Future.delayed(const Duration(seconds: 1), durationCtrl.dispose); // après la fermeture
+    Future.delayed(const Duration(seconds: 1), descCtrl.dispose); // après la fermeture
   }
 
   Future<void> _showEditDoctorPrestationDialog(
@@ -756,10 +756,10 @@ class _DoctorProfileSectionsWidgetState
         ),
       ),
     );
-    titleCtrl.dispose();
+    Future.delayed(const Duration(seconds: 1), titleCtrl.dispose); // après la fermeture
     priceCtrl.dispose();
     durationCtrl.dispose();
-    descCtrl.dispose();
+    Future.delayed(const Duration(seconds: 1), descCtrl.dispose); // après la fermeture
   }
 
   Future<void> _deleteDoctorPrestation(

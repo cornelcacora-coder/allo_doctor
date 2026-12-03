@@ -217,7 +217,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
         ],
       ),
     );
-    amountCtrl.dispose();
+    Future.delayed(const Duration(seconds: 1), amountCtrl.dispose); // après la fermeture
     if (amount == null) return;
     await appt.reference.update({
       'status': 'completed',

@@ -1078,7 +1078,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       ),
     );
     final content = contentCtrl.text.trim();
-    contentCtrl.dispose();
+    Future.delayed(const Duration(seconds: 1), contentCtrl.dispose); // après la fermeture
     if (ok != true || content.isEmpty) return;
     try {
       await EstablishmentService.submitInternAct(
@@ -1258,7 +1258,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
         ],
       ),
     );
-    rejectCtrl.dispose();
+    Future.delayed(const Duration(seconds: 1), rejectCtrl.dispose); // après la fermeture
   }
 
   // ─── Item 4 : Urgences — Carte santé d'urgence ───────────────────────────────
@@ -1422,8 +1422,8 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
         ),
       ),
     );
-    pinCtrl.dispose();
-    confirmCtrl.dispose();
+    Future.delayed(const Duration(seconds: 1), pinCtrl.dispose); // après la fermeture
+    Future.delayed(const Duration(seconds: 1), confirmCtrl.dispose); // après la fermeture
   }
 
   Future<void> _showRespondReportDialog({
@@ -1469,7 +1469,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
         ],
       ),
     );
-    ctrl.dispose();
+    Future.delayed(const Duration(seconds: 1), ctrl.dispose); // après la fermeture
     if (ok == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Réponse envoyée au patient ✓'), backgroundColor: Color(0xFF007560)),

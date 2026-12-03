@@ -148,7 +148,7 @@ Future<String?> _askReason(BuildContext context, String title) async {
       ],
     ),
   );
-  ctrl.dispose();
+  Future.delayed(const Duration(seconds: 1), ctrl.dispose); // après la fermeture
   return (res == null || res.isEmpty) ? null : res;
 }
 

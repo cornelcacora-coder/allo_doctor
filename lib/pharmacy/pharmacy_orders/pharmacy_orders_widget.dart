@@ -665,7 +665,7 @@ class _OrderCard extends StatelessWidget {
             ],
           ),
         );
-        ctrl.dispose();
+        Future.delayed(const Duration(seconds: 1), ctrl.dispose); // après la fermeture
         if (entered == null) return false;
         confirmedUnit = entered;
       }

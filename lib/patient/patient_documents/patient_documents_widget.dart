@@ -1286,7 +1286,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
         ],
       ),
     );
-    ctrl.dispose();
+    Future.delayed(const Duration(seconds: 1), ctrl.dispose); // après la fermeture
     if (sent == true && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

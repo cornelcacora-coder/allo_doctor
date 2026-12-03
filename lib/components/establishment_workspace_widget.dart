@@ -1497,6 +1497,6 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
         ],
       ),
     );
-    ctrl.dispose();
+    Future.delayed(const Duration(seconds: 1), ctrl.dispose); // après la fermeture
   }
 }

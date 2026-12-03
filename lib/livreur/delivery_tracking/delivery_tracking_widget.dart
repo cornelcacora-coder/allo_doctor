@@ -417,11 +417,11 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(denied && step == DeliveryStep.delivered
               ? (kMaxCodeAttempts - attemptsUsed > 0
-                  ? 'Code incorrect — C:/Users/PC/AppData/Local/Temp/claude/8f7776f36a30b93d/a75b9faa-46a4-4d50-bc01-57dc89ab85a4/scratchpad/dt.pl essai(s) restant(s).'
+                  ? 'Code incorrect — ${kMaxCodeAttempts - attemptsUsed} essai(s) restant(s).'
                   : 'Code incorrect — livraison bloquée. La pharmacie a été prévenue.')
               : denied
                   ? 'Action non autorisée.'
-                  : 'Erreur: '),
+                  : 'Erreur: $e'),
           backgroundColor: Colors.red));
       }
     } finally {
@@ -498,7 +498,7 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
         ],
       ),
     );
-    ctrl.dispose();
+    Future.delayed(const Duration(seconds: 1), ctrl.dispose); // après la fermeture
     return (res == null || res.isEmpty) ? null : res;
   }
 

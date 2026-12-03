@@ -176,7 +176,7 @@ Future<void> signDeliveryStep({
         'pharmacy_id': rx['pharmacy_uid'] ?? '',
         'pharmacy_name': rx['pharmacy_name'] ?? '',
         'client_name': rx['patient_name'] ?? 'Patient',
-        'product_name': meds.isNotEmpty ? 'Ordonnance : ' : 'Ordonnance',
+        'product_name': meds.isNotEmpty ? 'Ordonnance : $meds' : 'Ordonnance',
         'quantity': 1,
         'amount': rx['total_price'] ?? 0,
         'total_price': rx['total_price'] ?? 0,

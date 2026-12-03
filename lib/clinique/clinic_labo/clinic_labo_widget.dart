@@ -934,8 +934,8 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
         ),
       ),
     );
-    resultCtrl.dispose();
-    criticalCtrl.dispose();
+    Future.delayed(const Duration(seconds: 1), resultCtrl.dispose); // après la fermeture
+    Future.delayed(const Duration(seconds: 1), criticalCtrl.dispose); // après la fermeture
   }
 }
 

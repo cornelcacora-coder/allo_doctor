@@ -2077,6 +2077,6 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
       ),
     );
     urgent.dispose();
-    examCtrl.dispose();
+    Future.delayed(const Duration(seconds: 1), examCtrl.dispose); // après la fermeture
   }
 }
