@@ -538,6 +538,23 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                             Expanded(child: _buildServiceCard(title: AppI18n.instance.t('clinics'), subtitle: AppI18n.instance.t('exams_and_clinics'), imageAsset: 'assets/images/real_hospital.jpg', icon: Icons.local_hospital_rounded, primaryColor: const Color(0xFF007560), bgColor: const Color(0xFFEBF5FF), borderColor: const Color(0xFFC8E2FF), onTap: () => context.pushNamed(ClinicListWidget.routeName))),
                           ],
                         ),
+                        const SizedBox(height: 10.0),
+                        // Suivi et paiement des commandes de médicaments.
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF007560),
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 14.0),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
+                            ),
+                            icon: const Icon(Icons.receipt_long_rounded),
+                            label: Text(AppI18n.instance.t('my_orders'),
+                                style: const TextStyle(fontWeight: FontWeight.bold)),
+                            onPressed: () => context.pushNamed(PatientOrdersWidget.routeName),
+                          ),
+                        ),
                       ],
                     ),
                   ),
