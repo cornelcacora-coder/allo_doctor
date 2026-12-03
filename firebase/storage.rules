@@ -1,37 +1,37 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    // Photos de profil utilisateur (visibles pour affichage profil/chat)
+    function isImage() {
+      return request.resource.contentType.matches('image/.*')
+        && request.resource.size < 5 * 1024 * 1024;
+    }
+
+    // Photo de profil du médecin : doctor_photos/{uid}.jpg, modifiable par lui seul.
+    match /doctor_photos/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && fileName == request.auth.uid + '.jpg'
+        && (request.resource == null || isImage());
+    }
+
+    // Photos de produits : medicines_photos/{uid}_{horodatage}.jpg, par la pharmacie qui les dépose.
+    match /medicines_photos/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && fileName.matches(request.auth.uid + '_.*')
+        && (request.resource == null || isImage());
+    }
+
+    // Dossiers personnels (photos de profil) : propriétaire seulement.
     match /users/{userId}/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId
+        && (request.resource == null || isImage());
     }
 
-    // Photos des praticiens et médecins
-    match /doctors/{userId}/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth.uid == userId;
-    }
-
-    // Documents médicaux & Ordonnances (réservés aux utilisateurs connectés)
-    match /prescriptions/{userId}/{allPaths=**} {
-      allow read, write: if request.auth != null;
-    }
-
-    // Produits et médicaments de pharmacie
-    match /products/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null;
-    }
-
-    // Pièces jointes du Chat
-    match /chats/{allPaths=**} {
-      allow read, write: if request.auth != null;
-    }
-
-    // Fallback : uniquement les utilisateurs connectés
+    // Tout le reste est fermé : aucun document médical n'est déposé en fichier par l'app.
     match /{allPaths=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if false;
     }
   }
 }

@@ -48,7 +48,7 @@ class _AdminHomePageState extends State<AdminHomePage> {
       return const Scaffold(body: Center(child: CircularProgressIndicator(color: _teal)));
     }
     return DefaultTabController(
-      length: 3,
+      length: 4,
       child: Scaffold(
         backgroundColor: _bg,
         appBar: AppBar(
@@ -73,19 +73,22 @@ class _AdminHomePageState extends State<AdminHomePage> {
             tabs: [
               Tab(icon: Icon(Icons.verified_user_outlined), text: 'Vérifications'),
               Tab(icon: Icon(Icons.account_balance_wallet_outlined), text: 'Retraits'),
+              Tab(icon: Icon(Icons.manage_accounts_outlined), text: 'Comptes'),
               Tab(icon: Icon(Icons.history_rounded), text: 'Journal'),
             ],
           ),
         ),
-        body: const TabBarView(children: [_VerificationsTab(), _WithdrawalsTab(), _LogTab()]),
+        body: const TabBarView(children: [_VerificationsTab(), _WithdrawalsTab(), _AccountsTab(), _LogTab()]),
       ),
     );
   }
 }
 
 /// Toute action d'administrateur est écrite dans le journal, dans le même lot que l'action.
-void _log(WriteBatch batch, {required String action, required String targetId, required String details}) {
-  batch.set(FirebaseFirestore.instance.collection('admin_logs').doc(), {
+/// Retourne l'identifiant de l'entrée : les règles exigent qu'il accompagne l'action.
+String _log(WriteBatch batch, {required String action, required String targetId, required String details, String? id}) {
+  final ref = FirebaseFirestore.instance.collection('admin_logs').doc(id);
+  batch.set(ref, {
     'actor_uid': currentUserUid,
     'actor_name': currentUserDisplayName.isNotEmpty ? currentUserDisplayName : currentUserEmail,
     'action': action,
@@ -93,6 +96,7 @@ void _log(WriteBatch batch, {required String action, required String targetId, r
     'details': details,
     'created_at': FieldValue.serverTimestamp(),
   });
+  return ref.id;
 }
 
 Widget _empty(String text, IconData icon) => Center(
@@ -160,8 +164,10 @@ class _VerificationsTab extends StatelessWidget {
     }
     final db = FirebaseFirestore.instance;
     final batch = db.batch();
+    final logId = db.collection('admin_logs').doc().id;
     final status = accept ? 'validé' : 'rejeté';
     batch.update(db.collection('users').doc(uid), {
+      'admin_log_id': logId,
       'verification_status': accept ? 'verified' : 'rejected',
       'status': status,
       'is_validated': accept,
@@ -181,6 +187,7 @@ class _VerificationsTab extends StatelessWidget {
     _log(batch,
         action: accept ? 'compte_valide' : 'compte_refuse',
         targetId: uid,
+        id: logId,
         details: '${d['role'] ?? ''} « ${d['name'] ?? d['display_name'] ?? d['email'] ?? uid} »'
             ' — n° ${d['docNumber'] ?? '-'}${reason.isNotEmpty ? ' — motif : $reason' : ''}');
     batch.set(db.collection('notifications').doc(), {
@@ -283,10 +290,25 @@ class _WithdrawalsTab extends StatelessWidget {
       if (r == null) return;
       reason = r;
     }
+    final db0 = FirebaseFirestore.instance;
+    if (pay) {
+      // Jamais de versement au-delà du solde réel de l'établissement.
+      final clinicUid = (d['clinic_uid'] ?? '').toString();
+      final amount = (d['amount'] as num?)?.toDouble() ?? 0;
+      if (clinicUid.isNotEmpty && await clinicBalance(clinicUid) < amount) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('Solde insuffisant : ce retrait ne peut pas être versé.'), backgroundColor: Colors.red));
+        }
+        return;
+      }
+    }
+    final logId = db0.collection('admin_logs').doc().id;
     final db = FirebaseFirestore.instance;
     final batch = db.batch();
     batch.update(doc.reference, {
       'status': pay ? 'paid' : 'rejected',
+      'admin_log_id': logId,
       'processed_by': currentUserUid,
       'processed_at': FieldValue.serverTimestamp(),
       if (!pay) 'rejection_reason': reason,
@@ -297,6 +319,7 @@ class _WithdrawalsTab extends StatelessWidget {
     _log(batch,
         action: pay ? 'retrait_paye' : 'retrait_refuse',
         targetId: doc.id,
+        id: logId,
         details: '${d['amount'] ?? 0} FCFA vers ${d['operator'] ?? ''} ${d['phone'] ?? ''}'
             '${reason.isNotEmpty ? ' — motif : $reason' : ''}');
     final owner = (d['clinic_uid'] ?? d['pharmacy_id'] ?? '').toString();
@@ -414,20 +437,7 @@ class _BalanceLine extends StatelessWidget {
   final String clinicUid;
   final double requested;
 
-  Future<double> _balance() async {
-    final db = FirebaseFirestore.instance;
-    double recettes = 0, retraits = 0;
-    final appts = await db.collection('appointments').where('clinic_uid', isEqualTo: clinicUid).get();
-    for (final a in appts.docs) {
-      if ((a.data()['status'] ?? '') == 'completed') recettes += (a.data()['amount_paid'] as num?)?.toDouble() ?? 0;
-    }
-    final ws = await db.collection('withdrawals').where('clinic_uid', isEqualTo: clinicUid).get();
-    for (final w in ws.docs) {
-      final s = (w.data()['status'] ?? '').toString();
-      if (s == 'paid' || s == 'approved' || s == 'completed') retraits += (w.data()['amount'] as num?)?.toDouble() ?? 0;
-    }
-    return recettes - retraits;
-  }
+  Future<double> _balance() => clinicBalance(clinicUid);
 
   @override
   Widget build(BuildContext context) {
@@ -449,5 +459,158 @@ class _BalanceLine extends StatelessWidget {
         );
       },
     );
+  }
+}
+
+/// Solde d'un établissement : recettes des rendez-vous terminés moins les retraits déjà versés.
+Future<double> clinicBalance(String clinicUid) async {
+  final db = FirebaseFirestore.instance;
+  double recettes = 0, retraits = 0;
+  final appts = await db.collection('appointments').where('clinic_uid', isEqualTo: clinicUid).get();
+  for (final a in appts.docs) {
+    if ((a.data()['status'] ?? '') == 'completed') recettes += (a.data()['amount_paid'] as num?)?.toDouble() ?? 0;
+  }
+  final ws = await db.collection('withdrawals').where('clinic_uid', isEqualTo: clinicUid).get();
+  for (final w in ws.docs) {
+    final s = (w.data()['status'] ?? '').toString();
+    if (s == 'paid' || s == 'approved' || s == 'completed') retraits += (w.data()['amount'] as num?)?.toDouble() ?? 0;
+  }
+  return recettes - retraits;
+}
+
+// ─── Comptes : suspendre / réactiver ───
+class _AccountsTab extends StatefulWidget {
+  const _AccountsTab();
+  @override
+  State<_AccountsTab> createState() => _AccountsTabState();
+}
+
+class _AccountsTabState extends State<_AccountsTab> {
+  final _ctrl = TextEditingController();
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> _results = [];
+  bool _searching = false;
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _search() async {
+    final q = _ctrl.text.trim().toLowerCase();
+    if (q.isEmpty) return;
+    setState(() => _searching = true);
+    final db = FirebaseFirestore.instance.collection('users');
+    final seen = <String>{};
+    final out = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    for (final field in ['email', 'display_name', 'name']) {
+      try {
+        final s = await db.where(field, isGreaterThanOrEqualTo: q).where(field, isLessThan: '$q\uf8ff').limit(20).get();
+        for (final d in s.docs) {
+          if (seen.add(d.id)) out.add(d);
+        }
+      } catch (_) {}
+    }
+    try {
+      final byId = await db.doc(_ctrl.text.trim()).get();
+      if (byId.exists && seen.add(byId.id)) {
+        final s = await db.where(FieldPath.documentId, isEqualTo: byId.id).get();
+        out.addAll(s.docs);
+      }
+    } catch (_) {}
+    if (mounted) setState(() { _results = out; _searching = false; });
+  }
+
+  Future<void> _toggle(QueryDocumentSnapshot<Map<String, dynamic>> doc, bool suspend) async {
+    String reason = '';
+    if (suspend) {
+      final r = await _askReason(context, 'Suspendre ce compte');
+      if (r == null) return;
+      reason = r;
+    }
+    if (doc.id == currentUserUid) return;
+    final db = FirebaseFirestore.instance;
+    final batch = db.batch();
+    final logId = db.collection('admin_logs').doc().id;
+    batch.update(doc.reference, {
+      'suspended': suspend,
+      'suspension_reason': suspend ? reason : '',
+      'suspended_at': suspend ? FieldValue.serverTimestamp() : null,
+      'admin_log_id': logId,
+    });
+    final d = doc.data();
+    _log(batch,
+        id: logId,
+        action: suspend ? 'compte_suspendu' : 'compte_reactive',
+        targetId: doc.id,
+        details: '${d['role'] ?? ''} « ${d['display_name'] ?? d['name'] ?? d['email'] ?? doc.id} »'
+            '${reason.isNotEmpty ? ' — motif : $reason' : ''}');
+    try {
+      await batch.commit();
+      await _search();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur : $e'), backgroundColor: Colors.red));
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(children: [
+      Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(children: [
+          Expanded(
+            child: Field3D(child: TextField(
+              controller: _ctrl,
+              onSubmitted: (_) => _search(),
+              decoration: const InputDecoration(
+                labelText: 'Adresse e-mail, nom ou identifiant',
+                border: OutlineInputBorder(),
+                prefixIcon: Icon(Icons.search),
+              ),
+            )),
+          ),
+          const SizedBox(width: 8),
+          ElevatedButton3D(onPressed: _searching ? null : _search, child: const Text('Chercher')),
+        ]),
+      ),
+      Expanded(
+        child: _results.isEmpty
+            ? _empty(_searching ? 'Recherche…' : 'Cherchez un compte à suspendre ou réactiver', Icons.manage_accounts_outlined)
+            : ListView3D.builder(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: _results.length,
+                itemBuilder: (context, i) {
+                  final doc = _results[i];
+                  final d = doc.data();
+                  final suspended = d['suspended'] == true;
+                  return _card(
+                    child: Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text((d['display_name'] ?? d['name'] ?? d['email'] ?? doc.id).toString(),
+                              style: GoogleFonts.outfit(fontWeight: FontWeight.w700, color: _ink)),
+                          Text('${d['role'] ?? ''} — ${d['email'] ?? ''}', style: GoogleFonts.outfit(fontSize: 12, color: _muted)),
+                          if (suspended)
+                            Text('Suspendu : ${d['suspension_reason'] ?? ''}',
+                                style: GoogleFonts.outfit(fontSize: 12, color: Colors.red)),
+                        ]),
+                      ),
+                      if (doc.id != currentUserUid)
+                        suspended
+                            ? ElevatedButton3D(onPressed: () => _toggle(doc, false), child: const Text('Réactiver'))
+                            : OutlinedButton3D(
+                                style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+                                onPressed: () => _toggle(doc, true),
+                                child: const Text('Suspendre'),
+                              ),
+                    ]),
+                  );
+                },
+              ),
+      ),
+    ]);
   }
 }

@@ -18,7 +18,8 @@ String normalizeRole(String? raw) {
   if (r == 'medecin' || r == 'docteur' || r == 'doctor' || r == 'praticien') return 'medecin';
   if (r == 'clinique' || r == 'clinic' || r == 'hopital') return 'clinique';
   if (r == 'livreur' || r == 'delivery') return 'livreur';
-  if (r == 'admin' || r == 'administrateur') return 'admin';
+  // Seul le rôle exact « admin » donne l'espace administrateur (comme dans les règles Firestore).
+  if (r == 'admin') return 'admin';
   return r;
 }
 

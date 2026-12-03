@@ -4,7 +4,16 @@ service cloud.firestore {
 
     // Helper functions
     function isAuthenticated() {
-      return request.auth != null;
+      return request.auth != null
+        && (!exists(/databases/$(database)/documents/users/$(request.auth.uid))
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('suspended', false) != true);
+    }
+    // Action d'administrateur accompagnée de son entrée de journal, écrite dans la même opération.
+    function adminLogged() {
+      return request.resource.data.get('admin_log_id', '') != ''
+        && !exists(/databases/$(database)/documents/admin_logs/$(request.resource.data.admin_log_id))
+        && existsAfter(/databases/$(database)/documents/admin_logs/$(request.resource.data.admin_log_id))
+        && getAfter(/databases/$(database)/documents/admin_logs/$(request.resource.data.admin_log_id)).data.actor_uid == request.auth.uid;
     }
 
     function isOwner(userId) {
@@ -98,18 +107,25 @@ service cloud.firestore {
                     && !(request.resource.data.get('role', '') in ['admin', 'staff_etablissement'])
                     && !(request.resource.data.get('userCategory', '') in ['admin', 'staff_etablissement'])
                     && (!proRole(request.resource.data) || request.resource.data.get('verification_status', '') == 'pending')))
-            // Seul un administrateur peut vérifier un compte.
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['suspended', 'suspension_reason', 'suspended_at', 'admin_log_id'])
+            // Seul un administrateur peut vérifier un compte, ou rouvrir un compte refusé.
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['verification_status', 'is_validated', 'isValidated'])
                 || (request.resource.data.get('verification_status', '') == 'pending'
+                    && resource.data.get('verification_status', '') != 'rejected'
                     && request.resource.data.get('is_validated', false) != true
                     && request.resource.data.get('isValidated', false) != true))
             && (resource.data.get('role', '') != 'staff_etablissement'
                 || !request.resource.data.diff(resource.data).affectedKeys()
                       .hasAny(['role', 'staff_role', 'clinic_id', 'service_id', 'service_name'])))
         || newReviewFor(userId)
-        || isAdmin()
+        || (isAdmin()
+            && (!request.resource.data.diff(resource.data).affectedKeys()
+                   .hasAny(['verification_status', 'is_validated', 'isValidated', 'suspended'])
+                || adminLogged()))
         || (resource.data.get('role', '') == 'staff_etablissement'
-            && isClinicOwner(resource.data.get('clinic_id', '')));
+            && isClinicOwner(resource.data.get('clinic_id', ''))
+            && !request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['suspended', 'suspension_reason', 'suspended_at', 'admin_log_id', 'verification_status']));
       allow delete: if isAuthenticated() && request.auth.token.role == 'admin';
     }
 
@@ -995,7 +1011,7 @@ service cloud.firestore {
             || ownsPharmacy(request.resource.data.get('pharmacy_id', '')))
         && !exists(/databases/$(database)/documents/withdrawal_locks/$(request.resource.data.get('clinic_uid', request.resource.data.get('pharmacy_id', ''))))
         && getAfter(/databases/$(database)/documents/withdrawal_locks/$(request.resource.data.get('clinic_uid', request.resource.data.get('pharmacy_id', '')))).data.withdrawal_id == withdrawId;
-      allow update: if isAdmin();
+      allow update: if isAdmin() && adminLogged();
       allow delete: if false;
     }
 
