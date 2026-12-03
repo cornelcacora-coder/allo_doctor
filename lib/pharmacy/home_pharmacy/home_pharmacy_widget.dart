@@ -682,6 +682,8 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                     int periodOrdersInProgress = 0;
 
                     final transDocs = transSnap.data?.docs ?? [];
+                    // Une vente déjà écrite en caisse n'est pas recomptée depuis sa commande ou son ordonnance.
+                    final cashed = cashedSources(transDocs.map((d) => d.data()));
                     for (final doc in transDocs) {
                       final d = doc.data();
                       final type = (d['type'] ?? '').toString().toLowerCase();
@@ -695,7 +697,11 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                         globalEncaisse += amount;
                         if (inPeriod) {
                           periodRevenue += amount;
-                          periodCounterRevenue += amount;
+                          if (type == 'commande' || type == 'ordonnance') {
+                            periodDeliveryRevenue += amount;
+                          } else {
+                            periodCounterRevenue += amount;
+                          }
                         }
                       }
                     }
@@ -716,7 +722,8 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                           status == 'livrée' ||
                           status == 'completed';
 
-                      if (isDelivered) {
+                      final counted = cashed.contains(doc.id);
+                      if (isDelivered && !counted) {
                         globalEncaisse += amount;
                       }
 
@@ -724,8 +731,10 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                         periodOrdersTotal++;
                         if (isDelivered) {
                           periodOrdersDelivered++;
-                          periodRevenue += amount;
-                          periodDeliveryRevenue += amount;
+                          if (!counted) {
+                            periodRevenue += amount;
+                            periodDeliveryRevenue += amount;
+                          }
                         } else if (status != 'cancelled' && status != 'refused') {
                           periodOrdersInProgress++;
                         }
@@ -749,7 +758,8 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                           status == 'out_for_delivery' ||
                           status == 'ready';
 
-                      if (isDelivered) {
+                      final counted = cashed.contains(doc.id) || cashed.contains((d['order_id'] ?? '').toString());
+                      if (isDelivered && !counted) {
                         globalEncaisse += amount;
                       }
 
@@ -757,8 +767,10 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                         periodOrdersTotal++;
                         if (isDelivered) {
                           periodOrdersDelivered++;
-                          periodRevenue += amount;
-                          periodDeliveryRevenue += amount;
+                          if (!counted) {
+                            periodRevenue += amount;
+                            periodDeliveryRevenue += amount;
+                          }
                         } else if (isInProgress) {
                           periodOrdersInProgress++;
                         }
@@ -814,6 +826,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                       for (final doc in orderDocs) {
                         final d = doc.data();
                         if ((d['order_type'] ?? '').toString().toLowerCase() == 'comptoir') continue;
+                        if (cashed.contains(doc.id)) continue;
                         final st = (d['status'] ?? '').toString().toLowerCase().trim();
                         if (st != 'delivered' && st != 'livré' && st != 'livrée' && st != 'completed') continue;
                         final idx = bucketIndexForDate(_parsePharmaDate(d));
@@ -823,6 +836,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                       }
                       for (final doc in allPres) {
                         final d = doc.data();
+                        if (cashed.contains(doc.id) || cashed.contains((d['order_id'] ?? '').toString())) continue;
                         final st = (d['status'] ?? '').toString().toLowerCase().trim();
                         if (st != 'delivered' && st != 'livré' && st != 'livrée' && st != 'completed') continue;
                         final idx = bucketIndexForDate(_parsePharmaDate(d));

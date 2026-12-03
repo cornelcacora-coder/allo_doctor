@@ -8,6 +8,13 @@ bool isMobileMoneySale(Map<String, dynamic> t) =>
 
 double _amount(dynamic v) => v is num ? v.toDouble() : double.tryParse('${v ?? ''}') ?? 0;
 
+/// Commandes et ordonnances dont la vente est déjà écrite en caisse : à ne pas compter une 2e fois.
+Set<String> cashedSources(Iterable<Map<String, dynamic>> transactions) => {
+      for (final t in transactions)
+        for (final k in const ['order_id', 'prescription_id'])
+          if ((t[k] ?? '').toString().isNotEmpty) t[k].toString(),
+    };
+
 /// Pour la pharmacie : les demandes en attente sont déjà réservées sur le solde.
 double pharmacyAvailable(
   Iterable<Map<String, dynamic>> transactions,

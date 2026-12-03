@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/components/document_download_helper.dart';
+import '/backend/pharmacy_balance.dart';
 import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 
@@ -152,8 +153,10 @@ class _PharmacyJournalWidgetState extends State<PharmacyJournalWidget> {
                               }
                             }
 
+                            final cashed = cashedSources(transDocs.map((d) => d.data()));
                             for (final doc in presDocs) {
                               final d = Map<String, dynamic>.from(doc.data());
+                              if (cashed.contains(doc.id) || cashed.contains((d['order_id'] ?? '').toString())) continue;
                               final status = (d['status'] as String?) ?? '';
                               final isDelivered = status == 'delivered' ||
                                   status == 'livré' ||

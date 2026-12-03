@@ -44,9 +44,9 @@ class PharmaWalletWidget extends StatefulWidget {
     final clientController = TextEditingController(text: initialClientName ?? '');
     final priceController = TextEditingController(text: initialPrice ?? '');
     int quantity = initialQuantity > 0 ? initialQuantity : 1;
-    final String paymentMethod = (initialPaymentMethod != null && initialPaymentMethod.isNotEmpty)
-        ? initialPaymentMethod
-        : 'Espèces';
+    const momo = 'Mobile Money (MoMo)';
+    // Reprend le choix du patient ; la pharmacie corrige selon ce qu'elle a réellement reçu.
+    String paymentMethod = isMobileMoneySale({'payment_method': initialPaymentMethod}) ? momo : 'Espèces';
     bool isSaving = false;
 
     int parseIntVal(dynamic v) {
@@ -249,6 +249,27 @@ class PharmaWalletWidget extends StatefulWidget {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     ),
                   )),
+                  const SizedBox(height: 14),
+
+                  Text('Payé en :', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13)),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      for (final m in const ['Espèces', momo]) ...[
+                        Expanded(
+                          child: ChoiceChip(
+                            label: Text(m == momo ? 'Mobile Money' : m,
+                                style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold)),
+                            selected: paymentMethod == m,
+                            onSelected: (val) {
+                              if (val) setModalState(() => paymentMethod = m);
+                            },
+                          ),
+                        ),
+                        if (m != momo) const SizedBox(width: 10),
+                      ],
+                    ],
+                  ),
                   const SizedBox(height: 18),
 
                   Container(
@@ -949,6 +970,14 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                           combinedList.add({...w, 'type': 'retrait', 'title': 'Retrait ${w['operator'] ?? ''} • $s'});
                         }
 
+                        final hasPendingWithdrawal = _withdrawals.any((w) => w['status'] == 'pending');
+                        final myWithdrawals = combinedList.where((i) => i['type'] == 'retrait').toList()
+                          ..sort((a, b) {
+                            final tA = a['created_at'];
+                            final tB = b['created_at'];
+                            return tA is Timestamp && tB is Timestamp ? tB.compareTo(tA) : 0;
+                          });
+
                         // Filtrer
                         final filteredList = combinedList.where((item) {
                           if (_filterType == 'all') return true;
@@ -1027,11 +1056,50 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                                                 onPressed: () => _showDirectSaleModal(context),
                                               ),
                                             ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: ElevatedButton3D.icon(
+                                                icon: const Icon(Icons.account_balance_wallet_rounded, color: Color(0xFF007560), size: 18),
+                                                label: Text(
+                                                  'Retirer',
+                                                  style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13, color: const Color(0xFF007560)),
+                                                ),
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: Colors.white,
+                                                  disabledBackgroundColor: Colors.white60,
+                                                  elevation: 0,
+                                                  padding: const EdgeInsets.symmetric(vertical: 12),
+                                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                                ),
+                                                onPressed: (currentBalance <= 0 || hasPendingWithdrawal)
+                                                    ? null
+                                                    : () => _showWithdrawalModal(context, currentBalance),
+                                              ),
+                                            ),
                                           ],
+                                        ),
+                                        const SizedBox(height: 10),
+                                        Text(
+                                          hasPendingWithdrawal
+                                              ? 'Une demande de retrait attend la réponse de l\'administrateur.'
+                                              : 'Seules les ventes payées par Mobile Money sont retirables.',
+                                          style: GoogleFonts.outfit(color: Colors.white70, fontSize: 11),
                                         ),
                                       ],
                                     ),
                                   ),
+                                  if (myWithdrawals.isNotEmpty) ...[
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                                      child: Text('Mes demandes de retrait',
+                                          style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15)),
+                                    ),
+                                    for (final w in myWithdrawals)
+                                      Padding(
+                                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                                        child: _buildTransactionRow(w, context),
+                                      ),
+                                  ],
                                 ],
                               ),
                             ),
