@@ -1,4 +1,5 @@
 import '/components/nav_bar_livreur_widget.dart';
+import '/components/header_waves_background.dart';
 import '/components/log_out_widget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -94,15 +95,11 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
   }
 
   Widget _buildHeader() {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF0F8A7E), Color(0xFF007560), Color(0xFF00A884)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: SafeArea(
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+      child: Stack(children: [
+        const Positioned.fill(child: HeaderWavesBackground()),
+        SafeArea(
         bottom: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
@@ -219,6 +216,7 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
           ),
         ),
       ),
+      ]),
     );
   }
 
