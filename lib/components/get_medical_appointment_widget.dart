@@ -14,6 +14,8 @@ import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/backend/doctor_fees.dart';
+import '/backend/momo_service.dart';
+import '/components/deposit_pay_dialog.dart';
 import 'package:provider/provider.dart';
 import 'get_medical_appointment_model.dart';
 import '/backend/notification_service.dart';
@@ -597,10 +599,11 @@ class _GetMedicalAppointmentWidgetState
                           consultMode = 'teleconsultation';
                         }
 
-                        // ── Acompte de 30%, à régler par MoMo depuis « Mes rendez-vous » ; le solde se paie sur place.
+                        // ── Acompte de 30% payé à la réservation (MoMo, mode test) ; le solde se paie sur place.
                         await _feesLoading;
                         final totalPrice = _calculateTotalPrice();
-                        final depositAmount = (totalPrice * 0.3).round();
+                        // Sans simulation, aucun paiement en ligne : tout se règle sur place.
+                        final depositAmount = momoSimulation ? (totalPrice * 0.3).round() : 0;
 
                         // ── Vraie date du rendez-vous et place disponible sur le créneau ──
                         final apptDate = SlotCounterService.nextDateFor(selectedDay);
@@ -619,9 +622,20 @@ class _GetMedicalAppointmentWidgetState
                           return;
                         }
 
+                        String? depositPhone;
+                        if (depositAmount > 0) {
+                          if (context.mounted) depositPhone = await askDepositPhone(context, depositAmount);
+                          if (depositPhone == null) {
+                            await SlotCounterService.release({'slot_key': slotKey});
+                            safeSetState(() => _validationError =
+                                'Rendez-vous non envoyé : l\'acompte de $depositAmount FCFA est nécessaire.');
+                            return;
+                          }
+                        }
+
                         // ── Save to Firestore avec statut 'pending' et dossier médical ──
                         try {
-                          await AppointmentsRecord.collection.add({
+                          final apptRef = await AppointmentsRecord.collection.add({
                             'patient_ref': currentUserReference,
                             'patient_id': currentUserUid,
                             'patient_uid': currentUserUid,
@@ -651,13 +665,34 @@ class _GetMedicalAppointmentWidgetState
                             'total_price': totalPrice,
                             'deposit_amount': depositAmount,
                             'remaining_amount': totalPrice - depositAmount,
-                            'payment_status': 'to_pay_deposit',
+                            'payment_status': depositAmount > 0 ? 'to_pay_deposit' : 'to_pay_on_site',
                             'appointment_date': Timestamp.fromDate(apptDate),
                             'date_key': SlotCounterService.dateKey(apptDate),
                             'slot_key': slotKey,
                             'created_at': FieldValue.serverTimestamp(),
                             'updated_at': FieldValue.serverTimestamp(),
                           });
+
+                          // La demande existe : on y enregistre l'acompte (sinon il reste à payer dans « Mes rendez-vous »).
+                          var depositPaid = false;
+                          if (depositPhone != null) {
+                            try {
+                              await apptRef.update({
+                                'payment_status': 'deposit_paid_30',
+                                'momo_simulated': true,
+                                'momo_number': depositPhone,
+                                'updated_at': FieldValue.serverTimestamp(),
+                              });
+                              depositPaid = true;
+                            } catch (e) {
+                              debugPrint('Acompte non enregistré : $e');
+                            }
+                          }
+                          final depositText = depositPaid
+                              ? 'acompte de $depositAmount FCFA payé (TEST)'
+                              : depositAmount > 0
+                                  ? 'acompte de $depositAmount FCFA à régler dans « Mes rendez-vous »'
+                                  : 'paiement sur place';
 
                           // ── Notifications en temps réel pour Patient & Médecin ──
                           final patientName = currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Patient';
@@ -667,7 +702,7 @@ class _GetMedicalAppointmentWidgetState
                           await NotificationService.sendNotification(
                             recipientUid: currentUserUid,
                             title: '📅 Demande de rendez-vous transmise',
-                            message: 'Votre demande avec le Dr. $docName pour le $selectedDay ${apptDate.day}/${apptDate.month} à $selectedSlot a bien été envoyée. Réglez l\'acompte de $depositAmount FCFA dans « Mes rendez-vous » pour garder votre créneau (solde de ${totalPrice - depositAmount} FCFA sur place).',
+                            message: 'Votre demande avec le Dr. $docName pour le $selectedDay ${apptDate.day}/${apptDate.month} à $selectedSlot a bien été envoyée : $depositText, solde de ${(totalPrice - depositAmount).round()} FCFA sur place.',
                             type: 'appointment',
                           );
 
@@ -686,7 +721,7 @@ class _GetMedicalAppointmentWidgetState
                             await NotificationService.sendNotification(
                               recipientUid: widget.doctorId!,
                               title: '🔔 Nouvelle demande de rendez-vous',
-                              message: '$patientName a sollicité un rendez-vous le $selectedDay à $selectedSlot (acompte de $depositAmount FCFA à régler par le patient). Veuillez valider ou reporter.',
+                              message: '$patientName a sollicité un rendez-vous le $selectedDay à $selectedSlot ($depositText). Veuillez valider ou reporter.',
                               type: 'appointment',
                             );
                           }
@@ -702,7 +737,7 @@ class _GetMedicalAppointmentWidgetState
                                     SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
-                                        'Demande envoyée — réglez l\'acompte de $depositAmount FCFA dans "Mes rendez-vous"',
+                                        'Demande envoyée — $depositText',
                                         style: TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.w600),
@@ -753,8 +788,10 @@ class _GetMedicalAppointmentWidgetState
                           mainAxisSize: MainAxisSize.max,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              'Confirmer le Rendez-vous',
+                            Flexible(child: Text(
+                              momoSimulation
+                                  ? 'Payer l\'acompte (${(_calculateTotalPrice() * 0.3).round()} FCFA) et confirmer'
+                                  : 'Confirmer le Rendez-vous',
                               style: FlutterFlowTheme.of(context)
                                   .labelSmall
                                   .override(
@@ -774,7 +811,7 @@ class _GetMedicalAppointmentWidgetState
                                         .fontStyle,
                                     lineHeight: 1.3,
                                   ),
-                            ),
+                            )),
                             Icon(
                               Icons.verified_outlined,
                               color: Colors.white,
@@ -895,7 +932,8 @@ class _GetMedicalAppointmentWidgetState
         option('teleconsultation', Icons.videocam_outlined, 'Téléconsultation', 'Consultation en vidéo'),
         const SizedBox(height: 8),
         Text(
-          'Prix : ${_calculateTotalPrice().round()} FCFA — acompte (30 %) : ${(_calculateTotalPrice() * 0.3).round()} FCFA',
+          'Prix : ${_calculateTotalPrice().round()} FCFA — acompte (30 %) : ${(_calculateTotalPrice() * 0.3).round()} FCFA'
+          '${(widget.doctorId ?? '').isNotEmpty && doctorFee(_doctorFees, _consultMode) == null ? '\n(tarif non renseigné par le médecin : prix par défaut)' : ''}',
           style: GoogleFonts.outfit(fontSize: 12.5, fontWeight: FontWeight.w600, color: accent),
         ),
       ],

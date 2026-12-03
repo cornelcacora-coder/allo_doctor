@@ -9,6 +9,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/backend/notification_service.dart';
+import '/components/deposit_pay_dialog.dart';
 
 class PatientAppointmentsWidget extends StatefulWidget {
   const PatientAppointmentsWidget({super.key});
@@ -242,46 +243,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
   /// Démonstration : aucun argent débité, le rendez-vous est seulement marqué « acompte payé (test) ».
   Future<void> _payDeposit(BuildContext context, DocumentReference ref, Map<String, dynamic> data) async {
     final deposit = data['deposit_amount'] ?? 0;
-    final phoneCtrl = TextEditingController();
-    String? phoneError;
-    final phone = await showDialog<String>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialog) => AlertDialog(
-          title: const Text('MoMo — MODE TEST'),
-          content: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text('Acompte à payer : $deposit FCFA\n\n'
-                "Aucun argent n'est débité. Ne saisissez jamais votre code secret MoMo ici."),
-            const SizedBox(height: 14),
-            TextField(
-              controller: phoneCtrl,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                labelText: 'Votre numéro MTN',
-                hintText: '06 123 45 67',
-                errorText: phoneError,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-          ]),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
-            FilledButton(
-              onPressed: () {
-                final digits = phoneCtrl.text.replaceAll(RegExp(r'[^0-9]'), '').replaceFirst(RegExp(r'^(00)?242'), '');
-                if (!RegExp(r'^06\d{7}$').hasMatch(digits)) {
-                  setDialog(() => phoneError = 'Numéro MTN invalide (9 chiffres, commence par 06)');
-                  return;
-                }
-                Navigator.pop(ctx, digits);
-              },
-              child: const Text('Payer (test)'),
-            ),
-          ],
-        ),
-      ),
-    );
-    Future.delayed(const Duration(seconds: 1), phoneCtrl.dispose); // après la fermeture
+    final phone = await askDepositPhone(context, deposit);
     if (phone == null || !mounted) return;
     try {
       await ref.update({
