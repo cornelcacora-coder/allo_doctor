@@ -1,4 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
 import '/components/log_out_widget.dart';
 import '/components/nav_bar_clinic_widget.dart';
@@ -157,7 +158,8 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
         key: scaffoldKey,
         backgroundColor: const Color(0xFFF7F9FA),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF007560),
+          backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
           elevation: 2.0,
           title: Row(

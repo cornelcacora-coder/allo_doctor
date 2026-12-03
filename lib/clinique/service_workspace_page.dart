@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -62,7 +63,8 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF007560),
+        backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
         foregroundColor: Colors.white,
         elevation: 2,
         title: Column(

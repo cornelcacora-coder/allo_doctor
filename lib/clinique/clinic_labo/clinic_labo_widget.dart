@@ -1,4 +1,5 @@
 import '/components/labo_card_widget.dart';
+import '/components/header_waves_background.dart';
 import '/components/nav_bar_clinic_widget.dart';
 import '/components/suivie_card_widget.dart';
 import '/components/track_card_widget.dart';
@@ -81,7 +82,8 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
           ),
         ),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF007560),
+          backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
           title: Column(
             mainAxisSize: MainAxisSize.max,

@@ -1,4 +1,5 @@
 import '/components/agenda_card_widget.dart';
+import '/components/header_waves_background.dart';
 import '/components/nav_bar_clinic_widget.dart';
 import '/components/universal_chat_sheet.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -162,7 +163,8 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
         ),
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         appBar: AppBar(
-          backgroundColor: const Color(0xFF007560),
+          backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
           title: Text(
             'Mon Agenda',

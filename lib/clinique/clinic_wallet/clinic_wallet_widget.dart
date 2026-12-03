@@ -1,4 +1,5 @@
 import '/components/document_download_helper.dart';
+import '/components/header_waves_background.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/auth/role_guard.dart';
 import '/components/nav_bar_clinic_widget.dart';
@@ -480,7 +481,8 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(150.0),
           child: AppBar(
-            backgroundColor: const Color(0xFF007560),
+            backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
             automaticallyImplyLeading: false,
             title: Column(
               mainAxisSize: MainAxisSize.max,
