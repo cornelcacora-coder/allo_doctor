@@ -345,6 +345,8 @@ class EstablishmentService {
       'service_name': serviceName,
       'role': role,
       'user_uid': foundUserUid ?? '',
+      // Invitation ouverte : seul le compte à ce numéro peut la voir et l'accepter.
+      'phone_key': phoneKey(cleanPhone),
       'status': 'pending', // 'pending', 'accepted', 'rejected'
       'created_at': FieldValue.serverTimestamp(),
     });
@@ -365,6 +367,12 @@ class EstablishmentService {
     }
   }
 
+  /// Clé de comparaison d'un numéro : ses 8 derniers chiffres (indicatif et espaces ignorés).
+  static String phoneKey(String phone) {
+    final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
+    return digits.length <= 8 ? digits : digits.substring(digits.length - 8);
+  }
+
   /// Accepter une invitation par le soignant
   static Future<void> acceptInvitation(String invitationId, String userUid) async {
     final invDoc = await _firestore.collection('establishment_invitations').doc(invitationId).get();
@@ -377,8 +385,10 @@ class EstablishmentService {
     final role = data['role'] as String? ?? 'medecin';
     final clinicName = data['clinic_name'] as String? ?? 'Établissement';
 
+    // Invitation, fiche du personnel et adhésion : en une seule opération.
+    final batch = _firestore.batch();
     // 1. Met à jour l'invitation
-    await _firestore.collection('establishment_invitations').doc(invitationId).update({
+    batch.update(_firestore.collection('establishment_invitations').doc(invitationId), {
       'status': 'accepted',
       'user_uid': userUid,
       'accepted_at': FieldValue.serverTimestamp(),
@@ -386,15 +396,16 @@ class EstablishmentService {
 
     // 2. Met à jour la fiche staff dans l'établissement
     if (staffDocId != null && staffDocId.isNotEmpty) {
-      await _firestore.collection('clinics').doc(clinicId).collection('staff').doc(staffDocId).update({
+      batch.update(_firestore.collection('clinics').doc(clinicId).collection('staff').doc(staffDocId), {
         'status': 'active',
         'user_uid': userUid,
+        'invitation_id': invitationId,
         'joined_at': FieldValue.serverTimestamp(),
       });
     }
 
     // 3. Crée l'adhésion soignant dans 'establishment_memberships'
-    await _firestore.collection('establishment_memberships').doc('${clinicId}_$userUid').set({
+    batch.set(_firestore.collection('establishment_memberships').doc('${clinicId}_$userUid'), {
       'clinic_id': clinicId,
       'clinic_name': clinicName,
       'user_uid': userUid,
@@ -407,6 +418,7 @@ class EstablishmentService {
       'status': 'active',
       'joined_at': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+    await batch.commit();
   }
 
   /// Un médecin titulaire de dossiers ne quitte pas sa garde sans avoir passé le relais.
@@ -986,12 +998,15 @@ class EstablishmentService {
     String triageColor = '', // Item 4 : 'rouge' | 'orange' | 'jaune' | 'vert' (urgences seulement)
   }) async {
     final isUrgence = accessMode == 'urgence';
-    final needsConsent = !isUrgence && requirePatientConsent && patientUid.isNotEmpty;
+    // Patient inscrit : son accord est toujours demandé, sauf urgence (tracée et notifiée).
+    final needsConsent = !isUrgence && patientUid.isNotEmpty;
     final accessCode = needsConsent
         ? (100000 + Random().nextInt(900000)).toString()
         : '';
 
-    final docRef = await _firestore.collection('care_episodes').add({
+    final docRef = _firestore.collection('care_episodes').doc();
+    final batch = _firestore.batch();
+    batch.set(docRef, {
       'clinic_id': clinicId,
       'clinic_name': clinicName,
       'current_service_id': serviceId,
@@ -1002,7 +1017,6 @@ class EstablishmentService {
       'patient_name': patientName.trim(),
       'patient_phone': patientPhone.trim(),
       'access_mode': accessMode,
-      'access_code': accessCode,
       'consent_status': isUrgence ? 'urgence' : (needsConsent ? 'pending' : 'granted'),
       'motif': motif.trim(),
       'bed': '',
@@ -1018,21 +1032,50 @@ class EstablishmentService {
       'opened_at': FieldValue.serverTimestamp(),
       'updated_at': FieldValue.serverTimestamp(),
     });
+    // Code d'accord : lisible par le patient seul, vérifié par les règles.
+    if (needsConsent) {
+      batch.set(_firestore.collection('care_consent_codes').doc(docRef.id), {
+        'code': accessCode,
+        'patient_uid': patientUid,
+        'clinic_id': clinicId,
+        'episode_id': docRef.id,
+        'created_at': FieldValue.serverTimestamp(),
+      });
+    }
+    // Urgence : journal d'accès et information du patient, dans la même opération.
+    if (isUrgence && patientUid.isNotEmpty) {
+      batch.set(_firestore.collection('patient_audit_logs').doc(docRef.id), {
+        'clinic_id': clinicId,
+        'clinic_name': clinicName,
+        'patient_uid': patientUid,
+        'actor_uid': actorUid,
+        'actor_name': actorName,
+        'service_name': serviceName,
+        'action': 'ouverture_urgence',
+        'details': 'Ouverture d\'urgence du dossier par $serviceName ($actorName). Motif : ${motif.isNotEmpty ? motif : "Urgence vitale"}',
+        'episode_id': docRef.id,
+        'created_at': FieldValue.serverTimestamp(),
+      });
+      batch.set(_firestore.collection('notifications').doc(docRef.id), {
+        'sender_uid': actorUid,
+        'recipient_uid': patientUid,
+        'user_uid': patientUid,
+        'title': '🚨 Accès d\'urgence à votre dossier',
+        'message': '$clinicName ($serviceName) a ouvert votre dossier en mode urgence. Cette consultation est enregistrée dans votre Journal d\'accès.',
+        'type': 'care_episode_urgence',
+        'is_read': false,
+        'created_at': FieldValue.serverTimestamp(),
+      });
+    }
+    await batch.commit();
 
-    // Ouvre à l'établissement l'accès au dossier de ce patient (séjour à l'appui).
-    if (patientUid.isNotEmpty) {
+    // Accès au dossier : immédiat en urgence ; sinon à l'accord du patient.
+    if (patientUid.isNotEmpty && isUrgence) {
       await CareLinkService.ensureForClinic(patientUid, clinicId: clinicId, episodeId: docRef.id);
     }
 
     if (patientUid.isNotEmpty) {
-      if (isUrgence) {
-        await NotificationService.sendNotification(
-          recipientUid: patientUid,
-          title: '🚨 Accès d\'urgence à votre dossier',
-          message: '$clinicName ($serviceName) a ouvert votre dossier en mode urgence${motif.isNotEmpty ? " ($motif)" : ""}. Cette consultation est enregistrée dans votre Journal d\'accès.',
-          type: 'care_episode_urgence',
-        );
-      } else if (needsConsent) {
+      if (needsConsent) {
         await NotificationService.sendNotification(
           recipientUid: patientUid,
           title: '🏥 Demande d\'accès à votre dossier',
@@ -1042,7 +1085,7 @@ class EstablishmentService {
       }
     }
 
-    await logAuditEvent(
+    if (!isUrgence) await logAuditEvent(
       clinicId: clinicId,
       clinicName: clinicName,
       patientUid: patientUid,
@@ -1050,7 +1093,7 @@ class EstablishmentService {
       actorName: actorName,
       serviceName: serviceName,
       episodeId: docRef.id,
-      action: isUrgence ? 'ouverture_urgence' : 'admission',
+      action: 'admission',
       details: isUrgence
           ? 'Ouverture d\'urgence du dossier par $serviceName ($actorName). Motif : ${motif.isNotEmpty ? motif : "Urgence vitale"}'
           : (needsConsent
@@ -1078,6 +1121,10 @@ class EstablishmentService {
       'consented_at': FieldValue.serverTimestamp(),
       'updated_at': FieldValue.serverTimestamp(),
     });
+    if (accept) {
+      await CareLinkService.ensureForClinic(patientUid,
+          clinicId: (d['clinic_id'] as String?) ?? '', episodeId: episodeId);
+    }
 
     await logAuditEvent(
       clinicId: (d['clinic_id'] as String?) ?? '',
@@ -1105,15 +1152,22 @@ class EstablishmentService {
     final snap = await ref.get();
     if (!snap.exists) return false;
     final d = snap.data()!;
-    final expected = ((d['access_code'] as String?) ?? '').trim();
-    if (expected.isEmpty || code.trim() != expected) return false;
-
-    await ref.update({
-      'status': 'active',
-      'consent_status': 'granted_by_code',
-      'consented_at': FieldValue.serverTimestamp(),
-      'updated_at': FieldValue.serverTimestamp(),
-    });
+    if (code.trim().length != 6) return false;
+    try {
+      await ref.update({
+        'status': 'active',
+        'consent_status': 'granted_by_code',
+        'consent_proof': code.trim(),
+        'consented_at': FieldValue.serverTimestamp(),
+        'updated_at': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {
+      return false; // code refusé par les règles
+    }
+    final pUid = (d['patient_uid'] as String?) ?? '';
+    if (pUid.isNotEmpty) {
+      await CareLinkService.ensureForClinic(pUid, clinicId: (d['clinic_id'] as String?) ?? '', episodeId: episodeId);
+    }
 
     await logAuditEvent(
       clinicId: (d['clinic_id'] as String?) ?? '',
@@ -1549,6 +1603,7 @@ class EstablishmentService {
           if (isExternal) 'counter_reference_required': true,
           if (isExternal) 'counter_reference_sent': false,
           'current_service_id': toServiceId,
+          'service_invitation_id': invRef.id,
           'current_service_name': toServiceName,
           // Le service d'accueil désigne son propre médecin titulaire.
           'attending_uid': '',
@@ -1559,6 +1614,7 @@ class EstablishmentService {
       } else {
         await _firestore.collection('care_episodes').doc(episodeId).update({
           'consulting_service_ids': FieldValue.arrayUnion([toServiceId]),
+          'service_invitation_id': invRef.id,
           'updated_at': FieldValue.serverTimestamp(),
         });
       }

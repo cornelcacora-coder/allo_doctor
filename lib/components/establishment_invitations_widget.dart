@@ -12,58 +12,41 @@ import '/backend/establishment_service.dart';
 class EstablishmentInvitationsWidget extends StatelessWidget {
   const EstablishmentInvitationsWidget({super.key});
 
-  String _digitsOnly(String s) => s.replaceAll(RegExp(r'[^0-9]'), '');
-
-  bool _phonesMatch(String a, String b) {
-    final da = _digitsOnly(a);
-    final db = _digitsOnly(b);
-    if (da.length < 7 || db.length < 7) return false;
-    if (da == db) return true;
-    final tailA = da.length > 9 ? da.substring(da.length - 9) : da;
-    final tailB = db.length > 9 ? db.substring(db.length - 9) : db;
-    return tailA == tailB;
-  }
-
   @override
   Widget build(BuildContext context) {
     final uid = currentUserUid;
     if (uid.isEmpty) return const SizedBox.shrink();
 
-    return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      future: FirebaseFirestore.instance.collection('users').doc(uid).get(),
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance.collection('users').doc(uid).snapshots(),
       builder: (context, userSnap) {
         final uData = userSnap.data?.data() ?? {};
         final userPhone = ((uData['phone_number'] ?? uData['phone']) as String?)?.trim() ?? '';
-        final userName = ((uData['display_name'] ?? uData['displayName']) as String?)?.trim() ??
-            currentUserDisplayName.trim();
 
+        // Invitations ouvertes : rattachées par la clé téléphone de la fiche (8 derniers chiffres).
+        final myKey = EstablishmentService.phoneKey(userPhone);
+        if (userSnap.hasData && myKey.isNotEmpty && uData['phone_key'] != myKey) {
+          FirebaseFirestore.instance.collection('users').doc(uid)
+              .set({'phone_key': myKey}, SetOptions(merge: true))
+              .catchError((_) {});
+        }
+        final inv = FirebaseFirestore.instance.collection('establishment_invitations');
         return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-          stream: FirebaseFirestore.instance
-              .collection('establishment_invitations')
-              .where('status', isEqualTo: 'pending')
-              .where('user_uid', whereIn: ['', uid])
-              .snapshots(),
-          builder: (context, snap) {
-            final docs = snap.data?.docs ?? [];
-            final matched = docs.where((doc) {
-              final d = doc.data();
-              final invUid = (d['user_uid'] as String?)?.trim() ?? '';
-              if (invUid.isNotEmpty && invUid == uid) return true;
-
-              final invPhone = (d['phone'] as String?)?.trim() ?? '';
-              if (userPhone.isNotEmpty && invPhone.isNotEmpty && _phonesMatch(userPhone, invPhone)) {
-                return true;
-              }
-
-              // Fallback par nom exact (si l'UID n'était pas encore lié)
-              final invName = (d['member_name'] as String?)?.trim().toLowerCase() ?? '';
-              if (invUid.isEmpty && userName.isNotEmpty && invName.isNotEmpty && invName == userName.toLowerCase()) {
-                return true;
-              }
-              return false;
-            }).toList();
-
-            return _buildList(context, matched, uid);
+          stream: inv.where('status', isEqualTo: 'pending').where('user_uid', isEqualTo: uid).snapshots(),
+          builder: (context, mineSnap) {
+            return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: myKey.isEmpty || uData['phone_key'] != myKey
+                  ? const Stream.empty()
+                  : inv
+                      .where('status', isEqualTo: 'pending')
+                      .where('user_uid', isEqualTo: '')
+                      .where('phone_key', isEqualTo: myKey)
+                      .snapshots(),
+              builder: (context, openSnap) {
+                final matched = [...?mineSnap.data?.docs, ...?openSnap.data?.docs];
+                return _buildList(context, matched, uid);
+              },
+            );
           },
         );
       },

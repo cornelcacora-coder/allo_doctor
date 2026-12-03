@@ -160,28 +160,49 @@ service cloud.firestore {
     }
 
     // Un soignant ne rejoint un service que via une invitation de l'établissement qui lui est adressée.
+    // Clé téléphone (8 derniers chiffres) de la fiche du compte connecté.
+    function myPhoneKey() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('phone_key', '');
+    }
+    // Invitation adressée au compte connecté : par son uid, ou ouverte et à son numéro.
+    function invitationForMe(inv) {
+      return inv.get('user_uid', '') == request.auth.uid
+        || (inv.get('user_uid', '') == ''
+            && inv.get('phone_key', '') != ''
+            && inv.get('phone_key', '') == myPhoneKey());
+    }
+    // Adhésion : copie exacte d'une invitation en attente, acceptée dans la même opération.
     function validInvitationAcceptance() {
       let d = request.resource.data;
       let invPath = /databases/$(database)/documents/establishment_invitations/$(d.get('invitation_id', 'none'));
-      let inv = get(invPath).data;
+      let before = get(invPath).data;
+      let after = getAfter(invPath).data;
       return isAuthenticated()
         && d.user_uid == request.auth.uid
         && exists(invPath)
-        && inv.user_uid == request.auth.uid
-        && inv.clinic_id == d.clinic_id
-        && inv.get('service_id', '') == d.get('service_id', '')
-        && inv.get('role', '') == d.get('role', '');
+        && before.get('status', '') == 'pending'
+        && invitationForMe(before)
+        && after.get('status', '') == 'accepted'
+        && after.get('user_uid', '') == request.auth.uid
+        && before.clinic_id == d.clinic_id
+        && before.get('service_id', '') == d.get('service_id', '')
+        && before.get('role', '') == d.get('role', '')
+        && d.get('status', '') == 'active'
+        && d.get('is_on_duty', false) == false;
     }
 
     match /establishment_invitations/{invId} {
       allow read: if isAuthenticated()
-        && (isClinicOwner(resource.data.clinic_id)
-            || resource.data.get('user_uid', '') in ['', request.auth.uid]);
-      allow create: if isClinicOwner(request.resource.data.clinic_id);
+        && (isClinicOwner(resource.data.clinic_id) || invitationForMe(resource.data));
+      allow create: if isClinicOwner(request.resource.data.clinic_id)
+        && request.resource.data.status == 'pending';
+      // Le destinataire répond une seule fois à une invitation en attente.
       allow update: if isClinicOwner(resource.data.clinic_id)
         || (isAuthenticated()
-            && resource.data.get('user_uid', '') in ['', request.auth.uid]
-            && request.resource.data.get('user_uid', '') in ['', request.auth.uid]
+            && resource.data.get('status', '') == 'pending'
+            && invitationForMe(resource.data)
+            && request.resource.data.get('user_uid', '') == request.auth.uid
+            && request.resource.data.status in ['accepted', 'rejected']
             && onlyChanges(['status', 'user_uid', 'accepted_at', 'rejected_at']));
       allow delete: if isClinicOwner(resource.data.clinic_id);
     }
@@ -196,14 +217,40 @@ service cloud.firestore {
                 && myServiceId(resource.data.clinic_id) in resource.data.get('consulting_service_ids', []))
             || (resource.data.get('status', '') == 'pending_consent'
                 && isFrontDesk(resource.data.clinic_id)));
-      allow create: if isClinicOwner(request.resource.data.clinic_id)
-        || isActiveMember(request.resource.data.clinic_id);
+      allow create: if (isClinicOwner(request.resource.data.clinic_id)
+          || isActiveMember(request.resource.data.clinic_id))
+        && (request.resource.data.get('patient_uid', '') == ''
+            || request.resource.data.status == 'pending_consent'
+            || (request.resource.data.get('access_mode', '') == 'urgence'
+                && getAfter(/databases/$(database)/documents/patient_audit_logs/$(episodeId)).data.get('actor_uid', '') == request.auth.uid
+                && getAfter(/databases/$(database)/documents/patient_audit_logs/$(episodeId)).data.get('patient_uid', '') == request.resource.data.patient_uid
+                && getAfter(/databases/$(database)/documents/notifications/$(episodeId)).data.get('recipient_uid', '') == request.resource.data.patient_uid));
       // Mises à jour : établissement d'origine, ou établissement destinataire d'un transfert externe.
       // Le médecin titulaire ne change que par l'un des chemins de validAttendingChange().
       allow update: if (
           // Établissement d'origine : le séjour reste rattaché à lui.
-          ((isClinicOwner(resource.data.clinic_id) || isActiveMember(resource.data.clinic_id))
-            && request.resource.data.clinic_id == resource.data.clinic_id)
+          (request.resource.data.clinic_id == resource.data.clinic_id
+            && (isClinicOwner(resource.data.clinic_id)
+                // Service responsable ; seul le chef ou le titulaire change le séjour de service.
+                || (inService(resource.data.clinic_id, resource.data.get('current_service_id', ''))
+                    && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['current_service_id', 'current_service_name'])
+                        || isChief(resource.data.clinic_id)
+                        || resource.data.get('attending_uid', '') == request.auth.uid))
+                // Service consulté : suivi médical, sans toucher au statut ni à l'orientation.
+                || (isActiveMember(resource.data.clinic_id)
+                    && myServiceId(resource.data.clinic_id) in resource.data.get('consulting_service_ids', [])
+                    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(
+                         ['status', 'current_service_id', 'current_service_name', 'consulting_service_ids', 'consent_status', 'patient_uid']))
+                // Service destinataire d'un avis ou d'un transfert qu'il a accepté.
+                || validServiceInvitationApply()
+                // Accueil : validation du consentement par code.
+                || (isFrontDesk(resource.data.clinic_id)
+                    && resource.data.get('status', '') == 'pending_consent'
+                    && onlyChanges(['status', 'consent_status', 'consented_at', 'updated_at', 'consent_proof'])))
+            // Sans accord du patient, le séjour ne devient actif qu'avec son code.
+            && (resource.data.get('status', '') != 'pending_consent'
+                || request.resource.data.get('status', '') in ['pending_consent', 'rejected', 'cancelled']
+                || request.resource.data.get('consent_proof', '') == get(/databases/$(database)/documents/care_consent_codes/$(episodeId)).data.get('code', '-')))
           // Transfert externe : seulement l'établissement destinataire d'une demande acceptée.
           || ((isClinicOwner(request.resource.data.clinic_id) || isActiveMember(request.resource.data.clinic_id))
             && validExternalTransfer())
@@ -214,6 +261,31 @@ service cloud.firestore {
             && onlyChanges(['status', 'consent_status', 'consented_at', 'updated_at'])))
         && (!touchesAttending() || validAttendingChange());
       allow delete: if isClinicOwner(resource.data.clinic_id);
+    }
+
+    function validServiceInvitationApply() {
+      let inv = get(/databases/$(database)/documents/service_invitations/$(request.resource.data.get('service_invitation_id', 'none'))).data;
+      return inv.get('episode_id', '') == resource.id
+        && inv.get('status', '') == 'accepted'
+        && inv.get('responder_uid', '') == request.auth.uid
+        && inService(inv.get('target_clinic_id', resource.data.clinic_id), inv.get('to_service_id', ''))
+        && ((inv.get('type', '') == 'transfert'
+              && request.resource.data.get('current_service_id', '') == inv.get('to_service_id', ''))
+            || (inv.get('type', '') != 'transfert'
+              && onlyChanges(['consulting_service_ids', 'updated_at', 'service_invitation_id'])
+              && request.resource.data.get('consulting_service_ids', []).toSet()
+                   == resource.data.get('consulting_service_ids', []).toSet().union([inv.get('to_service_id', '')].toSet())));
+    }
+
+    // Code d'accord du patient : lisible par lui seul, comparé par les règles.
+    match /care_consent_codes/{episodeId} {
+      allow read: if isAuthenticated() && resource.data.get('patient_uid', '') == request.auth.uid;
+      allow create: if isAuthenticated()
+        && (isClinicOwner(getAfter(/databases/$(database)/documents/care_episodes/$(episodeId)).data.get('clinic_id', ''))
+            || isActiveMember(getAfter(/databases/$(database)/documents/care_episodes/$(episodeId)).data.get('clinic_id', '')))
+        && request.resource.data.patient_uid == getAfter(/databases/$(database)/documents/care_episodes/$(episodeId)).data.get('patient_uid', '')
+        && request.resource.data.code is string && request.resource.data.code.size() == 6;
+      allow update, delete: if false;
     }
 
     function validExternalTransfer() {
@@ -319,7 +391,10 @@ service cloud.firestore {
         && (isClinicOwner(request.resource.data.clinic_id)
             || inService(request.resource.data.clinic_id, request.resource.data.from_service_id))
         && request.resource.data.status == 'pending'
-        && request.resource.data.created_by_uid == request.auth.uid;
+        && request.resource.data.created_by_uid == request.auth.uid
+        && request.resource.data.get('total', 0) is int && request.resource.data.get('total', 0) > 0
+        && (request.resource.data.get('patient_uid', '') == ''
+            || exists(/databases/$(database)/documents/care_links/$(request.resource.data.clinic_id + '_' + request.resource.data.patient_uid)));
       allow update: if resource.data.status == 'pending'
         && ((request.resource.data.status == 'paid'
               && (isClinicOwner(resource.data.clinic_id) || isCashier(resource.data.clinic_id))
@@ -412,7 +487,12 @@ service cloud.firestore {
       allow update: if isAuthenticated()
         && resource.data.get('user_uid', '') in ['', request.auth.uid]
         && request.resource.data.user_uid == request.auth.uid
-        && onlyChanges(['status', 'user_uid', 'joined_at']);
+        && request.resource.data.status == 'active'
+        && onlyChanges(['status', 'user_uid', 'joined_at', 'invitation_id'])
+        && get(/databases/$(database)/documents/establishment_invitations/$(request.resource.data.invitation_id)).data.get('status', '') == 'pending'
+        && getAfter(/databases/$(database)/documents/establishment_invitations/$(request.resource.data.invitation_id)).data.get('status', '') == 'accepted'
+        && getAfter(/databases/$(database)/documents/establishment_invitations/$(request.resource.data.invitation_id)).data.get('user_uid', '') == request.auth.uid
+        && getAfter(/databases/$(database)/documents/establishment_invitations/$(request.resource.data.invitation_id)).data.get('staff_doc_id', '') == staffId;
     }
 
     match /clinics/{clinicId}/services/{serviceId} {
@@ -597,8 +677,9 @@ service cloud.firestore {
       allow create: if isAuthenticated()
         && ((apptPatient(request.resource.data) && request.resource.data.status == 'pending'
              && doctorVerified(request.resource.data.get('doctor_id', request.resource.data.get('doctor_uid', ''))))
-            || labStaff(request.resource.data.get('clinic_id', ''))
-            || labStaff(request.resource.data.get('clinic_uid', '')));
+            // Rendez-vous saisi par l'établissement : marqué, il n'ouvre pas l'accès au dossier.
+            || ((labStaff(request.resource.data.get('clinic_id', '')) || labStaff(request.resource.data.get('clinic_uid', '')))
+                && request.resource.data.get('created_by', '') == 'clinic'));
       // Le patient peut seulement annuler une demande encore en attente.
       allow update: if isAuthenticated() && (
         // Médecin : en attente → confirmé / refusé / reporté ; confirmé → terminé / reporté / annulé.
@@ -671,9 +752,11 @@ service cloud.firestore {
         && linkId == request.resource.data.pro_uid + '_' + request.resource.data.patient_uid
         && ((labStaff(request.resource.data.pro_uid)
                 && ((request.resource.data.get('episode_id', '') != ''
-                     && get(/databases/$(database)/documents/care_episodes/$(request.resource.data.episode_id)).data.get('clinic_id', '') == request.resource.data.pro_uid
-                     && get(/databases/$(database)/documents/care_episodes/$(request.resource.data.episode_id)).data.get('patient_uid', '') == request.resource.data.patient_uid)
+                     && getAfter(/databases/$(database)/documents/care_episodes/$(request.resource.data.episode_id)).data.get('clinic_id', '') == request.resource.data.pro_uid
+                     && getAfter(/databases/$(database)/documents/care_episodes/$(request.resource.data.episode_id)).data.get('patient_uid', '') == request.resource.data.patient_uid
+                     && getAfter(/databases/$(database)/documents/care_episodes/$(request.resource.data.episode_id)).data.get('status', '') == 'active')
                   || (request.resource.data.get('appointment_id', '') != ''
+                     && get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data.get('created_by', '') != 'clinic'
                      && (get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data.get('clinic_id', '') == request.resource.data.pro_uid
                          || get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data.get('clinic_uid', '') == request.resource.data.pro_uid)
                      && (get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data.get('patient_id', '') == request.resource.data.patient_uid

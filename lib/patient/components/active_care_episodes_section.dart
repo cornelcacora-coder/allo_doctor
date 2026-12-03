@@ -153,7 +153,6 @@ class ActiveCareEpisodesSection extends StatelessWidget {
                 final motif = (data['motif'] as String?) ?? '';
                 final mode = (data['access_mode'] as String?) ?? 'code';
                 final status = (data['status'] as String?) ?? 'active';
-                final accessCode = (data['access_code'] as String?) ?? '';
                 final isPending = status == 'pending_consent';
                 final isUrgent = mode == 'urgence';
 
@@ -249,18 +248,25 @@ class ActiveCareEpisodesSection extends StatelessWidget {
                       ),
                       if (isPending) ...[
                         const SizedBox(height: 10),
-                        if (accessCode.isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: Text(
-                              'Code d\'accès à communiquer à l\'accueil : $accessCode',
-                              style: GoogleFonts.outfit(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
-                                color: const Color(0xFF92400E),
+                        // Code rangé à part : lisible par le patient seul.
+                        FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                          future: FirebaseFirestore.instance.collection('care_consent_codes').doc(doc.id).get(),
+                          builder: (context, codeSnap) {
+                            final accessCode = (codeSnap.data?.data()?['code'] as String?) ?? '';
+                            if (accessCode.isEmpty) return const SizedBox.shrink();
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: Text(
+                                'Code d\'accès à communiquer à l\'accueil : $accessCode',
+                                style: GoogleFonts.outfit(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF92400E),
+                                ),
                               ),
-                            ),
-                          ),
+                            );
+                          },
+                        ),
                         Row(
                           children: [
                             Expanded(

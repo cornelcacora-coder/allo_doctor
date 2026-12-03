@@ -450,6 +450,8 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                          );
                                        }
                                         var docs = snapshot.data!.docs;
+                                        // Établissements non vérifiés (en attente ou refusés) : non proposés aux patients.
+                                        docs = docs.where((d) => !const ['pending', 'rejected', 'en_attente'].contains(d.data()['verification_status'])).toList();
                                         final searchQuery = _model.textController?.text.trim().toLowerCase() ?? '';
                                         if (searchQuery.isNotEmpty) {
                                           docs = docs.where((d) {

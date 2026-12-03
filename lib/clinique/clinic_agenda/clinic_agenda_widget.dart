@@ -43,7 +43,6 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
 
   // Semaine courante : lundi de la semaine
   late DateTime _weekStart;
-  bool _seeding = false;
 
   @override
   void initState() {
@@ -820,161 +819,9 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                 color: FlutterFlowTheme.of(context).secondaryText,
               ),
             ),
-            const SizedBox(height: 16),
-            ElevatedButton3D.icon(
-              onPressed: _seeding ? null : _seedTestData,
-              icon: _seeding
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                    )
-                  : const Icon(Icons.auto_fix_high_rounded, size: 18),
-              label: Text(
-                _seeding ? 'Génération en cours...' : 'Générer données de test (Semaine/Mois/Année)',
-                style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF007560),
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            ),
           ],
         ),
       ),
     );
-  }
-
-  // ─── Génération de données de test (Clinique, Médecin, Banque de sang) ────
-  Future<void> _seedTestData() async {
-    if (_seeding) return;
-    setState(() => _seeding = true);
-
-    try {
-      final clinicUid = currentUserUid.isNotEmpty ? currentUserUid : 'hIG41S6At8XpZ0ejOZF8Ah3gvGL2';
-      final doctorUid = 'tIKzZpepmiX1TpfS83KaLlcpKm53'; // OKOMBI Béni
-      final firestore = FirebaseFirestore.instance;
-
-      final now = DateTime.now();
-      final monday = now.subtract(Duration(days: now.weekday - 1));
-
-      final testDates = [
-        // Cette semaine
-        DateTime(monday.year, monday.month, monday.day, 9, 0),
-        DateTime(monday.year, monday.month, monday.day, 14, 30),
-        DateTime(monday.year, monday.month, monday.day + 1, 10, 15),
-        DateTime(monday.year, monday.month, monday.day + 2, 11, 0),
-        DateTime(monday.year, monday.month, monday.day + 3, 16, 0),
-        DateTime(monday.year, monday.month, monday.day + 4, 8, 30),
-        // Semaine passée
-        DateTime(monday.year, monday.month, monday.day - 4, 10, 0),
-        DateTime(monday.year, monday.month, monday.day - 6, 15, 0),
-        // Ce mois (hors semaine courante)
-        DateTime(now.year, now.month, (now.day > 10 ? 2 : 25), 11, 30),
-        DateTime(now.year, now.month, (now.day > 15 ? 4 : 27), 14, 0),
-        // Mois passés de l'année
-        DateTime(now.year, (now.month > 2 ? now.month - 2 : 1), 15, 9, 0),
-        DateTime(now.year, (now.month > 1 ? now.month - 1 : 1), 20, 10, 30),
-      ];
-
-      final testPatients = [
-        {'name': 'Amadou Diallo', 'id': 'pat_amadou_01', 'motif': 'Consultation générale', 'mode': 'Clinique'},
-        {'name': 'Fatima Koné', 'id': 'pat_fatima_02', 'motif': 'Suivi diabète & tension', 'mode': 'Téléconsultation'},
-        {'name': 'Jean-Marc Bah', 'id': 'pat_jeanmarc_03', 'motif': 'Bilan sanguin complet', 'mode': 'Clinique'},
-        {'name': 'Mariama Sow', 'id': 'pat_mariama_04', 'motif': 'Contrôle pédiatrique', 'mode': 'Domicile'},
-        {'name': 'Ibrahim Camara', 'id': 'pat_ibrahim_05', 'motif': 'Douleurs articulaires', 'mode': 'Clinique'},
-        {'name': 'Aïcha Traoré', 'id': 'pat_aicha_06', 'motif': 'Renouvellement ordonnance', 'mode': 'Téléconsultation'},
-      ];
-
-      final batch = firestore.batch();
-
-      // 1. Rendez-vous pour la clinique et médecin
-      for (int i = 0; i < testDates.length; i++) {
-        final date = testDates[i];
-        final p = testPatients[i % testPatients.length];
-        final dayStr = "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
-        final docRef = firestore.collection('appointments').doc();
-
-        batch.set(docRef, {
-          'clinic_uid': clinicUid,
-          'doctor_uid': (i % 2 == 0) ? doctorUid : clinicUid,
-          'patient_uid': p['id'],
-          'patient_name': p['name'],
-          'userName': p['name'],
-          'symptoms': p['motif'],
-          'motif': p['motif'],
-          'appointment_cause': p['motif'],
-          'consult_mode': p['mode'],
-          'appointment_type': p['mode'],
-          'status': date.isBefore(now) ? 'confirmed' : 'pending',
-          'appointment_date': Timestamp.fromDate(date),
-          'date_time': Timestamp.fromDate(date),
-          'created_at': Timestamp.fromDate(date),
-          'day': dayStr,
-          'is_test_data': true,
-        });
-      }
-
-      // 2. Initialiser Banque de Sang si vide
-      final bBankSnap = await firestore.collection('blood_banks').limit(1).get();
-      if (bBankSnap.docs.isEmpty) {
-        final bRef1 = firestore.collection('blood_banks').doc('cnts_brazzaville');
-        batch.set(bRef1, {
-          'name': 'Centre National de Transfusion Sanguine (CNTS)',
-          'location': 'Brazzaville, Centre-ville',
-          'address': 'Brazzaville, Centre-ville',
-          'phone': '+242 06 555 1234',
-          'status': 'actif',
-          'is_open': true,
-          'groups': ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'],
-          'blood_groups': ['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'],
-          'stock': {'A+': 18, 'A-': 5, 'B+': 12, 'B-': 3, 'O+': 28, 'O-': 8, 'AB+': 4, 'AB-': 2},
-          'inventory': {'A+': 18, 'A-': 5, 'B+': 12, 'B-': 3, 'O+': 28, 'O-': 8, 'AB+': 4, 'AB-': 2},
-          'created_at': Timestamp.now(),
-        });
-
-        final bRef2 = firestore.collection('blood_banks').doc('talangai_blood');
-        batch.set(bRef2, {
-          'name': 'Banque de Sang Hôpital de Talangaï',
-          'location': 'Talangaï, Brazzaville',
-          'address': 'Talangaï, Brazzaville',
-          'phone': '+242 05 600 7890',
-          'status': 'actif',
-          'is_open': true,
-          'groups': ['A+', 'B+', 'O+', 'O-'],
-          'blood_groups': ['A+', 'B+', 'O+', 'O-'],
-          'stock': {'A+': 10, 'B+': 7, 'O+': 15, 'O-': 4},
-          'inventory': {'A+': 10, 'B+': 7, 'O+': 15, 'O-': 4},
-          'created_at': Timestamp.now(),
-        });
-      }
-
-      await batch.commit();
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '✅ 12 rendez-vous (Semaine, Mois, Année) + Banques de sang créés avec succès !',
-              style: GoogleFonts.outfit(),
-            ),
-            backgroundColor: const Color(0xFF007560),
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erreur: $e', style: GoogleFonts.outfit()),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _seeding = false);
-    }
   }
 }
