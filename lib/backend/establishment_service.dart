@@ -1,4 +1,6 @@
 import 'dart:math';
+import '/auth/firebase_auth/auth_util.dart';
+import '/backend/care_link_service.dart';
 import '/backend/medical_profile_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -568,6 +570,20 @@ class EstablishmentService {
   static Future<Map<String, dynamic>> getEmergencyCard(String patientUid) async {
     if (patientUid.isEmpty) return {};
     try {
+      // Accès réservé aux établissements où le patient est admis ; chaque lecture est journalisée.
+      final clinicId = await CareLinkService.myClinicId();
+      if (!await CareLinkService.ensureForClinic(patientUid, clinicId: clinicId)) return {};
+      try {
+        await _firestore.collection('patient_audit_logs').add({
+          'clinic_id': clinicId,
+          'patient_uid': patientUid,
+          'actor_uid': currentUserUid,
+          'actor_name': currentUserDisplayName,
+          'action': 'carte_urgence_consultee',
+          'details': 'Carte santé d\x27urgence consultée lors d\x27une admission en urgence.',
+          'created_at': FieldValue.serverTimestamp(),
+        });
+      } catch (_) {}
       final d = await MedicalProfileService.getMerged(patientUid);
       if (d.isEmpty) return {};
       String toStr(dynamic v) {
@@ -969,6 +985,11 @@ class EstablishmentService {
       'opened_at': FieldValue.serverTimestamp(),
       'updated_at': FieldValue.serverTimestamp(),
     });
+
+    // Ouvre à l'établissement l'accès au dossier de ce patient (séjour à l'appui).
+    if (patientUid.isNotEmpty) {
+      await CareLinkService.ensureForClinic(patientUid, clinicId: clinicId, episodeId: docRef.id);
+    }
 
     if (patientUid.isNotEmpty) {
       if (isUrgence) {

@@ -291,6 +291,9 @@ class _WithdrawalsTab extends StatelessWidget {
       'processed_at': FieldValue.serverTimestamp(),
       if (!pay) 'rejection_reason': reason,
     });
+    // Lève le verrou : l'établissement peut faire une nouvelle demande.
+    final ownerUid = (d['clinic_uid'] ?? d['pharmacy_id'] ?? '').toString();
+    if (ownerUid.isNotEmpty) batch.delete(db.collection('withdrawal_locks').doc(ownerUid));
     _log(batch,
         action: pay ? 'retrait_paye' : 'retrait_refuse',
         targetId: doc.id,
@@ -339,6 +342,7 @@ class _WithdrawalsTab extends StatelessWidget {
                     style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w800, color: _ink)),
                 Text('${d['operator'] ?? ''} — ${d['phone'] ?? ''}', style: GoogleFonts.outfit(fontSize: 13, color: _ink)),
                 Text('Demandé le ${_date(d['created_at'])}', style: GoogleFonts.outfit(fontSize: 12, color: _muted)),
+                _BalanceLine(clinicUid: (d['clinic_uid'] ?? '').toString(), requested: (d['amount'] as num?)?.toDouble() ?? 0),
                 const SizedBox(height: 10),
                 Row(children: [
                   Expanded(
@@ -398,6 +402,50 @@ class _LogTab extends StatelessWidget {
               ]),
             );
           },
+        );
+      },
+    );
+  }
+}
+
+/// Solde de l'établissement : recettes des rendez-vous terminés moins les retraits versés ou en cours.
+class _BalanceLine extends StatelessWidget {
+  const _BalanceLine({required this.clinicUid, required this.requested});
+  final String clinicUid;
+  final double requested;
+
+  Future<double> _balance() async {
+    final db = FirebaseFirestore.instance;
+    double recettes = 0, retraits = 0;
+    final appts = await db.collection('appointments').where('clinic_uid', isEqualTo: clinicUid).get();
+    for (final a in appts.docs) {
+      if ((a.data()['status'] ?? '') == 'completed') recettes += (a.data()['amount_paid'] as num?)?.toDouble() ?? 0;
+    }
+    final ws = await db.collection('withdrawals').where('clinic_uid', isEqualTo: clinicUid).get();
+    for (final w in ws.docs) {
+      final s = (w.data()['status'] ?? '').toString();
+      if (s == 'paid' || s == 'approved' || s == 'completed') retraits += (w.data()['amount'] as num?)?.toDouble() ?? 0;
+    }
+    return recettes - retraits;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (clinicUid.isEmpty) return const SizedBox.shrink();
+    return FutureBuilder<double>(
+      future: _balance(),
+      builder: (context, snap) {
+        if (snap.hasError) {
+          return Text('Solde indisponible : ${snap.error}', style: GoogleFonts.outfit(fontSize: 12, color: Colors.red));
+        }
+        if (!snap.hasData) return Text('Calcul du solde…', style: GoogleFonts.outfit(fontSize: 12, color: _muted));
+        final ok = snap.data! >= requested;
+        return Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(
+            'Solde disponible : ${snap.data!.toStringAsFixed(0)} FCFA${ok ? '' : ' — INSUFFISANT pour ce retrait'}',
+            style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w700, color: ok ? _teal : Colors.red),
+          ),
         );
       },
     );

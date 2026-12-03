@@ -13,8 +13,14 @@ service cloud.firestore {
 
     // ─── ÉTABLISSEMENTS : propriétaire, adhésions et services ───
     // Le compte établissement a pour uid l'identifiant de la clinique.
-    function isClinicOwner(clinicId) {
+    // Compte établissement (gestion de son profil, même en attente de vérification).
+    function isClinicAccount(clinicId) {
       return isAuthenticated() && request.auth.uid == clinicId && myRole() == 'clinique';
+    }
+    // Établissement vérifié par l'administrateur (comptes antérieurs sans statut : vérifiés).
+    function isClinicOwner(clinicId) {
+      return isClinicAccount(clinicId)
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('verification_status', 'verified') == 'verified';
     }
 
     function membershipPath(clinicId) {
@@ -465,20 +471,24 @@ service cloud.firestore {
 
     match /clinics/{id} {
       allow read: if true;
-      allow create, update: if isClinicOwner(id) || isAdmin();
+      allow create, update: if isClinicAccount(id) || isAdmin();
       allow delete: if isAdmin();
     }
 
     match /clinique/{id} {
       allow read: if true;
-      allow write: if isClinicOwner(id) || isAdmin();
+      allow write: if isClinicAccount(id) || isAdmin();
     }
 
     match /clinic_transactions/{id} {
       allow read: if isAuthenticated() && labStaff(resource.data.get('clinic_uid', ''));
       allow create: if isAuthenticated()
         && (isClinicOwner(request.resource.data.get('clinic_uid', ''))
-            || isCashier(request.resource.data.get('clinic_uid', '')));
+            || isCashier(request.resource.data.get('clinic_uid', '')))
+        && (request.resource.data.get('invoice_id', '') == ''
+            || (getAfter(/databases/$(database)/documents/clinic_invoices/$(request.resource.data.invoice_id)).data.get('status', '') == 'paid'
+                && getAfter(/databases/$(database)/documents/clinic_invoices/$(request.resource.data.invoice_id)).data.get('clinic_id', '') == request.resource.data.clinic_uid
+                && getAfter(/databases/$(database)/documents/clinic_invoices/$(request.resource.data.invoice_id)).data.get('total', 0) == request.resource.data.amount));
       allow update, delete: if false;
     }
 
@@ -528,7 +538,8 @@ service cloud.firestore {
       allow read: if isAuthenticated()
         && (resource.data.get('requester_uid', '') == request.auth.uid
             || labStaff(resource.data.get('clinic_id', '')));
-      allow create: if isAuthenticated() && request.resource.data.get('requester_uid', '') == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.get('requester_uid', '') == request.auth.uid
+        && exists(/databases/$(database)/documents/blood_banks/$(request.resource.data.get('clinic_id', '')));
       allow update: if isAuthenticated() && labStaff(resource.data.get('clinic_id', ''));
       allow delete: if false;
     }
@@ -549,7 +560,7 @@ service cloud.firestore {
         || labStaff(d.get('clinic_id', '')) || labStaff(d.get('clinic_uid', ''));
     }
     match /appointments/{docId} {
-      allow read: if isAuthenticated() && (apptPatient(resource.data) || apptPro(resource.data));
+      allow read: if isAuthenticated() && (apptPatient(resource.data) || apptPro(resource.data) || isAdmin());
       allow create: if isAuthenticated()
         && ((apptPatient(request.resource.data) && request.resource.data.status == 'pending'
              && doctorVerified(request.resource.data.get('doctor_id', request.resource.data.get('doctor_uid', ''))))
@@ -575,7 +586,13 @@ service cloud.firestore {
               || (resource.data.get('status', '') == 'rescheduled'
                   && request.resource.data.status in ['rescheduled', 'cancelled'])))
         // Établissement (accueil, services) : gestion libre de ses rendez-vous.
-        || labStaff(resource.data.get('clinic_id', '')) || labStaff(resource.data.get('clinic_uid', ''))
+        || ((labStaff(resource.data.get('clinic_id', '')) || labStaff(resource.data.get('clinic_uid', '')))
+          && !request.resource.data.diff(resource.data).affectedKeys()
+               .hasAny(['patient_id', 'patient_uid', 'doctor_id', 'doctor_uid', 'clinic_id', 'clinic_uid'])
+          && (request.resource.data.get('status', '') == 'rescheduled'
+              || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['appointment_date', 'date_key', 'slot_key', 'time', 'date', 'slot']))
+          && (request.resource.data.get('status', '') == 'completed'
+              || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['amount_paid'])))
         // Patient : accepte ou refuse un report proposé.
         || (apptPatient(resource.data)
             && resource.data.get('status', '') == 'rescheduled'
@@ -604,15 +621,31 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/care_links/$(request.auth.uid + '_' + patientUid));
     }
     // Établissements (accueil, urgences, hospitalisation) : accès conservé.
-    function clinicSide() {
-      return myRole() in ['clinique', 'staff_etablissement'];
+    function myClinicId() {
+      let u = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return u.get('role', u.get('userCategory', '')) == 'clinique' ? request.auth.uid : u.get('clinic_id', '');
+    }
+    // Établissement (ou son personnel actif) ayant ce patient en séjour ou en rendez-vous.
+    function clinicLinked(patientUid) {
+      return myClinicId() != ''
+        && (isClinicOwner(myClinicId()) || isActiveMember(myClinicId()))
+        && exists(/databases/$(database)/documents/care_links/$(myClinicId() + '_' + patientUid));
     }
     match /care_links/{linkId} {
       allow read: if isAuthenticated()
         && (resource.data.pro_uid == request.auth.uid || resource.data.patient_uid == request.auth.uid);
       allow create: if isAuthenticated()
         && linkId == request.resource.data.pro_uid + '_' + request.resource.data.patient_uid
-        && (request.resource.data.patient_uid == request.auth.uid
+        && ((labStaff(request.resource.data.pro_uid)
+                && ((request.resource.data.get('episode_id', '') != ''
+                     && get(/databases/$(database)/documents/care_episodes/$(request.resource.data.episode_id)).data.get('clinic_id', '') == request.resource.data.pro_uid
+                     && get(/databases/$(database)/documents/care_episodes/$(request.resource.data.episode_id)).data.get('patient_uid', '') == request.resource.data.patient_uid)
+                  || (request.resource.data.get('appointment_id', '') != ''
+                     && (get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data.get('clinic_id', '') == request.resource.data.pro_uid
+                         || get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data.get('clinic_uid', '') == request.resource.data.pro_uid)
+                     && (get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data.get('patient_id', '') == request.resource.data.patient_uid
+                         || get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data.get('patient_uid', '') == request.resource.data.patient_uid))))
+            || request.resource.data.patient_uid == request.auth.uid
             || (request.resource.data.pro_uid == request.auth.uid
                 && exists(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id))
                 && (get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data.get('patient_id', '') == request.resource.data.patient_uid
@@ -627,7 +660,7 @@ service cloud.firestore {
     // Fiche médicale (groupe sanguin, allergies, antécédents, traitements).
     match /medical_profiles/{patientUid} {
       allow read, create, update: if isAuthenticated() && (request.auth.uid == patientUid
-        || (isCaregiver() && (clinicSide() || careLinked(patientUid))));
+        || (isCaregiver() && (clinicLinked(patientUid) || careLinked(patientUid))));
       allow delete: if false;
     }
 
@@ -636,9 +669,9 @@ service cloud.firestore {
     match /patient_history/{docId} {
       allow read: if isAuthenticated() && (resource.data.get('patient_uid', '') == request.auth.uid
         || resource.data.get('doctor_uid', '') == request.auth.uid
-        || (isCaregiver() && (clinicSide() || careLinked(resource.data.get('patient_uid', '')))));
+        || (isCaregiver() && (clinicLinked(resource.data.get('patient_uid', '')) || careLinked(resource.data.get('patient_uid', '')))));
       allow create: if isAuthenticated() && isCaregiver() && request.resource.data.get('doctor_uid', '') == request.auth.uid
-        && (clinicSide() || careLinked(request.resource.data.get('patient_uid', '')));
+        && (clinicLinked(request.resource.data.get('patient_uid', '')) || careLinked(request.resource.data.get('patient_uid', '')));
       allow update: if isAuthenticated() && resource.data.get('doctor_uid', '') == request.auth.uid
         && request.resource.data.get('doctor_uid', '') == request.auth.uid;
       allow delete: if false;
@@ -650,12 +683,12 @@ service cloud.firestore {
     function isCaregiver() {
       let u = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
       let r = u.get('role', u.get('userCategory', ''));
-      return r == 'staff_etablissement'
+      return (r == 'staff_etablissement' && isActiveMember(u.get('clinic_id', '')))
         || (r in ['medecin', 'clinique'] && u.get('verification_status', 'verified') == 'verified');
     }
     // Soignant d'un établissement, ou médecin ayant un lien de soin avec ce patient.
     function rxCare(d) {
-      return isCaregiver() && (clinicSide() || careLinked(d.get('patient_uid', '')));
+      return isCaregiver() && (clinicLinked(d.get('patient_uid', '')) || careLinked(d.get('patient_uid', '')));
     }
     function rxPatient(d) {
       return d.get('patient_uid', '') == request.auth.uid || d.get('patient_id', '') == request.auth.uid;
@@ -752,9 +785,9 @@ service cloud.firestore {
     match /soap_notes/{docId} {
       allow read: if isAuthenticated() && (resource.data.get('patient_uid', '') == request.auth.uid
         || resource.data.get('doctor_uid', '') == request.auth.uid
-        || (isCaregiver() && (clinicSide() || careLinked(resource.data.get('patient_uid', '')))));
+        || (isCaregiver() && (clinicLinked(resource.data.get('patient_uid', '')) || careLinked(resource.data.get('patient_uid', '')))));
       allow create: if isAuthenticated() && isCaregiver() && request.resource.data.get('doctor_uid', '') == request.auth.uid
-        && (clinicSide() || careLinked(request.resource.data.get('patient_uid', '')));
+        && (clinicLinked(request.resource.data.get('patient_uid', '')) || careLinked(request.resource.data.get('patient_uid', '')));
       allow update: if isAuthenticated() && resource.data.get('doctor_uid', '') == request.auth.uid
         && request.resource.data.get('doctor_uid', '') == request.auth.uid;
       allow delete: if false;
@@ -943,6 +976,14 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    match /withdrawal_locks/{ownerId} {
+      allow read: if isAuthenticated() && (request.auth.uid == ownerId || isAdmin());
+      allow create: if (isClinicOwner(ownerId) || ownsPharmacy(ownerId))
+        && getAfter(/databases/$(database)/documents/withdrawals/$(request.resource.data.withdrawal_id)).data.get('status', '') == 'pending';
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
     // Retraits : demandés par l'établissement ou la pharmacie, traités par un administrateur.
     match /withdrawals/{withdrawId} {
       allow read: if isAuthenticated()
@@ -951,7 +992,9 @@ service cloud.firestore {
             || isAdmin());
       allow create: if isAuthenticated() && request.resource.data.status == 'pending'
         && (isClinicOwner(request.resource.data.get('clinic_uid', ''))
-            || ownsPharmacy(request.resource.data.get('pharmacy_id', '')));
+            || ownsPharmacy(request.resource.data.get('pharmacy_id', '')))
+        && !exists(/databases/$(database)/documents/withdrawal_locks/$(request.resource.data.get('clinic_uid', request.resource.data.get('pharmacy_id', ''))))
+        && getAfter(/databases/$(database)/documents/withdrawal_locks/$(request.resource.data.get('clinic_uid', request.resource.data.get('pharmacy_id', '')))).data.withdrawal_id == withdrawId;
       allow update: if isAdmin();
       allow delete: if false;
     }

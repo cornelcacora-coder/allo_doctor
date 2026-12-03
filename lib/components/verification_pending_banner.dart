@@ -33,8 +33,9 @@ class VerificationPendingBanner extends StatelessWidget {
               child: Text(
                 rejected
                     ? 'Votre compte n\'a pas été validé. Contactez le support Allô Docteur avec votre numéro d\'Ordre.'
-                    : 'Compte en attente de vérification. Vous gérez déjà votre agenda et vos patients, '
-                        'mais l\'accès aux dossiers médicaux des autres patients sera ouvert après validation de votre numéro d\'Ordre.',
+                    : 'Compte en attente de vérification par l\'administrateur. Vous pouvez compléter votre profil ; '
+                        'les fonctions professionnelles (dossiers patients, admissions, personnel, facturation, '
+                        'commandes, courses) s\'ouvriront après validation.',
                 style: GoogleFonts.outfit(fontSize: 12.5, color: const Color(0xFF0D2B1F)),
               ),
             ),

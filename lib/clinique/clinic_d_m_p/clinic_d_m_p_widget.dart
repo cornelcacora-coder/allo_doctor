@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_button_tabbar.dart';
+import '/backend/care_link_service.dart';
 import '/backend/medical_profile_service.dart';
 import '/auth/staff_access.dart';
 import '/flutter_flow/buttons3d.dart';
@@ -67,6 +68,10 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
   void initState() {
     super.initState();
     _model = createModel(context, () => ClinicDMPModel());
+    // Accès au dossier : seulement si le patient a un séjour ou un rendez-vous dans cet établissement.
+    CareLinkService.ensureForClinic(defaultPatientUid).then((_) {
+      if (mounted) safeSetState(() {});
+    });
 
     _model.tabBarController = TabController(
       vsync: this,

@@ -434,7 +434,20 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                       return;
                     }
 
-                    await FirebaseFirestore.instance.collection('withdrawals').add({
+                    // Une seule demande en attente : un verrou est posé dans la même opération,
+                    // et levé par l'administrateur quand il traite la demande.
+                    final db = FirebaseFirestore.instance;
+                    final lockRef = db.collection('withdrawal_locks').doc(currentUserUid);
+                    if ((await lockRef.get()).exists) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                            content: Text('Une demande de retrait est déjà en cours de traitement.')));
+                      }
+                      return;
+                    }
+                    final wRef = db.collection('withdrawals').doc();
+                    final wBatch = db.batch();
+                    wBatch.set(wRef, {
                       'clinic_uid': currentUserUid,
                       'amount': amount,
                       'operator': operator,
@@ -442,6 +455,8 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                       'status': 'pending',
                       'created_at': FieldValue.serverTimestamp(),
                     });
+                    wBatch.set(lockRef, {'withdrawal_id': wRef.id, 'created_at': FieldValue.serverTimestamp()});
+                    await wBatch.commit();
 
                     if (ctx.mounted) Navigator.pop(ctx);
 
@@ -559,7 +574,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                           for (final doc in withSnap.data!.docs) {
                             final data = doc.data();
                             final status = (data['status'] as String? ?? '').toLowerCase();
-                            if (status == 'approved' || status == 'completed' || status == 'pending') {
+                            if (status == 'approved' || status == 'completed' || status == 'pending' || status == 'paid') {
                               totalRetraits += _toDouble(data['amount']);
                             }
                           }
@@ -887,6 +902,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                             double retrait = 0.0;
                             if (withSnap.hasData) {
                               for (final d in withSnap.data!.docs) {
+                                if ((d.data()['status'] ?? '') == 'rejected') continue;
                                 retrait += _toDouble(d.data()['amount']);
                               }
                             }
