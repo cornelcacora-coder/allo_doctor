@@ -565,8 +565,13 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
         'care_episode_id': episodeId,
       });
       if (!mounted) return;
+      // Patient inscrit (hors urgence) : le service ne l'ouvre qu'après son accord.
+      final needsConsent = pUid.isNotEmpty && !serviceName.toLowerCase().contains('urgence');
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('$pName envoyé vers $serviceName ✓'),
+        content: Text(needsConsent
+            ? '$pName envoyé vers $serviceName. En attente de son accord : « Autoriser » sur son application, ou son code à saisir ici (« Valider par code »).'
+            : '$pName envoyé vers $serviceName ✓'),
+        duration: Duration(seconds: needsConsent ? 10 : 4),
         backgroundColor: const Color(0xFF007560),
       ));
     } catch (e) {
@@ -1654,9 +1659,48 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           return isPrimary || consulting.contains(widget.serviceId) || (_isAdminOrCashier && st == 'pending_consent');
         }).toList();
 
+        // Envoyés vers ce service mais pas encore autorisés par le patient : nom seul.
+        final waiting = _isAdminOrCashier
+            ? const <QueryDocumentSnapshot<Map<String, dynamic>>>[]
+            : all
+                .where((e) =>
+                    e.data()['status'] == 'pending_consent' &&
+                    e.data()['current_service_id'] == widget.serviceId)
+                .toList();
+
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (waiting.isNotEmpty)
+              Container(
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF8E1),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.amber.shade300),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('⏳ En attente de l\'accord du patient (${waiting.length})',
+                        style: GoogleFonts.outfit(
+                            fontSize: 13, fontWeight: FontWeight.bold, color: Colors.amber.shade900)),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Le patient doit appuyer sur « Autoriser » dans son application, ou donner son code à l\'accueil.',
+                      style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.black87),
+                    ),
+                    ...waiting.map((e) => Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text((e.data()['patient_name'] ?? 'Patient').toString(),
+                              style: GoogleFonts.outfit(
+                                  fontSize: 14, fontWeight: FontWeight.bold, color: Colors.black87)),
+                        )),
+                  ],
+                ),
+              ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
