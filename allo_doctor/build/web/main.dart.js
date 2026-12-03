@@ -18968,7 +18968,7 @@ case 3:n=c
 if(n==null)throw A.x("Vous devez \xeatre connect\xe9.")
 j.a=null
 p=5
-i=A.YB().aa("/api/agora-token")
+i=A.YB().aa("https://allodoctor.vercel.app/api/agora-token")
 m=t.N
 l=A.O(["Authorization","Bearer "+n,"Content-Type","application/json"],m,m)
 f=j
