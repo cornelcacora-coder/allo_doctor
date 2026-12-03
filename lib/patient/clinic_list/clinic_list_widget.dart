@@ -1,4 +1,5 @@
 import '/components/clinic_card_widget.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/get_medical_appointment_widget.dart';
@@ -249,7 +250,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                 decoration: InputDecoration(
                                   isDense: true,
                                   suffixIcon: (_model.textController?.text.isNotEmpty ?? false)
-                                      ? IconButton(
+                                      ? IconButton3D(
                                           icon: Icon(Icons.clear_rounded, color: FlutterFlowTheme.of(context).secondaryText, size: 20),
                                           onPressed: () {
                                             _model.textController?.clear();

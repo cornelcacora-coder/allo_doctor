@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '/flutter_flow/app_material_theme.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 
 /// Un onglet de la barre de navigation.
@@ -122,11 +123,20 @@ class _NavTab extends StatelessWidget {
                 isLabelVisible: item.badgeCount > 0,
                 label: Text('${item.badgeCount > 99 ? '99+' : item.badgeCount}'),
                 backgroundColor: AppPalette.danger,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
+                child: TweenAnimationBuilder<double>(
+                  key: ValueKey(active),
+                  tween: Tween(begin: active ? 0 : 1, end: 1),
+                  duration: const Duration(milliseconds: 520),
+                  curve: Curves.easeOutBack,
+                  builder: (context, t, child) => Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.identity()
+                      ..setEntry(3, 2, 0.003)
+                      ..rotateY((1 - t) * 3.14159),
+                    child: child,
+                  ),
                   child: Icon(
                     active ? item.activeIcon : item.icon,
-                    key: ValueKey(active),
                     size: 23,
                     color: active ? activeColor : inactive,
                   ),
@@ -179,7 +189,7 @@ class _CenterAction extends StatelessWidget {
                   ),
                   boxShadow: [BoxShadow(color: Color(0x40007560), blurRadius: 12, offset: Offset(0, 5))],
                 ),
-                child: Icon(action.icon, color: Colors.white, size: 22),
+                child: Spin3D(child: Icon(action.icon, color: Colors.white, size: 22)),
               ),
               const SizedBox(height: 2),
               Text(

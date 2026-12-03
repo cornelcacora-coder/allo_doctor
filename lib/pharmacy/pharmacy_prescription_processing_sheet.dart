@@ -262,7 +262,7 @@ class _PharmacyPrescriptionProcessingSheetState
                     ),
                   ],
                 ),
-                IconButton(
+                IconButton3D(
                   icon: const Icon(Icons.close_rounded),
                   onPressed: () => Navigator.pop(context),
                 ),

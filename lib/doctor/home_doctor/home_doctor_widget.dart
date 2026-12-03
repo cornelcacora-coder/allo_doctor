@@ -319,7 +319,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   decoration: InputDecoration(
                     labelText: 'Date / Heure de retour prÃ©vue',
                     hintText: 'Ex: Demain Ã  14h00',
-                    suffixIcon: IconButton(
+                    suffixIcon: IconButton3D(
                       icon: const Icon(Icons.calendar_today_rounded, size: 20),
                       onPressed: () async {
                         final pickedDate = await showDatePicker(
@@ -592,7 +592,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         color: FlutterFlowTheme.of(ctx).primaryText,
                       ),
                     ),
-                    IconButton(
+                    IconButton3D(
                       icon: Icon(Icons.close),
                       onPressed: () => Navigator.pop(modalCtx),
                     ),
@@ -952,7 +952,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         ),
                       ],
                     ),
-                    IconButton(
+                    IconButton3D(
                       icon: Icon(Icons.close, color: FlutterFlowTheme.of(ctx).secondaryText),
                       onPressed: () => Navigator.pop(modalCtx),
                     ),
@@ -1384,7 +1384,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         ),
                       ],
                     ),
-                    IconButton(
+                    IconButton3D(
                       icon: Icon(Icons.close, color: FlutterFlowTheme.of(ctx).secondaryText),
                       onPressed: () => Navigator.pop(modalCtx),
                     ),

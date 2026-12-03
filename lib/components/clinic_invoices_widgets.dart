@@ -72,7 +72,7 @@ Future<void> showIssueInvoiceDialog(
                             ),
                           ),
                           if (lines.length > 1)
-                            IconButton(
+                            IconButton3D(
                               icon: const Icon(Icons.close_rounded, size: 18),
                               onPressed: () => setDlg(() => lines.removeAt(e.key)),
                             ),

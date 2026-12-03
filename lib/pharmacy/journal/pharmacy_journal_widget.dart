@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
@@ -79,7 +80,7 @@ class _PharmacyJournalWidgetState extends State<PharmacyJournalWidget> {
             backgroundColor: Colors.transparent,
           flexibleSpace: const HeaderWavesBackground(),
             elevation: 2,
-            leading: IconButton(
+            leading: IconButton3D(
               icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
               onPressed: () => Navigator.of(context).pop(),
             ),
@@ -379,7 +380,7 @@ class _PharmacyJournalWidgetState extends State<PharmacyJournalWidget> {
           ),
           if (!isWithdrawal) ...[
             const SizedBox(width: 8),
-            IconButton(
+            IconButton3D(
               icon: const Icon(Icons.print_outlined, size: 20, color: Color(0xFF007560)),
               tooltip: 'Imprimer le reçu',
               padding: EdgeInsets.zero,

@@ -241,7 +241,7 @@ class _DoctorProfileSectionsWidgetState
                   decoration: InputDecoration(
                     labelText: 'Date / Heure de retour prévue',
                     hintText: 'Ex: Demain à 14h00',
-                    suffixIcon: IconButton(
+                    suffixIcon: IconButton3D(
                       icon: const Icon(Icons.calendar_today_rounded, size: 20),
                       onPressed: () async {
                         final pickedDate = await showDatePicker(

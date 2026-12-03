@@ -115,7 +115,7 @@ class _ForcePasswordChangePageState extends State<ForcePasswordChangePage> {
   InputDecoration _field(String label) => InputDecoration(
         labelText: label,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        suffixIcon: IconButton(
+        suffixIcon: IconButton3D(
           icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
           onPressed: () => setState(() => _obscure = !_obscure),
         ),
@@ -133,7 +133,7 @@ class _ForcePasswordChangePageState extends State<ForcePasswordChangePage> {
           foregroundColor: Colors.white,
           title: Text('Nouveau mot de passe', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
           actions: [
-            IconButton(tooltip: 'Se déconnecter', icon: const Icon(Icons.logout), onPressed: _logout),
+            IconButton3D(tooltip: 'Se déconnecter', icon: const Icon(Icons.logout), onPressed: _logout),
           ],
         ),
         body: Center(

@@ -56,7 +56,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
         backgroundColor: Colors.transparent,
           flexibleSpace: const HeaderWavesBackground(),
         elevation: 2.0,
-        leading: IconButton(
+        leading: IconButton3D(
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
           onPressed: () => context.safePop(),
         ),
@@ -70,7 +70,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
         ),
         centerTitle: true,
         actions: [
-          IconButton(
+          IconButton3D(
             icon: const Icon(Icons.delivery_dining_rounded, color: Colors.white),
             tooltip: AppI18n.instance.t('track_deliveries'),
             onPressed: () => context.pushNamed(PatientDeliveryTrackingWidget.routeName),

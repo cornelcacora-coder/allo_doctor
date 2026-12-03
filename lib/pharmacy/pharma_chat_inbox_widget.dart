@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -338,7 +339,7 @@ class _PharmaChatReplySheetState extends State<_PharmaChatReplySheet> {
                         color: theme.primaryText),
                   ),
                 ),
-                IconButton(
+                IconButton3D(
                   icon: Icon(Icons.close_rounded, color: theme.secondaryText),
                   onPressed: () => Navigator.of(context).pop(),
                 ),

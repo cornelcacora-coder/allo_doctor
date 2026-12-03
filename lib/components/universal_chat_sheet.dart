@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
@@ -359,7 +360,7 @@ class _UniversalChatSheetState extends State<UniversalChatSheet> {
                     ],
                   ),
                 ),
-                IconButton(
+                IconButton3D(
                   icon: Icon(Icons.close_rounded,
                       color: theme.secondaryText),
                   onPressed: () => Navigator.of(context).pop(),
@@ -802,7 +803,7 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
                             Row(
                               children: [
                                 if (Navigator.of(context).canPop())
-                                  IconButton(
+                                  IconButton3D(
                                     onPressed: () => Navigator.of(context).maybePop(),
                                     icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
                                   )
@@ -826,7 +827,7 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
                                 Material(
                                   color: Colors.white,
                                   shape: const CircleBorder(),
-                                  child: IconButton(
+                                  child: IconButton3D(
                                     tooltip: 'Nouveau message',
                                     onPressed: () => _showNewChatDialog(context),
                                     icon: const Icon(Icons.edit_rounded, color: Color(0xFF0F8A7E), size: 20),
@@ -853,7 +854,7 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
                       hintStyle: GoogleFonts.outfit(color: Colors.grey.shade500, fontSize: 13),
                       prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF007560), size: 20),
                       suffixIcon: _searchCtrl.text.isNotEmpty
-                          ? IconButton(
+                          ? IconButton3D(
                               icon: const Icon(Icons.clear, size: 18),
                               onPressed: () => setState(() => _searchCtrl.clear()),
                             )
@@ -1149,7 +1150,7 @@ class _NewChatContactPickerState extends State<_NewChatContactPicker> {
                     ),
                   ],
                 ),
-                IconButton(
+                IconButton3D(
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -1175,7 +1176,7 @@ class _NewChatContactPickerState extends State<_NewChatContactPicker> {
                   hintStyle: GoogleFonts.outfit(fontSize: 13, color: Colors.grey.shade500),
                   prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF007560), size: 20),
                   suffixIcon: _searchCtrl.text.isNotEmpty
-                      ? IconButton(
+                      ? IconButton3D(
                           icon: const Icon(Icons.clear, size: 18),
                           onPressed: () => setState(() => _searchCtrl.clear()),
                         )

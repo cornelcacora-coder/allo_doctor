@@ -420,7 +420,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                   Row(
                     children: [
                       if (Navigator.of(context).canPop())
-                        IconButton(
+                        IconButton3D(
                           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
                           onPressed: () => context.safePop(),
                         )
@@ -864,7 +864,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                         color: FlutterFlowTheme.of(ctx).primaryText,
                       ),
                     ),
-                    IconButton(
+                    IconButton3D(
                       icon: Icon(Icons.close,
                           color: FlutterFlowTheme.of(ctx).secondaryText),
                       onPressed: () => Navigator.pop(modalCtx),
@@ -1039,7 +1039,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                         color: FlutterFlowTheme.of(ctx).primaryText,
                       ),
                     ),
-                    IconButton(
+                    IconButton3D(
                       icon: Icon(Icons.close,
                           color: FlutterFlowTheme.of(ctx).secondaryText),
                       onPressed: () => Navigator.pop(modalCtx),

@@ -86,7 +86,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           // Le circuit labo n'a rien à faire à l'accueil ni à la caisse.
           if (!_isAdminOrCashier &&
               (_isLab || _isChief || widget.serviceName.toLowerCase().contains('lab')))
-            IconButton(
+            IconButton3D(
               tooltip: 'Ouvrir circuit Laboratoire',
               icon: const Icon(Icons.biotech_rounded),
               onPressed: () {
@@ -97,7 +97,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
               },
             ),
           // Item 8 : Bouton PIN appareil partagé (tous les rôles sur poste partagé)
-          IconButton(
+          IconButton3D(
             tooltip: 'Définir PIN appareil partagé',
             icon: const Icon(Icons.lock_outline_rounded),
             onPressed: _showSetPinDialog,

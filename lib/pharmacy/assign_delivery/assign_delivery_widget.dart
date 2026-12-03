@@ -728,7 +728,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                     ],
                   ),
                 ),
-                IconButton(
+                IconButton3D(
                   icon: const Icon(Icons.close_rounded),
                   onPressed: () => Navigator.of(context).pop(),
                 ),

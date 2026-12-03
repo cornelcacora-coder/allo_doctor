@@ -85,7 +85,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                     ),
                   ],
                 ),
-                IconButton(
+                IconButton3D(
                   icon: Icon(Icons.close_rounded, size: 22),
                   onPressed: () => Navigator.pop(context),
                 ),

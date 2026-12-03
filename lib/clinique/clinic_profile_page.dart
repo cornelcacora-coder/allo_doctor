@@ -153,7 +153,7 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
         foregroundColor: Colors.white,
         title: Text('Profil Établissement', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
         actions: [
-          IconButton(
+          IconButton3D(
             tooltip: 'Déconnexion',
             icon: const Icon(Icons.logout_rounded),
             onPressed: () async {

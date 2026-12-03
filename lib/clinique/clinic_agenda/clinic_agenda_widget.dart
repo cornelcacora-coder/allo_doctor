@@ -769,7 +769,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          IconButton(
+          IconButton3D(
             onPressed: _prevWeek,
             icon: const Icon(Icons.chevron_left_rounded, size: 22),
             color: const Color(0xFF007560),
@@ -784,7 +784,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
               color: const Color(0xFF007560),
             ),
           ),
-          IconButton(
+          IconButton3D(
             onPressed: _nextWeek,
             icon: const Icon(Icons.chevron_right_rounded, size: 22),
             color: const Color(0xFF007560),

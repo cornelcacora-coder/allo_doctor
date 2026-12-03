@@ -2260,7 +2260,7 @@ class _AddReviewBottomSheetState extends State<_AddReviewBottomSheet> {
                     ],
                   ),
                 ),
-                IconButton(
+                IconButton3D(
                   onPressed: () => Navigator.pop(context),
                   icon: const Icon(Icons.close_rounded, color: Colors.grey),
                 ),
@@ -2286,7 +2286,7 @@ class _AddReviewBottomSheetState extends State<_AddReviewBottomSheet> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(5, (index) {
                       final starValue = index + 1;
-                      return IconButton(
+                      return IconButton3D(
                         iconSize: 38,
                         splashRadius: 24,
                         onPressed: () => setState(() => _rating = starValue),

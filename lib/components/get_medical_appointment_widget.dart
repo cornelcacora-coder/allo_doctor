@@ -1673,7 +1673,7 @@ class _GetMedicalAppointmentWidgetState
                             ],
                           ),
                         ),
-                        IconButton(
+                        IconButton3D(
                           icon: Icon(Icons.delete_outline, size: 18, color: Colors.red.shade400),
                           onPressed: () {
                             setState(() {
@@ -2007,7 +2007,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                       ],
                     ),
                   ),
-                  IconButton(
+                  IconButton3D(
                     icon: const Icon(Icons.close_rounded, color: Colors.grey),
                     onPressed: () => Navigator.pop(context),
                   ),

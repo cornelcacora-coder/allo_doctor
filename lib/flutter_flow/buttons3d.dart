@@ -253,3 +253,98 @@ class TextButton3D extends StatelessWidget {
         ),
       );
 }
+
+/// Icône qui pivote sur elle-même en 3D à chaque appui.
+class Spin3D extends StatefulWidget {
+  const Spin3D({super.key, required this.child, this.enabled = true});
+  final Widget child;
+  final bool enabled;
+
+  @override
+  State<Spin3D> createState() => _Spin3DState();
+}
+
+class _Spin3DState extends State<Spin3D> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => _c.forward(from: 0),
+      child: AnimatedBuilder(
+        animation: _c,
+        child: widget.child,
+        builder: (context, child) {
+          final t = Curves.easeOutBack.transform(_c.value);
+          return Transform(
+            alignment: Alignment.center,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.003)
+              ..rotateY(t * 6.283185307),
+            child: child,
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// IconButton avec rotation 3D de l'icône à l'appui (mêmes paramètres).
+class IconButton3D extends StatelessWidget {
+  const IconButton3D({
+    super.key,
+    required this.onPressed,
+    required this.icon,
+    this.tooltip,
+    this.padding,
+    this.color,
+    this.style,
+    this.constraints,
+    this.splashRadius,
+    this.iconSize,
+    this.visualDensity,
+    this.alignment,
+    this.disabledColor,
+    this.focusNode,
+  });
+
+  final VoidCallback? onPressed;
+  final Widget icon;
+  final String? tooltip;
+  final EdgeInsetsGeometry? padding;
+  final Color? color;
+  final ButtonStyle? style;
+  final BoxConstraints? constraints;
+  final double? splashRadius;
+  final double? iconSize;
+  final VisualDensity? visualDensity;
+  final AlignmentGeometry? alignment;
+  final Color? disabledColor;
+  final FocusNode? focusNode;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        onPressed: onPressed,
+        icon: Spin3D(enabled: onPressed != null, child: icon),
+        tooltip: tooltip,
+        padding: padding,
+        color: color,
+        style: style,
+        constraints: constraints,
+        splashRadius: splashRadius,
+        iconSize: iconSize,
+        visualDensity: visualDensity,
+        alignment: alignment,
+        disabledColor: disabledColor,
+        focusNode: focusNode,
+      );
+}

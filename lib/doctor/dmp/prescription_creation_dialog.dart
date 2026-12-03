@@ -175,7 +175,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                     ],
                   ),
                 ),
-                IconButton(
+                IconButton3D(
                   icon: const Icon(Icons.close),
                   onPressed: () => Navigator.pop(context),
                 ),
@@ -327,7 +327,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                                   style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w500),
                                 ),
                               ),
-                              IconButton(
+                              IconButton3D(
                                 icon: const Icon(Icons.delete_outline, size: 18, color: Colors.red),
                                 onPressed: () => setState(() => _medications.removeAt(idx)),
                                 padding: EdgeInsets.zero,

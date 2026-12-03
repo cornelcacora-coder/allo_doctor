@@ -229,7 +229,7 @@ class _FFButtonWidgetState extends State<FFButtonWidget> {
             borderRadius:
                 widget.options.borderRadius ?? BorderRadius.circular(8),
           ),
-          child: IconButton(
+          child: IconButton3D(
             splashRadius: 1.0,
             icon: Padding(
               padding: widget.options.iconPadding ?? EdgeInsets.zero,

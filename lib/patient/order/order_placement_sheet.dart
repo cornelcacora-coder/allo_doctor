@@ -576,7 +576,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  IconButton(
+                  IconButton3D(
                     icon: Icon(Icons.close, color: theme.secondaryText),
                     onPressed: () => Navigator.pop(context),
                   ),
@@ -675,7 +675,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                                       style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF007560)),
                                     ),
                                   ),
-                                  IconButton(
+                                  IconButton3D(
                                     icon: const Icon(Icons.close, size: 18, color: Colors.red),
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
@@ -1241,7 +1241,7 @@ class _QuantitySelector extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
+              IconButton3D(
                 icon: Icon(Icons.remove_circle_outline_rounded,
                     color: qty <= 1 ? theme.secondaryText : theme.primary, size: 28),
                 onPressed: qty <= 1 ? null : () => onChanged(qty - 1),
@@ -1251,7 +1251,7 @@ class _QuantitySelector extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text('$qty', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18, color: theme.primaryText)),
               ),
-              IconButton(
+              IconButton3D(
                 icon: Icon(Icons.add_circle_rounded, color: theme.primary, size: 28),
                 onPressed: () => onChanged(qty + 1),
                 padding: EdgeInsets.zero, constraints: const BoxConstraints(),

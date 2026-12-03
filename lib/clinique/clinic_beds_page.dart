@@ -356,7 +356,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
                                               ),
                                             ),
                                           ],
-                                          IconButton(
+                                          IconButton3D(
                                             icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 20),
                                             onPressed: () => FirebaseFirestore.instance.collection('clinics').doc(_clinicId).collection('beds').doc(doc.id).delete(),
                                           ),

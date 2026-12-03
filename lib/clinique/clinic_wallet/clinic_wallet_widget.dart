@@ -1072,7 +1072,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                                           ),
                                         ),
                                         const SizedBox(width: 6),
-                                        IconButton(
+                                        IconButton3D(
                                           icon: const Icon(Icons.print_outlined, size: 20, color: Color(0xFF0F8A7E)),
                                           tooltip: 'Imprimer le reçu',
                                           onPressed: () {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/buttons3d.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class FlutterFlowIconButton extends StatefulWidget {
@@ -162,7 +163,7 @@ class _FlutterFlowIconButtonState extends State<FlutterFlowIconButton> {
         ),
         child: IgnorePointer(
           ignoring: (widget.showLoadingIndicator && loading),
-          child: IconButton(
+          child: IconButton3D(
             icon: (widget.showLoadingIndicator && loading)
                 ? Container(
                     width: iconSize,

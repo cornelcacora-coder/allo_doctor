@@ -112,7 +112,7 @@ class PharmaWalletWidget extends StatefulWidget {
                           ),
                         ],
                       ),
-                      IconButton(
+                      IconButton3D(
                         icon: Icon(Icons.close, color: FlutterFlowTheme.of(ctx).secondaryText),
                         onPressed: () => Navigator.pop(modalCtx, false),
                       ),
@@ -559,7 +559,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                           ),
                         ],
                       ),
-                      IconButton(
+                      IconButton3D(
                         icon: Icon(Icons.close, color: FlutterFlowTheme.of(ctx).secondaryText),
                         onPressed: () => Navigator.pop(modalCtx),
                       ),
@@ -728,7 +728,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
           flexibleSpace: const HeaderWavesBackground(),
         automaticallyImplyLeading: false,
         elevation: 2.0,
-        leading: IconButton(
+        leading: IconButton3D(
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
           tooltip: 'Retour accueil pharmacie',
           onPressed: () => context.pushNamed(HomePharmacyWidget.routeName),
@@ -742,12 +742,12 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
           ),
         ),
         actions: [
-          IconButton(
+          IconButton3D(
             icon: const Icon(Icons.qr_code_scanner_rounded, color: Colors.white),
             tooltip: 'Scanner code-barres',
             onPressed: () => context.pushNamed(BarcodeScannerWidget.routeName),
           ),
-          IconButton(
+          IconButton3D(
             icon: const Icon(Icons.refresh_rounded, color: Colors.white),
             tooltip: 'Actualiser',
             onPressed: () => safeSetState(() {}),
@@ -1175,7 +1175,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
           ),
           if (!isWithdrawal) ...[
             const SizedBox(width: 8),
-            IconButton(
+            IconButton3D(
               icon: const Icon(Icons.print_outlined, size: 20, color: Color(0xFF007560)),
               tooltip: 'Imprimer le reçu',
               padding: EdgeInsets.zero,

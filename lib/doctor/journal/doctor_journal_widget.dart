@@ -397,7 +397,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
                                 hintStyle: GoogleFonts.outfit(fontSize: 13, color: Colors.grey),
                                 prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF0F8A7E)),
                                 suffixIcon: _searchQuery.isNotEmpty
-                                    ? IconButton(
+                                    ? IconButton3D(
                                         icon: const Icon(Icons.clear, size: 18),
                                         onPressed: () {
                                           _searchController.clear();

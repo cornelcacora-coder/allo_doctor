@@ -253,7 +253,7 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
 
             // ─── Bouton Modifier ✏️ ───
             if (widget.onEdit != null)
-              IconButton(
+              IconButton3D(
                 icon: const Icon(Icons.edit_outlined, color: Color(0xFF007560), size: 21.0),
                 tooltip: 'Modifier (Spécialité, Langues...)',
                 onPressed: () async {
@@ -263,7 +263,7 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
 
             // ─── Bouton Supprimer 🗑️ ───
             if (widget.onDelete != null)
-              IconButton(
+              IconButton3D(
                 icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 22.0),
                 tooltip: 'Supprimer ce membre',
                 onPressed: () async {

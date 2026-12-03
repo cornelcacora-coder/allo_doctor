@@ -1,4 +1,5 @@
 import '/components/nav_bar_user_widget.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/app_i18n.dart';
@@ -161,7 +162,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                 decoration: InputDecoration(
                                   isDense: true,
                                   suffixIcon: (_model.textController?.text.isNotEmpty ?? false)
-                                      ? IconButton(
+                                      ? IconButton3D(
                                           icon: Icon(Icons.clear_rounded, color: FlutterFlowTheme.of(context).secondaryText, size: 20),
                                           onPressed: () {
                                             _model.textController?.clear();
@@ -577,7 +578,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                            ),
                                                          ),
                                                          // Bouton d'appel rapide
-                                                         IconButton(
+                                                         IconButton3D(
                                                            icon: Icon(Icons.phone_rounded, color: Color(0xFF007560), size: 20.0),
                                                            tooltip: AppI18n.instance.t('call_tooltip'),
                                                            onPressed: () async {
@@ -585,7 +586,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                            },
                                                          ),
                                                          // Bouton Message interne
-                                                          IconButton(
+                                                          IconButton3D(
                                                             icon: Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF007560), size: 20.0),
                                                             tooltip: AppI18n.instance.t('message_tooltip'),
                                                             onPressed: () async {

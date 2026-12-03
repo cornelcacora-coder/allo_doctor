@@ -858,7 +858,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                                     style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF92400E)),
                                   ),
                                 ),
-                                IconButton(
+                                IconButton3D(
                                   icon: const Icon(Icons.phone_forwarded_rounded, color: Color(0xFF15803D), size: 20),
                                   tooltip: 'Appeler le livreur',
                                   onPressed: () async {

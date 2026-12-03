@@ -259,7 +259,7 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                                       ],
                                     ),
                                   ),
-                                  IconButton(
+                                  IconButton3D(
                                     tooltip: 'Ouvrir dossier',
                                     icon: const Icon(Icons.folder_shared_outlined, color: Color(0xFF007560)),
                                     onPressed: () {

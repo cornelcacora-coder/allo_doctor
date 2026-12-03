@@ -1383,7 +1383,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
                         ],
                       ),
                     ),
-                    IconButton(
+                    IconButton3D(
                       icon: const Icon(Icons.close_rounded, color: Colors.grey),
                       onPressed: () {
                         Navigator.of(ctx).pop();
@@ -1828,7 +1828,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
           style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         actions: [
-          IconButton(
+          IconButton3D(
             icon: const Icon(Icons.refresh_rounded),
             tooltip: 'Actualiser',
             onPressed: () {
@@ -1959,13 +1959,13 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
                     ),
                   ),
                   // Scanner avec la caméra du téléphone
-                  IconButton(
+                  IconButton3D(
                     icon: const Icon(Icons.camera_alt_rounded, color: Colors.white),
                     tooltip: 'Scanner avec la caméra',
                     onPressed: _openMobileCameraScanner,
                   ),
                   // Saisie manuelle rapide
-                  IconButton(
+                  IconButton3D(
                     icon: const Icon(Icons.keyboard_alt_rounded, color: Colors.white),
                     tooltip: 'Saisie manuelle',
                     onPressed: _showManualEntryDialog,
@@ -2046,7 +2046,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
               hintStyle: GoogleFonts.outfit(color: Colors.grey.shade400, fontSize: 13),
               prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF007560)),
               suffixIcon: _searchQuery.isNotEmpty
-                  ? IconButton(
+                  ? IconButton3D(
                       icon: const Icon(Icons.clear_rounded, size: 18),
                       onPressed: () => setState(() {
                         _searchController.clear();
@@ -2549,12 +2549,12 @@ class _MobileCameraScannerPageState extends State<_MobileCameraScannerPage> {
           style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 17),
         ),
         actions: [
-          IconButton(
+          IconButton3D(
             icon: const Icon(Icons.flash_on_rounded),
             tooltip: 'Lampe torche',
             onPressed: () => _controller?.toggleTorch(),
           ),
-          IconButton(
+          IconButton3D(
             icon: const Icon(Icons.cameraswitch_rounded),
             tooltip: 'Changer de caméra',
             onPressed: () => _controller?.switchCamera(),

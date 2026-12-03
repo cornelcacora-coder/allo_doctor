@@ -499,7 +499,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          IconButton(
+                                          IconButton3D(
                                             visualDensity: VisualDensity.compact,
                                             onPressed: _saving || qty <= 0
                                                 ? null
@@ -525,7 +525,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
                                                   .primaryText,
                                             ),
                                           ),
-                                          IconButton(
+                                          IconButton3D(
                                             visualDensity: VisualDensity.compact,
                                             onPressed: _saving
                                                 ? null

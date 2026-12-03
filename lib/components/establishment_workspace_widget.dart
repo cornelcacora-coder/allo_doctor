@@ -1312,7 +1312,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                         ),
                                       ),
                                       const SizedBox(width: 6),
-                                      IconButton(
+                                      IconButton3D(
                                         tooltip: 'Clôturer séjour (Sortie)',
                                         icon: const Icon(Icons.exit_to_app_rounded, color: Colors.grey, size: 20),
                                         onPressed: () async {

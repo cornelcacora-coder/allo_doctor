@@ -1561,7 +1561,7 @@ class _AvailableLivreursModalState extends State<_AvailableLivreursModal> {
                     ),
                   ],
                 ),
-                IconButton(
+                IconButton3D(
                   icon: const Icon(Icons.close_rounded),
                   onPressed: () => Navigator.pop(context),
                 ),

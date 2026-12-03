@@ -409,7 +409,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                       suffixIcon: _isSearching
                           ? const Padding(padding: EdgeInsets.all(10), child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)))
                           : (_searchCtrl.text.isNotEmpty
-                              ? IconButton(
+                              ? IconButton3D(
                                   icon: const Icon(Icons.clear, size: 18),
                                   onPressed: () {
                                     _searchCtrl.clear();
@@ -526,7 +526,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                             ],
                           ),
                         ),
-                        IconButton(
+                        IconButton3D(
                           tooltip: 'Changer de patient',
                           icon: const Icon(Icons.change_circle_outlined, color: Colors.grey),
                           onPressed: () => setState(() => _selectedPatient = null),
