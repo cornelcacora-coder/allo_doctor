@@ -243,14 +243,20 @@ Future<void> createDeliveryCode({
 
 /// Client absent : la livraison, la commande et l'ordonnance passent « non récupérée »
 /// et la pharmacie est prévenue pour remettre le produit en stock.
-Future<void> markDeliveryNotCollected(String deliveryId, Map<String, dynamic> delivery) async {
+Future<void> markDeliveryNotCollected(String deliveryId, Map<String, dynamic> delivery,
+    {required String reason}) async {
   final batch = _db.batch();
   final upd = {
     'status': 'non_recupere',
     'delivery_status': 'non_recupere',
     'updated_at': FieldValue.serverTimestamp(),
   };
-  batch.update(_db.collection('deliveries').doc(deliveryId), upd);
+  batch.update(_db.collection('deliveries').doc(deliveryId), {
+    ...upd,
+    'not_collected_reason': reason,
+    'contact_attempted': true,
+    'return_confirmed': false,
+  });
   final orderId = (delivery['order_id'] ?? '').toString();
   if (orderId.isNotEmpty) batch.update(_db.collection('orders').doc(orderId), upd);
   final prescriptionId = (delivery['prescription_id'] ?? '').toString();
@@ -262,9 +268,49 @@ Future<void> markDeliveryNotCollected(String deliveryId, Map<String, dynamic> de
       recipientUid: pharmacyId,
       title: '📦 Livraison non récupérée',
       message: '${delivery['medicine_name'] ?? 'Commande'} pour ${delivery['patient_name'] ?? 'le patient'} '
-          'revient à la pharmacie. Remettez-la en stock depuis vos commandes.',
+          'doit revenir à la pharmacie (motif : $reason). Confirmez son retour avant de la remettre en stock.',
       type: 'delivery',
       referenceId: orderId.isNotEmpty ? orderId : deliveryId,
     );
   }
+}
+
+/// Nombre maximal d'essais du code de remise avant blocage de la livraison.
+const kMaxCodeAttempts = 5;
+
+/// La pharmacie débloque une livraison après 5 codes incorrects.
+Future<void> unlockDeliveryCode(String deliveryId) => _db.collection('deliveries').doc(deliveryId).update({
+      'code_attempts': 0,
+      'updated_at': FieldValue.serverTimestamp(),
+    });
+
+/// Prévient la pharmacie qu'une livraison est bloquée (trop de codes incorrects).
+Future<void> notifyDeliveryBlocked(String deliveryId, Map<String, dynamic> delivery) async {
+  final pharmacyId = (delivery['pharmacy_id'] ?? '').toString();
+  if (pharmacyId.isEmpty) return;
+  await NotificationService.sendNotification(
+    recipientUid: pharmacyId,
+    title: '🔒 Livraison bloquée',
+    message: '$kMaxCodeAttempts codes de remise incorrects pour ${delivery['medicine_name'] ?? 'la commande'} '
+        '(${delivery['patient_name'] ?? 'patient'}). Contactez le patient et le livreur avant de la débloquer.',
+    type: 'delivery',
+    referenceId: deliveryId,
+  );
+}
+
+/// La pharmacie crée les codes manquants de ses livraisons en cours (anciennes livraisons ou échec réseau).
+Future<void> ensureDeliveryCodes(String pharmacyId) async {
+  if (pharmacyId.isEmpty) return;
+  try {
+    final snap = await _db
+        .collection('deliveries')
+        .where('pharmacy_id', isEqualTo: pharmacyId)
+        .where('status', whereIn: ['pending_pickup', 'in_progress'])
+        .get();
+    for (final d in snap.docs) {
+      final patientUid = (d.data()['patient_uid'] ?? '').toString();
+      if (patientUid.isEmpty) continue;
+      await createDeliveryCode(deliveryId: d.id, patientUid: patientUid, pharmacyId: pharmacyId);
+    }
+  } catch (_) {}
 }

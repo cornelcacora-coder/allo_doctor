@@ -364,9 +364,25 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
   /// Étape signée par le livreur : prise en charge, en route, remise.
   Future<void> _signStep(DeliveryStep step) async {
     String? code;
+    int attemptsUsed = 0;
     if (step == DeliveryStep.delivered) {
+      // 5 essais au maximum : chaque essai est compté AVANT d'être vérifié.
+      final ref = FirebaseFirestore.instance.collection('deliveries').doc(widget.docId);
+      final fresh = (await ref.get()).data() ?? {};
+      final used = (fresh['code_attempts'] as num?)?.toInt() ?? 0;
+      if (used >= kMaxCodeAttempts) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Livraison bloquée après 5 codes incorrects. La pharmacie doit la débloquer.'),
+            backgroundColor: Colors.red));
+        }
+        return;
+      }
       code = await _askDeliveryCode();
       if (code == null || !mounted) return;
+      attemptsUsed = used + 1;
+      await ref.update({'code_attempts': attemptsUsed, 'updated_at': FieldValue.serverTimestamp()});
+      if (!mounted) return;
     }
     final sig = await showSignaturePad(
       context,
@@ -393,15 +409,63 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
         );
       }
     } catch (e) {
+      if (step == DeliveryStep.delivered && attemptsUsed >= kMaxCodeAttempts) {
+        await notifyDeliveryBlocked(widget.docId, widget.data);
+      }
       if (mounted) {
         final denied = e.toString().contains('permission-denied');
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(denied ? 'Code de remise incorrect ou action non autorisée.' : 'Erreur: $e'),
+          content: Text(denied && step == DeliveryStep.delivered
+              ? (kMaxCodeAttempts - attemptsUsed > 0
+                  ? 'Code incorrect — C:/Users/PC/AppData/Local/Temp/claude/8f7776f36a30b93d/a75b9faa-46a4-4d50-bc01-57dc89ab85a4/scratchpad/dt.pl essai(s) restant(s).'
+                  : 'Code incorrect — livraison bloquée. La pharmacie a été prévenue.')
+              : denied
+                  ? 'Action non autorisée.'
+                  : 'Erreur: '),
           backgroundColor: Colors.red));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  /// Motif obligatoire et tentative de contact avant de déclarer « non récupérée ».
+  Future<String?> _askNotCollectedReason() async {
+    const reasons = ['Patient absent', 'Patient injoignable', 'Refus du patient', 'Adresse introuvable'];
+    String? selected;
+    bool called = false;
+    return showDialog3D<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlg) => AlertDialog(
+          title: const Text('Livraison non récupérée'),
+          content: Column(mainAxisSize: MainAxisSize.min, children: [
+            ...reasons.map((r) => RadioListTile<String>(
+                  contentPadding: EdgeInsets.zero,
+                  value: r,
+                  groupValue: selected,
+                  title: Text(r),
+                  onChanged: (v) => setDlg(() => selected = v),
+                )),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              value: called,
+              title: const Text('J\'ai tenté de joindre le patient par téléphone'),
+              onChanged: (v) => setDlg(() => called = v == true),
+            ),
+            const Text('La commande doit être rapportée à la pharmacie, qui confirmera son retour.',
+                style: TextStyle(fontSize: 12)),
+          ]),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+            ElevatedButton(
+              onPressed: (selected != null && called) ? () => Navigator.pop(ctx, selected) : null,
+              child: const Text('Confirmer'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<String?> _askDeliveryCode() async {
@@ -442,9 +506,11 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
   Future<void> _confirmDelivered() => _signStep(DeliveryStep.delivered);
 
   Future<void> _confirmNotCollected() async {
+    final reason = await _askNotCollectedReason();
+    if (reason == null || !mounted) return;
     setState(() => _busy = true);
     try {
-      await markDeliveryNotCollected(widget.docId, widget.data);
+      await markDeliveryNotCollected(widget.docId, widget.data, reason: reason);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Livraison marquée comme Non récupérée'), backgroundColor: Color(0xFFE67E22)),

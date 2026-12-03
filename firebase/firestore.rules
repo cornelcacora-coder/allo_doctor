@@ -868,7 +868,8 @@ service cloud.firestore {
     function courierRead(deliveryId) {
       return deliveryId != ''
         && exists(/databases/$(database)/documents/deliveries/$(deliveryId))
-        && get(/databases/$(database)/documents/deliveries/$(deliveryId)).data.get('livreur_id', '') == request.auth.uid;
+        && get(/databases/$(database)/documents/deliveries/$(deliveryId)).data.get('livreur_id', '') == request.auth.uid
+        && get(/databases/$(database)/documents/deliveries/$(deliveryId)).data.get('status', '') in ['pending_pickup', 'in_progress'];
     }
     // La pharmacie est identifiée par l'uid du pharmacien ou par une fiche pharmacies qu'il possède.
     function ownsPharmacy(pid) {
@@ -931,8 +932,25 @@ service cloud.firestore {
             || ownsPharmacy(resource.data.get('pharmacy_id', '')));
       allow create: if ownsPharmacy(request.resource.data.get('pharmacy_id', ''));
       allow update: if
+        // Pharmacie : ne déclare jamais la livraison reçue ; ne peut que remettre les essais de code à zéro ;
+        // n'attribue la course qu'à un livreur vérifié et actif.
         (ownsPharmacy(resource.data.get('pharmacy_id', ''))
-          && request.resource.data.get('pharmacy_id', '') == resource.data.get('pharmacy_id', ''))
+          && request.resource.data.get('pharmacy_id', '') == resource.data.get('pharmacy_id', '')
+          && (request.resource.data.get('status', '') != 'delivered' || resource.data.get('status', '') == 'delivered')
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['code_attempts'])
+              || request.resource.data.code_attempts == 0)
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['livreur_id'])
+              || request.resource.data.get('livreur_id', null) == null
+              || (get(/databases/$(database)/documents/users/$(request.resource.data.livreur_id)).data.get('role', '') == 'livreur'
+                  && get(/databases/$(database)/documents/users/$(request.resource.data.livreur_id)).data.get('verification_status', 'verified') == 'verified'
+                  && get(/databases/$(database)/documents/users/$(request.resource.data.livreur_id)).data.get('suspended', false) != true)))
+        // Livreur : un essai de code compté avant chaque tentative, 5 au maximum.
+        || (isCourier()
+          && resource.data.get('livreur_id', null) == request.auth.uid
+          && resource.data.get('status', '') == 'in_progress'
+          && onlyChanges(['code_attempts', 'updated_at'])
+          && request.resource.data.code_attempts == resource.data.get('code_attempts', 0) + 1
+          && request.resource.data.code_attempts <= 5)
         // Le livreur refuse une course attribuée, pas encore prise en charge : elle redevient libre.
         || (isCourier()
           && resource.data.get('livreur_id', null) == request.auth.uid
@@ -947,10 +965,15 @@ service cloud.firestore {
                .hasAny(['pharmacy_id', 'patient_uid', 'order_id', 'prescription_id', 'total_price', 'delivery_address'])
           // Étapes : prise en charge → en cours → livrée (avec le code du patient) ou non récupérée.
           && ((resource.data.get('status', '') == 'pending_pickup' && request.resource.data.status == 'in_progress')
-              || (resource.data.get('status', '') == 'in_progress' && request.resource.data.status in ['in_progress', 'non_recupere'])
+              || (resource.data.get('status', '') == 'in_progress' && request.resource.data.status == 'in_progress'
+                  && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['code_attempts']))
+              || (resource.data.get('status', '') == 'in_progress' && request.resource.data.status == 'non_recupere'
+                  && request.resource.data.get('not_collected_reason', '') != ''
+                  && request.resource.data.get('return_confirmed', false) == false)
               || (resource.data.get('status', '') == 'in_progress' && request.resource.data.status == 'delivered'
-                  && (!exists(/databases/$(database)/documents/delivery_codes/$(deliveryId))
-                      || request.resource.data.get('code_entered', '') == get(/databases/$(database)/documents/delivery_codes/$(deliveryId)).data.code)
+                  && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['code_attempts'])
+                  && resource.data.get('code_attempts', 0) >= 1 && resource.data.get('code_attempts', 0) <= 5
+                  && (request.resource.data.get('code_entered', '') == get(/databases/$(database)/documents/delivery_codes/$(deliveryId)).data.code)
                   && (resource.data.get('order_id', '') == ''
                       || get(/databases/$(database)/documents/orders/$(resource.data.order_id)).data.get('payment_mode', '') != 'delivery_cash'
                       || existsAfter(/databases/$(database)/documents/courier_cash/$(resource.data.order_id))))));

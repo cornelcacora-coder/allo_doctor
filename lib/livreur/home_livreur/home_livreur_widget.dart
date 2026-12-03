@@ -378,6 +378,8 @@ class _DeliveryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final ts = data['created_at'] as Timestamp?;
     final dateStr = ts != null ? '${ts.toDate().day.toString().padLeft(2,'0')}/${ts.toDate().month.toString().padLeft(2,'0')}/${ts.toDate().year}' : '';
+    // Course close : les coordonnées du patient ne sont plus affichées.
+    final active = data['status'] == 'pending_pickup' || data['status'] == 'in_progress';
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16),
@@ -434,13 +436,13 @@ class _DeliveryCard extends StatelessWidget {
                 ),
               ),
           ],
-          // Avant acceptation : ni nom ni adresse exacte, seulement le secteur.
-          if (data['livreur_id'] == livreurId)
+          // Avant acceptation et après clôture : ni nom ni adresse exacte, seulement le secteur.
+          if (data['livreur_id'] == livreurId && active)
             _InfoRow(icon: Icons.person_outline, label: 'Patient', value: data['patient_name'] ?? 'Patient'),
           const SizedBox(height: 6),
           _InfoRow(icon: Icons.medication_outlined, label: 'Produit', value: '${data['medicine_name'] ?? ''} \u00d7 ${data['quantity'] ?? 1}'),
           const SizedBox(height: 6),
-          data['livreur_id'] == livreurId
+          data['livreur_id'] == livreurId && active
               ? _InfoRow(icon: Icons.location_on_outlined, label: 'Adresse', value: data['delivery_address'] ?? 'N/A')
               : _InfoRow(icon: Icons.location_on_outlined, label: 'Secteur', value: deliveryZone(data)),
           const SizedBox(height: 6),

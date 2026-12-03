@@ -540,6 +540,25 @@ class _OrderCard extends StatelessWidget {
         warn('Action impossible : la commande est déjà « $current ».');
         return false;
       }
+      // Livraison non récupérée : le stock n'est rendu qu'après retour effectif du produit.
+      bool returnConfirmed = false;
+      if (current == 'non_recupere' && newStatus == 'cancelled') {
+        if (!context.mounted) return false;
+        final back = await showDialog<bool>(
+          context: context,
+          builder: (dCtx) => AlertDialog(
+            title: const Text('Retour du produit'),
+            content: const Text('Le livreur a-t-il rapporté le produit à la pharmacie ?\n'
+                'Il sera remis en stock et la commande annulée.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dCtx, false), child: const Text('Pas encore')),
+              ElevatedButton(onPressed: () => Navigator.pop(dCtx, true), child: const Text('Oui, produit récupéré')),
+            ],
+          ),
+        );
+        if (back != true) return false;
+        returnConfirmed = true;
+      }
       final pharmacyId = (order['pharmacy_id'] ?? '').toString();
       final q = order['quantity'];
       final qty = q is num ? q.toInt() : (int.tryParse('${q ?? 1}') ?? 1);
@@ -601,6 +620,7 @@ class _OrderCard extends StatelessWidget {
       }
       await ref.update({
         'status': newStatus,
+        if (returnConfirmed) 'return_confirmed': true,
         if (reserve) 'stock_reserved': true,
         if (release) 'stock_reserved': false,
         if (confirmedUnit != null) ...{

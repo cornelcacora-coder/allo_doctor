@@ -1,4 +1,5 @@
 import '/components/log_out_widget.dart';
+import '/backend/pharmacy_delivery_service.dart';
 import '/components/verification_pending_banner.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -99,6 +100,8 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
       safeSetState(() {});
       // Garde-fou : cet espace est reserve aux comptes pharmacies.
       await guardRole(context, 'pharmacie');
+      // Codes de remise manquants (anciennes livraisons, ou création interrompue).
+      ensureDeliveryCodes(currentUserUid);
       if (currentUserUid.isNotEmpty) {
         try {
           final pharmaRef = FirebaseFirestore.instance.collection('pharmacies').doc(currentUserUid);
@@ -278,6 +281,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                   mainAxisSize: MainAxisSize.max,
                   children: [
                     const VerificationPendingBanner(),
+                    const BlockedDeliveriesBanner(),
                     StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
                       stream: currentUserUid.isNotEmpty
                           ? FirebaseFirestore.instance.collection('users').doc(currentUserUid).snapshots()
@@ -1433,3 +1437,47 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
   }
 }
 
+
+/// Livraisons bloquées après 5 codes de remise incorrects : la pharmacie vérifie, puis débloque.
+class BlockedDeliveriesBanner extends StatelessWidget {
+  const BlockedDeliveriesBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (currentUserUid.isEmpty) return const SizedBox.shrink();
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('deliveries')
+          .where('pharmacy_id', isEqualTo: currentUserUid)
+          .where('code_attempts', isGreaterThanOrEqualTo: kMaxCodeAttempts)
+          .snapshots(),
+      builder: (context, snap) {
+        final docs = (snap.data?.docs ?? []).where((d) => d.data()['status'] == 'in_progress').toList();
+        if (docs.isEmpty) return const SizedBox.shrink();
+        return Container(
+          margin: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFDECEC),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.red.shade200),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('🔒 Livraisons bloquées (5 codes incorrects)',
+                style: GoogleFonts.outfit(fontWeight: FontWeight.w700, color: Colors.red.shade800)),
+            const SizedBox(height: 4),
+            Text('Appelez le patient et le livreur avant de débloquer.',
+                style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF0D2B1F))),
+            ...docs.map((d) => Row(children: [
+                  Expanded(
+                    child: Text('${d.data()['medicine_name'] ?? 'Commande'} — ${d.data()['patient_name'] ?? ''}',
+                        style: GoogleFonts.outfit(fontSize: 13)),
+                  ),
+                  TextButton(onPressed: () => unlockDeliveryCode(d.id), child: const Text('Débloquer')),
+                ])),
+          ]),
+        );
+      },
+    );
+  }
+}
