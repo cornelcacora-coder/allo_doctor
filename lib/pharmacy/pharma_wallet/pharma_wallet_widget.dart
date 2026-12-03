@@ -1,4 +1,5 @@
 import '/components/document_download_helper.dart';
+import '/backend/pharmacy_stock_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -322,7 +323,25 @@ class PharmaWalletWidget extends StatefulWidget {
                                   'date': '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}',
                                 };
 
-                                await FirebaseFirestore.instance.collection('transactions').add(salePayload);
+                                bool orderAlreadyReserved = false;
+                                if (orderId != null && orderId.isNotEmpty) {
+                                  // Une commande ne s'encaisse qu'une fois, et seulement si elle est confirmée.
+                                  final oSnap = await FirebaseFirestore.instance.collection('orders').doc(orderId).get();
+                                  final oStatus = (oSnap.data()?['status'] ?? '').toString();
+                                  final txRef = FirebaseFirestore.instance.collection('transactions').doc('order_$orderId');
+                                  if (oStatus != 'confirmed' || (await txRef.get()).exists) {
+                                    setModalState(() => isSaving = false);
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                      content: Text('Cette commande a déjà été encaissée ou n''est pas confirmée.'),
+                                      backgroundColor: Colors.red,
+                                    ));
+                                    return;
+                                  }
+                                  orderAlreadyReserved = oSnap.data()?['stock_reserved'] == true;
+                                  await txRef.set(salePayload);
+                                } else {
+                                  await FirebaseFirestore.instance.collection('transactions').add(salePayload);
+                                }
                                 if (orderId != null && orderId.isNotEmpty) {
                                   await FirebaseFirestore.instance.collection('orders').doc(orderId).update({
                                     'status': 'delivered',
@@ -347,28 +366,15 @@ class PharmaWalletWidget extends StatefulWidget {
                                 }
 
                                 final prodName = nameController.text.trim();
-                                if (prodName.isNotEmpty) {
-                                  try {
-                                    final pQuery = await FirebaseFirestore.instance
-                                        .collection('pharmacies')
-                                        .doc(uid)
-                                        .collection('products')
-                                        .where('name', isEqualTo: prodName)
-                                        .limit(1)
-                                        .get();
-                                    if (pQuery.docs.isNotEmpty) {
-                                      final pDoc = pQuery.docs.first;
-                                      final curSt = parseIntVal(pDoc.data()['stock'] ?? 10);
-                                      final newSt = (curSt - quantity).clamp(0, 999999);
-                                      final isAv = newSt > 0;
-                                      await pDoc.reference.update({
-                                        'stock': newSt,
-                                        'is_in_stock': isAv,
-                                        'availability': isAv ? 'En Stock' : 'En Rupture',
-                                        'updated_at': FieldValue.serverTimestamp(),
-                                      });
-                                    }
-                                  } catch (_) {}
+                                // Stock : déjà retiré à la confirmation pour une commande ; sinon on le retire ici.
+                                if (prodName.isNotEmpty && !orderAlreadyReserved) {
+                                  final ok = await PharmacyStockService.adjust(uid, name: prodName, delta: -quantity);
+                                  if (!ok && context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                      content: Text('Attention : « $prodName » introuvable ou stock insuffisant — stock non mis à jour.'),
+                                      backgroundColor: Colors.orange.shade800,
+                                    ));
+                                  }
                                 }
 
                                 if (ctx.mounted) Navigator.pop(modalCtx, true);

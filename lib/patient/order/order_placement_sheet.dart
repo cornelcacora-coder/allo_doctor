@@ -328,6 +328,8 @@ class _OrderSheetState extends State<_OrderSheet> {
       try {
         final medDocs = await FirebaseFirestore.instance.collection('medicines').get();
         for (final doc in medDocs.docs) {
+          final owner = (doc.data()['pharmacy_uid'] ?? '').toString();
+          if (_selectedPharmacyId != null && owner.isNotEmpty && owner != _selectedPharmacyId) continue;
           final docName = (doc.data()['name'] ?? '').toString().trim().toLowerCase();
           final targetName = widget.productName.trim().toLowerCase();
           if (doc.id == widget.medicineId || docName == targetName) {
@@ -358,27 +360,7 @@ class _OrderSheetState extends State<_OrderSheet> {
         return;
       }
 
-      // ─── 2. DÉCRÉMENTATION DU STOCK (QUANTITÉ - _qty) JUSQU'À 0 ───
-      final newStock = (currentStock - _qty).clamp(0, 999999);
-      final isInStock = newStock > 0;
-      final availability = isInStock ? 'En Stock' : 'En Rupture';
-
-      if (matchedPharmaProductRef != null) {
-        await matchedPharmaProductRef.update({
-          'stock': newStock,
-          'is_in_stock': isInStock,
-          'availability': availability,
-          'updated_at': FieldValue.serverTimestamp(),
-        });
-      }
-      if (matchedGeneralMedicineRef != null) {
-        await matchedGeneralMedicineRef.update({
-          'stock': newStock,
-          'is_in_stock': isInStock,
-          'availability': availability,
-          'updated_at': FieldValue.serverTimestamp(),
-        });
-      }
+      // Le stock est retiré par la pharmacie quand elle confirme la commande.
 
       // ─── 3. ENREGISTREMENT DE LA COMMANDE ET DE LA TRANSACTION ───
       final orderPayload = {
@@ -400,7 +382,6 @@ class _OrderSheetState extends State<_OrderSheet> {
         'momo_number': _paymentMode == 'momo' ? _momoCtrl.text.trim() : '',
         'delivery_address': _deliveryMode == 'delivery' ? _addressCtrl.text.trim() : '',
         'status': 'pending',
-        'remaining_stock': newStock,
         'requires_prescription': _requiresPrescription,
         if (_prescriptionImageDataUri != null) 'prescription_image': _prescriptionImageDataUri,
         if (_selectedPrescriptionId != null) 'prescription_id': _selectedPrescriptionId,

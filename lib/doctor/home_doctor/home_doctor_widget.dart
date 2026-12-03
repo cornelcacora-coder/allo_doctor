@@ -106,6 +106,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
           .snapshots();
       _prescriptionsStream = FirebaseFirestore.instance
           .collection('prescriptions')
+          .where('doctor_uid', isEqualTo: uid)
           .snapshots();
     } else if (uid.isEmpty) {
       _lastLoadedUid = null;

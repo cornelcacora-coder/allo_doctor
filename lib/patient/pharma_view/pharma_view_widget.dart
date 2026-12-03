@@ -1,4 +1,5 @@
 import '/components/product_card_widget.dart';
+import '/auth/firebase_auth/auth_util.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/pharmacy_chat_sheet.dart';
 import '/flutter_flow/app_i18n.dart';
@@ -459,7 +460,9 @@ class _PharmaViewWidgetState extends State<PharmaViewWidget> {
     final pharmId = widget.pharmacyId ?? '';
 
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance.collection('prescriptions').snapshots(),
+      stream: pharmId.isNotEmpty && pharmId == currentUserUid
+          ? FirebaseFirestore.instance.collection('prescriptions').where('pharmacy_uid', isEqualTo: pharmId).snapshots()
+          : const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
       builder: (context, snap) {
         return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
           stream: pharmId.isNotEmpty

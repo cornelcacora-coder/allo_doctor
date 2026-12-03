@@ -205,8 +205,7 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
           StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
             stream: FirebaseFirestore.instance
                 .collection('prescriptions')
-                .orderBy('created_at', descending: true)
-                .limit(20)
+                .where('patient_uid', isEqualTo: currentUserUid)
                 .snapshots(),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {

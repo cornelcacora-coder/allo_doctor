@@ -1,4 +1,5 @@
 import '/backend/pharmacy_delivery_service.dart';
+import '/backend/pharmacy_stock_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -472,8 +473,9 @@ class _OrderCard extends StatelessWidget {
                             orderId: docId,
                           );
                         } else {
-                          _updateStatus(context, docId, 'delivered');
-                          recordOrderPayment(docId, data);
+                          _updateStatus(context, docId, 'delivered').then((ok) {
+                            if (ok) recordOrderPayment(docId, data);
+                          });
                         }
                       },
                     ),
@@ -487,7 +489,7 @@ class _OrderCard extends StatelessWidget {
     );
   }
 
-  Future<void> _updateStatus(BuildContext context, String id, String newStatus) async {
+  Future<bool> _updateStatus(BuildContext context, String id, String newStatus) async {
     final labels = {
       'confirmed': 'Commande confirmee',
       'cancelled': 'Commande refusee',
@@ -498,9 +500,52 @@ class _OrderCard extends StatelessWidget {
       'cancelled': Colors.red,
       'delivered': const Color(0xFF00A884),
     };
+    void warn(String m) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m), backgroundColor: Colors.red));
+      }
+    }
     try {
-      await FirebaseFirestore.instance.collection('orders').doc(id).update({
+      final ref = FirebaseFirestore.instance.collection('orders').doc(id);
+      final order = (await ref.get()).data() ?? {};
+      final current = (order['status'] ?? 'pending').toString();
+      // Ordre imposé : en attente → confirmée → livrée ; refus possible avant livraison.
+      const allowed = {
+        'pending': ['confirmed', 'cancelled'],
+        'confirmed': ['delivered', 'cancelled'],
+      };
+      if (!(allowed[current]?.contains(newStatus) ?? false)) {
+        warn('Action impossible : la commande est déjà « $current ».');
+        return false;
+      }
+      final pharmacyId = (order['pharmacy_id'] ?? '').toString();
+      final q = order['quantity'];
+      final qty = q is num ? q.toInt() : (int.tryParse('${q ?? 1}') ?? 1);
+      final reserved = order['stock_reserved'] == true;
+      bool reserve = false, release = false;
+      if (newStatus == 'confirmed' && !reserved) {
+        // Le stock est retiré une seule fois, à la confirmation par la pharmacie.
+        final ok = await PharmacyStockService.adjust(pharmacyId,
+            productId: order['medicine_id']?.toString(),
+            name: order['medicine_name']?.toString(),
+            delta: -qty);
+        if (!ok) {
+          warn('Stock insuffisant ou produit introuvable dans votre catalogue.');
+          return false;
+        }
+        reserve = true;
+      } else if (newStatus == 'cancelled' && reserved) {
+        // Refus après confirmation : les unités reviennent en stock.
+        await PharmacyStockService.adjust(pharmacyId,
+            productId: order['medicine_id']?.toString(),
+            name: order['medicine_name']?.toString(),
+            delta: qty);
+        release = true;
+      }
+      await ref.update({
         'status': newStatus,
+        if (reserve) 'stock_reserved': true,
+        if (release) 'stock_reserved': false,
         'updated_at': FieldValue.serverTimestamp(),
       });
       if (context.mounted) {
@@ -509,10 +554,12 @@ class _OrderCard extends StatelessWidget {
           backgroundColor: colors[newStatus] ?? Colors.grey,
         ));
       }
+      return true;
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur : $e'), backgroundColor: Colors.red));
       }
+      return false;
     }
   }
 }

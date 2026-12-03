@@ -53,7 +53,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
     if (currentUserUid.isNotEmpty) {
       _ordersStream = FirebaseFirestore.instance.collection('orders').where('pharmacy_id', isEqualTo: currentUserUid).snapshots();
     }
-    _prescriptionsStream = FirebaseFirestore.instance.collection('prescriptions').snapshots();
+    _prescriptionsStream = FirebaseFirestore.instance.collection('prescriptions').where('pharmacy_uid', isEqualTo: currentUserUid).snapshots();
 
     _model.textController ??= TextEditingController();
     _model.textFieldFocusNode ??= FocusNode();
@@ -475,7 +475,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
                                     // ── FILTRE PÉRIODE : TOUT / AUJOURD'HUI / SEMAINE / MOIS / ANNÉE ──
                                     _buildPeriodFilterBar(),
                                     StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-                                      stream: _prescriptionsStream ?? FirebaseFirestore.instance.collection('prescriptions').snapshots(),
+                                      stream: _prescriptionsStream ?? FirebaseFirestore.instance.collection('prescriptions').where('pharmacy_uid', isEqualTo: currentUserUid).snapshots(),
                                       builder: (context, snapshot) {
                                         if (snapshot.hasError) {
                                           return Center(

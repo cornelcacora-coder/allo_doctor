@@ -1993,16 +1993,6 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
 
                         await FirebaseFirestore.instance.collection('medicines').add(productData);
 
-                        if (uid.isNotEmpty) {
-                          try {
-                            await FirebaseFirestore.instance
-                                .collection('pharmacies')
-                                .doc(uid)
-                                .collection('products')
-                                .add(productData);
-                          } catch (_) {}
-                        }
-
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             content: Text('$name ajouté avec succès au catalogue ✓'),

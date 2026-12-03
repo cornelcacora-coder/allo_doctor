@@ -69,7 +69,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
     if (uid.isNotEmpty && uid != _lastUid) {
       _lastUid = uid;
       _prescriptionsStream =
-          FirebaseFirestore.instance.collection('prescriptions').snapshots();
+          FirebaseFirestore.instance.collection('prescriptions').where('doctor_uid', isEqualTo: currentUserUid).snapshots();
       _soapStream =
           FirebaseFirestore.instance.collection('soap_notes').snapshots();
       _appointmentsStream =

@@ -41,7 +41,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
   void initState() {
     super.initState();
     _prescriptionsStream =
-        FirebaseFirestore.instance.collection('prescriptions').snapshots();
+        FirebaseFirestore.instance.collection('prescriptions').where('patient_uid', isEqualTo: currentUserUid).snapshots();
     _model = createModel(context, () => PatientDocumentsModel());
 
     _model.tabBarController = TabController(

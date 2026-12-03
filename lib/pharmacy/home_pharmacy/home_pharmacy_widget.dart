@@ -64,6 +64,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
           .snapshots();
       _prescriptionsStream = FirebaseFirestore.instance
           .collection('prescriptions')
+          .where('pharmacy_uid', isEqualTo: currentUserUid)
           .snapshots();
       _productsStream = FirebaseFirestore.instance
           .collection('pharmacies')
