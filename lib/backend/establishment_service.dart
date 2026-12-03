@@ -891,6 +891,16 @@ class EstablishmentService {
       );
     }
 
+    // 4. Informer le patient que son résultat est disponible
+    if (patientUid.isNotEmpty) {
+      await NotificationService.sendNotification(
+        recipientUid: patientUid,
+        title: '🧪 Résultat disponible : $examName',
+        message: 'Votre résultat a été validé par le laboratoire. Consultez-le dans votre carnet de santé.',
+        type: 'lab_result',
+      );
+    }
+
     await logAuditEvent(
       clinicId: clinicId,
       clinicName: serviceName,

@@ -286,7 +286,7 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                               size: 18.0,
                             ),
                             Text(
-                              'Disponible',
+                              'En attente de prise en charge',
                               style: FlutterFlowTheme.of(context)
                                   .bodySmall
                                   .override(
@@ -306,36 +306,6 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                                   ),
                             ),
                           ].divide(SizedBox(width: 10.0)),
-                        ),
-                        Theme(
-                          data: ThemeData(
-                            checkboxTheme: CheckboxThemeData(
-                              visualDensity: VisualDensity.compact,
-                              materialTapTargetSize:
-                                  MaterialTapTargetSize.shrinkWrap,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(4.0),
-                              ),
-                            ),
-                            unselectedWidgetColor:
-                                FlutterFlowTheme.of(context).tertiary,
-                          ),
-                          child: Checkbox(
-                            value: _model.ktbValue ??= false,
-                            onChanged: (newValue) async {
-                              safeSetState(() => _model.ktbValue = newValue!);
-                            },
-                            side: (FlutterFlowTheme.of(context).tertiary !=
-                                    null)
-                                ? BorderSide(
-                                    width: 2,
-                                    color:
-                                        FlutterFlowTheme.of(context).tertiary!,
-                                  )
-                                : null,
-                            activeColor: FlutterFlowTheme.of(context).tertiary,
-                            checkColor: Colors.white,
-                          ),
                         ),
                       ].divide(SizedBox(width: 20.0)),
                     ),

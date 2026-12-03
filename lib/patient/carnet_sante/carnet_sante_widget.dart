@@ -775,6 +775,8 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                 const SizedBox(height: 14.0),
                 const PatientPrescriptionsWidget(),
                 const SizedBox(height: 14.0),
+                const _LabResultsSection(),
+                const SizedBox(height: 14.0),
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
@@ -992,5 +994,126 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
     ),
   ),
 );
+  }
+}
+
+/// Résultats d'examens (laboratoire / imagerie) du patient connecté.
+class _LabResultsSection extends StatelessWidget {
+  const _LabResultsSection();
+
+  static const _stageLabels = {
+    'pending': 'En attente',
+    'prelevement': 'Prélèvement',
+    'paillasse': 'En analyse',
+    'validation_biologiste': 'Validation en cours',
+    'done': 'Résultat disponible',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Card3D(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE3EFEA)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(color: const Color(0xFFE9F8EF), borderRadius: BorderRadius.circular(10)),
+                child: const Icon(Icons.biotech_rounded, color: Color(0xFF0F8A7E), size: 20),
+              ),
+              const SizedBox(width: 10),
+              Text3D(child: Text("Mes résultats d'examens",
+                  style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w700, color: const Color(0xFF0D2B1F)))),
+            ]),
+            const SizedBox(height: 12),
+            StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+              stream: FirebaseFirestore.instance
+                  .collection('lab_orders')
+                  .where('patient_uid', isEqualTo: currentUserUid)
+                  .snapshots(),
+              builder: (context, snap) {
+                if (!snap.hasData) {
+                  return const Center(child: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: CircularProgressIndicator(color: Color(0xFF0F8A7E)),
+                  ));
+                }
+                final docs = snap.data!.docs.toList()
+                  ..sort((a, b) {
+                    final ta = (a.data()['created_at'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
+                    final tb = (b.data()['created_at'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
+                    return tb.compareTo(ta);
+                  });
+                if (docs.isEmpty) {
+                  return Text('Aucun examen prescrit pour le moment.',
+                      style: GoogleFonts.outfit(fontSize: 13, color: const Color(0xFF56605B)));
+                }
+                return Column(
+                  children: docs.map((d) {
+                    final data = d.data();
+                    final done = data['status'] == 'done';
+                    final critical = data['is_critical'] == true;
+                    final stage = (data['lab_stage'] ?? data['status'] ?? 'pending').toString();
+                    final date = (data['created_at'] as Timestamp?)?.toDate();
+                    final result = (data['result_summary'] ?? '').toString();
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF2FAFA),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: critical ? Colors.red.shade300 : const Color(0xFFD8EFE8)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(children: [
+                            Expanded(child: Text((data['exam_name'] ?? 'Examen').toString(),
+                                style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF0D2B1F)))),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: done ? const Color(0xFF0F8A7E) : const Color(0xFFE9F8EF),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(done ? 'Résultat disponible' : (_stageLabels[stage] ?? 'En cours'),
+                                  style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.w600,
+                                      color: done ? Colors.white : const Color(0xFF007560))),
+                            ),
+                          ]),
+                          if (date != null) ...[
+                            const SizedBox(height: 4),
+                            Text('Prescrit le ${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}'
+                                '${data['prescriber_name'] != null ? ' par ${data['prescriber_name']}' : ''}',
+                                style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF56605B))),
+                          ],
+                          if (done && result.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(result, style: GoogleFonts.outfit(fontSize: 13, color: const Color(0xFF0D2B1F))),
+                          ],
+                          if (done && critical) ...[
+                            const SizedBox(height: 6),
+                            Text('⚠ Valeur à surveiller — votre médecin a été prévenu.',
+                                style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.red.shade700)),
+                          ],
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

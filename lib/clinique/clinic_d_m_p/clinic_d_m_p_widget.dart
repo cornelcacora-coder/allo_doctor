@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_button_tabbar.dart';
+import '/auth/staff_access.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -1911,12 +1912,14 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
 
   Future<void> _showPrescribeLabExamDialog(BuildContext context, String patientUid, String patientName) async {
     final examCtrl = TextEditingController(text: 'Ionogramme sanguin');
+    final priceCtrl = TextEditingController();
     await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: Text3D(child: Text('Prescrire un examen — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15))),
-        content: Field3D(child: TextField(
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+        Field3D(child: TextField(
           controller: examCtrl,
           decoration: InputDecoration(
             labelText: 'Examen de laboratoire *',
@@ -1924,6 +1927,17 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
         )),
+        const SizedBox(height: 12),
+        Field3D(child: TextField(
+          controller: priceCtrl,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(
+            labelText: 'Tarif (FCFA)',
+            hintText: 'Ex: 5000 — transmis à la caisse',
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+        )),
+        ]),
         actions: [
           TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
           ElevatedButton3D(
@@ -1931,6 +1945,9 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
             onPressed: () async {
               final exName = examCtrl.text.trim();
               if (exName.isEmpty) return;
+              final staff = await currentStaffProfile();
+              final clinicId = (staff?['clinic_id'] ?? currentUserUid).toString();
+              final price = int.tryParse(priceCtrl.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
               final low = exName.toLowerCase();
               final isImagerie = low.contains('radio') ||
                   low.contains('echo') ||
@@ -1941,8 +1958,10 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                   low.contains('mammo') ||
                   low.contains('endo');
               await FirebaseFirestore.instance.collection('lab_orders').add({
-                'clinic_uid': currentUserUid,
-                'clinic_id': currentUserUid,
+                'clinic_uid': clinicId,
+                'clinic_id': clinicId,
+                'price': price,
+                'service_id': (staff?['service_id'] ?? '').toString(),
                 'patient_name': patientName,
                 'patient_uid': patientUid,
                 'exam_name': exName,

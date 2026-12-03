@@ -64,7 +64,10 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
       _appointmentsStream =
           FirebaseFirestore.instance.collection('appointments').snapshots();
       _labOrdersStream =
-          FirebaseFirestore.instance.collection('lab_orders').snapshots();
+          FirebaseFirestore.instance
+          .collection('lab_orders')
+          .where('clinic_uid', isEqualTo: currentUserUid)
+          .snapshots();
       _episodesStream = FirebaseFirestore.instance
           .collection('care_episodes')
           .where('clinic_id', isEqualTo: currentUserUid)

@@ -1,4 +1,5 @@
 import '/components/labo_card_widget.dart';
+import '/auth/staff_access.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -38,6 +39,10 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
   int _selectedTab = 0;
+  String _clinicId = currentUserUid;
+  String _staffRole = '';
+  bool get _canValidate =>
+      _staffRole.isEmpty || _staffRole == 'biologiste' || _staffRole == 'chef_service';
 
   @override
   void initState() {
@@ -51,6 +56,13 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
     )..addListener(() => safeSetState(() {}));
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final staff = await currentStaffProfile();
+      if (staff != null) {
+        _clinicId = (staff['clinic_id'] ?? currentUserUid).toString();
+        _staffRole = (staff['staff_role'] ?? '').toString();
+        safeSetState(() {});
+        return;
+      }
       safeSetState(() {});
       await guardRole(context, 'clinique');
     });
@@ -352,7 +364,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
           child: StreamBuilder<QuerySnapshot>(
             stream: FirebaseFirestore.instance
                 .collection('lab_orders')
-                .where('clinic_uid', isEqualTo: currentUserUid)
+                .where('clinic_uid', isEqualTo: _clinicId)
                 .where('order_type', isEqualTo: orderType)
                 .snapshots(),
             builder: (context, snapshot) {
@@ -372,7 +384,9 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                 );
               }
 
-              final docs = (snapshot.data?.docs ?? []).toList()
+              final docs = (snapshot.data?.docs ?? [])
+                  .where((d) => ((d.data() as Map<String, dynamic>)['status'] ?? 'pending') == 'pending')
+                  .toList()
                 ..sort((a, b) {
                   final ta = ((a.data() as Map<String, dynamic>)['created_at'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
                   final tb = ((b.data() as Map<String, dynamic>)['created_at'] as Timestamp?)?.millisecondsSinceEpoch ?? 0;
@@ -526,7 +540,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
           child: StreamBuilder<QuerySnapshot>(
             stream: FirebaseFirestore.instance
                 .collection('lab_orders')
-                .where('clinic_uid', isEqualTo: currentUserUid)
+                .where('clinic_uid', isEqualTo: _clinicId)
                 .snapshots(),
             builder: (context, snapshot) {
               if (snapshot.hasError) {
@@ -684,72 +698,6 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
     );
   }
 
-  Future<void> _showCreateLabOrderDialog() async {
-    final patientCtrl = TextEditingController();
-    final examCtrl = TextEditingController(text: 'Ionogramme sanguin');
-    await showDialog3D(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text3D(child: Text('Prescrire un examen', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Field3D(child: TextField(
-              controller: patientCtrl,
-              decoration: InputDecoration(
-                labelText: 'Nom du patient *',
-                hintText: 'Ex: BITODI cornelca',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            )),
-            const SizedBox(height: 12),
-            Field3D(child: TextField(
-              controller: examCtrl,
-              decoration: InputDecoration(
-                labelText: 'Examen demandé *',
-                hintText: 'Ex: Ionogramme sanguin, NFS...',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-              ),
-            )),
-          ],
-        ),
-        actions: [
-          TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-          ElevatedButton3D(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
-            onPressed: () async {
-              final pName = patientCtrl.text.trim();
-              final exName = examCtrl.text.trim();
-              if (pName.isEmpty || exName.isEmpty) return;
-              await FirebaseFirestore.instance.collection('lab_orders').add({
-                'clinic_uid': currentUserUid,
-                'clinic_id': currentUserUid,
-                'patient_name': pName,
-                'patient_uid': '',
-                'exam_name': exName,
-                'prescriber_uid': currentUserUid,
-                'prescriber_name': currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Médecin',
-                'status': 'pending',
-                'lab_stage': 'pending',
-                'created_at': FieldValue.serverTimestamp(),
-              });
-              if (ctx.mounted) {
-                Navigator.pop(ctx);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Examen ajouté dans l\'onglet Suivi ✓'), backgroundColor: Color(0xFF007560)),
-                );
-              }
-            },
-            child: Text('Créer', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-    patientCtrl.dispose();
-    examCtrl.dispose();
-  }
-
   Future<void> _showLabStageAndValidationDialog({
     required String orderId,
     required Map<String, dynamic> data,
@@ -761,13 +709,17 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
     final resultCtrl = TextEditingController(text: (data['result_summary'] as String?) ?? '');
     final criticalCtrl = TextEditingController(text: (data['critical_note'] as String?) ?? '');
 
-    const stages = [
+    final allStages = [
       {'id': 'pending', 'label': '1. Accueil / En attente'},
       {'id': 'prelevement', 'label': '2. Poste Prélèvement'},
       {'id': 'paillasse', 'label': '3. Poste Paillasse / Analyse'},
       {'id': 'validation_biologiste', 'label': '4. Validation Biologique'},
       {'id': 'done', 'label': '5. Validé & Résultat envoyé'},
     ];
+    // Seuls le biologiste, le chef de service ou l'établissement valident.
+    final stages = _canValidate
+        ? allStages
+        : allStages.where((s) => s['id'] != 'validation_biologiste' && s['id'] != 'done').toList();
 
     await showDialog3D(
       context: context,
@@ -861,7 +813,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                 if (selectedStage == 'validation_biologiste' || selectedStage == 'done') {
                   await EstablishmentService.submitBiologistValidation(
                     labOrderId: orderId,
-                    clinicId: currentUserUid,
+                    clinicId: _clinicId,
                     serviceId: (data['service_id'] as String?) ?? 'laboratoire',
                     serviceName: (data['service_name'] as String?) ?? 'Laboratoire',
                     patientUid: (data['patient_uid'] as String?) ?? '',
