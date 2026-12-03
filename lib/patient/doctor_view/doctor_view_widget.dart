@@ -8,7 +8,6 @@ import '/auth/firebase_auth/auth_util.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '/backend/doctor_fees.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'doctor_view_model.dart';
@@ -520,11 +519,6 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
 
                                   const SizedBox(height: 14),
 
-                                  // Carte "Tarifs"
-                                  _buildPricingSection(docData),
-
-                                  const SizedBox(height: 14),
-
                                   // Carte "Horaires & Langues"
                                   _buildScheduleAndLanguagesSection(docData, city),
 
@@ -1019,99 +1013,6 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildPricingSection(Map<String, dynamic>? data) {
-    String price(String mode) {
-      final fee = doctorFee(data, mode);
-      return fee == null ? 'Non renseigné' : '$fee FCFA';
-    }
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.payments_outlined, color: _green, size: 20),
-                const SizedBox(width: 8),
-                Text(
-                  'Tarifs des consultations',
-                  style: GoogleFonts.outfit(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF0D2B1F),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            _buildPriceRow(
-              icon: Icons.videocam_outlined,
-              label: 'Téléconsultation',
-              price: price('teleconsultation'),
-            ),
-            const Divider(height: 16),
-            _buildPriceRow(
-              icon: Icons.home_outlined,
-              label: 'À domicile',
-              price: price('domicile'),
-            ),
-            const Divider(height: 16),
-            _buildPriceRow(
-              icon: Icons.local_hospital_outlined,
-              label: 'Au cabinet',
-              price: price('cabinet'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPriceRow({
-    required IconData icon,
-    required String label,
-    required String price,
-  }) {
-    return Row(
-      children: [
-        Icon(icon, color: Colors.grey[600], size: 18),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            label,
-            style: GoogleFonts.outfit(fontSize: 13, color: Colors.grey[800], fontWeight: FontWeight.w500),
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFFE8F7F2),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            price,
-            style: GoogleFonts.outfit(fontSize: 12.5, fontWeight: FontWeight.w700, color: _darkGreen),
-          ),
-        ),
-      ],
     );
   }
 

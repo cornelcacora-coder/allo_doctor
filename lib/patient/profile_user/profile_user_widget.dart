@@ -199,7 +199,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final fee = (String? v) => (v != null && v.isNotEmpty) ? v : '2000';
+    final fee = (String? v) => (v != null && v.isNotEmpty) ? v : '';
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
@@ -574,7 +574,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
           children: [
             Icon(icon, color: const Color(0xFF0F8A7E), size: 22),
             const SizedBox(height: 6),
-            Text('$amount F',
+            Text(amount.isEmpty ? 'À définir' : '$amount F',
                 style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 15, color: const Color(0xFF0D2B1F))),
             Text(label,
                 maxLines: 1,
