@@ -1157,9 +1157,10 @@ service cloud.firestore {
                   && (resource.data.get('requires_prescription', false) != true
                       || request.resource.data.get('prescription_checked', false) == true))
               || (resource.data.get('status', '') == 'confirmed' && request.resource.data.status in ['cancelled', 'non_recupere'])
-              // Remise au comptoir : impossible quand une course est en cours (code du patient requis).
+              // Remise au comptoir : retrait seulement. Une livraison se termine par le livreur et le code.
               || (resource.data.get('status', '') == 'confirmed' && request.resource.data.status == 'delivered'
-                  && resource.data.get('delivery_id', '') == '')
+                  && resource.data.get('delivery_id', '') == ''
+                  && resource.data.get('delivery_mode', '') != 'delivery')
               || (resource.data.get('status', '') == 'non_recupere' && request.resource.data.status == 'cancelled')))
         // Le livreur assigné (ou en diffusion) met à jour uniquement l'avancement.
         || (isCourier()

@@ -12,6 +12,20 @@ import '/auth/firebase_auth/auth_util.dart';
 import '/livreur/delivery_tracking/delivery_tracking_widget.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 
+/// Fenêtre de choix d'un livreur pour une commande confirmée à livrer.
+Future<void> showLivreurSelector(
+  BuildContext context, {
+  required String orderId,
+  required Map<String, dynamic> orderData,
+  required String pharmacyId,
+}) =>
+    showModalBottomSheet3D(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => _LivreurSelectionModal(orderId: orderId, orderData: orderData, pharmacyId: pharmacyId),
+    );
+
 /// Page de gestion des livraisons côté pharmacie.
 /// Permet la sélection et l'assignation de livreurs (disponibles vs grisés).
 class AssignDeliveryWidget extends StatefulWidget {
@@ -149,12 +163,20 @@ class _AssignList extends StatelessWidget {
     }
 
     return StreamBuilder<QuerySnapshot>(
-      stream: query.orderBy('created_at', descending: true).snapshots(),
+      stream: query.snapshots(),
       builder: (ctx, snap) {
-        if (snap.connectionState == ConnectionState.waiting) {
+        if (snap.hasError) {
+          return Center(child: Text('Erreur : ${snap.error}', style: GoogleFonts.outfit(color: Colors.red)));
+        }
+        if (!snap.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-        final docs = snap.data?.docs ?? [];
+        // Tri à l'écran : les plus récentes en premier.
+        int time(QueryDocumentSnapshot d) {
+          final t = (d.data() as Map<String, dynamic>)['created_at'];
+          return t is Timestamp ? t.millisecondsSinceEpoch : 0;
+        }
+        final docs = [...snap.data!.docs]..sort((a, b) => time(b).compareTo(time(a)));
         if (docs.isEmpty) return _Empty(status: status);
 
         return ListView3D.builder(

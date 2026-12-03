@@ -1,5 +1,6 @@
 import '/patient/prescription_view_modal.dart';
-import '/backend/pharmacy_delivery_service.dart';
+import '/pharmacy/assign_delivery/assign_delivery_widget.dart';
+import '/flutter_flow/flutter_flow_util.dart';
 import '/backend/pharmacy_stock_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
@@ -493,6 +494,11 @@ class _OrderCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text('Course en cours : la remise se valide avec le code du patient.',
                       style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF007560), fontWeight: FontWeight.w600)),
+                  TextButton.icon(
+                    icon: const Icon(Icons.delivery_dining, size: 16),
+                    label: const Text('Voir ou changer le livreur'),
+                    onPressed: () => context.pushNamed(AssignDeliveryWidget.routeName),
+                  ),
                 ],
                 if (status == 'confirmed' && (data['delivery_id'] ?? '').toString().isEmpty) ...[
                   const SizedBox(height: 14),
@@ -500,13 +506,13 @@ class _OrderCard extends StatelessWidget {
                     width: double.infinity,
                     child: ElevatedButton3D.icon(
                       icon: Icon(
-                        data['delivery_mode'] != 'delivery' ? Icons.point_of_sale_rounded : Icons.done_all,
+                        data['delivery_mode'] != 'delivery' ? Icons.point_of_sale_rounded : Icons.person_search_rounded,
                         size: 16,
                       ),
                       label: Text(
                         data['delivery_mode'] != 'delivery'
                             ? 'Encaisser en caisse'
-                            : 'Marquer comme remise/livree',
+                            : 'Choisir un livreur',
                         style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                       style: ElevatedButton.styleFrom(
@@ -529,9 +535,8 @@ class _OrderCard extends StatelessWidget {
                             orderId: docId,
                           );
                         } else {
-                          _updateStatus(context, docId, 'delivered').then((ok) {
-                            if (ok) recordOrderPayment(docId, data);
-                          });
+                          showLivreurSelector(context,
+                              orderId: docId, orderData: data, pharmacyId: (data['pharmacy_id'] ?? '').toString());
                         }
                       },
                     ),
