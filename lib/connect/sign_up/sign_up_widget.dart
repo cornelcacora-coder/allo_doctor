@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_util.dart';
+import '/components/auth_header.dart';
 import '/flutter_flow/form_field_controller.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
@@ -402,87 +403,11 @@ class _SignUpWidgetState extends State<SignUpWidget> {
         backgroundColor: const Color(0xFFF2FAFA),
         body: Stack(
           children: [
-            // Fond avec vagues en haut et en bas
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _SignUpWavesPainter(),
-              ),
-            ),
 
             SafeArea(
               child: Column(
                 children: [
-                  // ══════════════════════════════════════════════════
-                  // 1. EN-TÊTE SUPÉRIEUR AVEC BOUTON RETOUR & LOGO
-                  // ══════════════════════════════════════════════════
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16.0, 10.0, 16.0, 12.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Bouton circulaire blanc de retour
-                        GestureDetector(
-                          onTap: () => context.safePop(),
-                          child: Container(
-                            width: 40.0,
-                            height: 40.0,
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Color(0x18000000),
-                                  blurRadius: 8.0,
-                                  offset: Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.arrow_back_rounded,
-                              color: Color(0xFF1E3A2F),
-                              size: 20.0,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12.0),
-
-                        // Titre Allô Docteur bicolore
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: 'Allô ',
-                                style: GoogleFonts.outfit(
-                                  fontSize: 28.0,
-                                  fontWeight: FontWeight.w900,
-                                  color: Colors.white,
-                                  letterSpacing: -0.4,
-                                ),
-                              ),
-                              TextSpan(
-                                text: 'Docteur',
-                                style: GoogleFonts.outfit(
-                                  fontSize: 28.0,
-                                  fontWeight: FontWeight.w900,
-                                  color: const Color(0xFF10E891),
-                                  letterSpacing: -0.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 2.0),
-                        Text(
-                          'Votre santé, notre priorité',
-                          style: GoogleFonts.outfit(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  AuthHeader(title: 'Créer votre compte', subtitle: 'Rejoignez Allô Docteur en quelques instants'),
 
                   // ══════════════════════════════════════════════════
                   // 2. CORPS : CARTE DE FORMULAIRE DESIGN MAQUETTE

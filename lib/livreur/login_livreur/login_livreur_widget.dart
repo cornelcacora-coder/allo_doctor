@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/components/auth_header.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -316,143 +317,11 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
         backgroundColor: const Color(0xFFF2FAFA),
         body: Stack(
           children: [
-            // Fond avec vagues en haut et en bas
-            Positioned.fill(
-              child: CustomPaint(
-                painter: _LoginLivreurWavesPainter(),
-              ),
-            ),
 
             SafeArea(
               child: Column(
                 children: [
-                  // ══════════════════════════════════════════════════
-                  // 1. EN-TÊTE : BOUTON RETOUR + BADGE "Espace Livreur"
-                  // ══════════════════════════════════════════════════
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16.0, 10.0, 16.0, 4.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // Bouton circulaire blanc de retour
-                        GestureDetector(
-                          onTap: () => context.safePop(),
-                          child: Container(
-                            width: 40.0,
-                            height: 40.0,
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Color(0x18000000),
-                                  blurRadius: 8.0,
-                                  offset: Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.arrow_back_rounded,
-                              color: Color(0xFF1E3A2F),
-                              size: 20.0,
-                            ),
-                          ),
-                        ),
-
-                        // Pill "Espace Livreur"
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 7.0),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.22),
-                            borderRadius: BorderRadius.circular(24.0),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.35),
-                              width: 1.0,
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.delivery_dining_rounded, color: Colors.white, size: 17.0),
-                              const SizedBox(width: 6.0),
-                              Text(
-                                'Espace Livreur',
-                                style: GoogleFonts.outfit(
-                                  color: Colors.white,
-                                  fontSize: 13.0,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // ══════════════════════════════════════════════════
-                  // 2. MÉDAILLON CENTRAL + TEXTES DE BIENVENUE
-                  // ══════════════════════════════════════════════════
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-                    child: Column(
-                      children: [
-                        // Médaillon circulaire blanc avec logo
-                        Container(
-                          width: 80.0,
-                          height: 80.0,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Color(0x1F000000),
-                                blurRadius: 14.0,
-                                offset: Offset(0, 5),
-                              ),
-                            ],
-                          ),
-                          padding: const EdgeInsets.all(12.0),
-                          child: Image.asset(
-                            'assets/images/Logo_Mini-removebg-preview.png',
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Icon(
-                              Icons.delivery_dining_rounded,
-                              color: Color(0xFF00A884),
-                              size: 38.0,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12.0),
-
-                        // Titre dynamique
-                        Text(
-                          _isSignUp ? 'Devenir Livreur' : 'Bon retour Livreur',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.outfit(
-                            fontSize: 24.0,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                        const SizedBox(height: 3.0),
-                        Text(
-                          _isSignUp
-                              ? 'Rejoignez le réseau de livraison express AlloDoctor'
-                              : 'Connectez-vous pour accéder à vos courses et livraisons',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.outfit(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.white.withValues(alpha: 0.92),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 12.0),
+                  AuthHeader(title: _isSignUp ? 'Devenir Livreur' : 'Bon retour Livreur', subtitle: _isSignUp ? 'Rejoignez le réseau de livraison express Allô Docteur' : 'Connectez-vous pour accéder à vos courses et livraisons', roleLabel: 'Livreur', roleIcon: Icons.delivery_dining_rounded),
 
                   // ══════════════════════════════════════════════════
                   // 3. FORMULAIRE : ONGLETS, CHAMPS ET ACTIONS
