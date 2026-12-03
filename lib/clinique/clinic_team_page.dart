@@ -401,7 +401,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
         backgroundColor: Colors.transparent,
           flexibleSpace: const HeaderWavesBackground(),
         foregroundColor: Colors.white,
-        title: Text('Équipe du personnel', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text3D(child: Text('Équipe du personnel', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
         actions: [
           TextButton3D.icon(
             onPressed: () => _showAddStaffDialog(context),

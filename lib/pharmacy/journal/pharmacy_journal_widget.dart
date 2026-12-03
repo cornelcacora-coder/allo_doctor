@@ -84,14 +84,14 @@ class _PharmacyJournalWidgetState extends State<PharmacyJournalWidget> {
               icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
               onPressed: () => Navigator.of(context).pop(),
             ),
-            title: Text(
+            title: Text3D(child: Text(
               AppI18n.instance.t('doc_journal_title'),
               style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
               ),
-            ),
+            )),
           ),
           body: currentUserUid.isEmpty
               ? const Center(child: CircularProgressIndicator(color: Color(0xFF007560)))

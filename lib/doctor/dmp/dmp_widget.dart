@@ -113,7 +113,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
     final result = await showDialog3D<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Ajouter : $title', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600)),
+        title: Text3D(child: Text('Ajouter : $title', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600))),
         content: Field3D(child: TextField(
           controller: controller,
           autofocus: true,
@@ -187,10 +187,10 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
     final chosen = await showDialog3D<String>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: Text(
+        title: Text3D(child: Text(
           "Modifier la photo du patient",
           style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 16),
-        ),
+        )),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,

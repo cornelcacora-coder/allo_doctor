@@ -369,3 +369,30 @@ class _Field3DState extends State<Field3D> {
     );
   }
 }
+
+/// Titre animé en 3D : il pivote comme une page qu'on tourne en apparaissant.
+class Text3D extends StatelessWidget {
+  const Text3D({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 700),
+      curve: Curves.easeOutBack,
+      child: child,
+      builder: (context, t, child) => Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child: Transform(
+          alignment: Alignment.centerLeft,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.002)
+            ..rotateY((1 - t) * 1.1)
+            ..rotateX((1 - t) * -0.3),
+          child: child,
+        ),
+      ),
+    );
+  }
+}

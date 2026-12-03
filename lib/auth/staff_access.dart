@@ -132,7 +132,7 @@ class _ForcePasswordChangePageState extends State<ForcePasswordChangePage> {
           automaticallyImplyLeading: false,
           backgroundColor: const Color(0xFF007560),
           foregroundColor: Colors.white,
-          title: Text('Nouveau mot de passe', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+          title: Text3D(child: Text('Nouveau mot de passe', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
           actions: [
             IconButton3D(tooltip: 'Se déconnecter', icon: const Icon(Icons.logout), onPressed: _logout),
           ],

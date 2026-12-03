@@ -28,7 +28,7 @@ class PatientDeliveryTrackingWidget extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
           onPressed: () => context.safePop(),
         ),
-        title: Text(AppI18n.instance.t('my_deliveries'), style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+        title: Text3D(child: Text(AppI18n.instance.t('my_deliveries'), style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18))),
         centerTitle: true,
       ),
       body: StreamBuilder<QuerySnapshot>(

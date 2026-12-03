@@ -1041,7 +1041,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       context: context,
       builder: (dCtx) => StatefulBuilder(
         builder: (dCtx, setD) => AlertDialog(
-          title: Text('Acte à cosigner — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text3D(child: Text('Acte à cosigner — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1202,10 +1202,10 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text(
+        title: Text3D(child: Text(
           accept ? '✍ Cosigner l\'acte — $patient' : '❌ Refuser l\'acte — $patient',
           style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15),
-        ),
+        )),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1348,7 +1348,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          title: Text('🔒 PIN appareil partagé', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15)),
+          title: Text3D(child: Text('🔒 PIN appareil partagé', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15))),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1435,7 +1435,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Répondre au signalement', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text3D(child: Text('Répondre au signalement', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
         content: Field3D(child: TextField(
           controller: ctrl,
           maxLines: 3,
@@ -1495,7 +1495,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          title: Text('Réattribuer l\'invitation', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text3D(child: Text('Réattribuer l\'invitation', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1869,7 +1869,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          title: Text('Code patient — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text3D(child: Text('Code patient — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1928,7 +1928,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('Constantes — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text3D(child: Text('Constantes — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1988,7 +1988,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          title: Text('Lit / Chambre — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text3D(child: Text('Lit / Chambre — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
           content: freeBeds.isEmpty
               ? Text(
                   'Aucun lit libre disponible dans cet établissement.',
@@ -2145,7 +2145,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text('Transférer / Inviter un service', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16.5)),
+          title: Text3D(child: Text('Transférer / Inviter un service', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16.5))),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -2401,7 +2401,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          title: Text('Confirmer la sortie', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+          title: Text3D(child: Text('Confirmer la sortie', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
           content: Text('Voulez-vous clôturer la prise en charge de ${(ep['patient_name'] as String?) ?? 'ce patient'} ?'),
           actions: [
             TextButton3D(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
@@ -2439,7 +2439,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Contre-référence médicale de sortie', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text3D(child: Text('Contre-référence médicale de sortie', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

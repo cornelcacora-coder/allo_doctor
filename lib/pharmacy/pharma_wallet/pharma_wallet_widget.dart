@@ -733,14 +733,14 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
           tooltip: 'Retour accueil pharmacie',
           onPressed: () => context.pushNamed(HomePharmacyWidget.routeName),
         ),
-        title: Text(
+        title: Text3D(child: Text(
           AppI18n.instance.t('ph_wallet_title'),
           style: GoogleFonts.outfit(
             fontWeight: FontWeight.bold,
             color: Colors.white,
             fontSize: 18.0,
           ),
-        ),
+        )),
         actions: [
           IconButton3D(
             icon: const Icon(Icons.qr_code_scanner_rounded, color: Colors.white),

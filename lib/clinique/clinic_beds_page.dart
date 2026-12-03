@@ -42,7 +42,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text('Ajouter un lit / chambre', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text3D(child: Text('Ajouter un lit / chambre', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -126,7 +126,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Affecter $bedLabel', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text3D(child: Text('Affecter $bedLabel', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
         content: SizedBox(
           width: double.maxFinite,
           child: ListView3D.separated(
@@ -189,7 +189,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
         backgroundColor: Colors.transparent,
           flexibleSpace: const HeaderWavesBackground(),
         foregroundColor: Colors.white,
-        title: Text('Gestion des lits & Chambres', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text3D(child: Text('Gestion des lits & Chambres', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
         actions: [
           TextButton3D.icon(
             onPressed: _showAddBedDialog,

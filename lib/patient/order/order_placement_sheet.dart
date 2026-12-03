@@ -199,7 +199,7 @@ class _OrderSheetState extends State<_OrderSheet> {
       await showDialog3D(
         context: context,
         builder: (dCtx) => AlertDialog(
-          title: Text('Mes ordonnances', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+          title: Text3D(child: Text('Mes ordonnances', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
           content: SizedBox(
             width: double.maxFinite,
             child: ListView3D.separated(

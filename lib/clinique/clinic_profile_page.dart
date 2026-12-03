@@ -151,7 +151,7 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
         backgroundColor: Colors.transparent,
           flexibleSpace: const HeaderWavesBackground(),
         foregroundColor: Colors.white,
-        title: Text('Profil Établissement', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text3D(child: Text('Profil Établissement', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
         actions: [
           IconButton3D(
             tooltip: 'Déconnexion',

@@ -1823,10 +1823,10 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
         backgroundColor: _primary,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Text(
+        title: Text3D(child: Text(
           'Scanner Inventaire Pharmacie',
           style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 18),
-        ),
+        )),
         actions: [
           IconButton3D(
             icon: const Icon(Icons.refresh_rounded),
@@ -2430,7 +2430,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Saisie manuelle', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text3D(child: Text('Saisie manuelle', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
         content: Field3D(child: TextField(
           controller: ctrl,
           keyboardType: TextInputType.number,
@@ -2544,10 +2544,10 @@ class _MobileCameraScannerPageState extends State<_MobileCameraScannerPage> {
       appBar: AppBar(
         backgroundColor: const Color(0xFF007560),
         foregroundColor: Colors.white,
-        title: Text(
+        title: Text3D(child: Text(
           'Scanner le code-barres',
           style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 17),
-        ),
+        )),
         actions: [
           IconButton3D(
             icon: const Icon(Icons.flash_on_rounded),

@@ -270,7 +270,7 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
                   final confirm = await showDialog3D<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
-                      title: Text('Supprimer ce membre', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+                      title: Text3D(child: Text('Supprimer ce membre', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
                       content: Text('Voulez-vous vraiment retirer "${widget.name}" du personnel ?', style: GoogleFonts.outfit()),
                       actions: [
                         TextButton3D(

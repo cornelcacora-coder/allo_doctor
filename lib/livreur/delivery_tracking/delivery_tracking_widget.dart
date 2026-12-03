@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
@@ -31,7 +32,7 @@ class DeliveryTrackingWidget extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
           onPressed: () => context.safePop(),
         ),
-        title: Text('Suivi de Livraison', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17)),
+        title: Text3D(child: Text('Suivi de Livraison', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 17))),
         centerTitle: true,
       ),
       body: deliveryId.isNotEmpty

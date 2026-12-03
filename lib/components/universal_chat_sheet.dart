@@ -813,9 +813,9 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(widget.title,
+                                      Text3D(child: Text(widget.title,
                                           style: GoogleFonts.outfit(
-                                              color: Colors.white, fontWeight: FontWeight.w800, fontSize: 24)),
+                                              color: Colors.white, fontWeight: FontWeight.w800, fontSize: 24))),
                                       Text(
                                           totalUnread > 0
                                               ? '$totalUnread conversation${totalUnread > 1 ? 's' : ''} non lue${totalUnread > 1 ? 's' : ''}'

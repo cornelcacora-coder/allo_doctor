@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '/flutter_flow/anim3d.dart';
 
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
@@ -186,9 +187,9 @@ class _IntroWidgetState extends State<IntroWidget> with TickerProviderStateMixin
                                             fontSize: 13, fontWeight: FontWeight.w600, color: _kDeep)),
                                   ]),
                                   const SizedBox(height: 8),
-                                  Text('Qui êtes-vous ?',
+                                  Text3D(child: Text('Qui êtes-vous ?',
                                       style: GoogleFonts.outfit(
-                                          fontSize: 28, fontWeight: FontWeight.w900, color: _kInk, height: 1.15)),
+                                          fontSize: 28, fontWeight: FontWeight.w900, color: _kInk, height: 1.15))),
                                   const SizedBox(height: 8),
                                   Text('Choisissez votre espace,',
                                       style: GoogleFonts.outfit(fontSize: 13.5, color: _kMuted)),

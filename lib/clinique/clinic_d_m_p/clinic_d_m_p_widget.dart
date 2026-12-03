@@ -113,7 +113,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
     final result = await showDialog3D<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Ajouter : $title', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600)),
+        title: Text3D(child: Text('Ajouter : $title', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600))),
         content: Field3D(child: TextField(
           controller: controller,
           autofocus: true,
@@ -187,10 +187,10 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
     final chosen = await showDialog3D<String>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: Text(
+        title: Text3D(child: Text(
           "Modifier la photo du patient",
           style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 16),
-        ),
+        )),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1915,7 +1915,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('Prescrire un examen — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15)),
+        title: Text3D(child: Text('Prescrire un examen — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15))),
         content: Field3D(child: TextField(
           controller: examCtrl,
           decoration: InputDecoration(

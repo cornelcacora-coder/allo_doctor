@@ -129,8 +129,8 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text('Admettre dans $serviceName',
-              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 17)),
+          title: Text3D(child: Text('Admettre dans $serviceName',
+              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 17))),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -325,7 +325,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text('Inviter un service / établissement', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 17)),
+          title: Text3D(child: Text('Inviter un service / établissement', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 17))),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -568,7 +568,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Motiver le refus', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text3D(child: Text('Motiver le refus', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
         content: Field3D(child: TextField(
           controller: reasonCtrl,
           maxLines: 3,
@@ -622,7 +622,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Text('Rediriger l\'invitation', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text3D(child: Text('Rediriger l\'invitation', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -686,7 +686,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Rendre avis — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text3D(child: Text('Rendre avis — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
         content: Field3D(child: TextField(
           controller: opinionCtrl,
           maxLines: 4,
@@ -1437,7 +1437,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Lettre de contre-référence', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text3D(child: Text('Lettre de contre-référence', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

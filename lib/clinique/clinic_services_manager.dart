@@ -47,8 +47,8 @@ Future<void> showServiceEditor(
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setDlg) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text(isNew ? 'Nouveau service' : 'Renommer le service',
-            style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 17)),
+        title: Text3D(child: Text(isNew ? 'Nouveau service' : 'Renommer le service',
+            style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 17))),
         content: SizedBox(
           width: 380,
           child: Column(
@@ -130,7 +130,7 @@ Future<void> confirmDeleteService(
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      title: Text('Supprimer « $serviceName » ?', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+      title: Text3D(child: Text('Supprimer « $serviceName » ?', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
       content: const Text(
         'Le service doit être vide : aucun membre actif, aucune invitation en attente et aucun patient pris en charge.',
       ),
@@ -161,7 +161,7 @@ Future<void> confirmApplySuggestedServices(BuildContext context, String clinicId
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      title: Text('Liste suggérée', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+      title: Text3D(child: Text('Liste suggérée', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
       content: Text('Les services suivants seront créés. Vous pourrez ensuite les renommer ou supprimer ceux '
           'qui ne correspondent pas à votre établissement :\n\n$names'),
       actions: [

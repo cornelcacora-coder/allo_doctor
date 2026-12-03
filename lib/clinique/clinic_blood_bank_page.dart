@@ -273,14 +273,14 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
         foregroundColor: Colors.white,
         elevation: 2,
         centerTitle: true,
-        title: Text(
+        title: Text3D(child: Text(
           'Banque de Sang',
           style: GoogleFonts.outfit(
             fontSize: 17,
             fontWeight: FontWeight.bold,
             color: Colors.white,
           ),
-        ),
+        )),
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: Colors.white,

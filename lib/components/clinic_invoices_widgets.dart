@@ -39,7 +39,7 @@ Future<void> showIssueInvoiceDialog(
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setDlg) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('Facture — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text3D(child: Text('Facture — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
         content: SizedBox(
           width: 420,
           child: SingleChildScrollView(

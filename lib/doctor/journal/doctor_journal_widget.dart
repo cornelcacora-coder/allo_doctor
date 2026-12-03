@@ -694,10 +694,10 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          title: Text(
+          title: Text3D(child: Text(
             'Compte-rendu SOAP • ${item.patientName}',
             style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
+          )),
           content: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -740,10 +740,10 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text(
+        title: Text3D(child: Text(
           item.title,
           style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
+        )),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -3324,8 +3324,8 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text('Supprimer $title ?',
-            style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text3D(child: Text('Supprimer $title ?',
+            style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
         content: const Text(
             'Cette prestation ne sera plus visible par les patients.'),
         actions: [

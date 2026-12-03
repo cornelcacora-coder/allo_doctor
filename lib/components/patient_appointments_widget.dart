@@ -466,7 +466,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                     final confirm = await showDialog3D<bool>(
                       context: context,
                       builder: (cCtx) => AlertDialog(
-                        title: Text('Annuler cette demande ?', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+                        title: Text3D(child: Text('Annuler cette demande ?', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
                         content: Text('Voulez-vous vraiment annuler cette demande de rendez-vous ?'),
                         actions: [
                           TextButton3D(

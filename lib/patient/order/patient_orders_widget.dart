@@ -60,14 +60,14 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
           onPressed: () => context.safePop(),
         ),
-        title: Text(
+        title: Text3D(child: Text(
           AppI18n.instance.t('my_orders'),
           style: GoogleFonts.outfit(
             color: Colors.white,
             fontSize: 18.0,
             fontWeight: FontWeight.w600,
           ),
-        ),
+        )),
         centerTitle: true,
         actions: [
           IconButton3D(

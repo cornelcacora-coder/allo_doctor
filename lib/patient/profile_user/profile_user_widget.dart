@@ -461,11 +461,11 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Text(
+                  Text3D(child: Text(
                     _model.displayNameOrEmpty,
                     textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
-                  ),
+                  )),
                   if ((_model.email ?? '').isNotEmpty)
                     Text(_model.email!,
                         style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),

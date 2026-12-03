@@ -168,7 +168,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
           backgroundColor: Colors.transparent,
           flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
-          title: Text(
+          title: Text3D(child: Text(
             'Mon Agenda',
             style: FlutterFlowTheme.of(context).titleLarge.override(
                   font: GoogleFonts.outfit(
@@ -183,7 +183,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                   fontStyle: FlutterFlowTheme.of(context).titleLarge.fontStyle,
                   lineHeight: 1.4,
                 ),
-          ),
+          )),
           actions: const [],
           centerTitle: true,
           elevation: 4.0,

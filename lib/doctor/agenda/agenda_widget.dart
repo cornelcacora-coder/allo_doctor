@@ -819,7 +819,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                                     context: context,
                                     builder: (dCtx) => AlertDialog(
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                                      title: Text('Refuser le rendez-vous ?', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+                                      title: Text3D(child: Text('Refuser le rendez-vous ?', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
                                       content: Text('Le patient sera averti que sa demande a été refusée.'),
                                       actions: [
                                         TextButton3D(onPressed: () => Navigator.pop(dCtx, false), child: Text(AppI18n.instance.t('cancel'), style: TextStyle(color: Colors.grey.shade600))),
@@ -965,7 +965,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
           backgroundColor: Colors.transparent,
           flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
-          title: Text(
+          title: Text3D(child: Text(
             AppI18n.instance.t('doc_my_rdv_title'),
             style: FlutterFlowTheme.of(context).titleLarge.override(
                   font: GoogleFonts.outfit(
@@ -975,7 +975,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                   fontSize: 16.0,
                   letterSpacing: 0.0,
                 ),
-          ),
+          )),
           actions: const [],
           centerTitle: true,
           elevation: 2.0,

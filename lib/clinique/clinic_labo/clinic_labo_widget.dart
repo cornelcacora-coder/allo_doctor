@@ -691,7 +691,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('Prescrire un examen', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text3D(child: Text('Prescrire un examen', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -774,7 +774,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          title: Text('$examType — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15)),
+          title: Text3D(child: Text('$examType — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15))),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

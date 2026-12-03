@@ -192,7 +192,7 @@ class EpisodeAttendingPanel extends StatelessWidget {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          title: Text(title, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+          title: Text3D(child: Text(title, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
           content: SizedBox(
             width: 380,
             child: SingleChildScrollView(
@@ -257,7 +257,7 @@ class EpisodeAttendingPanel extends StatelessWidget {
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          title: Text('Code de relais', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+          title: Text3D(child: Text('Code de relais', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -302,7 +302,7 @@ class EpisodeAttendingPanel extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('Prendre le relais', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text3D(child: Text('Prendre le relais', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

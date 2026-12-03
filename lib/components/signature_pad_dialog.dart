@@ -77,7 +77,7 @@ class _SignatureDialogState extends State<_SignatureDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.title, style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 17)),
+      title: Text3D(child: Text(widget.title, style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 17))),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

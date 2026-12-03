@@ -150,7 +150,7 @@ class _InviteBannerState extends State<_InviteBanner> {
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        title: Text('Refuser l\'invitation', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
+        title: Text3D(child: Text('Refuser l\'invitation', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
         content: Text(
           'Voulez-vous refuser l\'invitation de ${widget.clinicName} ?',
           style: GoogleFonts.outfit(),

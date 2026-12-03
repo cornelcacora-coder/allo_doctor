@@ -72,7 +72,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
     final chosen = await showDialog3D<String>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
-        title: Text('Modifier ma photo', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+        title: Text3D(child: Text('Modifier ma photo', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -196,7 +196,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
     final confirm = await showDialog3D<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(AppI18n.instance.t('confirmation')),
+        title: Text3D(child: Text(AppI18n.instance.t('confirmation'))),
         content: Text('Supprimer "$item" de vos $label ?'),
         actions: [
           TextButton3D(onPressed: () => Navigator.pop(ctx, false), child: Text(AppI18n.instance.t('cancel'))),

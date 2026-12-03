@@ -1238,10 +1238,10 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
+        title: Text3D(child: Text(
           'Signaler cet accès',
           style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
+        )),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
