@@ -246,7 +246,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
   Future<void> _googleSignIn() async {
     setState(() => _loading = true);
     try {
-      final cred = await signInWithGoogle(role: 'livreur', forceRole: true);
+      final cred = await signInWithGoogle(role: 'livreur');
       final uid = cred?.user?.uid;
       if (uid != null) {
         await FirebaseFirestore.instance.collection('livreurs').doc(uid).set({
