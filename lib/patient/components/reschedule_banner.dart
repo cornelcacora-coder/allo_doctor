@@ -64,6 +64,7 @@ class RescheduleBanner extends StatelessWidget {
 
   Widget _card(BuildContext context, DocumentReference ref, Map<String, dynamic> data) {
     final doctor = (data['doctor_name'] ?? '').toString();
+    final clinic = (data['clinic_name'] ?? '').toString();
     final day = (data['rescheduled_day'] ?? data['day'] ?? '').toString();
     final slot = (data['rescheduled_slot'] ?? data['time_slot'] ?? '').toString();
     final note = (data['rescheduled_note'] ?? '').toString();
@@ -78,7 +79,7 @@ class RescheduleBanner extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(
-          '📅 ${doctor.isEmpty ? "Votre médecin" : "Dr. $doctor"} propose un nouveau créneau',
+          '📅 ${doctor.isNotEmpty ? "Dr. $doctor" : clinic.isNotEmpty ? clinic : "Votre médecin"} propose un nouveau créneau',
           style: GoogleFonts.outfit(fontSize: 13.5, fontWeight: FontWeight.bold, color: const Color(0xFF7A4A00)),
         ),
         const SizedBox(height: 4),

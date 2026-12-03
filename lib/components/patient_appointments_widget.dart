@@ -289,6 +289,12 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
     final slot = data['time_slot'] as String? ?? '';
     final status = data['status'] as String? ?? 'pending';
 
+    // Rendez-vous d'établissement : nom de la structure et paiement sur place.
+    final isClinic = (data['clinic_id'] ?? '').toString().isNotEmpty;
+    final clinicName = (data['clinic_name'] ?? '').toString();
+    final serviceName = (data['service_name'] ?? '').toString();
+    final who = isClinic ? 'l\'établissement' : 'le médecin';
+
     // Rescheduled details
     final reschedDay = data['rescheduled_day'] as String? ?? '';
     final reschedSlot = data['rescheduled_slot'] as String? ?? '';
@@ -305,28 +311,28 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
       statusBg = Color(0xFFE8F5E9);
       statusFg = Color(0xFF00A884);
       statusIcon = Icons.check_circle_rounded;
-      statusTitle = 'Validé par le médecin';
-      statusDescription = 'Votre rendez-vous est confirmé par le docteur.';
+      statusTitle = 'Validé par $who';
+      statusDescription = 'Votre rendez-vous est confirmé.';
     } else if (status == 'rescheduled') {
       statusBg = Color(0xFFFFF3CD);
       statusFg = Color(0xFFE67E22);
       statusIcon = Icons.update_rounded;
-      statusTitle = 'Reporté par le médecin';
+      statusTitle = 'Reporté par $who';
       statusDescription = reschedDay.isNotEmpty
           ? 'Nouveau créneau proposé : $reschedDay ${reschedSlot.isNotEmpty ? "à $reschedSlot" : ""}'
-          : 'Le médecin a proposé une nouvelle date.';
+          : 'Une nouvelle date vous est proposée.';
     } else if (status == 'refused' || status == 'cancelled') {
       statusBg = Color(0xFFFFEBEE);
       statusFg = Color(0xFFE74C3C);
       statusIcon = Icons.cancel_rounded;
-      statusTitle = status == 'refused' ? 'Refusé par le médecin' : 'Annulé';
-      statusDescription = 'Le médecin n\'a pas pu valider ce rendez-vous.';
+      statusTitle = status == 'refused' ? 'Refusé par $who' : 'Annulé';
+      statusDescription = 'Ce rendez-vous n\'a pas été validé.';
     } else {
       statusBg = Color(0xFFE3F2FD);
       statusFg = Color(0xFF1976D2);
       statusIcon = Icons.hourglass_top_rounded;
       statusTitle = 'En attente de validation';
-      statusDescription = 'Le docteur va examiner et confirmer votre demande sous peu.';
+      statusDescription = 'Votre demande va être examinée et confirmée sous peu.';
     }
 
     return Container(
@@ -369,7 +375,9 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        doctorName.startsWith('Dr') ? doctorName : 'Dr. $doctorName',
+                        isClinic
+                            ? (clinicName.isEmpty ? 'Établissement' : clinicName)
+                            : (doctorName.startsWith('Dr') ? doctorName : 'Dr. $doctorName'),
                         style: GoogleFonts.outfit(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -378,7 +386,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                       ),
                       SizedBox(height: 2),
                       Text(
-                        type,
+                        isClinic && serviceName.isNotEmpty ? serviceName : type,
                         style: GoogleFonts.outfit(
                           fontSize: 12,
                           color: FlutterFlowTheme.of(context).secondaryText,
@@ -447,7 +455,9 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                       ? 'À domicile'
                       : consultMode == 'teleconsultation'
                           ? 'Téléconsultation'
-                          : 'Au cabinet',
+                          : isClinic
+                              ? 'Sur place'
+                              : 'Au cabinet',
                   style: GoogleFonts.outfit(
                     fontSize: 12,
                     color: FlutterFlowTheme.of(context).secondaryText,
@@ -524,7 +534,8 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                   ),
                 ),
               )
-            else if (data['payment_status'] == 'to_pay_on_site')
+            else if (data['payment_status'] == 'to_pay_on_site' ||
+                (isClinic && data['payment_status'] == 'to_pay_deposit'))
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(

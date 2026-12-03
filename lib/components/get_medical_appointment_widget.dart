@@ -81,13 +81,16 @@ class _GetMedicalAppointmentWidgetState
   Map<String, dynamic> _doctorFees = const {};
   Future<void>? _feesLoading;
 
+  /// Rendez-vous dans une clinique ou un établissement : pas d'acompte, paiement sur place.
+  bool get _isClinic => (widget.clinicId ?? '').isNotEmpty;
+
   double _calculateTotalPrice() {
     double total = 0.0;
     for (final p in _selectedPrestations) {
       final priceRaw = (p['price'] ?? '0').toString().replaceAll(RegExp(r'[^0-9]'), '');
       total += double.tryParse(priceRaw) ?? 0.0;
     }
-    if (total <= 0.0) {
+    if (total <= 0.0 && !_isClinic) {
       total = (doctorFee(_doctorFees, _consultMode) ?? 15000).toDouble();
     }
     return total;
@@ -200,7 +203,7 @@ class _GetMedicalAppointmentWidgetState
                     padding:
                         EdgeInsetsDirectional.fromSTEB(0.0, 16.0, 0.0, 0.0),
                     child: Text(
-                      'PRENEZ UN RENDEZ-VOUS',
+                      _isClinic ? 'RENDEZ-VOUS DANS L\'ÉTABLISSEMENT' : 'PRENEZ UN RENDEZ-VOUS',
                       style: FlutterFlowTheme.of(context).labelLarge.override(
                             font: GoogleFonts.outfit(
                               fontWeight: FontWeight.bold,
@@ -218,6 +221,12 @@ class _GetMedicalAppointmentWidgetState
                           ),
                     ),
                   ),
+                  if (_isClinic && (widget.clinicName ?? '').isNotEmpty)
+                    Text(widget.clinicName!,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.outfit(
+                            fontSize: 17, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
+                  if (_isClinic) _buildClinicServicePicker(),
                   if ((widget.clinicId ?? '').isEmpty)
                   Align(
                     alignment: AlignmentDirectional(-1.0, 0.0),
@@ -340,7 +349,7 @@ class _GetMedicalAppointmentWidgetState
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Creneau',
+                              _isClinic ? 'Date et heure souhaitées' : 'Creneau',
                               style: FlutterFlowTheme.of(context)
                                   .headlineSmall
                                   .override(
@@ -482,13 +491,26 @@ class _GetMedicalAppointmentWidgetState
                         ),
                       ),
                     ),
-                  if ((widget.clinicId ?? '').isNotEmpty) _buildClinicServicePicker(),
                   if (widget.initialPrestation != null && _selectedPrestations.isNotEmpty)
                     _buildChosenPrestation(),
                   if (widget.isDoctorView == false && (widget.clinicId ?? '').isEmpty)
                     _buildDynamicPrestationsSection(),
                   // ── Section Dossier Médical & Antécédents ──
                   _buildMedicalRecordSection(context),
+                  if (_isClinic)
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF007560).withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        '💳 Aucun acompte : vous payez sur place, à la caisse de l\'établissement.',
+                        style: GoogleFonts.outfit(
+                            fontSize: 12.5, fontWeight: FontWeight.w600, color: const Color(0xFF007560)),
+                      ),
+                    ),
                   if (_validationError != null)
                     Padding(
                       padding: const EdgeInsetsDirectional.fromSTEB(0.0, 12.0, 0.0, 0.0),
@@ -603,7 +625,7 @@ class _GetMedicalAppointmentWidgetState
                         await _feesLoading;
                         final totalPrice = _calculateTotalPrice();
                         // Sans simulation, aucun paiement en ligne : tout se règle sur place.
-                        final depositAmount = momoSimulation ? (totalPrice * 0.3).round() : 0;
+                        final depositAmount = momoSimulation && !_isClinic ? (totalPrice * 0.3).round() : 0;
 
                         // ── Vraie date du rendez-vous et place disponible sur le créneau ──
                         final apptDate = SlotCounterService.nextDateFor(selectedDay);
@@ -662,9 +684,9 @@ class _GetMedicalAppointmentWidgetState
                             'appointment_cause': _causeController.text.trim(),
                             'import_full_history': _shareExistingRecord,
                             'medical_documents': _attachedDocuments,
-                            'total_price': totalPrice,
+                            if (totalPrice > 0) 'total_price': totalPrice,
                             'deposit_amount': depositAmount,
-                            'remaining_amount': totalPrice - depositAmount,
+                            if (totalPrice > 0) 'remaining_amount': totalPrice - depositAmount,
                             'payment_status': depositAmount > 0 ? 'to_pay_deposit' : 'to_pay_on_site',
                             'appointment_date': Timestamp.fromDate(apptDate),
                             'date_key': SlotCounterService.dateKey(apptDate),
@@ -702,7 +724,10 @@ class _GetMedicalAppointmentWidgetState
                           await NotificationService.sendNotification(
                             recipientUid: currentUserUid,
                             title: '📅 Demande de rendez-vous transmise',
-                            message: 'Votre demande avec le Dr. $docName pour le $selectedDay ${apptDate.day}/${apptDate.month} à $selectedSlot a bien été envoyée : $depositText, solde de ${(totalPrice - depositAmount).round()} FCFA sur place.',
+                            message: _isClinic
+                                ? 'Votre demande à ${widget.clinicName ?? "l\'établissement"} (service $_selectedServiceName) '
+                                    'pour le $selectedDay à $selectedSlot a bien été envoyée. Paiement sur place.'
+                                : 'Votre demande avec le Dr. $docName pour le $selectedDay ${apptDate.day}/${apptDate.month} à $selectedSlot a bien été envoyée : $depositText, solde de ${(totalPrice - depositAmount).round()} FCFA sur place.',
                             type: 'appointment',
                           );
 
@@ -789,7 +814,9 @@ class _GetMedicalAppointmentWidgetState
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Flexible(child: Text(
-                              momoSimulation
+                              _isClinic
+                                  ? 'Envoyer ma demande'
+                                  : momoSimulation
                                   ? 'Payer l\'acompte (${(_calculateTotalPrice() * 0.3).round()} FCFA) et confirmer'
                                   : 'Confirmer le Rendez-vous',
                               style: FlutterFlowTheme.of(context)
@@ -1378,7 +1405,9 @@ class _GetMedicalAppointmentWidgetState
                         ),
                       ),
                       Text(
-                        'Pour l\'analyse préalable de vos antécédents par le praticien',
+                        _isClinic
+                            ? 'Pour préparer votre accueil par l\'établissement'
+                            : 'Pour l\'analyse préalable de vos antécédents par le praticien',
                         style: GoogleFonts.outfit(
                           fontSize: 11.0,
                           color: FlutterFlowTheme.of(context).secondaryText,
