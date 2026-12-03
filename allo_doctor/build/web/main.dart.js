@@ -13535,7 +13535,7 @@ d=a2.h(f,"payment_method")
 if(d==null)d=A.cRc(a2.h(f,"payment_mode"))
 c=a2.h(f,"delivery_mode")
 s=7
-return A.j(A.aBS(o,"order_",A.O(["order_id",h,"pharmacy_id",a3,"pharmacy_name",q,"client_name",l,"product_name",k,"quantity",j,"amount",i,"total_price",e,"payment_method",d,"delivery_mode",c==null?"":c,"type","commande"],a1,m)),$async$Hn)
+return A.j(A.aBS(o,"order_"+h,A.O(["order_id",h,"pharmacy_id",a3,"pharmacy_name",q,"client_name",l,"product_name",k,"quantity",j,"amount",i,"total_price",e,"payment_method",d,"delivery_mode",c==null?"":c,"type","commande"],a1,m)),$async$Hn)
 case 7:if(A.cug(f)){a3=a2.h(f,"pharmacy_id")
 if(a3==null)a3=""
 q=a2.h(f,"patient_name")
@@ -13552,26 +13552,27 @@ a2=J.K(b)
 a3=t.g.a(a2.h(b,"reserved_items"))
 if(a3==null)a3=B.lv
 a=J.dE(a3,new A.cco(),m).bc(0,", ")
-a3=a2.h(b,"pharmacy_uid")
-if(a3==null)a3=""
-q=a2.h(b,"pharmacy_name")
+a3="rx_"+g
+q=a2.h(b,"pharmacy_uid")
 if(q==null)q=""
-p=a2.h(b,"patient_name")
-if(p==null)p="Patient"
-n=a.length!==0?"Ordonnance : "+a:"Ordonnance"
-l=a2.h(b,"total_price")
-if(l==null)l=0
+p=a2.h(b,"pharmacy_name")
+if(p==null)p=""
+n=a2.h(b,"patient_name")
+if(n==null)n="Patient"
+l=a.length!==0?"Ordonnance : "+a:"Ordonnance"
 k=a2.h(b,"total_price")
 if(k==null)k=0
-j=a2.h(b,"payment_method")
+j=a2.h(b,"total_price")
+if(j==null)j=0
+i=a2.h(b,"payment_method")
 s=11
-return A.j(A.aBS(o,"rx_",A.O(["prescription_id",g,"pharmacy_id",a3,"pharmacy_name",q,"client_name",p,"product_name",n,"quantity",1,"amount",l,"total_price",k,"payment_method",j==null?"Au livreur":j,"delivery_mode","delivery","type","ordonnance"],a1,m)),$async$Hn)
-case 11:if(A.cug(b)){a3=a2.h(b,"pharmacy_uid")
-if(a3==null)a3=""
-q=a2.h(b,"patient_name")
+return A.j(A.aBS(o,a3,A.O(["prescription_id",g,"pharmacy_id",q,"pharmacy_name",p,"client_name",n,"product_name",l,"quantity",1,"amount",k,"total_price",j,"payment_method",i==null?"Au livreur":i,"delivery_mode","delivery","type","ordonnance"],a1,m)),$async$Hn)
+case 11:if(A.cug(b)){q=a2.h(b,"pharmacy_uid")
 if(q==null)q=""
+p=a2.h(b,"patient_name")
+if(p==null)p=""
 a2=a2.h(b,"total_price")
-A.ctt(o,"rx_",A.O(["prescription_id",g,"pharmacy_id",a3,"patient_name",q,"amount",a2==null?0:a2],a1,m))}case 9:case 3:s=12
+A.ctt(o,a3,A.O(["prescription_id",g,"pharmacy_id",q,"patient_name",p,"amount",a2==null?0:a2],a1,m))}case 9:case 3:s=12
 return A.j(o.b.h0(0),$async$Hn)
 case 12:return A.t(null,r)}})
 return A.u($async$Hn,r)},
