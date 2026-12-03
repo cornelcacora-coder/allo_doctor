@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
+import '/backend/slot_counter_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -357,16 +358,19 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     );
   }
 
+  // Écoute créée une seule fois pour la liste de l'accueil.
+  late final Stream<QuerySnapshot<Map<String, dynamic>>> _accueilStream = FirebaseFirestore.instance
+      .collection('appointments')
+      .where(Filter.or(
+        Filter('clinic_id', isEqualTo: widget.clinicId),
+        Filter('clinic_uid', isEqualTo: widget.clinicId),
+      ))
+      .snapshots();
+
   /// Accueil : voit seulement qui arrive et pour quel service, puis l'y envoie.
   Widget _buildAccueilAppointmentsSection() {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
-          .collection('appointments')
-          .where(Filter.or(
-            Filter('clinic_id', isEqualTo: widget.clinicId),
-            Filter('clinic_uid', isEqualTo: widget.clinicId),
-          ))
-          .snapshots(),
+      stream: _accueilStream,
       builder: (context, snap) {
         const closed = ['transferred', 'cancelled', 'rejected', 'completed', 'refused'];
         final docs = (snap.data?.docs ?? [])
@@ -403,63 +407,130 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
               if (docs.isEmpty)
                 Text('Aucun rendez-vous en attente.',
                     style: GoogleFonts.outfit(fontSize: 12.5, color: Colors.grey.shade700)),
-              ...docs.map((doc) {
-                final d = doc.data();
-                final pName = (d['patient_name'] as String?) ?? (d['patientName'] as String?) ?? 'Patient';
-                final serviceId = (d['service_id'] as String?) ?? '';
-                final serviceName = (d['service_name'] as String?) ?? '';
-                final when = [d['day'], d['time_slot']].whereType<String>().where((s) => s.isNotEmpty).join(' · ');
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFE8F5F0)),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(pName, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13)),
-                            Text(
-                              serviceName.isNotEmpty ? '→ $serviceName' : 'Service non précisé',
-                              style: GoogleFonts.outfit(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: serviceName.isNotEmpty ? const Color(0xFF007560) : Colors.orange.shade800,
-                              ),
-                            ),
-                            if (when.isNotEmpty)
-                              Text(when, style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey.shade700)),
-                          ],
-                        ),
-                      ),
-                      ElevatedButton3D.icon(
-                        onPressed: () => serviceId.isNotEmpty
-                            ? _sendArrivedPatient(doc, pName, serviceId, serviceName)
-                            : _pickServiceForArrival(doc, pName),
-                        icon: const Icon(Icons.how_to_reg_rounded, size: 15, color: Colors.white),
-                        label: Text(
-                          serviceId.isNotEmpty ? 'Arrivé : envoyer' : 'Choisir le service',
-                          style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.bold),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF007560),
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
+              ..._expectedGroups(docs),
             ],
           ),
         );
       },
+    );
+  }
+
+  /// Date et heure prévues de l'arrivée du patient (null si aucune date lisible).
+  DateTime? _arrivalTime(Map<String, dynamic> d) {
+    final day = (d['day'] ?? '').toString();
+    var date = SlotCounterService.dateIn(day);
+    if (date == null) {
+      final iso = RegExp(r'(\d{4})-(\d{2})-(\d{2})').firstMatch(day);
+      if (iso != null) date = DateTime(int.parse(iso[1]!), int.parse(iso[2]!), int.parse(iso[3]!));
+    }
+    final stored = d['appointment_date'];
+    if (date == null && stored is Timestamp) date = stored.toDate();
+    if (date == null) return null;
+    // Première heure du créneau : « 12:00 », « 8h - 10h », « 10h00 - 10h30 ».
+    final time = RegExp(r'(\d{1,2})\s*[h:]\s*(\d{2})?').firstMatch((d['time_slot'] ?? '').toString());
+    return DateTime(date.year, date.month, date.day,
+        int.tryParse(time?[1] ?? '') ?? 0, int.tryParse(time?[2] ?? '') ?? 0);
+  }
+
+  /// Patients attendus : aujourd'hui, puis à venir (par heure d'arrivée), puis les dates dépassées.
+  List<Widget> _expectedGroups(List<QueryDocumentSnapshot<Map<String, dynamic>>> docs) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+    final todayDocs = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    final nextDocs = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    final lateDocs = <QueryDocumentSnapshot<Map<String, dynamic>>>[];
+    for (final doc in docs) {
+      final at = _arrivalTime(doc.data());
+      if (at != null && at.isBefore(today)) {
+        lateDocs.add(doc);
+      } else if (at != null && at.isBefore(tomorrow)) {
+        todayDocs.add(doc);
+      } else {
+        nextDocs.add(doc);
+      }
+    }
+    int byTime(QueryDocumentSnapshot<Map<String, dynamic>> a, QueryDocumentSnapshot<Map<String, dynamic>> b) =>
+        (_arrivalTime(a.data()) ?? DateTime(2100)).compareTo(_arrivalTime(b.data()) ?? DateTime(2100));
+    todayDocs.sort(byTime);
+    nextDocs.sort(byTime);
+    lateDocs.sort((a, b) => byTime(b, a)); // les plus récentes d'abord
+
+    Widget title(String label, int count, Color color) => Padding(
+          padding: const EdgeInsets.only(top: 6, bottom: 8),
+          child: Text('$label ($count)',
+              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12.5, color: color)),
+        );
+
+    return [
+      if (todayDocs.isNotEmpty) title('Aujourd\'hui', todayDocs.length, const Color(0xFF007560)),
+      ...todayDocs.map(_expectedCard),
+      if (nextDocs.isNotEmpty) title('À venir', nextDocs.length, const Color(0xFF007560)),
+      ...nextDocs.map(_expectedCard),
+      if (lateDocs.isNotEmpty) title('Date dépassée', lateDocs.length, Colors.orange.shade800),
+      ...lateDocs.map(_expectedCard),
+    ];
+  }
+
+  Widget _expectedCard(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
+    final d = doc.data();
+    final pName = (d['patient_name'] as String?) ?? (d['patientName'] as String?) ?? 'Patient';
+    final serviceId = (d['service_id'] as String?) ?? '';
+    final serviceName = (d['service_name'] as String?) ?? '';
+    final at = _arrivalTime(d);
+    String two(int n) => n.toString().padLeft(2, '0');
+    final slot = (d['time_slot'] ?? '').toString();
+    final when = at == null
+        ? [d['day'], d['time_slot']].whereType<String>().where((s) => s.isNotEmpty).join(' · ')
+        : '${two(at.day)}/${two(at.month)}/${at.year}${slot.isEmpty ? '' : ' · $slot'}';
+    final created = d['created_at'];
+    final isNew = created is Timestamp && DateTime.now().difference(created.toDate()).inHours < 24;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: const Color(0xFFE8F5F0)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(isNew ? '$pName  •  Nouveau' : pName,
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black87)),
+                Text(
+                  serviceName.isNotEmpty ? '→ $serviceName' : 'Service non précisé',
+                  style: GoogleFonts.outfit(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: serviceName.isNotEmpty ? const Color(0xFF007560) : Colors.orange.shade800,
+                  ),
+                ),
+                if (when.isNotEmpty)
+                  Text(when, style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey.shade700)),
+              ],
+            ),
+          ),
+          ElevatedButton3D.icon(
+            onPressed: () => serviceId.isNotEmpty
+                ? _sendArrivedPatient(doc, pName, serviceId, serviceName)
+                : _pickServiceForArrival(doc, pName),
+            icon: const Icon(Icons.how_to_reg_rounded, size: 15, color: Colors.white),
+            label: Text(
+              serviceId.isNotEmpty ? 'Arrivé : envoyer' : 'Choisir le service',
+              style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.bold),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF007560),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
