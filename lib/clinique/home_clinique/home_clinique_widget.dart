@@ -1,4 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/components/verification_pending_banner.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -291,6 +292,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
               child: Column(
                 mainAxisSize: MainAxisSize.max,
                 children: [
+                  const VerificationPendingBanner(),
                   // ─── HERO BANNER CLINIQUE (Design Médical Moderne) ───
                   StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
                     stream: currentUserUid.isNotEmpty

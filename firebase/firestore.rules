@@ -54,13 +54,21 @@ service cloud.firestore {
     }
 
     // ─── PROFILES & UTILISATEURS ───
+    function isAdmin() {
+      return isAuthenticated() && (request.auth.token.role == 'admin' || myRole() == 'admin');
+    }
+    function proRole(d) {
+      return d.get('role', '') in ['medecin', 'clinique'] || d.get('userCategory', '') in ['medecin', 'clinique'];
+    }
     match /users/{userId} {
       allow read: if isAuthenticated();
       // L'établissement crée la fiche du personnel qu'il inscrit, uniquement pour lui-même.
       // À l'inscription, chacun choisit un rôle public ; admin et personnel d'établissement ne s'auto-attribuent pas.
       allow create: if (isOwner(userId)
           && !(request.resource.data.get('role', '') in ['admin', 'staff_etablissement'])
-          && !(request.resource.data.get('userCategory', '') in ['admin', 'staff_etablissement']))
+          && !(request.resource.data.get('userCategory', '') in ['admin', 'staff_etablissement'])
+          // Médecin / établissement : compte « en attente » jusqu'à vérification par un administrateur.
+          && (!proRole(request.resource.data) || request.resource.data.get('verification_status', '') == 'pending'))
         || (isAuthenticated()
             && request.resource.data.role == 'staff_etablissement'
             && request.resource.data.clinic_id == request.auth.uid);
@@ -70,11 +78,17 @@ service cloud.firestore {
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'userCategory'])
                 || (resource.data.get('role', '') == '' && resource.data.get('userCategory', '') == ''
                     && !(request.resource.data.get('role', '') in ['admin', 'staff_etablissement'])
-                    && !(request.resource.data.get('userCategory', '') in ['admin', 'staff_etablissement'])))
+                    && !(request.resource.data.get('userCategory', '') in ['admin', 'staff_etablissement'])
+                    && (!proRole(request.resource.data) || request.resource.data.get('verification_status', '') == 'pending')))
+            // Seul un administrateur peut vérifier un compte.
+            && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['verification_status', 'is_validated', 'isValidated'])
+                || (request.resource.data.get('verification_status', '') == 'pending'
+                    && request.resource.data.get('is_validated', false) != true
+                    && request.resource.data.get('isValidated', false) != true))
             && (resource.data.get('role', '') != 'staff_etablissement'
                 || !request.resource.data.diff(resource.data).affectedKeys()
                       .hasAny(['role', 'staff_role', 'clinic_id', 'service_id', 'service_name'])))
-        || (isAuthenticated() && request.auth.token.role == 'admin')
+        || isAdmin()
         || (resource.data.get('role', '') == 'staff_etablissement'
             && isClinicOwner(resource.data.get('clinic_id', '')));
       allow delete: if isAuthenticated() && request.auth.token.role == 'admin';
@@ -354,9 +368,14 @@ service cloud.firestore {
     }
 
     // ─── ANNUAIRES PUBLICS (Médecins, Pharmacies, Cliniques, Produits) ───
+    // Fiche publique : seul le titulaire la modifie, et seul un administrateur change son statut.
     match /practitioners/{id} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow create: if isAuthenticated() && (id == request.auth.uid || isAdmin());
+      allow update: if isAdmin()
+        || (isAuthenticated() && id == request.auth.uid
+            && request.resource.data.get('status', '') == resource.data.get('status', ''));
+      allow delete: if isAdmin();
     }
 
     // Fiche pharmacie : modifiable uniquement par son propriétaire.
@@ -432,7 +451,23 @@ service cloud.firestore {
         && ((apptPatient(request.resource.data) && request.resource.data.status == 'pending')
             || apptPro(request.resource.data));
       // Le patient peut seulement annuler une demande encore en attente.
-      allow update: if isAuthenticated() && (apptPro(resource.data)
+      allow update: if isAuthenticated() && (
+        // Médecin : en attente → confirmé / refusé / reporté ; confirmé → terminé / reporté / annulé.
+        ((resource.data.get('doctor_id', '') == request.auth.uid || resource.data.get('doctor_uid', '') == request.auth.uid)
+          && (request.resource.data.get('status', '') == resource.data.get('status', '')
+              || (resource.data.get('status', 'pending') == 'pending'
+                  && request.resource.data.status in ['confirmed', 'refused', 'rescheduled', 'cancelled'])
+              || (resource.data.get('status', '') == 'confirmed'
+                  && request.resource.data.status in ['completed', 'rescheduled', 'cancelled'])
+              || (resource.data.get('status', '') == 'rescheduled'
+                  && request.resource.data.status in ['rescheduled', 'cancelled'])))
+        // Établissement (accueil, services) : gestion libre de ses rendez-vous.
+        || labStaff(resource.data.get('clinic_id', '')) || labStaff(resource.data.get('clinic_uid', ''))
+        // Patient : accepte ou refuse un report proposé.
+        || (apptPatient(resource.data)
+            && resource.data.get('status', '') == 'rescheduled'
+            && request.resource.data.status in ['confirmed', 'cancelled']
+            && onlyChanges(['status', 'updated_at', 'cancelled_at']))
         || (apptPatient(resource.data)
             && resource.data.get('status', 'pending') == 'pending'
             && request.resource.data.status == 'cancelled'
@@ -468,8 +503,13 @@ service cloud.firestore {
     }
 
     // Ordonnances : patient, médecin prescripteur, pharmacie destinataire, soignants.
+    // Soignant : personnel d'établissement, ou médecin / établissement vérifié
+    // (les comptes créés avant la vérification sont considérés comme vérifiés).
     function isCaregiver() {
-      return myRole() in ['medecin', 'clinique', 'staff_etablissement'];
+      let u = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      let r = u.get('role', u.get('userCategory', ''));
+      return r == 'staff_etablissement'
+        || (r in ['medecin', 'clinique'] && u.get('verification_status', 'verified') == 'verified');
     }
     function rxParty(d) {
       return d.get('patient_uid', '') == request.auth.uid

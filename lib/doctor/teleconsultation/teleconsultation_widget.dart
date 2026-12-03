@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/app_i18n.dart';
 import 'package:flutter/material.dart';
@@ -14,8 +15,8 @@ export 'teleconsultation_model.dart';
 // ⚠️  Remplacez ces valeurs par vos vraies clés Agora
 // ─────────────────────────────────────────────────────────────────────────────
 const String _agoraAppId = '1b57338080574e3ba72e5cb091a8cb45';
-const String _agoraToken = '007eJxTYFiRtvPgEWWDtKs3Ul/Mcj9dyMUqxS/kMYFL5cTsq5f3z1mhwGCYZGpubGxhYGFgam6SapyUaG6UapqcZGBpmGiRnGRi6jT7dlaDFSdDwsSnjIwMjAwsDIwMh64+yWICk8xgkgVMCjMk5uTkx6fkJ5fkF8UnZyTm5aXmMDAAAMzQMFE=';
-const String _agoraChannel = 'allo_doctor_channel';
+// Une salle privée par rendez-vous : « appt_<id> ». Plus de salle ni de jeton partagés.
+String _channelFor(String appointmentId) => 'appt_$appointmentId';
 // ─────────────────────────────────────────────────────────────────────────────
 
 class TeleconsultationWidget extends StatefulWidget {
@@ -24,11 +25,13 @@ class TeleconsultationWidget extends StatefulWidget {
     this.channelName,
     this.token,
     this.patientName,
+    this.appointmentId,
   });
 
   final String? channelName;
   final String? token;
   final String? patientName;
+  final String? appointmentId;
 
   static String routeName = 'TeleConsultation';
   static String routePath = '/teleConsultation';
@@ -61,15 +64,38 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await guardRole(context, 'medecin');
+      if ((widget.appointmentId ?? '').isEmpty) await guardRole(context, 'medecin');
     });
     _model = createModel(context, () => TeleconsultationModel());
     _stopwatch = Stopwatch();
     _initAgora();
   }
 
+  void _showNoRoom(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.red));
+    Navigator.of(context).maybePop();
+  }
+
   Future<void> _initAgora() async {
     try {
+      // Seuls le patient et le médecin du rendez-vous (les règles le vérifient) entrent dans la salle.
+      final apptId = widget.appointmentId ?? '';
+      if (apptId.isEmpty) {
+        _showNoRoom('Ouvrez la visioconsultation depuis un rendez-vous confirmé.');
+        return;
+      }
+      try {
+        final appt = await FirebaseFirestore.instance.collection('appointments').doc(apptId).get();
+        final st = (appt.data()?['status'] ?? '').toString();
+        if (!appt.exists || st != 'confirmed') {
+          _showNoRoom('Ce rendez-vous n\x27est pas confirmé.');
+          return;
+        }
+      } catch (_) {
+        _showNoRoom('Vous n\x27êtes pas autorisé à rejoindre cette consultation.');
+        return;
+      }
       // Demande des permissions uniquement sur mobile (Android / iOS)
       // Sur le Web, le navigateur gère automatiquement la demande de permission
       if (!kIsWeb) {
@@ -128,8 +154,8 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
       await engine.startPreview();
 
       await engine.joinChannel(
-        token: widget.token ?? _agoraToken,
-        channelId: widget.channelName ?? _agoraChannel,
+        token: (widget.token ?? '').isEmpty ? '' : widget.token!,
+        channelId: _channelFor(widget.appointmentId!),
         uid: 0,
         options: const ChannelMediaOptions(
           autoSubscribeAudio: true,
@@ -503,7 +529,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
         controller: VideoViewController.remote(
           rtcEngine: _engine!,
           canvas: VideoCanvas(uid: _remoteUid),
-          connection: RtcConnection(channelId: widget.channelName ?? _agoraChannel),
+          connection: RtcConnection(channelId: _channelFor(widget.appointmentId ?? '')),
         ),
       );
     }

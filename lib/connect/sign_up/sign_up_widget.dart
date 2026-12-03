@@ -204,6 +204,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
         'sexe': gender,
         'role': widget.role,
         'status': _isPractitioner ? 'en_attente' : 'actif',
+        if (_isDoctor || _isClinic) 'verification_status': 'pending',
         'emailVerified': false,
         'createdAt': FieldValue.serverTimestamp(),
         'specialty': specialty,

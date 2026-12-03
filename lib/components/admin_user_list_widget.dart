@@ -46,10 +46,14 @@ class _AdminUserListWidgetState extends State<AdminUserListWidget> {
       'status': newStatus,
       'isValidated': isVal,
       'is_validated': isVal,
+      'verification_status': isVal ? 'verified' : 'rejected',
       'updated_at': FieldValue.serverTimestamp(),
     };
     await FirebaseFirestore.instance.collection('users').doc(uid).set(payload, SetOptions(merge: true));
     await FirebaseFirestore.instance.collection('User').doc(uid).set(payload, SetOptions(merge: true));
+    try {
+      await FirebaseFirestore.instance.collection('practitioners').doc(uid).set({'status': newStatus}, SetOptions(merge: true));
+    } catch (_) {}
   }
 
   Color _statusColor(String status) {

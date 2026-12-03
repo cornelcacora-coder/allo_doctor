@@ -1,4 +1,5 @@
 import '/components/nav_bar_doctor_widget.dart';
+import '/components/verification_pending_banner.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -1758,6 +1759,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         return Column(
                           mainAxisSize: MainAxisSize.max,
                           children: [
+                            const VerificationPendingBanner(),
                             // ─── INVITATIONS D'ÉTABLISSEMENT EN ATTENTE ───
                             const EstablishmentInvitationsWidget(),
 
@@ -2004,9 +2006,11 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
     final startOfWeek = todayStart.subtract(Duration(days: now.weekday - 1));
     final endOfWeek = startOfWeek.add(const Duration(days: 7));
 
-    final int feeTele = int.tryParse(feeTeleconsultRaw?.toString() ?? '10000') ?? 10000;
-    final int feeDomicile = int.tryParse(feeHomeRaw?.toString() ?? '25000') ?? 25000;
-    final int feeCabinet = int.tryParse(feeCabinetRaw?.toString() ?? '15000') ?? 15000;
+    int _paidOf(Map<String, dynamic> a) {
+      final v = a['amount_paid'];
+      if (v is num) return v.toInt();
+      return int.tryParse((v ?? '').toString().replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
+    }
 
     // Filtre selon la période sélectionnée
     bool isInSelectedPeriod(DateTime? date) {
@@ -2058,17 +2062,19 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
         pendingCount++;
       }
 
-      if (status != 'refused' && status != 'cancelled') {
+      // Revenus : uniquement les consultations terminées, au montant réellement encaissé.
+      if (status == 'completed') {
         final mode = (a['consult_mode'] as String? ?? '').toLowerCase();
+        final paid = _paidOf(a);
         if (mode.contains('tele') || mode.contains('visio')) {
           teleCount++;
-          teleTotal += feeTele;
+          teleTotal += paid;
         } else if (mode.contains('domicile')) {
           domCount++;
-          domTotal += feeDomicile;
+          domTotal += paid;
         } else {
           cabCount++;
-          cabTotal += feeCabinet;
+          cabTotal += paid;
         }
       }
     }
@@ -2113,14 +2119,14 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       for (final doc in periodApts) {
         final a = doc.data();
         final status = (a['status'] as String? ?? '').toLowerCase();
-        if (isRevenueMetric && (status == 'refused' || status == 'cancelled')) continue;
+        if (isRevenueMetric && status != 'completed') continue;
         final d = _parseDocApptDate(a);
         final hour = d?.hour ?? 8;
         int slotIdx = ((hour - 8) / 2).floor().clamp(0, 5);
         int val = 1;
         if (isRevenueMetric) {
           final mode = (a['consult_mode'] as String? ?? '').toLowerCase();
-          val = mode.contains('tele') ? feeTele : (mode.contains('domicile') ? feeDomicile : feeCabinet);
+          val = _paidOf(a);
         }
         yValues[slotIdx] += val.toDouble();
       }
@@ -2130,14 +2136,14 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       for (final doc in periodApts) {
         final a = doc.data();
         final status = (a['status'] as String? ?? '').toLowerCase();
-        if (isRevenueMetric && (status == 'refused' || status == 'cancelled')) continue;
+        if (isRevenueMetric && status != 'completed') continue;
         final d = _parseDocApptDate(a);
         if (d != null) {
           int dayIdx = (d.weekday - 1).clamp(0, 6);
           int val = 1;
           if (isRevenueMetric) {
             final mode = (a['consult_mode'] as String? ?? '').toLowerCase();
-            val = mode.contains('tele') ? feeTele : (mode.contains('domicile') ? feeDomicile : feeCabinet);
+            val = _paidOf(a);
           }
           yValues[dayIdx] += val.toDouble();
         }
@@ -2148,14 +2154,14 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       for (final doc in periodApts) {
         final a = doc.data();
         final status = (a['status'] as String? ?? '').toLowerCase();
-        if (isRevenueMetric && (status == 'refused' || status == 'cancelled')) continue;
+        if (isRevenueMetric && status != 'completed') continue;
         final d = _parseDocApptDate(a);
         if (d != null) {
           int weekIdx = ((d.day - 1) / 7).floor().clamp(0, 3);
           int val = 1;
           if (isRevenueMetric) {
             final mode = (a['consult_mode'] as String? ?? '').toLowerCase();
-            val = mode.contains('tele') ? feeTele : (mode.contains('domicile') ? feeDomicile : feeCabinet);
+            val = _paidOf(a);
           }
           yValues[weekIdx] += val.toDouble();
         }
@@ -2166,14 +2172,14 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       for (final doc in periodApts) {
         final a = doc.data();
         final status = (a['status'] as String? ?? '').toLowerCase();
-        if (isRevenueMetric && (status == 'refused' || status == 'cancelled')) continue;
+        if (isRevenueMetric && status != 'completed') continue;
         final d = _parseDocApptDate(a);
         if (d != null) {
           int monthIdx = (d.month - 1).clamp(0, 11);
           int val = 1;
           if (isRevenueMetric) {
             final mode = (a['consult_mode'] as String? ?? '').toLowerCase();
-            val = mode.contains('tele') ? feeTele : (mode.contains('domicile') ? feeDomicile : feeCabinet);
+            val = _paidOf(a);
           }
           yValues[monthIdx] += val.toDouble();
         }

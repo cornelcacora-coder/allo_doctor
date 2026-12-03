@@ -271,6 +271,7 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
             channelName: params.getParam('channelName', ParamType.String),
             token: params.getParam('token', ParamType.String),
             patientName: params.getParam('patientName', ParamType.String),
+            appointmentId: params.getParam('appointmentId', ParamType.String),
           ),
         ),
         FFRoute(

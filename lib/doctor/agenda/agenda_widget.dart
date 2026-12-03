@@ -1,4 +1,5 @@
 import '/components/nav_bar_doctor_widget.dart';
+import '/doctor/teleconsultation/teleconsultation_widget.dart';
 import '/backend/slot_counter_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
@@ -168,8 +169,70 @@ class _AgendaWidgetState extends State<AgendaWidget>
   }
 
   
+  /// Fin de consultation : enregistre le montant réellement encaissé (base des revenus).
+  Future<void> _completeAppointment(BuildContext context, AppointmentsRecord appt) async {
+    final d = appt.snapshotData;
+    final due = (d['remaining_amount'] ?? d['total_price'] ?? '').toString().replaceAll(RegExp(r'[^0-9]'), '');
+    final amountCtrl = TextEditingController(text: due);
+    final amount = await showDialog3D<int>(
+      context: context,
+      builder: (dCtx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text3D(child: Text('Consultation terminée', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('Montant réellement encaissé pour ${appt.patientName.isNotEmpty ? appt.patientName : "ce patient"} :',
+              style: GoogleFonts.outfit(fontSize: 13)),
+          const SizedBox(height: 10),
+          Field3D(child: TextField(
+            controller: amountCtrl,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              suffixText: 'FCFA',
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+          )),
+        ]),
+        actions: [
+          TextButton3D(onPressed: () => Navigator.pop(dCtx), child: const Text('Annuler')),
+          ElevatedButton3D(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560), foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(dCtx, int.tryParse(amountCtrl.text.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0),
+            child: const Text('Valider'),
+          ),
+        ],
+      ),
+    );
+    amountCtrl.dispose();
+    if (amount == null) return;
+    await appt.reference.update({
+      'status': 'completed',
+      'amount_paid': amount,
+      'payment_status': amount > 0 ? 'paid' : (d['payment_status'] ?? 'to_pay_on_site'),
+      'paid_at': FieldValue.serverTimestamp(),
+      'completed_at': FieldValue.serverTimestamp(),
+      'updated_at': FieldValue.serverTimestamp(),
+    });
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Consultation terminée — $amount FCFA encaissés ✓'),
+        backgroundColor: const Color(0xFF007560),
+      ));
+    }
+  }
+
   Future<void> _rescheduleAppointment(BuildContext context, AppointmentsRecord appt) async {
-    final dayController = TextEditingController(text: appt.day.isNotEmpty ? appt.day : 'Demain');
+    // Vraie date choisie dans le calendrier.
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now().add(const Duration(days: 1)),
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 180)),
+    );
+    if (picked == null || !context.mounted) return;
+    const jours = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+    final newDate = DateTime(picked.year, picked.month, picked.day);
+    final dayLabel = '${jours[newDate.weekday - 1]} ${newDate.day.toString().padLeft(2, '0')}/${newDate.month.toString().padLeft(2, '0')}/${newDate.year}';
+    final dayController = TextEditingController(text: dayLabel);
     final timeController = TextEditingController(text: appt.timeSlot.isNotEmpty ? appt.timeSlot : '10h00 - 10h30');
     final noteController = TextEditingController();
 
@@ -196,6 +259,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
               SizedBox(height: 14),
               Field3D(child: TextField(
                 controller: dayController,
+                readOnly: true,
                 decoration: InputDecoration(
                   labelText: AppI18n.instance.t('doc_new_date_hint'),
                   prefixIcon: Icon(Icons.calendar_today_outlined),
@@ -242,8 +306,29 @@ class _AgendaWidgetState extends State<AgendaWidget>
               final newDay  = dayController.text.trim();
               final newSlot = timeController.text.trim();
               final note    = noteController.text.trim();
+              if (newSlot.isEmpty) return;
+              final d = appt.snapshotData;
+              final clinicId = (d['clinic_id'] ?? d['clinic_uid'] ?? '').toString();
+              final owner = clinicId.isNotEmpty ? '${clinicId}_${d['service_id'] ?? ''}' : currentUserUid;
+              final newKey = SlotCounterService.keyFor(owner, newDate, newSlot);
+              bool ok = false;
+              try { ok = await SlotCounterService.reserve(newKey); } catch (_) {}
+              if (!ok) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Ce créneau est complet ce jour-là. Choisissez-en un autre.'), backgroundColor: Colors.red));
+                }
+                return;
+              }
+              await SlotCounterService.release(d);
               await appt.reference.update({
                 'status': 'rescheduled',
+                'previous_status': d['status'] ?? '',
+                'appointment_date': Timestamp.fromDate(newDate),
+                'date_key': SlotCounterService.dateKey(newDate),
+                'slot_key': newKey,
+                'day': jours[newDate.weekday - 1],
+                'time_slot': newSlot,
                 'rescheduled_day': newDay,
                 'rescheduled_slot': newSlot,
                 'rescheduled_note': note,
@@ -255,7 +340,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                 await NotificationService.sendNotification(
                   recipientUid: appt.patientId,
                   title: '📅 Rendez-vous reporté',
-                  message: 'Le Dr. ${currentUserDisplayName.isNotEmpty ? currentUserDisplayName : "votre médecin"} a reporté votre rendez-vous au $newDay à $newSlot.${note.isNotEmpty ? " Motif : $note" : ""}',
+                  message: 'Le Dr. ${currentUserDisplayName.isNotEmpty ? currentUserDisplayName : "votre médecin"} a proposé de reporter votre rendez-vous au $newDay à $newSlot. Acceptez ou refusez dans « Mes rendez-vous ».${note.isNotEmpty ? " Motif : $note" : ""}',
                   type: 'appointment',
                   referenceId: appt.reference.id,
                 );
@@ -883,6 +968,21 @@ class _AgendaWidgetState extends State<AgendaWidget>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
+                            if (appt.snapshotData['consult_mode'] == 'teleconsultation')
+                              TextButton3D.icon(
+                                icon: const Icon(Icons.videocam_rounded, size: 16),
+                                label: const Text('Visio'),
+                                onPressed: () => context.pushNamed(TeleconsultationWidget.routeName, queryParameters: {
+                                  'appointmentId': appt.reference.id,
+                                  'patientName': (appt.snapshotData['patient_name'] ?? '').toString(),
+                                }),
+                              ),
+                            TextButton3D.icon(
+                              icon: const Icon(Icons.task_alt_rounded, size: 16, color: Color(0xFF007560)),
+                              label: const Text('Terminer', style: TextStyle(color: Color(0xFF007560))),
+                              onPressed: () => _completeAppointment(context, appt),
+                            ),
+                            const SizedBox(width: 6),
                             InkWell(
                               onTap: () => _rescheduleAppointment(context, appt),
                               child: Container(

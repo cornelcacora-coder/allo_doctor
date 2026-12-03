@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/doctor/teleconsultation/teleconsultation_widget.dart';
 import '/backend/slot_counter_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
@@ -479,6 +480,71 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                 ),
 
               ),
+
+            // Visioconsultation : salle privée du rendez-vous
+            if (status == 'confirmed' && data['consult_mode'] == 'teleconsultation') ...[
+              SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton3D.icon(
+                  icon: const Icon(Icons.videocam_rounded, size: 18),
+                  label: const Text('Rejoindre la consultation'),
+                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560), foregroundColor: Colors.white),
+                  onPressed: () => context.pushNamed(TeleconsultationWidget.routeName, queryParameters: {
+                    'appointmentId': ref.id,
+                    'patientName': (data['doctor_name'] ?? '').toString(),
+                  }),
+                ),
+              ),
+            ],
+
+            // Report proposé par le médecin : le patient accepte ou refuse
+            if (status == 'rescheduled') ...[
+              SizedBox(height: 8),
+              Text('Nouveau créneau proposé : ${data['day'] ?? ''} ${data['time_slot'] ?? ''}',
+                  style: GoogleFonts.outfit(fontSize: 12.5, fontWeight: FontWeight.w600)),
+              SizedBox(height: 6),
+              Row(children: [
+                Expanded(
+                  child: OutlinedButton3D(
+                    style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+                    onPressed: () async {
+                      await ref.update({
+                        'status': 'cancelled',
+                        'cancelled_at': FieldValue.serverTimestamp(),
+                        'updated_at': FieldValue.serverTimestamp(),
+                      });
+                      await SlotCounterService.release(data);
+                      await NotificationService.sendNotification(
+                        recipientUid: (data['doctor_id'] ?? data['doctor_uid'] ?? '').toString(),
+                        title: '📅 Report refusé',
+                        message: 'Le patient a refusé le nouveau créneau proposé.',
+                        type: 'appointment',
+                        referenceId: ref.id,
+                      );
+                    },
+                    child: const Text('Refuser'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ElevatedButton3D(
+                    style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560), foregroundColor: Colors.white),
+                    onPressed: () async {
+                      await ref.update({'status': 'confirmed', 'updated_at': FieldValue.serverTimestamp()});
+                      await NotificationService.sendNotification(
+                        recipientUid: (data['doctor_id'] ?? data['doctor_uid'] ?? '').toString(),
+                        title: '✅ Report accepté',
+                        message: 'Le patient a accepté le nouveau créneau proposé.',
+                        type: 'appointment',
+                        referenceId: ref.id,
+                      );
+                    },
+                    child: const Text('Accepter'),
+                  ),
+                ),
+              ]),
+            ],
 
             // Option to cancel pending appointment
             if (status == 'pending') ...[
