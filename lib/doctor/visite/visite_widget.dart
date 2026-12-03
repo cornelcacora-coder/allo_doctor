@@ -1,6 +1,7 @@
 import '/components/nav_bar_doctor_widget.dart';
 import '/components/header_waves_background.dart';
-import '/components/patient_card_widget.dart';
+import '/backend/backend.dart';
+import '/doctor/appointment_actions.dart';
 import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -32,19 +33,19 @@ class _VisiteWidgetState extends State<VisiteWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
-  Stream<QuerySnapshot<Map<String, dynamic>>>? _visiteStream;
+  Stream<List<AppointmentsRecord>>? _visiteStream;
   String? _lastLoadedUid;
-  String _searchQuery = '';
-  final _searchController = TextEditingController();
+  String _tab = 'attente'; // 'attente', 'validees', 'historique'
 
   void _initStreams() {
     final uid = currentUserUid;
     if (uid.isNotEmpty && uid != _lastLoadedUid) {
       _lastLoadedUid = uid;
-      _visiteStream = FirebaseFirestore.instance
-          .collection('appointments')
-          .where(Filter.and(Filter('consult_mode', isEqualTo: 'domicile'), Filter.or(Filter('doctor_id', isEqualTo: currentUserUid), Filter('doctor_uid', isEqualTo: currentUserUid))))
-          .snapshots();
+      _visiteStream = queryAppointmentsRecord(
+        queryBuilder: (q) => q.where(Filter.and(
+            Filter('consult_mode', isEqualTo: 'domicile'),
+            Filter.or(Filter('doctor_id', isEqualTo: uid), Filter('doctor_uid', isEqualTo: uid)))),
+      );
     } else if (uid.isEmpty) {
       _lastLoadedUid = null;
       _visiteStream = null;
@@ -74,6 +75,149 @@ class _VisiteWidgetState extends State<VisiteWidget> {
     _model.dispose();
 
     super.dispose();
+  }
+
+  static String _tabOf(AppointmentsRecord a) {
+    if (a.status == 'pending' || a.status == 'rescheduled') return 'attente';
+    if (a.status == 'confirmed') return 'validees';
+    return 'historique';
+  }
+
+  static DateTime? _visitDate(AppointmentsRecord a) {
+    final value = a.snapshotData['appointment_date'];
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+    return null;
+  }
+
+  Widget _buildVisits(List<AppointmentsRecord> all) {
+    final shown = all.where((a) => _tabOf(a) == _tab).toList()
+      ..sort((a, b) {
+        final da = _visitDate(a) ?? DateTime(2100);
+        final db = _visitDate(b) ?? DateTime(2100);
+        // Les plus proches d'abord ; dans l'historique, les plus récentes d'abord.
+        return _tab == 'historique' ? db.compareTo(da) : da.compareTo(db);
+      });
+    Widget tab(String key, String label) => ChoiceChip(
+          label: Text('$label (${all.where((a) => _tabOf(a) == key).length})'),
+          selected: _tab == key,
+          onSelected: (_) => safeSetState(() => _tab = key),
+        );
+    return Column(
+      children: [
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          tab('attente', 'En attente'),
+          tab('validees', 'Validées'),
+          tab('historique', 'Historique'),
+        ]),
+        const SizedBox(height: 8),
+        Expanded(
+          child: shown.isEmpty
+              ? Center(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.home_work_outlined, size: 56.0, color: FlutterFlowTheme.of(context).secondaryText),
+                    const SizedBox(height: 12.0),
+                    Text('Aucune visite ici', style: FlutterFlowTheme.of(context).labelMedium),
+                  ]),
+                )
+              : ListView.separated(
+                  // Marge basse : la barre de navigation recouvre le bas de la page.
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
+                  itemCount: shown.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (_, i) => _buildVisitCard(shown[i]),
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVisitCard(AppointmentsRecord a) {
+    final data = a.snapshotData;
+    final theme = FlutterFlowTheme.of(context);
+    final name = a.patientName.trim().isNotEmpty ? a.patientName : 'Patient';
+    final date = _visitDate(a);
+    var when = a.day;
+    if (date != null && !when.contains('/')) {
+      when = '$when ${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    }
+    if (a.timeSlot.isNotEmpty) when = '$when • ${a.timeSlot}';
+    final now = DateTime.now();
+    final late = _tab != 'historique' && date != null && date.isBefore(DateTime(now.year, now.month, now.day));
+
+    final (String status, Color color) = switch (a.status) {
+      'pending' => ('En attente', const Color(0xFFE67E22)),
+      'rescheduled' => ('Reportée : réponse du patient attendue', const Color(0xFFE67E22)),
+      'confirmed' => ('Validée', const Color(0xFF00A884)),
+      'completed' => ('Terminée', const Color(0xFF007560)),
+      'refused' => ('Refusée', Colors.red),
+      'cancelled' => ('Annulée', Colors.grey),
+      _ => (a.status, Colors.grey),
+    };
+
+    final payment = (data['payment_status'] ?? '').toString();
+    final deposit = data['deposit_amount'] ?? 0;
+    final address = (data['address'] ?? '').toString();
+    final patientUid = (data['patient_uid'] ?? data['patient_id'] ?? '').toString();
+
+    Widget line(IconData icon, String text, [Color? textColor]) => Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(icon, size: 16, color: textColor ?? theme.secondaryText),
+            const SizedBox(width: 6),
+            Expanded(child: Text(text, style: GoogleFonts.outfit(fontSize: 12.5, color: textColor ?? theme.primaryText))),
+          ]),
+        );
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.secondaryBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.alternate),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            Expanded(child: Text(name, style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold, color: theme.primaryText))),
+            const SizedBox(width: 8),
+            Flexible(child: Text(status, textAlign: TextAlign.end, style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold, color: color))),
+          ]),
+          line(Icons.today_outlined, when),
+          if (late) line(Icons.warning_amber_rounded, 'Date dépassée', Colors.red),
+          if (a.appointmentCause.isNotEmpty) line(Icons.info_outline, 'Motif : ${a.appointmentCause}'),
+          if (address.isNotEmpty) line(Icons.location_on_outlined, address),
+          if (payment == 'deposit_paid_30') line(Icons.check_circle_outline, 'Acompte de $deposit FCFA payé (TEST)', const Color(0xFF00A884)),
+          if (payment == 'to_pay_deposit') line(Icons.hourglass_empty, 'Acompte de $deposit FCFA non réglé', const Color(0xFFE67E22)),
+          const SizedBox(height: 10),
+          Wrap(spacing: 8, runSpacing: 6, children: [
+            if (a.status == 'pending') ...[
+              FilledButton(onPressed: () => acceptAppointment(context, a), child: const Text('Valider')),
+              OutlinedButton(
+                style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
+                onPressed: () => refuseAppointment(context, a),
+                child: const Text('Refuser'),
+              ),
+            ],
+            if (a.status == 'confirmed')
+              FilledButton(onPressed: () => completeAppointment(context, a), child: const Text('Terminer')),
+            TextButton.icon(
+              icon: const Icon(Icons.folder_shared_outlined, size: 16),
+              label: const Text('Dossier'),
+              onPressed: () => context.pushNamed(
+                DmpWidget.routeName,
+                queryParameters: {
+                  if (patientUid.isNotEmpty) 'patientUid': patientUid,
+                  'patientName': name,
+                  'symptoms': a.symptoms.isNotEmpty ? a.symptoms : when,
+                },
+              ),
+            ),
+          ]),
+        ],
+      ),
+    );
   }
 
   @override
@@ -202,120 +346,28 @@ class _VisiteWidgetState extends State<VisiteWidget> {
                       ].divide(SizedBox(width: 8.0)),
                     ),
                   ),
-                  Padding(
-                    padding: EdgeInsets.all(24.0),
-                    child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+                  Expanded(
+                    child: StreamBuilder<List<AppointmentsRecord>>(
                       stream: _visiteStream,
                       builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(24.0),
-                              child: CircularProgressIndicator(
-                                color: FlutterFlowTheme.of(context).primary,
-                              ),
-                            ),
-                          );
-                        }
                         if (snapshot.hasError) {
                           return Center(
-                            child: Padding(
-                              padding: EdgeInsets.all(24.0),
-                              child: Text(
-                                AppI18n.instance.t('doc_error_loading_visits'),
-                                style: FlutterFlowTheme.of(context).labelMedium,
-                              ),
+                            child: Text(
+                              AppI18n.instance.t('doc_error_loading_visits'),
+                              style: FlutterFlowTheme.of(context).labelMedium,
                             ),
                           );
                         }
-                        final allDocs = snapshot.data?.docs ?? [];
-                        final docs = allDocs.where((doc) {
-                          final a = doc.data();
-                          final docId = (a['doctor_id'] as String?) ?? '';
-                          final docName = (a['doctor_name'] as String?) ?? '';
-                          if (docId.isNotEmpty && currentUserUid.isNotEmpty && docId == currentUserUid) return true;
-                          if (docId.isEmpty && docName.isNotEmpty && currentUserDisplayName.isNotEmpty && docName.toLowerCase() == currentUserDisplayName.toLowerCase()) return true;
-                          return false;
-                        }).toList();
-
-                        final displayedDocs = _searchQuery.isEmpty ? docs : docs.where((doc) {
-                              final a = doc.data();
-                              final pName = (a['patient_name'] as String? ?? '').toLowerCase();
-                              final day = (a['day'] as String? ?? '').toLowerCase();
-                              final slot = (a['time_slot'] as String? ?? '').toLowerCase();
-                              final address = (a['address'] as String? ?? '').toLowerCase();
-                              return pName.contains(_searchQuery) || day.contains(_searchQuery) || slot.contains(_searchQuery) || address.contains(_searchQuery);
-                            }).toList();
-                            if (displayedDocs.isEmpty) {
+                        if (!snapshot.hasData) {
                           return Center(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 40.0, horizontal: 20.0),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.home_work_outlined, size: 56.0, color: FlutterFlowTheme.of(context).secondaryText),
-                                  SizedBox(height: 12.0),
-                                  Text(
-                                    AppI18n.instance.t('doc_no_pending_visit'),
-                                    textAlign: TextAlign.center,
-                                    style: FlutterFlowTheme.of(context).titleMedium.override(
-                                      font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-                                    ),
-                                  ),
-                                  SizedBox(height: 6.0),
-                                  Text(
-                                    AppI18n.instance.t('doc_visits_appear_here'),
-                                    textAlign: TextAlign.center,
-                                    style: FlutterFlowTheme.of(context).labelMedium,
-                                  ),
-                                ],
-                              ),
+                            child: CircularProgressIndicator(
+                              color: FlutterFlowTheme.of(context).primary,
                             ),
                           );
                         }
-                        return ListView(
-                          padding: EdgeInsets.zero,
-                          shrinkWrap: true,
-                          scrollDirection: Axis.vertical,
-                          children: displayedDocs.map((doc) {
-                            final data = doc.data();
-                            final patientName = (data['patient_name'] as String?)?.trim().isNotEmpty == true
-                                ? data['patient_name'] as String
-                                : 'Patient';
-                            final patientPhoto = (data['patient_photo'] as String?) ?? '';
-                            final day = (data['day'] as String?) ?? '';
-                            final timeSlot = (data['time_slot'] as String?) ?? '';
-                            final sympto = day + (timeSlot.isNotEmpty ? ' • ' + timeSlot : '');
-
-                            final patientUid = (data['patient_uid'] as String?) ?? (data['patient_id'] as String?) ?? '';
-
-                            return InkWell(
-                              splashColor: Colors.transparent,
-                              focusColor: Colors.transparent,
-                              hoverColor: Colors.transparent,
-                              highlightColor: Colors.transparent,
-                              onTap: () async {
-                                context.pushNamed(
-                                  DmpWidget.routeName,
-                                  queryParameters: {
-                                    if (patientUid.isNotEmpty) 'patientUid': patientUid,
-                                    'patientName': patientName,
-                                    if (patientPhoto.isNotEmpty) 'patientPhoto': patientPhoto,
-                                    'symptoms': (data['symptoms'] as String?) ?? sympto,
-                                  },
-                                );
-                              },
-                              child: PatientCardWidget(
-                                photo: patientPhoto,
-                                name: patientName,
-                                sympto: sympto,
-                                type: AppI18n.instance.t('doc_visit_type_home'),
-                              ),
-                            );
-                          }).toList().divide(SizedBox(height: 14.0)),
-                        );
+                        return _buildVisits(snapshot.data!);
                       },
-                    )
+                    ),
                   ),
                 ],
               ),
