@@ -60,79 +60,26 @@ class DocumentDownloadHelper {
     final textContent = buffer.toString();
 
     // 2. Version HTML pour impression / sauvegarde PDF
-    final htmlContent = '''
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Ordonnance Médicale - $code</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 40px; color: #1a1a2e; }
-    .header { border-bottom: 2px solid #0F7A63; padding-bottom: 16px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
-    .title { color: #0F7A63; font-size: 22px; font-weight: bold; margin: 0; }
-    .sub { font-size: 13px; color: #666; margin-top: 4px; }
-    .badge { background: #E8F5E9; color: #1B5E20; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
-    .section { margin-bottom: 20px; }
-    .section-title { font-size: 13px; font-weight: bold; text-transform: uppercase; color: #555; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
-    .med-item { padding: 8px 0; border-bottom: 1px dashed #e0e0e0; font-size: 14px; }
-    .med-name { font-weight: bold; color: #0F7A63; }
-    .footer { margin-top: 40px; border-top: 1px solid #ddd; padding-top: 16px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 12px; color: #777; }
-    .stamp { border: 2px dashed #0F7A63; padding: 10px 16px; border-radius: 8px; text-align: center; color: #0F7A63; font-weight: bold; font-size: 12px; }
-    @media print { body { margin: 20px; } }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div>
-      <h1 class="title">Allô Docteur</h1>
-      <div class="sub">Plateforme Médicale • République du Congo</div>
-    </div>
-    <div class="badge">ORDONNANCE N° $code</div>
-  </div>
-
-  <div class="section">
-    <div class="section-title">Praticien prescripteur</div>
-    <div style="font-size: 15px; font-weight: bold;">$doctorName</div>
-    <div style="color: #666; font-size: 13px;">$doctorSpecialty</div>
-  </div>
-
-  <div class="section">
-    <div class="section-title">Patient</div>
-    <div style="font-size: 15px; font-weight: bold;">$patientName</div>
-    <div style="color: #666; font-size: 13px;">Date : $dateStr</div>
-  </div>
-
-  <div class="section">
-    <div class="section-title">Prescription médicamenteuse</div>
-    ${medications.map((m) {
-      final mName = m is Map ? (m['name'] ?? '') : m.toString();
-      final mDosage = m is Map ? (m['dosage'] ?? '') : '';
-      final mDuration = m is Map ? (m['duration'] ?? '') : '';
-      return '<div class="med-item"><span class="med-name">• $mName</span> - $mDosage <em>($mDuration)</em></div>';
-    }).join('')}
-  </div>
-
-  ${instructions.isNotEmpty ? '<div class="section"><div class="section-title">Instructions & Posologie</div><p style="font-size: 13px;">$instructions</p></div>' : ''}
-
-  <div class="footer">
-    <div>
-      <div>Document officiel certifié Allô Docteur</div>
-      <div>Valable auprès de toutes les pharmacies partenaires</div>
-    </div>
-    <div class="stamp">
-      ✓ SIGNÉ NUMÉRIQUEMENT<br>
-      <span style="font-size: 10px; font-weight: normal;">$doctorName</span>
-    </div>
-  </div>
-
-  <script>
-    window.onload = function() {
-      setTimeout(function() { window.print(); }, 400);
-    };
-  </script>
-</body>
-</html>
-''';
+    var medRows = '';
+    for (var i = 0; i < medications.length; i++) {
+      final m = medications[i];
+      final mName = m is Map ? (m['name'] ?? '').toString() : m.toString();
+      final mDosage = m is Map ? (m['dosage'] ?? '').toString() : '';
+      final mDuration = m is Map ? (m['duration'] ?? '').toString() : '';
+      medRows += '<tr><td class="n">${i + 1}</td><td><b>${_e(mName)}</b></td><td>${_e(mDosage)}</td><td>${_e(mDuration)}</td></tr>';
+    }
+    final htmlContent = _paper(
+      docType: 'Ordonnance médicale',
+      code: code,
+      date: dateStr,
+      parties: [('Médecin prescripteur', '$doctorName<br><small>$doctorSpecialty</small>'), ('Patient', patientName)],
+      body: '''
+<table class="grid"><thead><tr><th class="n">#</th><th>Médicament</th><th>Posologie</th><th>Durée</th></tr></thead>
+<tbody>${medRows.isEmpty ? '<tr><td colspan="4">Aucun médicament spécifié.</td></tr>' : medRows}</tbody></table>
+${instructions.isNotEmpty ? '<p class="label">Instructions</p><p>${_e(instructions)}</p>' : ''}''',
+      signLabel: 'Signature et cachet du médecin',
+      signName: doctorName,
+    );
 
     _showDownloadSheet(
       context,
@@ -178,32 +125,20 @@ class DocumentDownloadHelper {
 
     final textContent = buffer.toString();
 
-    final htmlContent = '''
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Compte-Rendu Médical - $code</title>
-  <style>
-    body { font-family: sans-serif; margin: 40px; color: #1a1a2e; }
-    h1 { color: #00583A; font-size: 20px; }
-    .box { border-left: 4px solid #00583A; padding: 8px 14px; margin-bottom: 16px; background: #f9fbf9; }
-    .label { font-weight: bold; color: #00583A; font-size: 13px; text-transform: uppercase; }
-  </style>
-</head>
-<body>
-  <h1>Allô Docteur - Compte-Rendu Médical</h1>
-  <p><strong>N° :</strong> $code | <strong>Date :</strong> $dateStr</p>
-  <p><strong>Médecin :</strong> $doctorName | <strong>Patient :</strong> $patientName</p>
-  <hr>
-  <div class="box"><div class="label">Subjectif (Symptômes)</div><p>$subjective</p></div>
-  <div class="box"><div class="label">Objectif (Examen)</div><p>$objective</p></div>
-  <div class="box"><div class="label">Analyse (Diagnostic)</div><p>$assessment</p></div>
-  <div class="box"><div class="label">Plan thérapeutique</div><p>$plan</p></div>
-  <script>window.onload = function() { setTimeout(function() { window.print(); }, 400); };</script>
-</body>
-</html>
-''';
+    String sec(String t, String v) =>
+        '<p class="label">$t</p><p>${v.toString().isEmpty ? '—' : _e(v.toString())}</p>';
+    final htmlContent = _paper(
+      docType: 'Compte rendu de consultation',
+      code: code,
+      date: dateStr,
+      parties: [('Médecin', doctorName), ('Patient', patientName)],
+      body: sec('Motif et symptômes', subjective) +
+          sec('Examen clinique', objective) +
+          sec('Diagnostic', assessment) +
+          sec('Conduite à tenir', plan),
+      signLabel: 'Signature du médecin',
+      signName: doctorName,
+    );
 
     _showDownloadSheet(
       context,
@@ -257,38 +192,17 @@ class DocumentDownloadHelper {
 
     final textContent = buffer.toString();
 
-    final htmlContent = '''
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>$title - $code</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 40px; color: #1a1a2e; }
-    .header { border-bottom: 2px solid #0F7A63; padding-bottom: 14px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-    .title { color: #0F7A63; font-size: 20px; font-weight: bold; margin: 0; }
-    .badge { background: #E8F5E9; color: #1B5E20; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
-    .box { border-left: 4px solid #0F7A63; padding: 10px 14px; margin-bottom: 16px; background: #f9fbf9; }
-    @media print { body { margin: 20px; } }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div>
-      <h1 class="title">Allô Docteur</h1>
-      <div style="font-size: 12px; color: #666;">Journal des Documents Médicaux</div>
-    </div>
-    <div class="badge">RÉF. $code</div>
-  </div>
-  <h2 style="margin-bottom: 6px;">$title</h2>
-  <p style="color: #555; font-size: 13px;"><strong>Catégorie :</strong> $category &nbsp;|&nbsp; <strong>Date :</strong> $dateStr</p>
-  <p style="color: #555; font-size: 13px;"><strong>Patient :</strong> $patientName &nbsp;|&nbsp; <strong>Médecin :</strong> $doctorName</p>
-  ${content.isNotEmpty ? '<div class="box"><p style="white-space: pre-wrap; font-size: 14px;">$content</p></div>' : ''}
-  ${fileUrl.isNotEmpty ? '<p style="font-size: 13px;"><strong>Pièce jointe :</strong> <a href="$fileUrl">$fileUrl</a></p>' : ''}
-  <script>window.onload = function() { setTimeout(function() { window.print(); }, 400); };</script>
-</body>
-</html>
-''';
+    final htmlContent = _paper(
+      docType: title,
+      code: code,
+      date: dateStr,
+      parties: [('Patient', patientName), ('Praticien', doctorName)],
+      body: '<p class="label">Catégorie</p><p>${_e(category)}</p>'
+          '${content.isNotEmpty ? '<p class="label">Contenu</p><p style="white-space:pre-wrap">${_e(content)}</p>' : ''}'
+          '${fileUrl.isNotEmpty ? '<p class="label">Pièce jointe</p><p><a href="$fileUrl">Ouvrir le fichier</a></p>' : ''}',
+      signLabel: 'Signature',
+      signName: doctorName,
+    );
 
     _showDownloadSheet(
       context,
@@ -363,131 +277,23 @@ class DocumentDownloadHelper {
     final textContent = buffer.toString();
 
     // 2. Version HTML / Ticket de caisse officiel imprimable
-    final htmlContent = '''
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>Reçu de Caisse - $code</title>
-  <style>
-    body {
-      font-family: 'Courier New', Courier, monospace, Arial, sans-serif;
-      margin: 20px auto;
-      max-width: 400px;
-      padding: 16px;
-      color: #111;
-      background: #fff;
-      border: 1px dashed #bbb;
-    }
-    .header { text-align: center; border-bottom: 2px dashed #007560; padding-bottom: 12px; margin-bottom: 14px; }
-    .logo { color: #007560; font-size: 20px; font-weight: bold; letter-spacing: 1px; }
-    .subtitle { font-size: 11px; color: #555; margin-top: 3px; }
-    .ticket-badge {
-      display: inline-block;
-      margin-top: 8px;
-      background: #E8F7F2;
-      color: #007560;
-      padding: 3px 10px;
-      border-radius: 4px;
-      font-weight: bold;
-      font-size: 13px;
-    }
-    .meta-row { display: flex; justify-content: space-between; font-size: 12px; margin: 4px 0; }
-    .meta-label { color: #666; }
-    .meta-val { font-weight: bold; text-align: right; }
-    .divider { border-top: 1px dashed #ccc; margin: 10px 0; }
-    .item-box { background: #fafafa; border: 1px solid #eee; padding: 10px; border-radius: 6px; margin: 10px 0; }
-    .total-box {
-      background: #007560;
-      color: #fff;
-      padding: 12px;
-      border-radius: 6px;
-      text-align: center;
-      margin-top: 14px;
-    }
-    .total-title { font-size: 12px; letter-spacing: 1px; opacity: 0.9; }
-    .total-amount { font-size: 24px; font-weight: bold; margin-top: 4px; }
-    .footer { text-align: center; margin-top: 18px; font-size: 11px; color: #777; line-height: 1.5; }
-    .stamp {
-      border: 2px solid #007560;
-      color: #007560;
-      display: inline-block;
-      padding: 6px 14px;
-      font-weight: bold;
-      font-size: 12px;
-      border-radius: 4px;
-      margin: 12px auto;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    @media print {
-      body { border: none; padding: 0; margin: 0; max-width: 100%; }
-      .no-print { display: none; }
-    }
-  </style>
-</head>
-<body>
-  <div class="header">
-    <div class="logo">ALLÔ DOCTEUR</div>
-    <div class="subtitle">Plateforme Santé & Caisse Officielle</div>
-    <div class="subtitle">République du Congo</div>
-    <div class="ticket-badge">REÇU DE COMMANDE N° $code</div>
-  </div>
-
-  <div class="meta-row">
-    <span class="meta-label">Date :</span>
-    <span class="meta-val">$effectiveDate</span>
-  </div>
-  <div class="meta-row">
-    <span class="meta-label">Établissement :</span>
-    <span class="meta-val">$pharmacyName</span>
-  </div>
-  <div class="meta-row">
-    <span class="meta-label">Client :</span>
-    <span class="meta-val">$effectiveClient</span>
-  </div>
-
-  <div class="divider"></div>
-
-  <div class="item-box">
-    <div style="font-weight: bold; font-size: 14px; color: #007560;">$productName</div>
-    <div class="meta-row" style="margin-top: 6px;">
-      <span class="meta-label">Quantité :</span>
-      <span class="meta-val">$quantity unité(s)</span>
-    </div>
-    <div class="meta-row">
-      <span class="meta-label">Mode de retrait :</span>
-      <span class="meta-val">$readableDelivery</span>
-    </div>
-    <div class="meta-row">
-      <span class="meta-label">Paiement :</span>
-      <span class="meta-val">$readablePayment</span>
-    </div>
-  </div>
-
-  <div class="total-box">
-    <div class="total-title">MONTANT TOTAL RÉGLÉ</div>
-    <div class="total-amount">$totalFormatted</div>
-  </div>
-
-  <div style="text-align: center;">
-    <div class="stamp">✓ PAIEMENT CONFIRMÉ</div>
-  </div>
-
-  <div class="footer">
-    <div>Document officiel certifié Allô Docteur</div>
-    <div>Conservez ce reçu pour tout retrait ou réclamation.</div>
-    <div style="margin-top: 6px; font-size: 10px; color: #999;">ID Transaction : $orderId</div>
-  </div>
-
-  <script>
-    window.onload = function() {
-      setTimeout(function() { window.print(); }, 400);
-    };
-  </script>
-</body>
-</html>
-''';
+    final htmlContent = _paper(
+      docType: 'Reçu de paiement',
+      code: code,
+      date: effectiveDate,
+      parties: [('Émis par', pharmacyName), ('Client', effectiveClient)],
+      body: '''
+<table class="grid"><thead><tr><th>Désignation</th><th class="r">Qté</th><th class="r">Montant</th></tr></thead>
+<tbody><tr><td>${_e(productName)}</td><td class="r">$quantity</td><td class="r">${_e(totalFormatted)}</td></tr></tbody>
+<tfoot><tr><td colspan="2" class="r"><b>TOTAL</b></td><td class="r"><b>${_e(totalFormatted)}</b></td></tr></tfoot></table>
+<table class="kv"><tr><td>Mode de paiement</td><td>${_e(readablePayment)}</td></tr>
+<tr><td>Retrait</td><td>${_e(readableDelivery)}</td></tr>
+<tr><td>Réf. transaction</td><td>${_e(orderId)}</td></tr></table>''',
+      signLabel: 'Cachet et signature',
+      signName: pharmacyName,
+      narrow: true,
+      footerNote: 'Merci de votre confiance. Conservez ce reçu pour toute réclamation.',
+    );
 
     _showDownloadSheet(
       context,
@@ -642,6 +448,87 @@ class DocumentDownloadHelper {
         ),
       ),
     );
+  }
+
+  // ─── Gabarit commun : vrai document papier, sobre, avec le logo ─────
+  static const _logoUrl =
+      'https://allo-doctor-app-92745.web.app/assets/assets/images/Logo_Mini-removebg-preview.png';
+
+  static String _e(String s) =>
+      s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+  static String _paper({
+    required String docType,
+    required String code,
+    required String date,
+    required List<(String, String)> parties,
+    required String body,
+    required String signLabel,
+    required String signName,
+    bool narrow = false,
+    String? footerNote,
+  }) {
+    final partyCells = parties
+        .map((p) => '<td><div class="label">${p.$1}</div><div class="pv">${p.$2}</div></td>')
+        .join();
+    return '''
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${_e(docType)} N° $code</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #eee; font-family: Arial, Helvetica, sans-serif; color: #111; font-size: 13px; }
+  .page { background: #fff; margin: 24px auto; padding: 36px 40px; max-width: ${narrow ? '420px' : '780px'}; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #111; padding-bottom: 14px; }
+  .brand { display: flex; gap: 12px; align-items: center; }
+  .brand img { width: 56px; height: 56px; object-fit: contain; }
+  .brand .name { font-size: 18px; font-weight: bold; letter-spacing: .5px; }
+  .brand .sub { font-size: 11px; color: #555; line-height: 1.4; }
+  .meta { text-align: right; font-size: 12px; line-height: 1.6; }
+  .meta .type { font-size: 15px; font-weight: bold; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; }
+  .parties { margin: 18px 0; }
+  .parties td { width: 50%; vertical-align: top; padding: 0 12px 0 0; }
+  .label { font-size: 10.5px; text-transform: uppercase; color: #555; letter-spacing: .6px; margin: 14px 0 4px; }
+  .parties .label { margin-top: 0; }
+  .pv { font-size: 14px; font-weight: bold; }
+  .pv small { font-weight: normal; color: #555; }
+  p { margin: 0 0 6px; line-height: 1.5; }
+  .grid { margin: 10px 0; }
+  .grid th, .grid td { border: 1px solid #999; padding: 7px 8px; text-align: left; }
+  .grid th { background: #f2f2f2; font-size: 11px; text-transform: uppercase; }
+  .grid .n { width: 28px; text-align: center; }
+  .grid .r, .kv td:last-child { text-align: right; }
+  .kv td { padding: 4px 0; border-bottom: 1px dotted #bbb; }
+  .sign { margin-top: 36px; display: flex; justify-content: flex-end; }
+  .sign div { width: 220px; text-align: center; font-size: 11px; color: #555; }
+  .sign .line { border-top: 1px solid #111; margin-top: 48px; padding-top: 4px; }
+  .foot { margin-top: 28px; border-top: 1px solid #ccc; padding-top: 8px; font-size: 10px; color: #666; text-align: center; line-height: 1.5; }
+  @media print { body { background: #fff; } .page { margin: 0; box-shadow: none; max-width: 100%; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="head">
+    <div class="brand">
+      <img src="$_logoUrl" alt="">
+      <div><div class="name">ALLÔ DOCTEUR</div>
+      <div class="sub">Plateforme de santé numérique<br>Brazzaville — République du Congo</div></div>
+    </div>
+    <div class="meta"><div class="type">${_e(docType)}</div>N° $code<br>Date : ${_e(date)}</div>
+  </div>
+  <table class="parties"><tr>$partyCells</tr></table>
+  $body
+  <div class="sign"><div>$signLabel<div class="line">${_e(signName)}</div></div></div>
+  <div class="foot">${footerNote ?? 'Document émis par Allô Docteur.'}<br>Réf. $code</div>
+</div>
+<script>window.onload = function () { setTimeout(function () { window.print(); }, 500); };</script>
+</body>
+</html>
+''';
   }
 
   static String _formatDate(dynamic timestamp) {
