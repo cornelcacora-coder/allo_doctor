@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -691,36 +692,13 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: theme.primaryBackground,
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF007560),
-        elevation: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.title,
-              style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 18,
-              ),
-            ),
-            Text(
-              'Messagerie instantanée Allô Docteur',
-              style: GoogleFonts.outfit(
-                color: Colors.white70,
-                fontSize: 11,
-              ),
-            ),
-          ],
-        ),
-        iconTheme: const IconThemeData(color: Colors.white),
-      ),
+      backgroundColor: isDark ? theme.primaryBackground : const Color(0xFFF2FAFA),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'inbox_new_msg',
         onPressed: () => _showNewChatDialog(context),
-        backgroundColor: const Color(0xFF007560),
+        backgroundColor: const Color(0xFF0F8A7E),
+        elevation: 6,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         icon: const Icon(Icons.edit_square, color: Colors.white, size: 19),
         label: Text(
           'Nouveau message',
@@ -808,22 +786,64 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
           return Column(
             children: [
               // ── BARRE DE RECHERCHE & STATS D'EN-TÊTE ──
-              Container(
-                color: const Color(0xFF007560),
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                child: Container(
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.06),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      )
-                    ],
-                  ),
+              ClipRRect(
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+                child: Stack(
+                  children: [
+                    const Positioned.fill(child: HeaderWavesBackground()),
+                    SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 16, 18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                if (Navigator.of(context).canPop())
+                                  IconButton(
+                                    onPressed: () => Navigator.of(context).maybePop(),
+                                    icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                                  )
+                                else
+                                  const SizedBox(width: 6),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(widget.title,
+                                          style: GoogleFonts.outfit(
+                                              color: Colors.white, fontWeight: FontWeight.w800, fontSize: 24)),
+                                      Text(
+                                          totalUnread > 0
+                                              ? '$totalUnread conversation${totalUnread > 1 ? 's' : ''} non lue${totalUnread > 1 ? 's' : ''}'
+                                              : 'Vous êtes à jour',
+                                          style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12.5)),
+                                    ],
+                                  ),
+                                ),
+                                Material(
+                                  color: Colors.white,
+                                  shape: const CircleBorder(),
+                                  child: IconButton(
+                                    tooltip: 'Nouveau message',
+                                    onPressed: () => _showNewChatDialog(context),
+                                    icon: const Icon(Icons.edit_rounded, color: Color(0xFF0F8A7E), size: 20),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            Container(
+                              height: 46,
+                              margin: const EdgeInsets.only(left: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(23),
+                                boxShadow: const [
+                                  BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 4)),
+                                ],
+                              ),
                   child: TextField(
                     controller: _searchCtrl,
                     onChanged: (_) => setState(() {}),
@@ -838,21 +858,22 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
                             )
                           : null,
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 13),
                     ),
-                    style: GoogleFonts.outfit(fontSize: 13, color: Colors.black87),
+                    style: GoogleFonts.outfit(fontSize: 13.5, color: Colors.black87),
                   ),
+                ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
 
               // ── ONGLET DE FILTRAGE : TOUS / NON LUS / LUS / ENVOYÉS ──
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E2A44) : Colors.white,
-                  border: Border(bottom: BorderSide(color: theme.alternate, width: 1)),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -990,21 +1011,24 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
     bool isAlert = false,
   }) {
     final isSel = _activeTab == key;
+    isAlert = isAlert && !isSel;
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: () => setState(() => _activeTab = key),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: isSel
-              ? const Color(0xFF007560)
-              : (isAlert ? const Color(0xFFFFEBEE) : Colors.grey.shade100),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSel
-                ? const Color(0xFF007560)
-                : (isAlert ? Colors.red.shade300 : Colors.grey.shade300),
-          ),
+          gradient: isSel
+              ? const LinearGradient(colors: [Color(0xFF0F8A7E), Color(0xFF139687)])
+              : null,
+          color: isSel ? null : Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: isSel ? Colors.transparent : const Color(0xFFD8EFE8)),
+          boxShadow: isSel
+              ? const [BoxShadow(color: Color(0x330F8A7E), blurRadius: 10, offset: Offset(0, 4))]
+              : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -1409,39 +1433,54 @@ class _ConversationTile extends StatelessWidget {
         );
       },
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(12, 12, 10, 12),
         decoration: BoxDecoration(
           color: theme.secondaryBackground,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: hasUnread
-                ? const Color(0xFF007560).withOpacity(0.4)
-                : theme.alternate,
-            width: hasUnread ? 1.5 : 1.0,
+            color: hasUnread ? const Color(0xFF10E891).withValues(alpha: 0.6) : const Color(0xFFE3EFEA),
           ),
+          boxShadow: const [BoxShadow(color: Color(0x0D0D2B1F), blurRadius: 12, offset: Offset(0, 4))],
         ),
         child: Row(
           children: [
             // Avatar
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: roleColor.withOpacity(0.12),
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Text(
-                  otherUserName.isNotEmpty
-                      ? otherUserName[0].toUpperCase()
-                      : '?',
-                  style: GoogleFonts.outfit(
-                    color: roleColor,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [roleColor, roleColor.withValues(alpha: 0.7)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      otherUserName.isNotEmpty ? otherUserName[0].toUpperCase() : '?',
+                      style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 19),
+                    ),
                   ),
                 ),
-              ),
+                if (hasUnread)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      width: 13,
+                      height: 13,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF10E891),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(width: 12),
             Expanded(

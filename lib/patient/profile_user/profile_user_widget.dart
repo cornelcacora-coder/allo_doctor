@@ -196,585 +196,130 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final fee = (String? v) => (v != null && v.isNotEmpty) ? v : '2000';
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          flexibleSpace: const HeaderWavesBackground(),
-          automaticallyImplyLeading: false,
-          leading: Navigator.of(context).canPop()
-              ? IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-                  onPressed: () => context.safePop(),
-                )
-              : null,
-          title: Text(
-            AppI18n.instance.t('profile'),
-            style: FlutterFlowTheme.of(context).titleLarge.override(
-                  font: GoogleFonts.outfit(
-                    fontWeight: FontWeight.w500,
-                    fontStyle:
-                        FlutterFlowTheme.of(context).titleLarge.fontStyle,
-                  ),
-                  color: Colors.white,
-                  fontSize: 18.0,
-                ),
-          ),
-          actions: const [],
-          centerTitle: false,
-          elevation: 4.0,
-        ),
+        backgroundColor: isDark ? FlutterFlowTheme.of(context).primaryBackground : const Color(0xFFF2FAFA),
         body: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 110),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 24),
-              // Avatar et nom
-              Center(
-                child: Column(
-                  children: [
-                    ClipOval(
-                      child: AvatarImageWidget(
-                        imageUrl: _model.photoUrlOrEmpty,
-                        width: 96.0,
-                        height: 96.0,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      _model.displayNameOrEmpty,
-                      style: FlutterFlowTheme.of(context)
-                          .headlineSmall
-                          .override(
-                            font: GoogleFonts.outfit(
-                              fontWeight: FontWeight.bold,
-                            ),
-                            color: FlutterFlowTheme.of(context).primaryText,
-                            fontSize: 22.0,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
+              _buildHero(context),
               const SizedBox(height: 8),
-              // Infos email / rôle
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Text(
-                  _model.email != null && _model.email!.isNotEmpty
-                      ? '${_model.email} • ${AppI18n.instance.t('role')}: ${_model.roleOrEmpty}'
-                      : AppI18n.instance.t('no_account'),
-                  textAlign: TextAlign.center,
-                  style: FlutterFlowTheme.of(context).labelSmall.override(
-                        font: GoogleFonts.outfit(fontWeight: FontWeight.w500),
-                        color: FlutterFlowTheme.of(context).secondaryText,
-                        fontSize: 13.0,
-                      ),
-                ),
-              ),
-              const SizedBox(height: 16),
               if (!_isDoctor && !_isPharmacy && !_isClinic && !_isLivreurRole)
                 const ActiveCareEpisodesSection(),
               if (_isDoctor) ...[
                 const DoctorProfileSectionsWidget(),
-                // Tarifs
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 8.0),
-                  child: Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color:
-                          FlutterFlowTheme.of(context).secondaryBackground,
-                      borderRadius: BorderRadius.circular(12.0),
-                      border: Border.all(
-                        color: FlutterFlowTheme.of(context).alternate,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                AppI18n.instance.t('doc_fees_title'),
-                                style: FlutterFlowTheme.of(context)
-                                    .headlineSmall
-                                    .override(
-                                      font: GoogleFonts.outfit(
-                                          fontWeight: FontWeight.w600),
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
-                                      fontSize: 14.0,
-                                    ),
-                              ),
-                              IconButton(
-                                icon: Icon(
-                                  Icons.edit,
-                                  size: 16,
-                                  color: FlutterFlowTheme.of(context)
-                                      .secondaryText,
-                                ),
-                                onPressed: () =>
-                                    _showEditDoctorFeesDialog(context),
-                              ),
-                            ],
-                          ),
-                          Container(
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: FlutterFlowTheme.of(context)
-                                  .primaryBackground,
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(14.0),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.local_hospital_outlined,
-                                        color: FlutterFlowTheme.of(context)
-                                            .tertiary,
-                                        size: 22.0,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        AppI18n.instance
-                                            .t('doc_teleconsult_upper'),
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                  fontWeight: FontWeight.w500),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .tertiary,
-                                              fontSize: 12.0,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: FlutterFlowTheme.of(context)
-                                          .accent2,
-                                      borderRadius: BorderRadius.circular(6.0),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 4),
-                                    child: Text(
-                                      '${(_model.feeTeleconsult != null && _model.feeTeleconsult!.isNotEmpty) ? _model.feeTeleconsult! : '2000'} F CFA',
-                                      style: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .override(
-                                            font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w600),
-                                            color: FlutterFlowTheme.of(context)
-                                                .success,
-                                            fontSize: 12.0,
-                                          ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Container(
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: FlutterFlowTheme.of(context)
-                                  .primaryBackground,
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(14.0),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.home_outlined,
-                                        color: FlutterFlowTheme.of(context)
-                                            .tertiary,
-                                        size: 22.0,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        AppI18n.instance.t('doc_home_upper'),
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                  fontWeight: FontWeight.w500),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .tertiary,
-                                              fontSize: 12.0,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: FlutterFlowTheme.of(context)
-                                          .accent2,
-                                      borderRadius: BorderRadius.circular(6.0),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 4),
-                                    child: Text(
-                                      '${(_model.feeHome != null && _model.feeHome!.isNotEmpty) ? _model.feeHome! : '2000'} F CFA',
-                                      style: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .override(
-                                            font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w600),
-                                            color: FlutterFlowTheme.of(context)
-                                                .success,
-                                            fontSize: 12.0,
-                                          ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 10),
-                          Container(
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: FlutterFlowTheme.of(context)
-                                  .primaryBackground,
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(14.0),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Icon(
-                                        Icons.medical_services_outlined,
-                                        color: FlutterFlowTheme.of(context)
-                                            .tertiary,
-                                        size: 22.0,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        AppI18n.instance
-                                            .t('doc_clinic_upper'),
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                  fontWeight: FontWeight.w500),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .tertiary,
-                                              fontSize: 12.0,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: FlutterFlowTheme.of(context)
-                                          .accent2,
-                                      borderRadius: BorderRadius.circular(6.0),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 4),
-                                    child: Text(
-                                      '${(_model.feeClinic != null && _model.feeClinic!.isNotEmpty) ? _model.feeClinic! : '2000'} F CFA',
-                                      style: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .override(
-                                            font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w600),
-                                            color: FlutterFlowTheme.of(context)
-                                                .success,
-                                            fontSize: 12.0,
-                                          ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                _section(
+                  context,
+                  title: AppI18n.instance.t('doc_fees_title'),
+                  onEdit: () => _showEditDoctorFeesDialog(context),
+                  child: Row(
+                    children: [
+                      _feeTile(context, Icons.videocam_rounded, 'Téléconsult.', fee(_model.feeTeleconsult)),
+                      const SizedBox(width: 8),
+                      _feeTile(context, Icons.home_rounded, 'Domicile', fee(_model.feeHome)),
+                      const SizedBox(width: 8),
+                      _feeTile(context, Icons.local_hospital_rounded, 'Cabinet', fee(_model.feeClinic)),
+                    ],
                   ),
                 ),
-                // Créneau & Disponibilités
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 8.0),
-                  child: Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color:
-                          FlutterFlowTheme.of(context).secondaryBackground,
-                      borderRadius: BorderRadius.circular(12.0),
-                      border: Border.all(
-                        color: FlutterFlowTheme.of(context).alternate,
+                _section(
+                  context,
+                  title: AppI18n.instance.t('doc_slots_avail'),
+                  onEdit: () => _showEditDoctorScheduleDialog(context),
+                  child: Row(
+                    children: [
+                      _iconBubble(Icons.calendar_month_rounded),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          (_model.slots != null && _model.slots!.isNotEmpty) ? _model.slots! : '8h - 14h',
+                          style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                              color: FlutterFlowTheme.of(context).primaryText),
+                        ),
                       ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14.0),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                AppI18n.instance.t('doc_slots_avail'),
-                                style: FlutterFlowTheme.of(context)
-                                    .headlineSmall
-                                    .override(
-                                      font: GoogleFonts.outfit(
-                                          fontWeight: FontWeight.w600),
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
-                                      fontSize: 14.0,
-                                    ),
-                              ),
-                              IconButton(
-                                icon: Icon(
-                                  Icons.edit,
-                                  size: 16,
-                                  color: FlutterFlowTheme.of(context)
-                                      .secondaryText,
-                                ),
-                                onPressed: () =>
-                                    _showEditDoctorScheduleDialog(context),
-                              ),
-                            ],
-                          ),
-                          Container(
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: FlutterFlowTheme.of(context)
-                                  .primaryBackground,
-                              borderRadius: BorderRadius.circular(8.0),
-                            ),
-                            padding: const EdgeInsets.all(14.0),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.calendar_month_rounded,
-                                  color: Color(0xFF0F8A7E),
-                                  size: 20.0,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    (_model.slots != null &&
-                                            _model.slots!.isNotEmpty)
-                                        ? _model.slots!
-                                        : '8h - 14h',
-                                    style: GoogleFonts.outfit(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
-                                      color: FlutterFlowTheme.of(context)
-                                          .primaryText,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    ],
                   ),
                 ),
               ],
-              if (_isPharmacy || _isClinic) ...[
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0, vertical: 8.0),
-                  child: Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: FlutterFlowTheme.of(context).secondaryBackground,
-                      borderRadius: BorderRadius.circular(12.0),
-                      border: Border.all(
-                        color: FlutterFlowTheme.of(context).alternate,
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(14.0),
-                      child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: FlutterFlowTheme.of(context).primaryBackground,
-                          borderRadius: BorderRadius.circular(8.0),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(14.0),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisSize: MainAxisSize.max,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Icon(
-                                    Icons.perm_contact_cal,
-                                    color:
-                                        FlutterFlowTheme.of(context).tertiary,
-                                    size: 22.0,
-                                  ),
-                                  const SizedBox(width: 6.0),
-                                  Column(
-                                    mainAxisSize: MainAxisSize.max,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Disponibilité',
-                                        style: FlutterFlowTheme.of(context)
-                                            .bodySmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodySmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .tertiary,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                      ),
-                                      Text(
-                                        _model.isPharmacyAvailable
-                                            ? 'Actuellement disponible'
-                                            : 'Actuellement indisponible',
-                                        style: FlutterFlowTheme.of(context)
-                                            .labelSmall
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight: FontWeight.w500,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelSmall
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryText,
-                                              fontSize: 12.0,
-                                              letterSpacing: 0.0,
-                                              fontWeight: FontWeight.w500,
-                                              lineHeight: 1.4,
-                                            ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              Switch.adaptive(
-                                value: _model.isPharmacyAvailable,
-                                onChanged: (newValue) async {
-                                  safeSetState(() =>
-                                      _model.isPharmacyAvailable = newValue);
-                                  if (currentUserUid.isNotEmpty) {
-                                    try {
-                                      await FirebaseFirestore.instance
-                                          .collection('users')
-                                          .doc(currentUserUid)
-                                          .set({
-                                        'is_open': newValue,
-                                        'is_available': newValue,
-                                      }, SetOptions(merge: true));
-                                      await FirebaseFirestore.instance
-                                          .collection('pharmacies')
-                                          .doc(currentUserUid)
-                                          .set({
-                                        'is_open': newValue,
-                                        'is_available': newValue,
-                                        'is_guard': newValue,
-                                      }, SetOptions(merge: true));
-                                    } catch (_) {}
-                                  }
-                                },
-                                activeColor:
-                                    FlutterFlowTheme.of(context).primary,
-                                activeTrackColor:
-                                    FlutterFlowTheme.of(context).accent2,
-                                inactiveTrackColor:
-                                    FlutterFlowTheme.of(context).alternate,
-                                inactiveThumbColor: FlutterFlowTheme.of(context)
-                                    .secondaryBackground,
-                              ),
-                            ],
-                          ),
+              if (_isPharmacy || _isClinic)
+                _section(
+                  context,
+                  child: Row(
+                    children: [
+                      _iconBubble(_model.isPharmacyAvailable ? Icons.storefront_rounded : Icons.store_mall_directory_outlined),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Disponibilité',
+                                style: GoogleFonts.outfit(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 15,
+                                    color: FlutterFlowTheme.of(context).primaryText)),
+                            Text(
+                              _model.isPharmacyAvailable ? 'Actuellement disponible' : 'Actuellement indisponible',
+                              style: GoogleFonts.outfit(
+                                  fontSize: 12.5,
+                                  color: _model.isPharmacyAvailable
+                                      ? const Color(0xFF0F8A7E)
+                                      : FlutterFlowTheme.of(context).secondaryText),
+                            ),
+                          ],
                         ),
                       ),
-                    ),
+                      Switch.adaptive(
+                        value: _model.isPharmacyAvailable,
+                        onChanged: (newValue) async {
+                          safeSetState(() => _model.isPharmacyAvailable = newValue);
+                          if (currentUserUid.isNotEmpty) {
+                            try {
+                              await FirebaseFirestore.instance.collection('users').doc(currentUserUid).set({
+                                'is_open': newValue,
+                                'is_available': newValue,
+                              }, SetOptions(merge: true));
+                              await FirebaseFirestore.instance.collection('pharmacies').doc(currentUserUid).set({
+                                'is_open': newValue,
+                                'is_available': newValue,
+                                'is_guard': newValue,
+                              }, SetOptions(merge: true));
+                            } catch (_) {}
+                          }
+                        },
+                      ),
+                    ],
                   ),
                 ),
-              ],
-              const SizedBox(height: 8),
-              // Liste d'actions
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              _section(
+                context,
+                title: 'Mon espace',
+                padded: false,
                 child: Column(
                   children: [
-                    ListTile(
-                      leading: Icon(Icons.menu_book_rounded,
-                          color: FlutterFlowTheme.of(context).primary),
-                      title: Text(AppI18n.instance.t('doc_journal_title'),
-                          style: FlutterFlowTheme.of(context).titleMedium),
-                      subtitle: Text(
-                        _isDoctor
-                            ? AppI18n.instance.t('doc_journal_sub_doctor')
-                            : _isPharmacy
-                                ? AppI18n.instance.t('doc_journal_sub_pharma')
-                                : _isClinic
-                                    ? 'Suivi des patients et dossiers cliniques'
-                                    : AppI18n.instance.t('doc_journal_sub_patient'),
-                        style: FlutterFlowTheme.of(context).bodySmall,
-                      ),
-                      trailing: Icon(Icons.chevron_right_rounded,
-                          color: FlutterFlowTheme.of(context).secondaryText),
-                      onTap: () {
+                    _menuTile(
+                      context,
+                      Icons.menu_book_rounded,
+                      AppI18n.instance.t('doc_journal_title'),
+                      _isDoctor
+                          ? AppI18n.instance.t('doc_journal_sub_doctor')
+                          : _isPharmacy
+                              ? AppI18n.instance.t('doc_journal_sub_pharma')
+                              : _isClinic
+                                  ? 'Suivi des patients et dossiers cliniques'
+                                  : AppI18n.instance.t('doc_journal_sub_patient'),
+                      () {
                         if (_isDoctor) {
                           context.pushNamed('DoctorJournal');
                         } else if (_isPharmacy) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const PharmacyJournalWidget(),
-                            ),
-                          );
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const PharmacyJournalWidget()));
                         } else if (_isClinic) {
                           context.pushNamed('ClinicPatients');
                         } else {
@@ -782,156 +327,304 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                         }
                       },
                     ),
-                    if (_isClinic)
-                      ListTile(
-                        leading: const Icon(Icons.groups_rounded,
-                            color: Color(0xFF007560)),
-                        title: Text('Équipe du personnel',
-                            style: FlutterFlowTheme.of(context).titleMedium),
-                        subtitle: Text(
+                    if (_isClinic) ...[
+                      _menuTile(context, Icons.groups_rounded, 'Équipe du personnel',
                           'Gérer toute l\'équipe, inviter et assigner les rôles',
-                          style: FlutterFlowTheme.of(context).bodySmall,
-                        ),
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: FlutterFlowTheme.of(context).secondaryText),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const ClinicTeamPage()),
-                          );
-                        },
-                      ),
-                    if (_isClinic)
-                      ListTile(
-                        leading: const Icon(Icons.bed_outlined,
-                            color: Color(0xFF007560)),
-                        title: Text('Gestion des lits & Chambres',
-                            style: FlutterFlowTheme.of(context).titleMedium),
-                        subtitle: Text(
+                          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClinicTeamPage()))),
+                      _menuTile(context, Icons.bed_rounded, 'Gestion des lits & chambres',
                           'Suivre les lits libres, occupés et en nettoyage',
-                          style: FlutterFlowTheme.of(context).bodySmall,
-                        ),
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: FlutterFlowTheme.of(context).secondaryText),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const ClinicBedsPage()),
-                          );
-                        },
-                      ),
-                    if (_isClinic)
-                      ListTile(
-                        leading: const Icon(Icons.bloodtype_outlined,
-                            color: Color(0xFFCC0F0F)),
-                        title: Text('Banque de Sang',
-                            style: FlutterFlowTheme.of(context).titleMedium),
-                        subtitle: Text(
+                          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClinicBedsPage()))),
+                      _menuTile(context, Icons.bloodtype_rounded, 'Banque de sang',
                           'Gérer vos stocks par groupe sanguin et demandes',
-                          style: FlutterFlowTheme.of(context).bodySmall,
-                        ),
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: FlutterFlowTheme.of(context).secondaryText),
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (_) => const ClinicBloodBankPage()),
-                          );
-                        },
-                      ),
-                    if (_isClinic)
-                      ListTile(
-                        leading: const Icon(Icons.add_circle_outline_rounded,
-                            color: Color(0xFF007560)),
-                        title: Text('Nouveau Service ou Examen',
-                            style: FlutterFlowTheme.of(context).titleMedium),
-                        subtitle: Text(
+                          () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClinicBloodBankPage()))),
+                      _menuTile(context, Icons.add_circle_rounded, 'Nouveau service ou examen',
                           'Définir les prestations et tarifs de votre établissement',
-                          style: FlutterFlowTheme.of(context).bodySmall,
-                        ),
-                        trailing: Icon(Icons.chevron_right_rounded,
-                            color: FlutterFlowTheme.of(context).secondaryText),
-                        onTap: () => _showAddServiceDialog(context),
-                      ),
-                    ListTile(
-                      leading: Icon(Icons.edit_rounded,
-                          color: FlutterFlowTheme.of(context).primary),
-                      title: Text(AppI18n.instance.t('edit_profile'),
-                          style: FlutterFlowTheme.of(context).titleMedium),
-                      trailing: Icon(Icons.chevron_right_rounded,
-                          color: FlutterFlowTheme.of(context).secondaryText),
-                      onTap: () async {
-                        await context.pushNamed(
-                          ProfileEditWidget.routeName,
-                          queryParameters: {
-                            'role': serializeParam(
-                              _model.role,
-                              ParamType.String,
-                            ),
-                          }.withoutNulls,
-                        );
-                        await _loadUserRole();
-                      },
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.translate,
-                          color: FlutterFlowTheme.of(context).primary),
-                      title: Text(AppI18n.instance.t('lang_display'),
-                          style: FlutterFlowTheme.of(context).titleMedium),
-                      trailing: Icon(Icons.chevron_right_rounded,
-                          color: FlutterFlowTheme.of(context).secondaryText),
-                      onTap: () async =>
-                          await _showLanguageAndDisplaySheet(context),
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.lock_outline_rounded,
-                          color: FlutterFlowTheme.of(context).primary),
-                      title: Text(AppI18n.instance.t('privacy_security'),
-                          style: FlutterFlowTheme.of(context).titleMedium),
-                      trailing: Icon(Icons.chevron_right_rounded,
-                          color: FlutterFlowTheme.of(context).secondaryText),
-                      onTap: () async =>
-                          await _showPrivacySecuritySheet(context),
-                    ),
-                    ListTile(
-                      leading: Icon(Icons.help_outline_rounded,
-                          color: FlutterFlowTheme.of(context).primary),
-                      title: Text(AppI18n.instance.t('help_support'),
-                          style: FlutterFlowTheme.of(context).titleMedium),
-                      trailing: Icon(Icons.chevron_right_rounded,
-                          color: FlutterFlowTheme.of(context).secondaryText),
-                      onTap: () async => await _showHelpSupportSheet(context),
-                    ),
-                    const Divider(thickness: 1),
-                    ListTile(
-                      leading: Icon(Icons.logout_rounded,
-                          color: FlutterFlowTheme.of(context).error),
-                      title: Text(
-                        AppI18n.instance.t('logout'),
-                        style: FlutterFlowTheme.of(context)
-                            .titleMedium
-                            .override(
-                              color: FlutterFlowTheme.of(context).error,
-                            ),
-                      ),
-                      onTap: () async {
-                        await FirebaseAuth.instance.signOut();
-                        if (context.mounted) {
-                          context.goNamed(WelcomeWidget.routeName);
-                        }
-                      },
-                    ),
+                          () => _showAddServiceDialog(context)),
+                    ],
+                    _menuTile(context, Icons.edit_rounded, AppI18n.instance.t('edit_profile'), null, () async {
+                      await context.pushNamed(
+                        ProfileEditWidget.routeName,
+                        queryParameters: {
+                          'role': serializeParam(_model.role, ParamType.String),
+                        }.withoutNulls,
+                      );
+                      await _loadUserRole();
+                    }, last: true),
                   ],
                 ),
               ),
-              const SizedBox(height: 30),
+              _section(
+                context,
+                title: 'Paramètres',
+                padded: false,
+                child: Column(
+                  children: [
+                    _menuTile(context, Icons.translate_rounded, AppI18n.instance.t('lang_display'), null,
+                        () async => await _showLanguageAndDisplaySheet(context)),
+                    _menuTile(context, Icons.lock_rounded, AppI18n.instance.t('privacy_security'), null,
+                        () async => await _showPrivacySecuritySheet(context)),
+                    _menuTile(context, Icons.help_rounded, AppI18n.instance.t('help_support'), null,
+                        () async => await _showHelpSupportSheet(context),
+                        last: true),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: const Color(0xFFE53935),
+                    side: const BorderSide(color: Color(0x55E53935)),
+                    minimumSize: const Size.fromHeight(50),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  ),
+                  icon: const Icon(Icons.logout_rounded),
+                  label: Text(AppI18n.instance.t('logout'),
+                      style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 15)),
+                  onPressed: () async {
+                    await FirebaseAuth.instance.signOut();
+                    if (context.mounted) context.goNamed(WelcomeWidget.routeName);
+                  },
+                ),
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  // ─── En-tête : vagues vertes + photo, nom, rôle ─────────────────────────
+  String get _roleDisplay {
+    if (_isDoctor) return 'Médecin';
+    if (_isPharmacy) return 'Pharmacien';
+    if (_isClinic) return 'Établissement';
+    if (_isLivreurRole) return 'Livreur';
+    return 'Patient';
+  }
+
+  Widget _buildHero(BuildContext context) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(bottom: Radius.circular(32)),
+      child: Stack(
+        children: [
+          const Positioned.fill(child: HeaderWavesBackground()),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 16, 26),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      if (Navigator.of(context).canPop())
+                        IconButton(
+                          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                          onPressed: () => context.safePop(),
+                        )
+                      else
+                        const SizedBox(width: 12),
+                      Text(AppI18n.instance.t('profile'),
+                          style: GoogleFonts.outfit(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 700),
+                    curve: Curves.easeOutBack,
+                    builder: (context, t, child) => Transform(
+                      alignment: Alignment.center,
+                      transform: Matrix4.identity()
+                        ..setEntry(3, 2, 0.002)
+                        ..rotateY((1 - t) * 1.2)
+                        ..scaleByDouble(0.6 + 0.4 * t, 0.6 + 0.4 * t, 1, 1),
+                      child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                        boxShadow: [BoxShadow(color: Color(0x33000000), blurRadius: 18, offset: Offset(0, 8))],
+                      ),
+                      child: ClipOval(
+                        child: AvatarImageWidget(
+                          imageUrl: _model.photoUrlOrEmpty,
+                          width: 92,
+                          height: 92,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _model.displayNameOrEmpty,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                  ),
+                  if ((_model.email ?? '').isNotEmpty)
+                    Text(_model.email!,
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+                    ),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      const Icon(Icons.verified_rounded, color: Color(0xFF10E891), size: 15),
+                      const SizedBox(width: 5),
+                      Text(_roleDisplay,
+                          style: GoogleFonts.outfit(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    ]),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _section(BuildContext context,
+      {String? title, VoidCallback? onEdit, required Widget child, bool padded = true}) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (title != null)
+            Padding(
+              padding: const EdgeInsets.only(left: 4, bottom: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(title.toUpperCase(),
+                        style: GoogleFonts.outfit(
+                            fontSize: 12,
+                            letterSpacing: 0.8,
+                            fontWeight: FontWeight.w700,
+                            color: FlutterFlowTheme.of(context).secondaryText)),
+                  ),
+                  if (onEdit != null)
+                    InkWell(
+                      onTap: onEdit,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        child: Row(children: [
+                          const Icon(Icons.edit_rounded, size: 14, color: Color(0xFF0F8A7E)),
+                          const SizedBox(width: 4),
+                          Text('Modifier',
+                              style: GoogleFonts.outfit(
+                                  fontSize: 12.5, fontWeight: FontWeight.w700, color: const Color(0xFF0F8A7E))),
+                        ]),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          Container(
+            width: double.infinity,
+            padding: padded ? const EdgeInsets.all(14) : EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: FlutterFlowTheme.of(context).secondaryBackground,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFE3EFEA)),
+              boxShadow: const [BoxShadow(color: Color(0x0D0D2B1F), blurRadius: 14, offset: Offset(0, 5))],
+            ),
+            child: child,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _iconBubble(IconData icon) => Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF139687), Color(0xFF0F8A7E)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, color: Colors.white, size: 20),
+      );
+
+  Widget _feeTile(BuildContext context, IconData icon, String label, String amount) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+        decoration: BoxDecoration(
+          color: const Color(0xFFE9F8EF),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: const Color(0xFF0F8A7E), size: 22),
+            const SizedBox(height: 6),
+            Text('$amount F',
+                style: GoogleFonts.outfit(fontWeight: FontWeight.w800, fontSize: 15, color: const Color(0xFF0D2B1F))),
+            Text(label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.outfit(fontSize: 11.5, color: const Color(0xFF56605B))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _menuTile(BuildContext context, IconData icon, String title, String? subtitle, VoidCallback onTap,
+      {bool last = false}) {
+    return Column(
+      children: [
+        InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                _iconBubble(icon),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: GoogleFonts.outfit(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14.5,
+                              color: FlutterFlowTheme.of(context).primaryText)),
+                      if (subtitle != null)
+                        Text(subtitle,
+                            maxLines: 2,
+                            style: GoogleFonts.outfit(
+                                fontSize: 12, color: FlutterFlowTheme.of(context).secondaryText)),
+                    ],
+                  ),
+                ),
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: const BoxDecoration(color: Color(0xFFE9F8EF), shape: BoxShape.circle),
+                  child: const Icon(Icons.chevron_right_rounded, color: Color(0xFF0F8A7E), size: 20),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (!last) const Divider(height: 1, indent: 66),
+      ],
     );
   }
 

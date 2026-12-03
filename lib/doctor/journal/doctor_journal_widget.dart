@@ -1,4 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/components/header_waves_background.dart';
 import '/components/document_download_helper.dart';
 import '/components/nav_bar_doctor_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -99,7 +100,8 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
     return Scaffold(
       backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
       appBar: AppBar(
-        backgroundColor: FlutterFlowTheme.of(context).tertiary,
+        backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
         automaticallyImplyLeading: true,
         iconTheme: const IconThemeData(color: Colors.white),
         title: Column(

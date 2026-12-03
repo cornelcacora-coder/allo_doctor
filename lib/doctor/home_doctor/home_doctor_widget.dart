@@ -1,4 +1,5 @@
 import '/components/nav_bar_doctor_widget.dart';
+import '/components/header_waves_background.dart';
 import '/components/theme_toggle_button.dart';
 import '/components/log_out_widget.dart';
 import '/components/stateitem_widget.dart';
@@ -1520,7 +1521,8 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
         key: scaffoldKey,
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         appBar: AppBar(
-          backgroundColor: FlutterFlowTheme.of(context).tertiary,
+          backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
           title: Column(
             mainAxisSize: MainAxisSize.max,

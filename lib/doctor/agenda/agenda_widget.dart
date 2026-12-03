@@ -1,4 +1,5 @@
 import '/components/nav_bar_doctor_widget.dart';
+import '/components/header_waves_background.dart';
 import '/components/agenda_card_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -959,7 +960,8 @@ class _AgendaWidgetState extends State<AgendaWidget>
         key: scaffoldKey,
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         appBar: AppBar(
-          backgroundColor: FlutterFlowTheme.of(context).tertiary,
+          backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
           title: Text(
             AppI18n.instance.t('doc_my_rdv_title'),

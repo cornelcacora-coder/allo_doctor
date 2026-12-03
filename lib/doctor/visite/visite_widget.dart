@@ -1,4 +1,5 @@
 import '/components/nav_bar_doctor_widget.dart';
+import '/components/header_waves_background.dart';
 import '/components/patient_card_widget.dart';
 import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -101,7 +102,8 @@ class _VisiteWidgetState extends State<VisiteWidget> {
         key: scaffoldKey,
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         appBar: AppBar(
-          backgroundColor: FlutterFlowTheme.of(context).tertiary,
+          backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
           title: Column(
             mainAxisSize: MainAxisSize.max,
