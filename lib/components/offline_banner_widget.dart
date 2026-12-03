@@ -83,7 +83,7 @@ class _OfflineBannerWidgetState extends State<OfflineBannerWidget>
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF1A1A2E), Color(0xFF16213E)],
+          colors: [Color(0xFF0F8A7E), Color(0xFF139687)],
         ),
       ),
       child: SafeArea(
@@ -201,14 +201,14 @@ class OfflineAccessCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF0F3460), Color(0xFF16213E)],
+          colors: [Color(0xFF0F8A7E), Color(0xFF139687)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F3460).withOpacity(0.3),
+            color: const Color(0xFF0F8A7E).withOpacity(0.3),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -224,7 +224,7 @@ class OfflineAccessCard extends StatelessWidget {
             ),
             child: const Icon(
               Icons.cloud_done_rounded,
-              color: Color(0xFF4FC3F7),
+              color: Color(0xFF10E891),
               size: 26,
             ),
           ),
@@ -252,13 +252,13 @@ class OfflineAccessCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    const Icon(Icons.sync_rounded, size: 13, color: Color(0xFF4FC3F7)),
+                    const Icon(Icons.sync_rounded, size: 13, color: Color(0xFF10E891)),
                     const SizedBox(width: 4),
                     Text(
                       'Dernière sync : ${offlineSvc.lastSyncLabel}',
                       style: GoogleFonts.outfit(
                         fontSize: 11,
-                        color: const Color(0xFF4FC3F7),
+                        color: const Color(0xFF10E891),
                         fontWeight: FontWeight.w600,
                       ),
                     ),

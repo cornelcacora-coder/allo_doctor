@@ -1,4 +1,4 @@
-import '/components/document_download_helper.dart';
+﻿import '/components/document_download_helper.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -199,7 +199,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
     String dateStr = '';
     if (createdAt is Timestamp) {
       final dt = createdAt.toDate();
-      dateStr = '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year} à ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+      dateStr = '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year} Ã  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
     }
 
     Color statusColor;
@@ -312,7 +312,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                       style: GoogleFonts.outfit(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF1E1458),
+                        color: const Color(0xFF0F8A7E),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -325,7 +325,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${AppI18n.instance.t('quantity_label')}: $qty  •  Total: $totalPrice FCFA',
+                      '${AppI18n.instance.t('quantity_label')}: $qty  â€¢  Total: $totalPrice FCFA',
                       style: GoogleFonts.outfit(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,

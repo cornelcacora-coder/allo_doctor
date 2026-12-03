@@ -1,4 +1,4 @@
-import '/flutter_flow/flutter_flow_theme.dart';
+﻿import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -534,7 +534,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                       height: 30.0,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Color(0xFF1E1458), Color(0xFF007560)],
+                          colors: [Color(0xFF0F8A7E), Color(0xFF007560)],
                           stops: [0.0, 1.0],
                           begin: AlignmentDirectional(1.0, -1.0),
                           end: AlignmentDirectional(-1.0, 1.0),
@@ -701,7 +701,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                     height: 40.0,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xFF1E1458), Color(0xFF007560)],
+                        colors: [Color(0xFF0F8A7E), Color(0xFF007560)],
                         stops: [0.0, 1.0],
                         begin: AlignmentDirectional(1.0, -1.0),
                         end: AlignmentDirectional(-1.0, 1.0),

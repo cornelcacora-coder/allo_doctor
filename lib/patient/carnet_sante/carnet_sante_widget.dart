@@ -358,7 +358,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                     height: 32.0,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF1E1458), Color(0xFF007560)],
+                        colors: [Color(0xFF0F8A7E), Color(0xFF007560)],
                         begin: AlignmentDirectional(1.0, -1.0),
                         end: AlignmentDirectional(-1.0, 1.0),
                       ),
@@ -617,7 +617,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                     padding: EdgeInsets.all(14.0),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xFF007560), Color(0xFF1E1458)],
+                        colors: [Color(0xFF007560), Color(0xFF0F8A7E)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
