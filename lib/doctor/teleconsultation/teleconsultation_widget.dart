@@ -112,6 +112,19 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _initAgora());
   }
 
+  /// Message simple quand le navigateur ne donne pas la caméra ou le micro.
+  String _deviceError(String error) {
+    if (error.contains('NotAllowedError')) {
+      return 'Caméra et micro non autorisés.\nCliquez sur le cadenas à gauche de l\'adresse, '
+          'autorisez la caméra et le micro, puis rechargez la page.';
+    }
+    if (error.contains('NotFoundError')) return 'Aucune caméra ou aucun micro trouvé sur cet appareil.';
+    if (error.contains('NotReadableError')) {
+      return 'La caméra est déjà utilisée par une autre application ou un autre navigateur. Fermez-la puis réessayez.';
+    }
+    return 'La vidéo ne peut pas démarrer : $error';
+  }
+
   void _showNoRoom(String msg) {
     if (!mounted) return;
     setState(() {
@@ -222,7 +235,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
       if (mounted) {
         setState(() {
           _isInitializing = false;
-          _errorMessage = 'Erreur initialisation: $e';
+          _errorMessage = _deviceError(e.toString());
         });
       }
     }
