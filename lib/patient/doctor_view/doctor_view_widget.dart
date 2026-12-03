@@ -2154,14 +2154,32 @@ class _AddReviewBottomSheetState extends State<_AddReviewBottomSheet> {
       }
 
       // 2. Nouvelle moyenne (avis existants + celui-ci), écrite dans le même lot que l'avis.
+      // La somme des notes est tenue à jour : les règles vérifient que la moyenne
+      // correspond exactement à l'ancienne somme plus la note de cet avis.
       final existing = await reviewsCol.get();
-      double sum = _rating.toDouble();
-      for (final r in existing.docs) {
-        sum += ((r.data()['rating'] as num?)?.toDouble() ?? 5.0);
+      final proDoc = await db.collection('practitioners').doc(widget.doctorId).get();
+      final userDoc = await db.collection('users').doc(widget.doctorId).get();
+      final prev = proDoc.data() ?? userDoc.data() ?? {};
+      final prevCount = (prev['reviews_count'] as num?)?.toInt() ?? 0;
+      int prevSum;
+      if (prev['rating_sum'] is num) {
+        prevSum = (prev['rating_sum'] as num).toInt();
+      } else {
+        prevSum = 0;
+        for (final r in existing.docs) {
+          prevSum += ((r.data()['rating'] as num?)?.round() ?? 5).clamp(1, 5);
+        }
+        // Compteur ancien sans somme : chaque avis manquant compte comme la moyenne existante.
+        if (prevCount > existing.docs.length) {
+          final avg = ((prev['rating'] as num?)?.round() ?? 5).clamp(1, 5);
+          prevSum += avg * (prevCount - existing.docs.length);
+        }
       }
-      final count = existing.docs.length + 1;
+      final sum = prevSum + _rating.round();
+      final count = prevCount + 1;
       final updateData = {
-        'rating': double.parse((sum / count).toStringAsFixed(1)),
+        'rating': sum / count,
+        'rating_sum': sum,
         'reviews_count': count,
         'reviewsCount': count,
         'rating_count': count,
@@ -2172,15 +2190,15 @@ class _AddReviewBottomSheetState extends State<_AddReviewBottomSheet> {
         'patientUid': pUid,
         'patientName': pName,
         'patientPhoto': pPhoto,
-        'rating': _rating,
+        'rating': _rating.round(),
         'comment': comment,
         'appointment_id': apptId,
         'createdAt': FieldValue.serverTimestamp(),
       });
-      if ((await db.collection('practitioners').doc(widget.doctorId).get()).exists) {
+      if (proDoc.exists) {
         batch.update(db.collection('practitioners').doc(widget.doctorId), updateData);
       }
-      if ((await db.collection('users').doc(widget.doctorId).get()).exists) {
+      if (userDoc.exists) {
         batch.update(db.collection('users').doc(widget.doctorId), updateData);
       }
       await batch.commit();

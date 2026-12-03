@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '/backend/pharmacy_directory_service.dart';
 import '/flutter_flow/buttons3d.dart';
@@ -47,6 +49,17 @@ class PrescriptionViewModal extends StatefulWidget {
 class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
   bool _isSending = false;
   bool _showName = false;
+
+  Uint8List? _photoBytes(Map<String, dynamic> data) {
+    final raw = (data['prescription_image'] ?? data['image_data_uri'] ?? '').toString();
+    final i = raw.indexOf('base64,');
+    if (!raw.startsWith('data:image') || i < 0) return null;
+    try {
+      return base64Decode(raw.substring(i + 7));
+    } catch (_) {
+      return null;
+    }
+  }
 
   String _formatStatus(String status, String? deliveryType) {
     switch (status) {
@@ -665,6 +678,23 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                     ),
                   ),
                   const SizedBox(height: 24),
+
+                  // Photo d'ordonnance importée par le patient : à vérifier par la pharmacie.
+                  if (_photoBytes(data) != null) ...[
+                    Text('PHOTO DE L\'ORDONNANCE', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
+                    const SizedBox(height: 8),
+                    GestureDetector(
+                      onTap: () => showDialog(
+                        context: context,
+                        builder: (_) => Dialog(child: InteractiveViewer(child: Image.memory(_photoBytes(data)!))),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.memory(_photoBytes(data)!, height: 220, width: double.infinity, fit: BoxFit.cover),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
 
                   // Liste des Médicaments prescrits
                   Text(

@@ -146,12 +146,22 @@ class _OrderSheetState extends State<_OrderSheet> {
       final XFile? picked = await picker.pickImage(
         source: source,
         preferredCameraDevice: CameraDevice.rear,
-        imageQuality: 70,
-        maxWidth: 1400,
-        maxHeight: 1400,
+        imageQuality: 60,
+        maxWidth: 1200,
+        maxHeight: 1200,
       );
       if (picked == null) return;
       final bytes = await picked.readAsBytes();
+      // Une fiche Firestore est limitée à 1 Mo : l'image encodée doit rester bien en dessous.
+      if (bytes.length > 600 * 1024) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Photo trop lourde (plus de 600 Ko). Reprenez-la de plus près ou en plus basse résolution.'),
+            backgroundColor: Colors.red,
+          ));
+        }
+        return;
+      }
       final dataUri = 'data:image/jpeg;base64,${base64Encode(bytes)}';
       if (mounted) {
         setState(() {
@@ -297,7 +307,7 @@ class _OrderSheetState extends State<_OrderSheet> {
         return;
       }
       if (currentStock != null && _qty > currentStock) {
-        _showInlineError('Stock insuffisant. Il ne reste que  unité(s) disponible(s).');
+        _showInlineError('Stock insuffisant. Il ne reste que $currentStock unité(s) disponible(s).');
         return;
       }
       final priceKnown = _unitPrice != null;
@@ -327,26 +337,29 @@ class _OrderSheetState extends State<_OrderSheet> {
         'delivery_address': _deliveryMode == 'delivery' ? _addressCtrl.text.trim() : '',
         'status': 'pending',
         'requires_prescription': _requiresPrescription,
-        if (_prescriptionImageDataUri != null) 'prescription_image': _prescriptionImageDataUri,
-        if (_selectedPrescriptionId != null) 'prescription_id': _selectedPrescriptionId,
         'created_at': FieldValue.serverTimestamp(),
       };
 
-      final orderRef = await FirebaseFirestore.instance.collection('orders').add(orderPayload);
-
-      // La transaction de caisse est créée au moment de l'encaissement réel
-      // (retrait en officine ou livraison confirmée), avec le mode de paiement choisi ici.
-      await orderRef.update({'payment_method': _readablePaymentModeName(_paymentMode)});
+      // Commande et ordonnance jointe sont enregistrées ensemble, ou pas du tout.
+      final db = FirebaseFirestore.instance;
+      final orderRef = db.collection('orders').doc();
+      final newRxRef = (_selectedPrescriptionId == null && _prescriptionImageDataUri != null)
+          ? db.collection('prescriptions').doc()
+          : null;
+      final rxId = _selectedPrescriptionId ?? newRxRef?.id;
+      final batch = db.batch();
+      batch.set(orderRef, {
+        ...orderPayload,
+        if (rxId != null) 'prescription_id': rxId,
+        'payment_method': _readablePaymentModeName(_paymentMode),
+      });
 
       // Si le patient a joint une ordonnance (photo ou ordonnance existante),
       // la rendre visible dans l'onglet "Nouvelles ordonnances" de la pharmacie.
       if (_prescriptionImageDataUri != null || _selectedPrescriptionId != null) {
-        try {
+        {
           if (_selectedPrescriptionId != null && _selectedPrescriptionId!.isNotEmpty) {
-            await FirebaseFirestore.instance
-                .collection('prescriptions')
-                .doc(_selectedPrescriptionId)
-                .set({
+            batch.set(db.collection('prescriptions').doc(_selectedPrescriptionId), {
               'pharmacy_uid': _selectedPharmacyId,
               'pharmacy_id': _selectedPharmacyId,
               'pharmacy_name': _selectedPharmacyName ?? '',
@@ -357,8 +370,8 @@ class _OrderSheetState extends State<_OrderSheet> {
               'delivery_mode': _deliveryMode,
               'updated_at': FieldValue.serverTimestamp(),
             }, SetOptions(merge: true));
-          } else if (_prescriptionImageDataUri != null) {
-            await FirebaseFirestore.instance.collection('prescriptions').add({
+          } else if (newRxRef != null) {
+            batch.set(newRxRef, {
               'patient_uid': uid,
               'patient_id': uid,
               'patient_name': patientName,
@@ -372,7 +385,6 @@ class _OrderSheetState extends State<_OrderSheet> {
               'source': 'product_order',
               'order_id': orderRef.id,
               'prescription_image': _prescriptionImageDataUri,
-              'image_data_uri': _prescriptionImageDataUri,
               'medications': [
                 {
                   'name': widget.productName,
@@ -385,8 +397,9 @@ class _OrderSheetState extends State<_OrderSheet> {
               'created_at': FieldValue.serverTimestamp(),
             });
           }
-        } catch (_) {}
+        }
       }
+      await batch.commit();
 
       // Envoyer une notification à la pharmacie et au patient
       try {

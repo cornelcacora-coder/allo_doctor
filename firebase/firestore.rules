@@ -75,7 +75,14 @@ service cloud.firestore {
     // Note moyenne : modifiable seulement en même temps qu'un nouvel avis du patient connecté.
     function newReviewFor(proId) {
       return isAuthenticated()
-        && onlyChanges(['rating', 'reviews_count', 'reviewsCount', 'rating_count', 'last_review_id'])
+        && onlyChanges(['rating', 'rating_sum', 'reviews_count', 'reviewsCount', 'rating_count', 'last_review_id'])
+        && request.resource.data.rating_sum is int
+        && request.resource.data.rating == request.resource.data.rating_sum / request.resource.data.reviews_count
+        && (resource.data.get('rating_sum', null) is int
+            ? request.resource.data.rating_sum == resource.data.rating_sum
+                + getAfter(/databases/$(database)/documents/practitioners/$(proId)/reviews/$(request.resource.data.last_review_id)).data.rating
+            : (request.resource.data.rating_sum >= request.resource.data.reviews_count
+               && request.resource.data.rating_sum <= 5 * request.resource.data.reviews_count))
         && request.resource.data.get('reviews_count', 0) == resource.data.get('reviews_count', 0) + 1
         && !exists(/databases/$(database)/documents/practitioners/$(proId)/reviews/$(request.resource.data.last_review_id))
         && existsAfter(/databases/$(database)/documents/practitioners/$(proId)/reviews/$(request.resource.data.last_review_id))
@@ -85,7 +92,12 @@ service cloud.firestore {
       return d.get('role', '') in ['medecin', 'clinique', 'pharmacie', 'livreur'] || d.get('userCategory', '') in ['medecin', 'clinique', 'pharmacie', 'livreur'];
     }
     match /users/{userId} {
-      allow read: if isAuthenticated();
+      allow read: if isAuthenticated()
+        && (isOwner(userId)
+            || proRole(resource.data)
+            || resource.data.get('role', '') in ['admin', 'staff_etablissement']
+            || proRole(get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') in ['admin', 'staff_etablissement']);
       // L'établissement crée la fiche du personnel qu'il inscrit, uniquement pour lui-même.
       // À l'inscription, chacun choisit un rôle public ; admin et personnel d'établissement ne s'auto-attribuent pas.
       allow create: if (isOwner(userId)
@@ -743,6 +755,8 @@ service cloud.firestore {
       allow update: if isAuthenticated() && (
         resource.data.get('doctor_uid', '') == request.auth.uid
         || (rxPatient(resource.data)
+            && (resource.data.get('pharmacy_uid', '') == ''
+                || resource.data.get('status', 'active') in ['active', 'actif', 'sent_to_pharmacy', 'refused', 'cancelled', 'canceled'])
             && onlyChanges(['pharmacy_uid', 'pharmacy_id', 'pharmacy_name', 'status', 'order_id',
                             'payment_method', 'delivery_type', 'delivery_mode', 'delivery_address',
                             'updated_at'])
@@ -893,8 +907,8 @@ service cloud.firestore {
         && request.resource.data.status == 'pending'
         && !request.resource.data.keys().hasAny(['livreur_id', 'delivery_id', 'stock_reserved', 'price_confirmed_by_pharmacy'])
         // Seulement auprès d'une pharmacie vérifiée.
-        && (!exists(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacy_id))
-            || get(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacy_id)).data.get('verification_status', 'verified') == 'verified');
+        && (exists(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacy_id))
+            && get(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacy_id)).data.get('verification_status', 'verified') == 'verified');
       // Le patient ne peut que renseigner le paiement ou annuler.
       allow update: if
         (isAuthenticated() && resource.data.get('patient_uid', '') == request.auth.uid
@@ -908,7 +922,11 @@ service cloud.firestore {
           && request.resource.data.get('patient_uid', '') == resource.data.get('patient_uid', '')
           // Ordre imposé : en attente → confirmée → livrée (refus possible avant livraison).
           && (request.resource.data.get('status', '') == resource.data.get('status', '')
-              || (resource.data.get('status', 'pending') == 'pending' && request.resource.data.status in ['confirmed', 'cancelled'])
+              || (resource.data.get('status', 'pending') == 'pending' && request.resource.data.status == 'cancelled')
+              || (resource.data.get('status', 'pending') == 'pending' && request.resource.data.status == 'confirmed'
+                  && request.resource.data.get('price_confirmed_by_pharmacy', false) == true
+                  && request.resource.data.unit_price is int && request.resource.data.unit_price > 0
+                  && request.resource.data.total_price == request.resource.data.unit_price * request.resource.data.get('quantity', 1))
               || (resource.data.get('status', '') == 'confirmed' && request.resource.data.status in ['delivered', 'cancelled', 'non_recupere'])
               || (resource.data.get('status', '') == 'non_recupere' && request.resource.data.status == 'cancelled')))
         // Le livreur assigné (ou en diffusion) met à jour uniquement l'avancement.
