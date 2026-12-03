@@ -2,7 +2,6 @@ import '/flutter_flow/app_material_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'intro_model.dart';
 export 'intro_model.dart';
@@ -18,29 +17,18 @@ class IntroWidget extends StatefulWidget {
 }
 
 class _Role {
-  const _Role(this.icon, this.title, this.subtitle, this.route);
-  final FaIconData icon;
+  const _Role(this.icon, this.title, this.subtitle, this.image, this.route, this.height);
+  final IconData icon;
   final String title;
   final String subtitle;
+  final String image;
   final String route;
+  final double height;
 }
 
 class _IntroWidgetState extends State<IntroWidget> {
   late IntroModel _model;
   final scaffoldKey = GlobalKey<ScaffoldState>();
-
-  List<_Role> get _roles => [
-        _Role(FontAwesomeIcons.user, 'Patient', 'Consultations, ordonnances et pharmacie',
-            LoginPatientWidget.routeName),
-        _Role(FontAwesomeIcons.userDoctor, 'Médecin', 'Agenda, patients et téléconsultation',
-            LoginDoctorWidget.routeName),
-        _Role(FontAwesomeIcons.pills, 'Pharmacien', 'Commandes, stock et ordonnances',
-            LoginPharmacyWidget.routeName),
-        _Role(FontAwesomeIcons.hospital, 'Établissement', 'Clinique, services et personnel',
-            LoginClinicWidget.routeName),
-        _Role(FontAwesomeIcons.motorcycle, 'Livreur', 'Missions de livraison et signatures',
-            LoginLivreurWidget.routeName),
-      ];
 
   @override
   void initState() {
@@ -56,98 +44,78 @@ class _IntroWidgetState extends State<IntroWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final roles = _roles;
+    final patient = _Role(Icons.person_rounded, 'Patient', 'Je cherche des soins',
+        'assets/images/real_patient.jpg', LoginPatientWidget.routeName, 250);
+    final doctor = _Role(Icons.medical_services_rounded, 'Médecin', 'Je propose des consultations',
+        'assets/images/real_doctor.jpg', LoginDoctorWidget.routeName, 200);
+    final pharma = _Role(Icons.medication_rounded, 'Pharmacien', 'Je gère une pharmacie',
+        'assets/images/real_pharmacist.jpg', LoginPharmacyWidget.routeName, 200);
+    final clinic = _Role(Icons.local_hospital_rounded, 'Établissement', 'Hôpital, clinique, labo',
+        'assets/images/real_hospital.jpg', LoginClinicWidget.routeName, 250);
+    final courier = _Role(Icons.delivery_dining_rounded, 'Livreur', 'Courses santé & livraisons express',
+        'assets/images/real_delivery.jpg', LoginLivreurWidget.routeName, 170);
+
     return Scaffold(
       key: scaffoldKey,
       backgroundColor: AppPalette.bgLight,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
+            constraints: const BoxConstraints(maxWidth: 560),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+              padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
               children: [
-                // ─── Marque ───────────────────────────────────────────
+                // ─── En-tête ──────────────────────────────────────────
                 Row(
                   children: [
                     Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppPalette.primary,
-                        borderRadius: BorderRadius.circular(12),
+                      width: 40,
+                      height: 40,
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(colors: [AppPalette.primary, AppPalette.secondary]),
                       ),
-                      child: const Center(
-                        child: FaIcon(FontAwesomeIcons.stethoscope, color: Colors.white, size: 20),
-                      ),
+                      child: const Icon(Icons.health_and_safety_rounded, color: Colors.white, size: 22),
+                    ),
+                    const SizedBox(width: 10),
+                    Text('Allô Docteur',
+                        style: GoogleFonts.outfit(
+                            fontSize: 19, fontWeight: FontWeight.w800, color: AppPalette.primary)),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Text('Bienvenue 👋',
+                    style: GoogleFonts.outfit(fontSize: 15, color: AppPalette.textMuted)),
+                Text('Choisissez votre espace',
+                    style: GoogleFonts.outfit(
+                        fontSize: 27, fontWeight: FontWeight.w800, color: AppPalette.textDark, height: 1.2)),
+                const SizedBox(height: 18),
+
+                // ─── Grille façon Pinterest ───────────────────────────
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(children: [
+                        _PinCard(role: patient),
+                        const SizedBox(height: 12),
+                        _PinCard(role: pharma),
+                      ]),
                     ),
                     const SizedBox(width: 12),
-                    Text(
-                      'Allô Docteur',
-                      style: GoogleFonts.outfit(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppPalette.textDark,
-                      ),
+                    Expanded(
+                      child: Column(children: [
+                        _PinCard(role: doctor),
+                        const SizedBox(height: 12),
+                        _PinCard(role: clinic),
+                      ]),
                     ),
                   ],
                 ),
-                const SizedBox(height: 32),
-                Text(
-                  'Qui êtes-vous ?',
-                  style: GoogleFonts.outfit(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w700,
-                    color: AppPalette.textDark,
-                    height: 1.15,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Choisissez votre espace pour vous connecter ou créer un compte.',
-                  style: GoogleFonts.outfit(fontSize: 14.5, color: AppPalette.textMuted, height: 1.4),
-                ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 12),
+                _PinCard(role: courier, wide: true),
+                const SizedBox(height: 22),
 
-                // ─── Liste des profils (un seul conteneur) ────────────
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppPalette.border),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < roles.length; i++) ...[
-                        if (i > 0) const Divider(height: 1, indent: 76),
-                        _RoleTile(
-                          role: roles[i],
-                          onTap: () => context.pushNamed(roles[i].route),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 28),
-
-                // ─── Pied de page ─────────────────────────────────────
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const FaIcon(FontAwesomeIcons.lock, size: 12, color: AppPalette.textMuted),
-                    const SizedBox(width: 6),
-                    Text(
-                      'Données de santé protégées',
-                      style: GoogleFonts.outfit(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppPalette.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
                 Text(
                   'En continuant, vous acceptez nos Conditions d\'utilisation\net notre Politique de confidentialité.',
                   textAlign: TextAlign.center,
@@ -162,56 +130,95 @@ class _IntroWidgetState extends State<IntroWidget> {
   }
 }
 
-class _RoleTile extends StatelessWidget {
-  const _RoleTile({required this.role, required this.onTap});
+class _PinCard extends StatefulWidget {
+  const _PinCard({required this.role, this.wide = false});
   final _Role role;
-  final VoidCallback onTap;
+  final bool wide;
+
+  @override
+  State<_PinCard> createState() => _PinCardState();
+}
+
+class _PinCardState extends State<_PinCard> {
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          child: Row(
+    final r = widget.role;
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTap: () => context.pushNamed(r.route),
+      child: AnimatedScale(
+        scale: _pressed ? 0.97 : 1,
+        duration: const Duration(milliseconds: 140),
+        child: Container(
+          height: r.height,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: const [BoxShadow(color: Color(0x220D2B1F), blurRadius: 16, offset: Offset(0, 6))],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.expand,
             children: [
-              Container(
-                width: 44,
-                height: 44,
+              Image.asset(r.image, fit: BoxFit.cover),
+              const DecoratedBox(
                 decoration: BoxDecoration(
-                  color: AppPalette.soft,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Center(
-                  child: FaIcon(role.icon, size: 18, color: AppPalette.primary),
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.35, 1],
+                    colors: [Colors.transparent, Color(0xE6003D32)],
+                  ),
                 ),
               ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              Positioned(
+                top: 12,
+                left: 12,
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                  child: Icon(r.icon, color: AppPalette.primary, size: 21),
+                ),
+              ),
+              Positioned(
+                left: 14,
+                right: 14,
+                bottom: 14,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(
-                      role.title,
-                      style: GoogleFonts.outfit(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppPalette.textDark,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(r.title,
+                              style: GoogleFonts.outfit(
+                                  fontSize: widget.wide ? 20 : 18,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white)),
+                          const SizedBox(height: 2),
+                          Text(r.subtitle,
+                              maxLines: 2,
+                              style: GoogleFonts.outfit(
+                                  fontSize: 12.5, color: Colors.white.withValues(alpha: 0.88), height: 1.25)),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      role.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.outfit(fontSize: 13, color: AppPalette.textMuted),
+                    const SizedBox(width: 8),
+                    Container(
+                      width: 32,
+                      height: 32,
+                      decoration: const BoxDecoration(color: Color(0xFF00C896), shape: BoxShape.circle),
+                      child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
                     ),
                   ],
                 ),
               ),
-              const FaIcon(FontAwesomeIcons.chevronRight, size: 13, color: AppPalette.textMuted),
             ],
           ),
         ),
