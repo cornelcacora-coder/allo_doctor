@@ -543,7 +543,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                         final data = doc.data();
                         final status = (data['status'] as String? ?? '').toLowerCase();
                         if (status == 'completed' || status == 'terminé' || status == 'done') {
-                          totalRecettes += _toDouble(data['price'] ?? data['prix'] ?? 3000);
+                          totalRecettes += _toDouble(data['amount_paid'] ?? 0);
                         }
                       }
                     }
@@ -614,7 +614,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                         for (final d in snap.data!.docs) {
                           final status = (d.data()['status'] as String? ?? '').toLowerCase();
                           if (status == 'completed' || status == 'terminé' || status == 'done') {
-                            currentBalance += _toDouble(d.data()['price'] ?? d.data()['prix'] ?? 3000);
+                            currentBalance += _toDouble(d.data()['amount_paid'] ?? 0);
                           }
                         }
                       }
@@ -873,7 +873,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                           for (final d in aptSnap.data!.docs) {
                             final status = (d.data()['status'] as String? ?? '').toLowerCase();
                             if (status == 'completed' || status == 'terminé' || status == 'done') {
-                              recette += _toDouble(d.data()['price'] ?? d.data()['prix'] ?? 3000);
+                              recette += _toDouble(d.data()['amount_paid'] ?? 0);
                             }
                           }
                         }

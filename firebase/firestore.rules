@@ -14,7 +14,7 @@ service cloud.firestore {
     // ─── ÉTABLISSEMENTS : propriétaire, adhésions et services ───
     // Le compte établissement a pour uid l'identifiant de la clinique.
     function isClinicOwner(clinicId) {
-      return isAuthenticated() && request.auth.uid == clinicId;
+      return isAuthenticated() && request.auth.uid == clinicId && myRole() == 'clinique';
     }
 
     function membershipPath(clinicId) {
@@ -70,8 +70,10 @@ service cloud.firestore {
           // Médecin / établissement : compte « en attente » jusqu'à vérification par un administrateur.
           && (!proRole(request.resource.data) || request.resource.data.get('verification_status', '') == 'pending'))
         || (isAuthenticated()
+            && userId != request.auth.uid
             && request.resource.data.role == 'staff_etablissement'
-            && request.resource.data.clinic_id == request.auth.uid);
+            && request.resource.data.clinic_id == request.auth.uid
+            && isClinicOwner(request.resource.data.clinic_id));
       // Un membre du personnel ne peut pas changer seul son rôle, son établissement ou son service.
       // Le rôle est figé une fois défini : l'utilisateur ne peut le choisir que s'il est encore vide.
       allow update: if (isOwner(userId)
@@ -88,6 +90,7 @@ service cloud.firestore {
             && (resource.data.get('role', '') != 'staff_etablissement'
                 || !request.resource.data.diff(resource.data).affectedKeys()
                       .hasAny(['role', 'staff_role', 'clinic_id', 'service_id', 'service_name'])))
+        || (isAuthenticated() && onlyChanges(['rating', 'reviews_count', 'reviewsCount', 'rating_count']))
         || isAdmin()
         || (resource.data.get('role', '') == 'staff_etablissement'
             && isClinicOwner(resource.data.get('clinic_id', '')));
@@ -126,7 +129,9 @@ service cloud.firestore {
     }
 
     match /establishment_invitations/{invId} {
-      allow read: if isAuthenticated();
+      allow read: if isAuthenticated()
+        && (isClinicOwner(resource.data.clinic_id)
+            || resource.data.get('user_uid', '') in ['', request.auth.uid]);
       allow create: if isClinicOwner(request.resource.data.clinic_id);
       allow update: if isClinicOwner(resource.data.clinic_id)
         || (isAuthenticated()
@@ -150,13 +155,30 @@ service cloud.firestore {
         || isActiveMember(request.resource.data.clinic_id);
       // Mises à jour : établissement d'origine, ou établissement destinataire d'un transfert externe.
       // Le médecin titulaire ne change que par l'un des chemins de validAttendingChange().
-      allow update: if (isClinicOwner(resource.data.clinic_id)
-          || isActiveMember(resource.data.clinic_id)
-          || isClinicOwner(request.resource.data.clinic_id)
-          || isActiveMember(request.resource.data.clinic_id)
-          || resource.data.get('patient_uid', '') == request.auth.uid)
+      allow update: if (
+          // Établissement d'origine : le séjour reste rattaché à lui.
+          ((isClinicOwner(resource.data.clinic_id) || isActiveMember(resource.data.clinic_id))
+            && request.resource.data.clinic_id == resource.data.clinic_id)
+          // Transfert externe : seulement l'établissement destinataire d'une demande acceptée.
+          || ((isClinicOwner(request.resource.data.clinic_id) || isActiveMember(request.resource.data.clinic_id))
+            && validExternalTransfer())
+          // Patient : uniquement son consentement à une admission en attente.
+          || (resource.data.get('patient_uid', '') == request.auth.uid
+            && resource.data.get('status', '') == 'pending_consent'
+            && request.resource.data.status in ['active', 'rejected']
+            && onlyChanges(['status', 'consent_status', 'consented_at', 'updated_at'])))
         && (!touchesAttending() || validAttendingChange());
       allow delete: if isClinicOwner(resource.data.clinic_id);
+    }
+
+    function validExternalTransfer() {
+      let inv = get(/databases/$(database)/documents/service_invitations/$(request.resource.data.get('transfer_invitation_id', 'none'))).data;
+      return request.resource.data.clinic_id != resource.data.clinic_id
+        && inv.get('episode_id', '') == resource.id
+        && inv.get('clinic_id', '') == resource.data.clinic_id
+        && inv.get('target_clinic_id', '') == request.resource.data.clinic_id
+        && inv.get('status', '') == 'accepted'
+        && inv.get('type', '') == 'transfert';
     }
 
     // ─── MÉDECIN TITULAIRE & RELAIS DE DOSSIER ───
@@ -331,7 +353,11 @@ service cloud.firestore {
       allow read: if isAuthenticated()
         && (resource.data.get('patient_uid', '') == request.auth.uid
             || isClinicOwner(resource.data.clinic_id));
-      allow create: if isAuthenticated() && request.resource.data.actor_uid == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.actor_uid == request.auth.uid
+        && (isClinicOwner(request.resource.data.get('clinic_id', ''))
+            || isActiveMember(request.resource.data.get('clinic_id', ''))
+            || request.resource.data.get('patient_uid', '') == request.auth.uid);
+      allow update, delete: if false;
     }
 
     // Sous-collections d'un établissement.
@@ -374,8 +400,17 @@ service cloud.firestore {
       allow create: if isAuthenticated() && (id == request.auth.uid || isAdmin());
       allow update: if isAdmin()
         || (isAuthenticated() && id == request.auth.uid
-            && request.resource.data.get('status', '') == resource.data.get('status', ''));
+            && request.resource.data.get('status', '') == resource.data.get('status', ''))
+        // Note moyenne recalculée après un avis patient.
+        || (isAuthenticated() && onlyChanges(['rating', 'reviews_count', 'reviewsCount', 'rating_count']));
       allow delete: if isAdmin();
+
+      // Avis patients : chacun publie le sien, une seule fois.
+      match /reviews/{reviewId} {
+        allow read: if true;
+        allow create: if isAuthenticated() && request.resource.data.get('patientUid', '') == request.auth.uid;
+        allow update, delete: if isAuthenticated() && resource.data.get('patientUid', '') == request.auth.uid;
+      }
     }
 
     // Fiche pharmacie : modifiable uniquement par son propriétaire.
@@ -391,11 +426,29 @@ service cloud.firestore {
         allow read: if true;
         allow write: if ownsPharmacy(id);
       }
+
+      match /inventaire/{itemId} {
+        allow read, write: if ownsPharmacy(id);
+      }
     }
 
     match /clinics/{id} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow create, update: if isClinicOwner(id) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    match /clinique/{id} {
+      allow read: if true;
+      allow write: if isClinicOwner(id) || isAdmin();
+    }
+
+    match /clinic_transactions/{id} {
+      allow read: if isAuthenticated() && labStaff(resource.data.get('clinic_uid', ''));
+      allow create: if isAuthenticated()
+        && (isClinicOwner(request.resource.data.get('clinic_uid', ''))
+            || isCashier(request.resource.data.get('clinic_uid', '')));
+      allow update, delete: if false;
     }
 
     // Catalogue : seule la pharmacie propriétaire (pharmacy_uid) gère ses produits et son stock.
@@ -431,9 +484,19 @@ service cloud.firestore {
          resource.data.get('clinic_uid', '') == request.auth.uid);
     }
 
+    // Banque de sang : disponibilités publiques, stock géré par l'établissement.
     match /blood_banks/{id} {
       allow read: if isAuthenticated();
-      allow write: if isAuthenticated();
+      allow write: if isClinicOwner(id) || isAdmin();
+    }
+
+    match /blood_requests/{id} {
+      allow read: if isAuthenticated()
+        && (resource.data.get('requester_uid', '') == request.auth.uid
+            || labStaff(resource.data.get('clinic_id', '')));
+      allow create: if isAuthenticated() && request.resource.data.get('requester_uid', '') == request.auth.uid;
+      allow update: if isAuthenticated() && labStaff(resource.data.get('clinic_id', ''));
+      allow delete: if false;
     }
 
     // ─── RENDEZ-VOUS & SOINS ───
@@ -720,12 +783,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Retraits : demandés par l'établissement ou la pharmacie, traités par un administrateur.
     match /withdrawals/{withdrawId} {
-      allow read, write: if isAuthenticated();
-    }
-
-    match /inventaire/{itemId} {
-      allow read, write: if isAuthenticated();
+      allow read: if isAuthenticated()
+        && (isClinicOwner(resource.data.get('clinic_uid', ''))
+            || ownsPharmacy(resource.data.get('pharmacy_id', ''))
+            || isAdmin());
+      allow create: if isAuthenticated() && request.resource.data.status == 'pending'
+        && (isClinicOwner(request.resource.data.get('clinic_uid', ''))
+            || ownsPharmacy(request.resource.data.get('pharmacy_id', '')));
+      allow update: if isAdmin();
+      allow delete: if false;
     }
 
     // Fiche livreur : créée et modifiée seulement par le livreur lui-même (compte au rôle livreur).
@@ -777,26 +845,8 @@ service cloud.firestore {
       allow write: if isAuthenticated();
     }
 
-    match /staff/{staffId} {
-      allow read, write: if isAuthenticated();
-    }
 
-    // ─── FALLBACK ───
-    // Les règles Firestore s'additionnent : un « tout autoriser » global annulerait les
-    // restrictions ci-dessus. Le repli exclut donc les collections protégées.
-    function isProtected(coll) {
-      return coll in ['users', 'User', 'clinics', 'establishment_memberships',
-        'establishment_invitations', 'care_episodes', 'service_invitations',
-        'shift_handovers', 'alert_escalations', 'intern_acts', 'audit_reports',
-        'patient_audit_logs', 'episode_handover_codes', 'clinic_invoices'];
-    }
 
-    match /{coll}/{docId} {
-      allow read, write: if isAuthenticated() && !isProtected(coll);
-    }
-
-    match /{coll}/{docId}/{rest=**} {
-      allow read, write: if isAuthenticated() && !isProtected(coll);
-    }
+    // Pas de règle de repli : toute collection non décrite ci-dessus est refusée.
   }
 }

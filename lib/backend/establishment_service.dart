@@ -1488,6 +1488,7 @@ class EstablishmentService {
           if (isExternal) 'clinic_id': targetClinicId,
           if (isExternal) 'clinic_name': targetClinicName,
           if (isExternal) 'referred_from_clinic_id': clinicId,
+          if (isExternal) 'transfer_invitation_id': invRef.id,
           if (isExternal) 'referred_from_clinic_name': clinicName,
           if (isExternal) 'referred_from_doctor_uid': (d['sender_uid'] as String?) ?? '',
           if (isExternal) 'referred_from_doctor_name': (d['sender_name'] as String?) ?? '',

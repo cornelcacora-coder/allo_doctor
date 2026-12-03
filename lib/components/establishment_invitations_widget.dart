@@ -41,6 +41,7 @@ class EstablishmentInvitationsWidget extends StatelessWidget {
           stream: FirebaseFirestore.instance
               .collection('establishment_invitations')
               .where('status', isEqualTo: 'pending')
+              .where('user_uid', whereIn: ['', uid])
               .snapshots(),
           builder: (context, snap) {
             final docs = snap.data?.docs ?? [];
