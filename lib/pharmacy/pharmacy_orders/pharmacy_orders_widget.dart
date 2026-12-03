@@ -386,6 +386,23 @@ class _OrderCard extends StatelessWidget {
                   ],
                 ),
 
+                if (data['payment_mode'] == 'momo' && status != 'pending') ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    data['momo_paid'] == true
+                        ? (data['momo_test'] == true
+                            ? 'Paiement MoMo de TEST : argent fictif'
+                            : 'Payé par MoMo : ${data['momo_amount']} FCFA. En cas d\'annulation, le patient doit être remboursé.')
+                        : "Pas payé dans l'application",
+                    style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: data['momo_paid'] == true && data['momo_test'] != true
+                            ? const Color(0xFF00A884)
+                            : Colors.orange.shade800),
+                  ),
+                ],
+
                 if ((data['delivery_address'] as String? ?? '').isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Row(

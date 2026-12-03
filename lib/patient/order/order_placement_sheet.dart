@@ -844,7 +844,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                             Expanded(
                               child: Text(
                                 _paymentMode == 'momo'
-                                    ? 'Mobile Money : vous payez à la remise, au numéro indiqué par la pharmacie'
+                                    ? 'Mobile Money : le bouton « Payer » apparaît dans « Mes commandes » dès que la pharmacie confirme'
                                     : (_paymentMode == 'delivery_cash'
                                         ? 'Paiement en espèces au livreur'
                                         : 'Paiement en espèces chez le caissier'),

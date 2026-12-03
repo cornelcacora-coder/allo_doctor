@@ -10,6 +10,7 @@ import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/components/safe_product_image.dart';
+import '/components/momo_pay_section.dart';
 import '/backend/order_expiration_service.dart';
 import '/index.dart';
 
@@ -199,7 +200,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
     String dateStr = '';
     if (createdAt is Timestamp) {
       final dt = createdAt.toDate();
-      dateStr = '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year} Ã  ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+      dateStr = '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}/${dt.year} à ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
     }
 
     Color statusColor;
@@ -325,7 +326,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      '${AppI18n.instance.t('quantity_label')}: $qty  â€¢  Total: $totalPrice FCFA',
+                      '${AppI18n.instance.t('quantity_label')}: $qty  •  Total: $totalPrice FCFA',
                       style: GoogleFonts.outfit(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -387,6 +388,8 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
               ],
             ),
           ],
+
+          MomoPaySection(orderId: orderId, order: data),
 
           const SizedBox(height: 8),
           SizedBox(

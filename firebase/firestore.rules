@@ -1096,9 +1096,22 @@ service cloud.firestore {
                     || get(/databases/$(database)/documents/pharmacies/$(pid)).data.get('uid', '') == request.auth.uid)));
     }
 
+    // Champs de paiement MoMo : écrits seulement par le serveur (api/momo.js).
+    function momoKeys() {
+      return ['momo_paid', 'momo_reference', 'momo_status', 'momo_amount', 'momo_test'];
+    }
+    match /momo_payments/{paymentId} {
+      allow read: if isAuthenticated()
+        && (resource.data.get('patient_uid', '') == request.auth.uid
+            || ownsPharmacy(resource.data.get('pharmacy_id', ''))
+            || isAdmin());
+      allow write: if false;
+    }
+
     match /orders/{orderId} {
       allow read: if isAuthenticated()
         && (resource.data.get('patient_uid', '') == request.auth.uid
+            || isAdmin()
             || ownsPharmacy(resource.data.get('pharmacy_id', ''))
             || (isCourier() && courierRead(resource.data.get('delivery_id', ''))));
       // Le patient crée sa propre commande, en attente, sans livreur.
@@ -1106,11 +1119,12 @@ service cloud.firestore {
         && request.resource.data.patient_uid == request.auth.uid
         && request.resource.data.status == 'pending'
         && !request.resource.data.keys().hasAny(['livreur_id', 'delivery_id', 'stock_reserved', 'price_confirmed_by_pharmacy'])
+        && !request.resource.data.keys().hasAny(momoKeys())
         // Seulement auprès d'une pharmacie vérifiée.
         && (exists(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacy_id))
             && get(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacy_id)).data.get('verification_status', 'verified') == 'verified');
       // Le patient ne peut que renseigner le paiement ou annuler.
-      allow update: if
+      allow update: if !request.resource.data.diff(resource.data).affectedKeys().hasAny(momoKeys()) && (
         (isAuthenticated() && resource.data.get('patient_uid', '') == request.auth.uid
           && onlyChanges(['payment_method', 'status', 'updated_at',
                           'cancelled_reason', 'cancelled_at', 'auto_cancelled'])
@@ -1141,9 +1155,10 @@ service cloud.firestore {
           && resource.data.get('status', '') == 'confirmed'
           && request.resource.data.get('status', '') in ['confirmed', 'delivered', 'non_recupere']
           && (request.resource.data.get('status', '') != 'delivered'
-              || getAfter(/databases/$(database)/documents/deliveries/$(resource.data.delivery_id)).data.get('status', '') == 'delivered'));
+              || getAfter(/databases/$(database)/documents/deliveries/$(resource.data.delivery_id)).data.get('status', '') == 'delivered')));
       // Ventes directes au comptoir créées par la pharmacie.
-      allow create: if ownsPharmacy(request.resource.data.get('pharmacy_id', ''));
+      allow create: if ownsPharmacy(request.resource.data.get('pharmacy_id', ''))
+        && !request.resource.data.keys().hasAny(momoKeys());
       allow delete: if false;
     }
 

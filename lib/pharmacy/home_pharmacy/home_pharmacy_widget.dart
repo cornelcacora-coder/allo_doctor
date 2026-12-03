@@ -50,6 +50,8 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
 
   List<Map<String, dynamic>> _withdrawals = [];
   StreamSubscription<List<Map<String, dynamic>>>? _withdrawalSub;
+  List<Map<String, dynamic>> _momoPayments = [];
+  StreamSubscription<List<Map<String, dynamic>>>? _momoSub;
 
   @override
   void initState() {
@@ -58,6 +60,9 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
     if (currentUserUid.isNotEmpty) {
       _withdrawalSub = pharmacyWithdrawals(currentUserUid).listen((w) {
         if (mounted) setState(() => _withdrawals = w);
+      }, onError: (_) {});
+      _momoSub = pharmacyMomoPayments(currentUserUid).listen((p) {
+        if (mounted) setState(() => _momoPayments = p);
       }, onError: (_) {});
     }
 
@@ -150,6 +155,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
   @override
   void dispose() {
     _withdrawalSub?.cancel();
+    _momoSub?.cancel();
     _model.dispose();
 
     super.dispose();
@@ -783,7 +789,8 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                         periodWithdrawals += _toDouble(w['amount']);
                       }
                     }
-                    final globalBalance = pharmacyAvailable(transDocs.map((d) => d.data()), _withdrawals);
+                    final globalBalance =
+                        pharmacyAvailable(_momoPayments, deliveredOrderIds(orderDocs), _withdrawals);
 
                     // 4. Construction des points de courbe selon la période et métrique
                     int bucketCount = 7;

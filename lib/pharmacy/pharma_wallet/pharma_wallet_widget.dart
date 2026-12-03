@@ -484,6 +484,8 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
 
   List<Map<String, dynamic>> _withdrawals = [];
   StreamSubscription<List<Map<String, dynamic>>>? _withdrawalSub;
+  List<Map<String, dynamic>> _momoPayments = [];
+  StreamSubscription<List<Map<String, dynamic>>>? _momoSub;
 
   @override
   void initState() {
@@ -496,6 +498,9 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
     if (currentUserUid.isNotEmpty) {
       _withdrawalSub = pharmacyWithdrawals(currentUserUid).listen((w) {
         if (mounted) setState(() => _withdrawals = w);
+      }, onError: (_) {});
+      _momoSub = pharmacyMomoPayments(currentUserUid).listen((p) {
+        if (mounted) setState(() => _momoPayments = p);
       }, onError: (_) {});
     }
   }
@@ -523,6 +528,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
   @override
   void dispose() {
     _withdrawalSub?.cancel();
+    _momoSub?.cancel();
     _model.dispose();
     super.dispose();
   }
@@ -894,8 +900,10 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                           }
                         }
 
-                        // Solde retirable : ventes Mobile Money, moins les retraits demandés ou versés.
-                        final currentBalance = pharmacyAvailable(transDocs.map((d) => d.data()), _withdrawals);
+                        // Solde retirable : paiements MoMo reçus pour des commandes remises, moins les retraits.
+                        final delivered = deliveredOrderIds(orderDocs);
+                        final currentBalance = pharmacyAvailable(_momoPayments, delivered, _withdrawals);
+                        final onHold = momoOnHold(_momoPayments, delivered);
                         final presCount = presSnap.data?.docs.length ?? 0;
 
                         // Liste unifiée des transactions
@@ -1082,9 +1090,15 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                                         Text(
                                           hasPendingWithdrawal
                                               ? 'Une demande de retrait attend la réponse de l\'administrateur.'
-                                              : 'Seules les ventes payées par Mobile Money sont retirables.',
+                                              : "Retirable : les paiements MoMo faits dans l'application, après remise de la commande.",
                                           style: GoogleFonts.outfit(color: Colors.white70, fontSize: 11),
                                         ),
+                                        if (onHold.waiting > 0)
+                                          Text('En attente de remise : ${onHold.waiting.toStringAsFixed(0)} F CFA',
+                                              style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
+                                        if (onHold.test > 0)
+                                          Text('Paiements de TEST (argent fictif) : ${onHold.test.toStringAsFixed(0)} F CFA',
+                                              style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
                                       ],
                                     ),
                                   ),

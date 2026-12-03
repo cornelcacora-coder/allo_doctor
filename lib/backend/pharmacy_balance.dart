@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-/// Solde retirable d'une pharmacie : seules les ventes payées par Mobile Money.
-/// Les espèces sont déjà entre les mains de la pharmacie (ou du livreur).
+/// Vrai si le libellé désigne du Mobile Money (affichage et choix en caisse).
 bool isMobileMoneySale(Map<String, dynamic> t) =>
     t['type'] != 'retrait' &&
     RegExp(r'momo|mobile money|airtel', caseSensitive: false).hasMatch('${t['payment_method'] ?? ''}');
@@ -15,15 +14,25 @@ Set<String> cashedSources(Iterable<Map<String, dynamic>> transactions) => {
           if ((t[k] ?? '').toString().isNotEmpty) t[k].toString(),
     };
 
-/// Pour la pharmacie : les demandes en attente sont déjà réservées sur le solde.
+Set<String> deliveredOrderIds(Iterable<QueryDocumentSnapshot<Map<String, dynamic>>> orders) => {
+      for (final o in orders)
+        if (o.data()['status'] == 'delivered') o.id,
+    };
+
+/// Solde retirable : seulement l'argent réellement reçu par la plateforme (paiement MoMo
+/// confirmé par MTN, hors test), pour des commandes remises au patient.
+/// Pour la pharmacie, les demandes de retrait en attente sont déjà réservées.
 double pharmacyAvailable(
-  Iterable<Map<String, dynamic>> transactions,
+  Iterable<Map<String, dynamic>> momoPayments,
+  Set<String> delivered,
   Iterable<Map<String, dynamic>> withdrawals, {
   bool countPending = true,
 }) {
   var total = 0.0;
-  for (final t in transactions) {
-    if (isMobileMoneySale(t)) total += _amount(t['amount'] ?? t['total_price']);
+  for (final p in momoPayments) {
+    if (p['status'] == 'successful' && p['test'] != true && delivered.contains(p['order_id'])) {
+      total += _amount(p['amount']);
+    }
   }
   for (final w in withdrawals) {
     final s = (w['status'] ?? '').toString();
@@ -33,13 +42,37 @@ double pharmacyAvailable(
   return total > 0 ? total : 0;
 }
 
+/// Paiements reçus qui ne sont pas encore retirables : test, ou commande pas encore remise.
+({double test, double waiting}) momoOnHold(
+    Iterable<Map<String, dynamic>> momoPayments, Set<String> delivered) {
+  var test = 0.0, waiting = 0.0;
+  for (final p in momoPayments) {
+    if (p['status'] != 'successful') continue;
+    if (p['test'] == true) {
+      test += _amount(p['amount']);
+    } else if (!delivered.contains(p['order_id'])) {
+      waiting += _amount(p['amount']);
+    }
+  }
+  return (test: test, waiting: waiting);
+}
+
 /// Pour l'administrateur, avant de verser.
 Future<double> pharmacyBalance(String pharmacyId) async {
   final db = FirebaseFirestore.instance;
-  final ts = await db.collection('transactions').where('pharmacy_id', isEqualTo: pharmacyId).get();
+  final ps = await db.collection('momo_payments').where('pharmacy_id', isEqualTo: pharmacyId).get();
+  final os = await db.collection('orders').where('pharmacy_id', isEqualTo: pharmacyId).get();
   final ws = await db.collection('withdrawals').where('pharmacy_id', isEqualTo: pharmacyId).get();
-  return pharmacyAvailable(ts.docs.map((d) => d.data()), ws.docs.map((d) => d.data()), countPending: false);
+  return pharmacyAvailable(ps.docs.map((d) => d.data()), deliveredOrderIds(os.docs), ws.docs.map((d) => d.data()),
+      countPending: false);
 }
+
+/// Paiements MoMo de la pharmacie : écrits par le serveur seul.
+Stream<List<Map<String, dynamic>>> pharmacyMomoPayments(String pharmacyId) => FirebaseFirestore.instance
+    .collection('momo_payments')
+    .where('pharmacy_id', isEqualTo: pharmacyId)
+    .snapshots()
+    .map((s) => [for (final d in s.docs) d.data()]);
 
 Stream<List<Map<String, dynamic>>> pharmacyWithdrawals(String pharmacyId) => FirebaseFirestore.instance
     .collection('withdrawals')
