@@ -141,35 +141,81 @@ Future<void> signDeliveryStep({
       'updated_at': FieldValue.serverTimestamp(),
     });
   }
+  // À la remise : vente en caisse et espèces dues par le livreur, écrites dans la même
+  // opération que la remise (les règles le vérifient), au prix fixé par la pharmacie.
+  if (step == DeliveryStep.delivered) {
+    if (orderId.isNotEmpty) {
+      final order = (await _db.collection('orders').doc(orderId).get()).data() ?? {};
+      await _addPaymentToBatch(batch, 'order_', {
+        'order_id': orderId,
+        'pharmacy_id': order['pharmacy_id'] ?? '',
+        'pharmacy_name': order['pharmacy_name'] ?? '',
+        'client_name': order['patient_name'] ?? 'Patient',
+        'product_name': order['medicine_name'] ?? '',
+        'quantity': order['quantity'] ?? 1,
+        'amount': order['total_price'] ?? 0,
+        'total_price': order['total_price'] ?? 0,
+        'payment_method': order['payment_method'] ?? _paymentLabel(order['payment_mode']),
+        'delivery_mode': order['delivery_mode'] ?? '',
+        'type': 'commande',
+      });
+      if (_paidToCourier(order)) {
+        _addCashToBatch(batch, orderId, {
+          'order_id': orderId,
+          'pharmacy_id': order['pharmacy_id'] ?? '',
+          'patient_name': order['patient_name'] ?? '',
+          'amount': order['total_price'] ?? 0,
+        });
+      }
+    }
+    if (prescriptionId.isNotEmpty) {
+      final rx = (await _db.collection('prescriptions').doc(prescriptionId).get()).data() ?? {};
+      final meds = (rx['reserved_items'] as List? ?? const []).map((e) => e is Map ? e['name'] : e).join(', ');
+      await _addPaymentToBatch(batch, 'rx_', {
+        'prescription_id': prescriptionId,
+        'pharmacy_id': rx['pharmacy_uid'] ?? '',
+        'pharmacy_name': rx['pharmacy_name'] ?? '',
+        'client_name': rx['patient_name'] ?? 'Patient',
+        'product_name': meds.isNotEmpty ? 'Ordonnance : ' : 'Ordonnance',
+        'quantity': 1,
+        'amount': rx['total_price'] ?? 0,
+        'total_price': rx['total_price'] ?? 0,
+        'payment_method': rx['payment_method'] ?? 'Au livreur',
+        'delivery_mode': 'delivery',
+        'type': 'ordonnance',
+      });
+      if (_paidToCourier(rx)) {
+        _addCashToBatch(batch, 'rx_', {
+          'prescription_id': prescriptionId,
+          'pharmacy_id': rx['pharmacy_uid'] ?? '',
+          'patient_name': rx['patient_name'] ?? '',
+          'amount': rx['total_price'] ?? 0,
+        });
+      }
+    }
+  }
   await batch.commit();
-
-  if (step == DeliveryStep.delivered && orderId.isNotEmpty) {
-    final order = await _db.collection('orders').doc(orderId).get();
-    await recordOrderPayment(orderId, order.data() ?? delivery);
-    await _recordCourierCash(orderId, order.data() ?? delivery);
-  }
-  if (step == DeliveryStep.delivered && prescriptionId.isNotEmpty) {
-    final rx = await _db.collection('prescriptions').doc(prescriptionId).get();
-    await recordPrescriptionPayment(prescriptionId, rx.data() ?? delivery);
-  }
 }
 
-/// Espèces encaissées par le livreur : la pharmacie voit ce que chaque livreur lui doit.
-Future<void> _recordCourierCash(String orderId, Map<String, dynamic> order) async {
-  final mode = (order['payment_mode'] ?? '').toString();
-  final label = (order['payment_method'] ?? '').toString().toLowerCase();
-  if (mode != 'delivery_cash' && !label.contains('livreur')) return;
-  final ref = _db.collection('courier_cash').doc(orderId);
+bool _paidToCourier(Map<String, dynamic> d) {
+  final mode = (d['payment_mode'] ?? '').toString();
+  final label = (d['payment_method'] ?? '').toString().toLowerCase();
+  return mode == 'delivery_cash' || label.contains('livreur');
+}
+
+Future<void> _addPaymentToBatch(WriteBatch batch, String id, Map<String, dynamic> data) async {
+  final ref = _db.collection('transactions').doc(id);
   try {
     if ((await ref.get()).exists) return;
   } catch (_) {}
-  await ref.set({
-    'order_id': orderId,
+  batch.set(ref, {...data, 'created_at': FieldValue.serverTimestamp()});
+}
+
+void _addCashToBatch(WriteBatch batch, String id, Map<String, dynamic> data) {
+  batch.set(_db.collection('courier_cash').doc(id), {
+    ...data,
     'livreur_uid': currentUserUid,
     'livreur_name': currentUserDisplayName,
-    'pharmacy_id': order['pharmacy_id'] ?? '',
-    'patient_name': order['patient_name'] ?? '',
-    'amount': order['total_price'] ?? 0,
     'status': 'due',
     'created_at': FieldValue.serverTimestamp(),
   });

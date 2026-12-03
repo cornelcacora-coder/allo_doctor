@@ -1,4 +1,5 @@
 import '/components/nav_bar_livreur_widget.dart';
+import '/components/verification_pending_banner.dart';
 import '/backend/pharmacy_delivery_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
@@ -49,7 +50,7 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
         setState(() {
           _livreurId = uid;
           _livreurName = doc.data()?['name'] ?? currentUserDisplayName ?? 'Livreur';
-          _isOnline = doc.data()?['is_online'] ?? true;
+          _isOnline = doc.data()?['is_online'] ?? false;
           _loading = false;
         });
       }
@@ -85,6 +86,7 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
 
                 _buildHeader(),
                 _buildTabBar(),
+                const VerificationPendingBanner(),
                 Expanded(child: _buildTabViews()),
                                 ],
                 ),
@@ -422,12 +424,25 @@ class _DeliveryCard extends StatelessWidget {
                 ],
               ),
             ),
+            if ((data['status'] ?? '') == 'pending_pickup')
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => refuseAssignedDelivery(context, docId, data),
+                  icon: const Icon(Icons.close_rounded, size: 16, color: Colors.red),
+                  label: Text('Refuser cette course', style: GoogleFonts.outfit(color: Colors.red, fontSize: 12)),
+                ),
+              ),
           ],
-          _InfoRow(icon: Icons.person_outline, label: 'Patient', value: data['patient_name'] ?? 'Patient'),
+          // Avant acceptation : ni nom ni adresse exacte, seulement le secteur.
+          if (data['livreur_id'] == livreurId)
+            _InfoRow(icon: Icons.person_outline, label: 'Patient', value: data['patient_name'] ?? 'Patient'),
           const SizedBox(height: 6),
           _InfoRow(icon: Icons.medication_outlined, label: 'Produit', value: '${data['medicine_name'] ?? ''} \u00d7 ${data['quantity'] ?? 1}'),
           const SizedBox(height: 6),
-          _InfoRow(icon: Icons.location_on_outlined, label: 'Adresse', value: data['delivery_address'] ?? 'N/A'),
+          data['livreur_id'] == livreurId
+              ? _InfoRow(icon: Icons.location_on_outlined, label: 'Adresse', value: data['delivery_address'] ?? 'N/A')
+              : _InfoRow(icon: Icons.location_on_outlined, label: 'Secteur', value: deliveryZone(data)),
           const SizedBox(height: 6),
           _InfoRow(icon: Icons.storefront_outlined, label: 'Pharmacie', value: data['pharmacy_name'] ?? ''),
           if (dateStr.isNotEmpty) ...[const SizedBox(height: 6), _InfoRow(icon: Icons.access_time, label: 'Date', value: dateStr)],
@@ -514,4 +529,52 @@ class _InfoRow extends StatelessWidget {
     Text('$label : ', style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade500, fontWeight: FontWeight.w500)),
     Expanded(child: Text(value, style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade800, fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)),
   ]);
+}
+
+/// Secteur affiché avant acceptation : jamais l'adresse exacte.
+String deliveryZone(Map<String, dynamic> d) {
+  final zone = (d['delivery_zone'] ?? d['city'] ?? '').toString().trim();
+  if (zone.isNotEmpty) return zone;
+  final parts = (d['delivery_address'] ?? '').toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+  return parts.length > 1 ? parts.last : 'Communiqué après acceptation';
+}
+
+/// Le livreur refuse une course que la pharmacie lui avait attribuée : elle redevient libre.
+Future<void> refuseAssignedDelivery(BuildContext context, String deliveryId, Map<String, dynamic> d) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Refuser cette course ?'),
+      content: const Text('La pharmacie sera prévenue et la course sera proposée aux autres livreurs.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+        ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Refuser')),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  try {
+    await FirebaseFirestore.instance.collection('deliveries').doc(deliveryId).update({
+      'livreur_id': null,
+      'refused_by': FieldValue.arrayUnion([currentUserUid]),
+      'updated_at': FieldValue.serverTimestamp(),
+    });
+    final pharmacyId = (d['pharmacy_id'] ?? '').toString();
+    if (pharmacyId.isNotEmpty) {
+      await FirebaseFirestore.instance.collection('notifications').add({
+        'recipient_uid': pharmacyId,
+        'user_uid': pharmacyId,
+        'title': '🚫 Course refusée',
+        'message': '${currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Le livreur'} a refusé la livraison '
+            '${d['medicine_name'] ?? ''}. Elle est de nouveau proposée aux livreurs en ligne.',
+        'type': 'delivery',
+        'is_read': false,
+        'created_at': Timestamp.now(),
+      });
+    }
+  } catch (e) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur : $e'), backgroundColor: Colors.red));
+    }
+  }
 }

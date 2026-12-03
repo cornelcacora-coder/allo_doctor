@@ -86,6 +86,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
           await FirebaseFirestore.instance.collection('users').doc(uid).set({
             'role': 'livreur',
             'userCategory': 'livreur',
+            'verification_status': 'pending',
             'name': cred.user?.displayName ?? 'Livreur',
           }, SetOptions(merge: true));
           await FirebaseFirestore.instance.collection('livreurs').doc(uid).set({
@@ -93,7 +94,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
             'uid': uid,
             'name': cred.user?.displayName ?? 'Livreur',
             'email': email,
-            'is_online': true,
+            'is_online': false,
             'created_at': FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
         } else if (currentRole != 'livreur' && currentRole != 'admin') {
@@ -158,6 +159,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
           'vehicle': _selectedVehicle,
           'role': 'livreur',
           'userCategory': 'livreur',
+          'verification_status': 'pending',
           'status': 'actif',
           'created_at': now,
           'created_time': now,
@@ -172,7 +174,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
           'phone': phone,
           'city': city.isNotEmpty ? city : 'Brazzaville',
           'vehicle': _selectedVehicle,
-          'is_online': true,
+          'is_online': false,
           'rating': 5.0,
           'deliveries_count': 0,
           'created_at': now,
@@ -196,56 +198,6 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
     }
   }
 
-  Future<void> _demoLogin() async {
-    setState(() => _loading = true);
-    const demoEmail = 'livreur.demo@allodoctor.com';
-    const demoPass = 'demo123456';
-    try {
-      try {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(email: demoEmail, password: demoPass);
-      } on FirebaseAuthException catch (e) {
-        if (e.code == 'user-not-found' || e.code == 'invalid-credential' || e.code == 'wrong-password') {
-          final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(email: demoEmail, password: demoPass);
-          final uid = cred.user?.uid;
-          if (uid != null) {
-            await FirebaseFirestore.instance.collection('users').doc(uid).set({
-              'uid': uid,
-              'email': demoEmail,
-              'name': 'Livreur Démo Express',
-              'displayName': 'Livreur Démo Express',
-              'phone': '+242 06 999 88 77',
-              'city': 'Brazzaville',
-              'vehicle': 'Moto',
-              'role': 'livreur',
-              'userCategory': 'livreur',
-              'status': 'actif',
-              'created_at': FieldValue.serverTimestamp(),
-            }, SetOptions(merge: true));
-            await FirebaseFirestore.instance.collection('livreurs').doc(uid).set({
-              'id': uid,
-              'uid': uid,
-              'name': 'Livreur Démo Express',
-              'email': demoEmail,
-              'phone': '+242 06 999 88 77',
-              'vehicle': 'Moto',
-              'is_online': true,
-              'rating': 4.9,
-              'deliveries_count': 18,
-              'created_at': FieldValue.serverTimestamp(),
-            }, SetOptions(merge: true));
-          }
-        } else {
-          rethrow;
-        }
-      }
-      if (mounted) context.goNamed(HomeLivreurWidget.routeName);
-    } catch (e) {
-      _showError('Session démo : $e');
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
   Future<void> _googleSignIn() async {
     setState(() => _loading = true);
     try {
@@ -257,7 +209,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
           'uid': uid,
           'name': cred?.user?.displayName ?? 'Livreur',
           'email': cred?.user?.email ?? '',
-          'is_online': true,
+          'is_online': false,
           'vehicle': 'Moto',
           'rating': 5.0,
           'deliveries_count': 0,
@@ -707,26 +659,6 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                               ),
                             ),
 
-                            const SizedBox(height: 12.0),
-
-                            // Bouton Démo Rapide
-                            OutlinedButton3D.icon(
-                              onPressed: _loading ? null : _demoLogin,
-                              icon: const Icon(Icons.flash_on_rounded, color: Color(0xFF007560), size: 18.0),
-                              label: Text(
-                                'Tester en mode Démo Livreur',
-                                style: GoogleFonts.outfit(
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF007560),
-                                  fontSize: 13.5,
-                                ),
-                              ),
-                              style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: Color(0xFF00A884), width: 1.2),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.0)),
-                                padding: const EdgeInsets.symmetric(vertical: 13.0),
-                              ),
-                            ),
                           ],
 
                           const SizedBox(height: 18.0),

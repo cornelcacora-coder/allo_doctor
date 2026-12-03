@@ -175,7 +175,7 @@ class _VerificationsTab extends StatelessWidget {
       // La pharmacie n'apparaît aux patients qu'une fois vérifiée.
       batch.set(db.collection('pharmacies').doc(uid),
           {'verification_status': accept ? 'verified' : 'rejected'}, SetOptions(merge: true));
-    } else {
+    } else if (role != 'livreur') {
       batch.set(db.collection('practitioners').doc(uid), {'status': status}, SetOptions(merge: true));
     }
     _log(batch,
@@ -231,10 +231,10 @@ class _VerificationsTab extends StatelessWidget {
             return _card(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  Icon(role == 'clinique' ? Icons.local_hospital_rounded : role == 'pharmacie' ? Icons.local_pharmacy_rounded : Icons.medical_services_rounded, color: _teal),
+                  Icon(role == 'clinique' ? Icons.local_hospital_rounded : role == 'pharmacie' ? Icons.local_pharmacy_rounded : role == 'livreur' ? Icons.delivery_dining_rounded : Icons.medical_services_rounded, color: _teal),
                   const SizedBox(width: 8),
                   Expanded(child: Text(name, style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w700, color: _ink))),
-                  Text(role == 'clinique' ? 'Établissement' : role == 'pharmacie' ? 'Pharmacie' : 'Médecin',
+                  Text(role == 'clinique' ? 'Établissement' : role == 'pharmacie' ? 'Pharmacie' : role == 'livreur' ? 'Livreur' : 'Médecin',
                       style: GoogleFonts.outfit(fontSize: 12, color: _muted)),
                 ]),
                 const SizedBox(height: 8),

@@ -80,7 +80,7 @@ Future<UserCredential?> signInWithGoogle({
           'display_name': user.displayName ?? '',
           'photo_url': user.photoURL ?? '',
           'role': effectiveRole,
-          if (const ['medecin', 'clinique', 'pharmacie'].contains(effectiveRole)) 'verification_status': 'pending',
+          if (const ['medecin', 'clinique', 'pharmacie', 'livreur'].contains(effectiveRole)) 'verification_status': 'pending',
           'userCategory': effectiveRole,
           'created_time': FieldValue.serverTimestamp(),
           'last_active_time': FieldValue.serverTimestamp(),
@@ -92,7 +92,7 @@ Future<UserCredential?> signInWithGoogle({
         if (forceRole || existingRole == null || existingRole.toString().isEmpty) {
           updates['role'] = effectiveRole;
           updates['userCategory'] = effectiveRole;
-          if (const ['medecin', 'clinique', 'pharmacie'].contains(effectiveRole)) updates['verification_status'] = 'pending';
+          if (const ['medecin', 'clinique', 'pharmacie', 'livreur'].contains(effectiveRole)) updates['verification_status'] = 'pending';
         }
         await userDoc.update(updates);
       }
