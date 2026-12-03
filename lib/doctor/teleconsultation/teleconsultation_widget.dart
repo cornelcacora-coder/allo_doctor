@@ -17,7 +17,7 @@ export 'teleconsultation_model.dart';
 // ─────────────────────────────────────────────────────────────────────────────
 // ⚠️  Remplacez ces valeurs par vos vraies clés Agora
 // ─────────────────────────────────────────────────────────────────────────────
-const String _agoraAppId = '1b57338080574e3ba72e5cb091a8cb45';
+const String _agoraAppId = '9e739b91c1a74213a364c259f66fb305';
 // Une salle privée par rendez-vous : « appt_<id> ». Plus de salle ni de jeton partagés.
 String _channelFor(String appointmentId) => 'appt_$appointmentId';
 
