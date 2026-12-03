@@ -79,7 +79,9 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           ],
         ),
         actions: [
-          if (_isLab || _isChief || widget.serviceName.toLowerCase().contains('lab'))
+          // Le circuit labo n'a rien à faire à l'accueil ni à la caisse.
+          if (!_isAdminOrCashier &&
+              (_isLab || _isChief || widget.serviceName.toLowerCase().contains('lab')))
             IconButton(
               tooltip: 'Ouvrir circuit Laboratoire',
               icon: const Icon(Icons.biotech_rounded),
