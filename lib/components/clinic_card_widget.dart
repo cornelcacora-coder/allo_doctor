@@ -22,7 +22,11 @@ class ClinicCardWidget extends StatefulWidget {
     this.clinicUserId,
     this.contactClinic,
     this.onSelectService,
+    this.serviceFilter,
   });
+
+  /// Mot-clé de catégorie (ex. 'labo') : n'affiche que les services correspondants ; la carte disparaît si aucun.
+  final String? serviceFilter;
 
   final String name;
   final String location;
@@ -55,8 +59,26 @@ class _ClinicCardWidgetState extends State<ClinicCardWidget> {
     return (words[0][0] + words[1][0]).toUpperCase();
   }
 
+  bool _matches(Map<String, dynamic> data) {
+    final f = widget.serviceFilter;
+    if (f == null || f.isEmpty) return true;
+    String norm(Object? v) => (v ?? '').toString().toLowerCase().replaceAll('é', 'e');
+    return norm(data['name']).contains(f) || norm(data['type']).contains(f) || norm(data['code']).contains(f);
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.serviceFilter == null) return _card(context);
+    return StreamBuilder<List<QueryDocumentSnapshot<Map<String, dynamic>>>>(
+      stream: bookableClinicServices(widget.clinicId),
+      builder: (context, snap) {
+        if (snap.hasData && !snap.data!.any((d) => _matches(d.data()))) return const SizedBox.shrink();
+        return _card(context);
+      },
+    );
+  }
+
+  Widget _card(BuildContext context) {
     final theme = FlutterFlowTheme.of(context);
     return Container(
       decoration: BoxDecoration(
@@ -145,7 +167,7 @@ class _ClinicCardWidgetState extends State<ClinicCardWidget> {
             child: Center(child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))),
           );
         }
-        final services = snap.data!;
+        final services = snap.data!.where((d) => _matches(d.data())).toList();
         if (services.isEmpty) {
           return Padding(
             padding: const EdgeInsets.all(16),

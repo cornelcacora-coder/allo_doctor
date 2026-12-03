@@ -29,6 +29,61 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
+  /// Catégorie de service recherchée (null = tous les services).
+  String? _serviceFilter;
+
+  static const _serviceCategories = <(String, String)>[
+    ('Urgences', 'urgence'),
+    ('Consultations', 'consult'),
+    ('Maternité', 'mater'),
+    ('Pédiatrie', 'pedia'),
+    ('Chirurgie', 'chir'),
+    ('Laboratoire', 'labo'),
+    ('Imagerie', 'imag'),
+    ('Hospitalisation', 'hospit'),
+  ];
+
+  Widget _buildServiceFilter(BuildContext context) {
+    final theme = FlutterFlowTheme.of(context);
+    Widget chip(String label, String? key) {
+      final selected = _serviceFilter == key;
+      return ChoiceChip(
+        label: Text(label,
+            style: GoogleFonts.outfit(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: selected ? Colors.white : theme.primaryText)),
+        selected: selected,
+        showCheckmark: false,
+        selectedColor: const Color(0xFF0F5C4D),
+        backgroundColor: theme.secondaryBackground,
+        side: BorderSide(color: selected ? const Color(0xFF0F5C4D) : theme.alternate),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        onSelected: (_) => safeSetState(() => _serviceFilter = key),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Trouver un service',
+              style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w700, color: theme.secondaryText)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              chip('Tous', null),
+              for (final c in _serviceCategories) chip(c.$1, c.$2),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -346,125 +401,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      AppI18n.instance.t('find_a_clinic'),
-                                      style: FlutterFlowTheme.of(context)
-                                          .labelLarge
-                                          .override(
-                                            font: GoogleFonts.outfit(
-                                              fontWeight: FontWeight.bold,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelLarge
-                                                      .fontStyle,
-                                            ),
-                                            color: FlutterFlowTheme.of(context)
-                                                .secondaryText,
-                                            letterSpacing: 0.0,
-                                            fontWeight: FontWeight.bold,
-                                            fontStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .labelLarge
-                                                    .fontStyle,
-                                            lineHeight: 1.4,
-                                          ),
-                                    ),
-                                    FlutterFlowChoiceChips(
-                                      options: [
-                                        ChipData('Tous', Icons.person_outline),
-                                        ChipData('Radio'),
-                                        ChipData('Echographie'),
-                                        ChipData('IRM'),
-                                        ChipData('ECG'),
-                                        ChipData('Analyse'),
-                                        ChipData('Scanner')
-                                      ],
-                                      onChanged: (val) => safeSetState(() =>
-                                          _model.choiceChipsValue =
-                                              val?.firstOrNull),
-                                      selectedChipStyle: ChipStyle(
-                                        backgroundColor: Color(0xFF165AC5),
-                                        textStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryBackground,
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontStyle,
-                                            ),
-                                        iconColor: FlutterFlowTheme.of(context)
-                                            .secondaryBackground,
-                                        iconSize: 16.0,
-                                        elevation: 0.0,
-                                        borderRadius:
-                                            BorderRadius.circular(8.0),
-                                      ),
-                                      unselectedChipStyle: ChipStyle(
-                                        backgroundColor:
-                                            FlutterFlowTheme.of(context)
-                                                .secondaryBackground,
-                                        textStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .override(
-                                              font: GoogleFonts.outfit(
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .bodyMedium
-                                                        .fontStyle,
-                                              ),
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryText,
-                                              letterSpacing: 0.0,
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontStyle,
-                                            ),
-                                        iconColor: FlutterFlowTheme.of(context)
-                                            .secondaryText,
-                                        iconSize: 16.0,
-                                        elevation: 0.0,
-                                        borderRadius:
-                                            BorderRadius.circular(8.0),
-                                      ),
-                                      chipSpacing: 14.0,
-                                      rowSpacing: 12.0,
-                                      multiselect: false,
-                                      alignment: WrapAlignment.start,
-                                      controller:
-                                          _model.choiceChipsValueController ??=
-                                              FormFieldController<List<String>>(
-                                        [],
-                                      ),
-                                      wrapped: true,
-                                    ),
+                                    _buildServiceFilter(context),
                                     StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                                      stream: FirebaseFirestore.instance
                                          .collection('users')
@@ -509,7 +446,6 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                          );
                                        }
                                         var docs = snapshot.data!.docs;
-                                        final selectedFilter = _model.choiceChipsValue;
                                         final searchQuery = _model.textController?.text.trim().toLowerCase() ?? '';
                                         if (searchQuery.isNotEmpty) {
                                           docs = docs.where((d) {
@@ -525,13 +461,6 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                                 city.contains(searchQuery) ||
                                                 addr.contains(searchQuery) ||
                                                 services.any((s) => s.contains(searchQuery));
-                                          }).toList();
-                                        }
-                                        if (selectedFilter != null && selectedFilter != 'Tous') {
-                                          docs = docs.where((d) {
-                                            final services = _extractServices(d.data());
-                                            final filterLower = selectedFilter.toLowerCase();
-                                            return services.any((s) => s.contains(filterLower) || filterLower.contains(s));
                                           }).toList();
                                         }
                                         // Filtre Ville
@@ -610,6 +539,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                              location: location,
                                              cover: cover,
                                              clinicId: doc.id,
+                                             serviceFilter: _serviceFilter,
                                              onSelectService: (id, svcName) =>
                                                  openBooking(serviceId: id, serviceName: svcName),
                                              contactClinic: () async {

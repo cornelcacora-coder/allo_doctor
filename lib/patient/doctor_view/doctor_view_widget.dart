@@ -162,7 +162,8 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
     }
   }
 
-  Future<void> _openBooking(bool doctorIsAvailable, String reason, String returnTime, String docName) async {
+  Future<void> _openBooking(bool doctorIsAvailable, String reason, String returnTime, String docName,
+      {Map<String, dynamic>? prestation}) async {
     if (!doctorIsAvailable) {
       final bool? continueBooking = await showDialog<bool>(
         context: context,
@@ -236,6 +237,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
               isDoctorView: true,
               doctorName: docName,
               doctorId: _effectiveDocId,
+              initialPrestation: prestation,
             ),
           ),
         );
@@ -1020,7 +1022,8 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
                 pClinicId == clinicId &&
                 (pDocId.isEmpty || pDocId == 'all' || pDocId == docId)) {
               matches = true;
-            } else if (pDocName.isNotEmpty &&
+            } else if (pDocId.isEmpty &&
+                pDocName.isNotEmpty &&
                 docNameTrimmed.isNotEmpty &&
                 docNameTrimmed.contains(pDocName)) {
               matches = true;
@@ -1396,7 +1399,8 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
                                             doctorIsAvailable,
                                             reason,
                                             returnTime,
-                                            docName),
+                                            docName,
+                                            prestation: item),
                                         borderRadius:
                                             BorderRadius.circular(16),
                                         child: Container(

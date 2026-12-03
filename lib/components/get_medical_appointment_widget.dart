@@ -28,6 +28,7 @@ class GetMedicalAppointmentWidget extends StatefulWidget {
     this.clinicName,
     this.initialServiceId,
     this.initialServiceName,
+    this.initialPrestation,
   });
 
   final bool? isDoctorView;
@@ -39,6 +40,9 @@ class GetMedicalAppointmentWidget extends StatefulWidget {
   /// Service choisi directement depuis la carte de la clinique.
   final String? initialServiceId;
   final String? initialServiceName;
+
+  /// Prestation (service ou examen) choisie sur la fiche du médecin.
+  final Map<String, dynamic>? initialPrestation;
 
   @override
   State<GetMedicalAppointmentWidget> createState() =>
@@ -94,6 +98,19 @@ class _GetMedicalAppointmentWidgetState
       _selectedServiceId = widget.initialServiceId;
       _selectedServiceName = widget.initialServiceName ?? '';
       _serviceLocked = true;
+    }
+    final p = widget.initialPrestation;
+    if (p != null) {
+      final id = (p['id'] ?? '').toString();
+      _selectedPrestationIds.add(id);
+      _selectedPrestations.add({
+        'id': id,
+        'title': (p['title'] ?? p['name'] ?? 'Prestation').toString(),
+        'price': (p['price'] ?? '').toString(),
+        'duration': (p['duration'] ?? '').toString(),
+        'desc': (p['desc'] ?? '').toString(),
+        'type': (p['type'] ?? 'service').toString(),
+      });
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
@@ -444,213 +461,15 @@ class _GetMedicalAppointmentWidgetState
                                     ),
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.tv,
-                                              color: Color(0xFF0F5C4D),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'Téléconsultation',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF0F5C4D),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.teleconsultValue1 ??=
-                                              false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() => _model
-                                                .teleconsultValue1 = newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: FlutterFlowTheme.of(context)
-                                      .primaryBackground,
-                                  borderRadius: BorderRadius.circular(8.0),
-                                ),
-                                child: Padding(
-                                  padding: EdgeInsetsDirectional.fromSTEB(
-                                      14.0, 7.0, 14.0, 7.0),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.max,
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.max,
-                                          children: [
-                                            Icon(
-                                              Icons.home_outlined,
-                                              color: Color(0xFF0F5C4D),
-                                              size: 18.0,
-                                            ),
-                                            Text(
-                                              'A domicile',
-                                              style: FlutterFlowTheme.of(
-                                                      context)
-                                                  .bodySmall
-                                                  .override(
-                                                    font: GoogleFonts.outfit(
-                                                      fontWeight:
-                                                          FontWeight.w500,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodySmall
-                                                              .fontStyle,
-                                                    ),
-                                                    color: Color(0xFF0F5C4D),
-                                                    fontSize: 12.0,
-                                                    letterSpacing: 0.0,
-                                                    fontWeight: FontWeight.w500,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodySmall
-                                                            .fontStyle,
-                                                  ),
-                                            ),
-                                          ].divide(SizedBox(width: 10.0)),
-                                        ),
-                                      ),
-                                      Theme(
-                                        data: ThemeData(
-                                          checkboxTheme: CheckboxThemeData(
-                                            visualDensity:
-                                                VisualDensity.compact,
-                                            materialTapTargetSize:
-                                                MaterialTapTargetSize
-                                                    .shrinkWrap,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(4.0),
-                                            ),
-                                          ),
-                                          unselectedWidgetColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                        ),
-                                        child: Checkbox(
-                                          value: _model.domicileValue ??= false,
-                                          onChanged: (newValue) async {
-                                            safeSetState(() => _model
-                                                .domicileValue = newValue!);
-                                          },
-                                          side: (FlutterFlowTheme.of(context)
-                                                      .tertiary !=
-                                                  null)
-                                              ? BorderSide(
-                                                  width: 2,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .tertiary!,
-                                                )
-                                              : null,
-                                          activeColor:
-                                              FlutterFlowTheme.of(context)
-                                                  .tertiary,
-                                          checkColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
+                              _buildConsultModeOptions(),
                             ].divide(SizedBox(height: 10.0)),
                           ),
                         ),
                       ),
                     ),
                   if ((widget.clinicId ?? '').isNotEmpty) _buildClinicServicePicker(),
+                  if (widget.initialPrestation != null && _selectedPrestations.isNotEmpty)
+                    _buildChosenPrestation(),
                   if (widget.isDoctorView == false && (widget.clinicId ?? '').isEmpty)
                     _buildDynamicPrestationsSection(),
                   // ── Section Dossier Médical & Antécédents ──
@@ -788,7 +607,7 @@ class _GetMedicalAppointmentWidgetState
                             'patient_email': currentUserEmail,
                             'doctor_name': widget.doctorName ?? '',
                             'doctor_id': widget.doctorId ?? '',
-                            'appointment_type': selectedType ?? 'Consultation',
+                            'appointment_type': _selectedPrestations.isNotEmpty ? _selectedPrestations.first['title'] : (selectedType ?? 'Consultation'),
                             'consult_mode': consultMode,
                             'day': selectedDay,
                             'time_slot': selectedSlot,
@@ -950,6 +769,99 @@ class _GetMedicalAppointmentWidgetState
           ),
         ),
       ),
+    );
+  }
+
+  /// Prestation choisie sur la fiche du médecin : titre, durée et prix.
+  Widget _buildChosenPrestation() {
+    final theme = FlutterFlowTheme.of(context);
+    final p = _selectedPrestations.first;
+    final isExam = p['type'].toString().toLowerCase().contains('exam');
+    final duration = (p['duration'] ?? '').toString();
+    final price = (p['price'] ?? '').toString();
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(border: Border(top: BorderSide(color: theme.alternate))),
+      child: Row(
+        children: [
+          Icon(isExam ? Icons.biotech_outlined : Icons.medical_services_outlined,
+              size: 20, color: const Color(0xFF0F5C4D)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(p['title'].toString(),
+                    style: GoogleFonts.outfit(fontSize: 14.5, fontWeight: FontWeight.w700, color: theme.primaryText)),
+                Text('${isExam ? 'Examen' : 'Service'}${duration.isNotEmpty ? ' · $duration' : ''}',
+                    style: GoogleFonts.outfit(fontSize: 12, color: theme.secondaryText)),
+              ],
+            ),
+          ),
+          if (price.isNotEmpty)
+            Text(price.contains('FCFA') ? price : '$price FCFA',
+                style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF0F5C4D))),
+        ],
+      ),
+    );
+  }
+
+  /// Trois modes : téléconsultation, le médecin se déplace (domicile), le patient se déplace (cabinet).
+  String get _consultMode {
+    if (_model.domicileValue == true) return 'domicile';
+    if (_model.teleconsultValue1 == true) return 'teleconsultation';
+    return 'cabinet';
+  }
+
+  Widget _buildConsultModeOptions() {
+    final theme = FlutterFlowTheme.of(context);
+    const accent = Color(0xFF0F5C4D);
+    Widget option(String mode, IconData icon, String title, String subtitle) {
+      final selected = _consultMode == mode;
+      return InkWell(
+        borderRadius: BorderRadius.circular(10),
+        onTap: () => safeSetState(() {
+          _model.teleconsultValue1 = mode == 'teleconsultation';
+          _model.domicileValue = mode == 'domicile';
+        }),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: selected ? accent : theme.alternate, width: selected ? 1.5 : 1),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, size: 20, color: selected ? accent : theme.secondaryText),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title,
+                        style: GoogleFonts.outfit(
+                            fontSize: 13.5, fontWeight: FontWeight.w600, color: theme.primaryText)),
+                    Text(subtitle, style: GoogleFonts.outfit(fontSize: 11.5, color: theme.secondaryText)),
+                  ],
+                ),
+              ),
+              Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                  size: 20, color: selected ? accent : theme.secondaryText),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      children: [
+        option('cabinet', Icons.local_hospital_outlined, 'Au cabinet', 'Je me rends chez le médecin'),
+        const SizedBox(height: 8),
+        option('domicile', Icons.home_outlined, 'À domicile', 'Le médecin vient chez moi'),
+        const SizedBox(height: 8),
+        option('teleconsultation', Icons.videocam_outlined, 'Téléconsultation', 'Consultation en vidéo'),
+      ],
     );
   }
 
