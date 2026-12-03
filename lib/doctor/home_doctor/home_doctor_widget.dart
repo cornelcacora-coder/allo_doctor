@@ -61,6 +61,14 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
   final _patientSearchController = TextEditingController();
 
   DateTime? _parseDocApptDate(Map<String, dynamic> a) {
+    // Vraie date de la visite, avec l'heure du créneau (« 8h - 10h » ou « 14:30 »).
+    final visit = a['appointment_date'];
+    if (visit is Timestamp) {
+      final d = visit.toDate();
+      final time = RegExp(r'(\d{1,2})\s*[:hH](\d{2})?').firstMatch((a['time_slot'] ?? '').toString());
+      if (time == null) return d;
+      return DateTime(d.year, d.month, d.day, int.parse(time.group(1)!), int.tryParse(time.group(2) ?? '') ?? 0);
+    }
     final dt = a['dateTime'];
     if (dt is Timestamp) return dt.toDate();
     if (dt is DateTime) return dt;
@@ -156,8 +164,8 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
           SnackBar(
             content: Text(
               available
-                  ? 'Vous Ãªtes de nouveau visible et disponible pour les patients.'
-                  : 'Statut mis Ã  jour : Indisponible ($reason).',
+                  ? 'Vous êtes de nouveau visible et disponible pour les patients.'
+                  : 'Statut mis à jour : Indisponible ($reason).',
             ),
             backgroundColor: available ? const Color(0xFF00A884) : const Color(0xFFE53935),
           ),
@@ -167,7 +175,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Erreur lors de la mise Ã  jour : $e'),
+            content: Text('Erreur lors de la mise à jour : $e'),
             backgroundColor: Colors.red,
           ),
         );
@@ -183,16 +191,16 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
 
     final reasonsList = [
       'En consultation',
-      'CongÃ© / Repos',
+      'Congé / Repos',
       'Urgence chirurgicale',
-      'En dÃ©placement',
+      'En déplacement',
       'Autre',
     ];
 
     final timesList = [
       'Dans 1 heure',
       'Dans 2 heures',
-      'Cet aprÃ¨s-midi (14h00)',
+      'Cet après-midi (14h00)',
       'Demain matin (08h00)',
       'Lundi prochain',
     ];
@@ -245,7 +253,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'DÃ©finir votre indisponibilitÃ©',
+                            'Définir votre indisponibilité',
                             style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold),
                           ),
                           Text(
@@ -259,7 +267,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Motif de l\'indisponibilitÃ©',
+                  'Motif de l\'indisponibilité',
                   style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
@@ -286,7 +294,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 Field3D(child: TextField(
                   controller: reasonController,
                   decoration: InputDecoration(
-                    labelText: 'PrÃ©ciser le motif',
+                    labelText: 'Préciser le motif',
                     labelStyle: GoogleFonts.outfit(fontSize: 12),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -294,7 +302,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 )),
                 const SizedBox(height: 20),
                 Text(
-                  'Moment oÃ¹ vous redeviendrez disponible',
+                  'Moment où vous redeviendrez disponible',
                   style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
@@ -320,8 +328,8 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 Field3D(child: TextField(
                   controller: returnTimeController,
                   decoration: InputDecoration(
-                    labelText: 'Date / Heure de retour prÃ©vue',
-                    hintText: 'Ex: Demain Ã  14h00',
+                    labelText: 'Date / Heure de retour prévue',
+                    hintText: 'Ex: Demain à 14h00',
                     suffixIcon: IconButton3D(
                       icon: const Icon(Icons.calendar_today_rounded, size: 20),
                       onPressed: () async {
@@ -336,7 +344,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                             context: ctx,
                             initialTime: const TimeOfDay(hour: 8, minute: 0),
                           );
-                          final timeStr = pickedTime != null ? ' Ã  ${pickedTime.format(ctx)}' : '';
+                          final timeStr = pickedTime != null ? ' à ${pickedTime.format(ctx)}' : '';
                           setModalState(() {
                             returnTimeController.text = '${pickedDate.day.toString().padLeft(2, '0')}/${pickedDate.month.toString().padLeft(2, '0')}/${pickedDate.year}$timeStr';
                           });
@@ -366,8 +374,8 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                       child: ElevatedButton3D(
                         onPressed: () async {
                           Navigator.pop(ctx);
-                          final reason = reasonController.text.trim().isNotEmpty ? reasonController.text.trim() : 'Non spÃ©cifiÃ©';
-                          final returnTime = returnTimeController.text.trim().isNotEmpty ? returnTimeController.text.trim() : 'Non prÃ©cisÃ©';
+                          final reason = reasonController.text.trim().isNotEmpty ? reasonController.text.trim() : 'Non spécifié';
+                          final returnTime = returnTimeController.text.trim().isNotEmpty ? returnTimeController.text.trim() : 'Non précisé';
                           await _setAvailability(false, reason: reason, returnTime: returnTime);
                         },
                         style: ElevatedButton.styleFrom(
@@ -441,8 +449,8 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       final uid = currentUserUid;
       String finalPhotoUrl = '';
 
-      // Sur Web (localhost), Firebase Storage dÃ©clenche des erreurs CORS et des retries infinis dans la console JS.
-      // On encode directement en Data URI Base64 ultra-lÃ©ger (256x256 ~ 15 KB).
+      // Sur Web (localhost), Firebase Storage déclenche des erreurs CORS et des retries infinis dans la console JS.
+      // On encode directement en Data URI Base64 ultra-léger (256x256 ~ 15 KB).
       // Sur mobile natif (Android / iOS), on utilise Firebase Storage avec fallback Base64.
       if (kIsWeb) {
         final base64String = base64Encode(bytes);
@@ -484,14 +492,14 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
           .doc(uid)
           .set(updateData, SetOptions(merge: true));
 
-      // Mise Ã  jour Auth photo si URL http
+      // Mise à jour Auth photo si URL http
       if (!finalPhotoUrl.startsWith('data:')) {
         try {
           await currentUser?.updatePhotoURL(finalPhotoUrl);
         } catch (_) {}
       }
 
-      // RafraÃ®chir les streams
+      // Rafraîchir les streams
       _lastLoadedUid = null;
       _initStreams();
 
@@ -499,7 +507,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Photo mise Ã  jour avec succÃ¨s !'),
+            content: Text('Photo mise à jour avec succès !'),
             backgroundColor: Color(0xFF00A884),
           ),
         );
@@ -544,7 +552,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       text: data?['feeHome']?.toString() ?? '2000',
     );
     final rawDocLangs = (data?['languages'] as String?) ?? '';
-    final availableDoctorLangs = ['FranÃ§ais', 'Anglais'];
+    final availableDoctorLangs = ['Français', 'Anglais'];
     final List<String> selectedDoctorLangs = rawDocLangs.isNotEmpty
         ? rawDocLangs.split(RegExp(r'[,;•\n/|]')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
         : [];
@@ -554,10 +562,10 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
 
     final rawStatus = ((data?['status'] as String?) ?? '').toLowerCase().trim();
     bool isValidatedChoice = rawStatus == 'valide' ||
-        rawStatus == 'validÃ©' ||
+        rawStatus == 'validé' ||
         rawStatus == 'active' ||
         rawStatus == 'approuve' ||
-        rawStatus == 'approuvÃ©' ||
+        rawStatus == 'approuvé' ||
         rawStatus == 'approved' ||
         data?['isValidated'] == true;
 
@@ -605,7 +613,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 Field3D(child: TextField(
                   controller: nameController,
                   decoration: InputDecoration(
-                    labelText: 'Nom et PrÃ©nom',
+                    labelText: 'Nom et Prénom',
                     prefixIcon: Icon(Icons.person_outline),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -614,7 +622,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 Field3D(child: TextField(
                   controller: specialtyController,
                   decoration: InputDecoration(
-                    labelText: 'SpÃ©cialitÃ© mÃ©dicale',
+                    labelText: 'Spécialité médicale',
                     prefixIcon: Icon(Icons.medical_services_outlined),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -624,7 +632,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   controller: bioController,
                   maxLines: 2,
                   decoration: InputDecoration(
-                    labelText: 'Ã€ propos de vous (Bio)',
+                    labelText: 'À propos de vous (Bio)',
                     prefixIcon: Icon(Icons.info_outline),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -670,7 +678,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    'Langues parlÃ©es :',
+                    'Langues parlées :',
                     style: GoogleFonts.outfit(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -705,13 +713,13 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 Field3D(child: TextField(
                   controller: slotsController,
                   decoration: InputDecoration(
-                    labelText: 'CrÃ©neaux & Horaires (ex: 8h - 14h)',
+                    labelText: 'Créneaux & Horaires (ex: 8h - 14h)',
                     prefixIcon: Icon(Icons.schedule),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                 )),
                 SizedBox(height: 14),
-                // Statut de validation (gÃ©rÃ© uniquement par l'administrateur)
+                // Statut de validation (géré uniquement par l'administrateur)
                 Container(
                   width: double.infinity,
                   padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -735,7 +743,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isValidatedChoice ? 'Compte validÃ© par l\'administrateur' : 'Compte en attente de validation',
+                              isValidatedChoice ? 'Compte validé par l\'administrateur' : 'Compte en attente de validation',
                               style: GoogleFonts.outfit(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
@@ -744,8 +752,8 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                             ),
                             Text(
                               isValidatedChoice
-                                  ? 'Votre compte mÃ©decin est actif et visible pour les patients.'
-                                  : 'La validation est rÃ©servÃ©e Ã  l\'administrateur pour des raisons de conformitÃ©.',
+                                  ? 'Votre compte médecin est actif et visible pour les patients.'
+                                  : 'La validation est réservée à l\'administrateur pour des raisons de conformité.',
                               style: GoogleFonts.outfit(
                                 fontSize: 11,
                                 color: FlutterFlowTheme.of(ctx).secondaryText,
@@ -783,14 +791,14 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                             final uid = currentUserUid.isNotEmpty ? currentUserUid : (currentUser?.uid ?? '');
                             if (uid.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Erreur: utilisateur non connectÃ©')),
+                                SnackBar(content: Text('Erreur: utilisateur non connecté')),
                               );
                               return;
                             }
                             setModalState(() => isSaving = true);
                             try {
                               final existingStatus = (data?['status'] as String?) ?? 'en_attente';
-                              final existingIsValidated = data?['isValidated'] ?? (existingStatus == 'valide' || existingStatus == 'validÃ©' || existingStatus == 'active');
+                              final existingIsValidated = data?['isValidated'] ?? (existingStatus == 'valide' || existingStatus == 'validé' || existingStatus == 'active');
 
                               final updatePayload = {
                                 'displayName': nameController.text.trim(),
@@ -833,7 +841,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text('Informations enregistrÃ©es avec succÃ¨s !'),
+                                    content: Text('Informations enregistrées avec succès !'),
                                     backgroundColor: Color(0xFF00A884),
                                   ),
                                 );
@@ -937,7 +945,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'CrÃ©neaux & DisponibilitÃ©s',
+                              'Créneaux & Disponibilités',
                               style: GoogleFonts.outfit(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -963,7 +971,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 ),
                 const Divider(height: 24),
 
-                // Statut de disponibilitÃ© en direct
+                // Statut de disponibilité en direct
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
@@ -995,7 +1003,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                             ),
                             Text(
                               isAvailable
-                                  ? 'Visible et rÃ©servable par les patients'
+                                  ? 'Visible et réservable par les patients'
                                   : 'Votre profil indiquera temporairement indisponible',
                               style: GoogleFonts.outfit(
                                 fontSize: 11,
@@ -1020,7 +1028,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
 
                 // Plage Horaires
                 Text(
-                  'Plage Horaire / CrÃ©neau de travail :',
+                  'Plage Horaire / Créneau de travail :',
                   style: GoogleFonts.outfit(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -1062,7 +1070,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 Field3D(child: TextField(
                   controller: slotsController,
                   decoration: InputDecoration(
-                    labelText: 'Horaire personnalisÃ© (ex: 8h - 12h ou sur rendez-vous)',
+                    labelText: 'Horaire personnalisé (ex: 8h - 12h ou sur rendez-vous)',
                     prefixIcon: const Icon(Icons.schedule, color: Color(0xFF0F8A7E)),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -1072,7 +1080,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
 
                 const SizedBox(height: 18),
 
-                // Jours de disponibilitÃ©
+                // Jours de disponibilité
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -1181,9 +1189,9 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
 
                 const SizedBox(height: 18),
 
-                // DurÃ©e de consultation
+                // Durée de consultation
                 Text(
-                  'DurÃ©e moyenne d\'une consultation :',
+                  'Durée moyenne d\'une consultation :',
                   style: GoogleFonts.outfit(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -1231,7 +1239,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           )
                         : const Icon(Icons.check, color: Colors.white),
                     label: Text(
-                      isSaving ? 'Enregistrement...' : 'Enregistrer mes disponibilitÃ©s',
+                      isSaving ? 'Enregistrement...' : 'Enregistrer mes disponibilités',
                       style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 14),
                     ),
                     style: ElevatedButton.styleFrom(
@@ -1244,7 +1252,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                             final uid = currentUserUid.isNotEmpty ? currentUserUid : (currentUser?.uid ?? '');
                             if (uid.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Erreur: utilisateur non connectÃ©')),
+                                const SnackBar(content: Text('Erreur: utilisateur non connecté')),
                               );
                               return;
                             }
@@ -1290,7 +1298,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('CrÃ©neaux et disponibilitÃ©s mis Ã  jour avec succÃ¨s !'),
+                                    content: Text('Créneaux et disponibilités mis à jour avec succès !'),
                                     backgroundColor: Color(0xFF00A884),
                                   ),
                                 );
@@ -1377,7 +1385,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                               ),
                             ),
                             Text(
-                              'Fixez vos tarifs pour tÃ©lÃ©consultations et visites',
+                              'Fixez vos tarifs pour téléconsultations et visites',
                               style: GoogleFonts.outfit(
                                 fontSize: 12,
                                 color: FlutterFlowTheme.of(ctx).secondaryText,
@@ -1410,7 +1418,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   controller: feeTeleconsultController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: 'Tarif TÃ©lÃ©consultation (F CFA)',
+                    labelText: 'Tarif Téléconsultation (F CFA)',
                     prefixIcon: Icon(Icons.local_hospital_outlined, color: FlutterFlowTheme.of(ctx).tertiary),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -1421,7 +1429,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   controller: feeHomeController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
-                    labelText: 'Tarif Consultation Ã  domicile (F CFA)',
+                    labelText: 'Tarif Consultation à domicile (F CFA)',
                     prefixIcon: Icon(Icons.home_outlined, color: FlutterFlowTheme.of(ctx).tertiary),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
@@ -1471,7 +1479,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Tarifs enregistrÃ©s avec succÃ¨s !'),
+                                    content: Text('Tarifs enregistrés avec succès !'),
                                     backgroundColor: Color(0xFF00A884),
                                   ),
                                 );
@@ -1568,7 +1576,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         ),
                       ),
                       Text(
-                        'AllÃ´ Docteur',
+                        'Allô Docteur',
                         style: FlutterFlowTheme.of(context).titleLarge.override(
                               font: GoogleFonts.outfit(
                                 fontWeight: FontWeight.bold,
@@ -1655,13 +1663,13 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         : 'Medecin Praticien';
                     final rawStatus = ((data?['status'] as String?) ?? '').toLowerCase().trim();
                     final isValidated = rawStatus == 'valide' ||
-                        rawStatus == 'validÃ©' ||
+                        rawStatus == 'validé' ||
                         rawStatus == 'active' ||
                         rawStatus == 'approuve' ||
-                        rawStatus == 'approuvÃ©' ||
+                        rawStatus == 'approuvé' ||
                         rawStatus == 'approved' ||
                         rawStatus == 'confirme' ||
-                        rawStatus == 'confirmÃ©' ||
+                        rawStatus == 'confirmé' ||
                         data?['isValidated'] == true ||
                         data?['is_validated'] == true;
                     final bioStr = data?['bio']?.toString().trim();
@@ -1760,6 +1768,15 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           mainAxisSize: MainAxisSize.max,
                           children: [
                             const VerificationPendingBanner(),
+                            // Sans ce message, une lecture refusée ressemble à « aucun rendez-vous ».
+                            if (aptSnap.hasError)
+                              Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Text(
+                                  'Impossible de lire les rendez-vous : ${aptSnap.error}',
+                                  style: const TextStyle(color: Colors.red),
+                                ),
+                              ),
                             // ─── INVITATIONS D'ÉTABLISSEMENT EN ATTENTE ───
                             const EstablishmentInvitationsWidget(),
 
@@ -1950,10 +1967,10 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                               ),
                             ),
 
-                            // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ STATISTIQUES EN TEMPS REEL Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+                            // â”€â”€â”€ STATISTIQUES EN TEMPS REEL â”€â”€â”€
 
 
-                            // Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬ REVENUS & HONORAIRES (PAR SEMAINE ET PAR MOIS) Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+                            // â”€â”€â”€ REVENUS & HONORAIRES (PAR SEMAINE ET PAR MOIS) â”€â”€â”€
                             // ─── DASHBOARD ANALYTIQUE COMPLET DU MÉDECIN ───
                             _buildDoctorExecutiveDashboard(doctorApts, doctorPrescs, feeTeleconsult, feeHome, feeCabinet),
 
@@ -1987,9 +2004,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
     );
   }
 
-  // Ã¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•Â
-  // REVENUS & HONORAIRES DU MÃ‰DECIN (DIVISÃ‰ PAR SEMAINE ET MOIS)
-  // Ã¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•ÂÃ¢•Â
+  // REVENUS & HONORAIRES DU MÉDECIN (DIVISÉ PAR SEMAINE ET MOIS)
   // ══════════════════════════════════════════════════════════════════════════
   // DASHBOARD ANALYTIQUE COMPLET DU MÉDECIN (KPIs, COURBES, REVENUS, ORDONNANCES)
   // ══════════════════════════════════════════════════════════════════════════
@@ -2029,14 +2044,20 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       return true;
     }
 
-    // Filtrer les rendez-vous
-    final periodApts = doctorApts.where((doc) {
+    // Consultations dont la date de visite est dans la période (revenus et courbe).
+    final periodApts = doctorApts.where((doc) => isInSelectedPeriod(_parseDocApptDate(doc.data()))).toList();
+
+    // Demandes à compter : reçues ou prévues dans la période, plus toutes celles à traiter.
+    final periodRequests = doctorApts.where((doc) {
       final a = doc.data();
-      final date = _parseDocApptDate(a);
-      return isInSelectedPeriod(date);
+      final status = (a['status'] as String? ?? 'pending').toLowerCase();
+      final received = a['created_at'];
+      return status == 'pending' ||
+          isInSelectedPeriod(_parseDocApptDate(a)) ||
+          (received is Timestamp && isInSelectedPeriod(received.toDate()));
     }).toList();
 
-    int totalApts = periodApts.length;
+    int totalApts = periodRequests.length;
     int confirmedCount = 0;
     int pendingCount = 0;
     int rescheduledCount = 0;
@@ -2049,10 +2070,9 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
     int domCount = 0;
     int domTotal = 0;
 
-    for (final doc in periodApts) {
-      final a = doc.data();
-      final status = (a['status'] as String? ?? 'pending').toLowerCase();
-      if (status == 'confirmed') {
+    for (final doc in periodRequests) {
+      final status = (doc.data()['status'] as String? ?? 'pending').toLowerCase();
+      if (status == 'confirmed' || status == 'completed') {
         confirmedCount++;
       } else if (status == 'rescheduled') {
         rescheduledCount++;
@@ -2061,6 +2081,11 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       } else {
         pendingCount++;
       }
+    }
+
+    for (final doc in periodApts) {
+      final a = doc.data();
+      final status = (a['status'] as String? ?? 'pending').toLowerCase();
 
       // Revenus : uniquement les consultations terminées, au montant réellement encaissé.
       if (status == 'completed') {
@@ -2106,7 +2131,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
     }
 
     final int decidedApts = confirmedCount + refusedCount;
-    final double acceptanceRate = decidedApts > 0 ? (confirmedCount / decidedApts) * 100 : (totalApts > 0 ? 100.0 : 0.0);
+    final double acceptanceRate = decidedApts > 0 ? (confirmedCount / decidedApts) * 100 : 0.0;
 
     // Calcul des données pour la courbe (LineChart)
     List<String> xLabels = [];
@@ -2752,7 +2777,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '$confirmedCount consultations acceptées sur $totalApts demandes traitées sur cette période.',
+                        '$confirmedCount consultations acceptées sur $totalApts demandes.',
                         style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey[700]),
                       ),
                     ],
@@ -2959,7 +2984,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   children: [
                     Expanded(
                       child: ChoiceChip(
-                        label: Text('ðŸ©º Service / Soin',
+                        label: Text('🩺 Service / Soin',
                             style: GoogleFonts.outfit(
                                 fontWeight: FontWeight.w600, fontSize: 12)),
                         selected: prestationType == 'service',
@@ -2972,7 +2997,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: ChoiceChip(
-                        label: Text('ðŸ”¬ Examen',
+                        label: Text('🔬 Examen',
                             style: GoogleFonts.outfit(
                                 fontWeight: FontWeight.w600, fontSize: 12)),
                         selected: prestationType == 'examen',
@@ -2992,8 +3017,8 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         ? 'Nom du service / soin *'
                         : 'Nom de l\'examen *',
                     hintText: prestationType == 'service'
-                        ? 'ex: Consultation gÃ©nÃ©rale, Pansement'
-                        : 'ex: ECG, Ã‰chographie, Bilan sanguin',
+                        ? 'ex: Consultation générale, Pansement'
+                        : 'ex: ECG, Échographie, Bilan sanguin',
                     prefixIcon: Icon(prestationType == 'service'
                         ? Icons.medical_services_outlined
                         : Icons.biotech_rounded),
@@ -3022,7 +3047,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                       child: Field3D(child: TextField(
                         controller: durationCtrl,
                         decoration: InputDecoration(
-                          labelText: 'DurÃ©e',
+                          labelText: 'Durée',
                           hintText: '30 min',
                           prefixIcon: const Icon(Icons.timer_outlined),
                           border: OutlineInputBorder(
@@ -3038,7 +3063,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   maxLines: 2,
                   decoration: InputDecoration(
                     labelText: 'Description (optionnel)',
-                    hintText: 'PrÃ©cisions, prÃ©paration requise...',
+                    hintText: 'Précisions, préparation requise...',
                     prefixIcon: const Icon(Icons.notes_rounded),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
@@ -3083,7 +3108,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     ? currentUserDisplayName
                     : (doctorData?['display_name'] ??
                             doctorData?['name'] ??
-                            'MÃ©decin')
+                            'Médecin')
                         .toString();
                 final clinicId = (doctorData?['clinic_uid'] ??
                         doctorData?['clinic_id'] ??
@@ -3122,7 +3147,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 if (ctx.mounted) {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text('$title enregistrÃ© avec succÃ¨s âœ“'),
+                    content: Text('$title enregistré avec succès ✓'),
                     backgroundColor: const Color(0xFF00A884),
                   ));
                 }
@@ -3191,7 +3216,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   children: [
                     Expanded(
                       child: ChoiceChip(
-                        label: Text('ðŸ©º Service',
+                        label: Text('🩺 Service',
                             style: GoogleFonts.outfit(
                                 fontWeight: FontWeight.w600, fontSize: 12)),
                         selected: prestationType == 'service',
@@ -3204,7 +3229,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: ChoiceChip(
-                        label: Text('ðŸ”¬ Examen',
+                        label: Text('🔬 Examen',
                             style: GoogleFonts.outfit(
                                 fontWeight: FontWeight.w600, fontSize: 12)),
                         selected: prestationType == 'examen',
@@ -3248,7 +3273,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                       child: Field3D(child: TextField(
                         controller: durationCtrl,
                         decoration: InputDecoration(
-                          labelText: 'DurÃ©e',
+                          labelText: 'Durée',
                           prefixIcon: const Icon(Icons.timer_outlined),
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10)),
@@ -3311,7 +3336,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 if (ctx.mounted) {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text('$title modifiÃ© âœ“'),
+                    content: Text('$title modifié ✓'),
                     backgroundColor: const Color(0xFF00A884),
                   ));
                 }
@@ -3363,7 +3388,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
           .delete();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('$title supprimÃ©.'),
+          content: Text('$title supprimé.'),
           backgroundColor: Colors.red.shade700,
         ));
       }
@@ -3535,7 +3560,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                             ),
                             child: Center(
                               child: Text(
-                                'ðŸ©º Services (${services.length})',
+                                '🩺 Services (${services.length})',
                                 style: GoogleFonts.outfit(
                                   fontSize: 12.5,
                                   fontWeight: isServices
@@ -3574,7 +3599,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                             ),
                             child: Center(
                               child: Text(
-                                'ðŸ”¬ Examens (${examens.length})',
+                                '🔬 Examens (${examens.length})',
                                 style: GoogleFonts.outfit(
                                   fontSize: 12.5,
                                   fontWeight: !isServices
@@ -3615,8 +3640,8 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         const SizedBox(height: 8),
                         Text(
                           isServices
-                              ? 'Aucun service renseignÃ© par la clinique'
-                              : 'Aucun examen renseignÃ© par la clinique',
+                              ? 'Aucun service renseigné par la clinique'
+                              : 'Aucun examen renseigné par la clinique',
                           style: GoogleFonts.outfit(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -3625,7 +3650,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Les prestations ajoutÃ©es par votre clinique ou par vous-mÃªme apparaÃ®tront ici automatiquement.',
+                          'Les prestations ajoutées par votre clinique ou par vous-même apparaîtront ici automatiquement.',
                           textAlign: TextAlign.center,
                           style: GoogleFonts.outfit(
                             fontSize: 11.5,
