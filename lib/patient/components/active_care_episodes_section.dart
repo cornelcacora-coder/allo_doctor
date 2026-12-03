@@ -312,3 +312,72 @@ class ActiveCareEpisodesSection extends StatelessWidget {
     );
   }
 }
+
+/// Rappel discret sur l'accueil : visible seulement s'il y a un accord à donner, renvoie vers le profil.
+class PendingConsentReminder extends StatelessWidget {
+  const PendingConsentReminder({super.key, required this.onOpen});
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final uid = currentUserUid;
+    if (uid.isEmpty) return const SizedBox.shrink();
+    final db = FirebaseFirestore.instance;
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: db
+          .collection('service_invitations')
+          .where('patient_uid', isEqualTo: uid)
+          .where('requires_patient_consent', isEqualTo: true)
+          .where('patient_consent_status', isEqualTo: 'pending')
+          .snapshots(),
+      builder: (context, invSnap) => StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+        stream: db
+            .collection('care_episodes')
+            .where('patient_uid', isEqualTo: uid)
+            .where('status', isEqualTo: 'pending_consent')
+            .snapshots(),
+        builder: (context, epSnap) {
+          final count = (invSnap.data?.docs.length ?? 0) + (epSnap.data?.docs.length ?? 0);
+          if (count == 0) return const SizedBox.shrink();
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Material(
+              color: const Color(0xFFFFF8E1),
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: onOpen,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: const Color(0xFFF59E0B).withValues(alpha: 0.5)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.lock_clock_rounded, color: Color(0xFFD97706), size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          count == 1
+                              ? 'Accord requis : un établissement demande l\'accès à votre dossier.'
+                              : 'Accord requis : $count demandes d\'accès à votre dossier.',
+                          style: GoogleFonts.outfit(
+                              fontSize: 12.5, fontWeight: FontWeight.w600, color: const Color(0xFF92400E)),
+                        ),
+                      ),
+                      Text('Voir',
+                          style: GoogleFonts.outfit(
+                              fontSize: 12.5, fontWeight: FontWeight.w700, color: const Color(0xFFB45309))),
+                      const Icon(Icons.chevron_right_rounded, color: Color(0xFFB45309), size: 20),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

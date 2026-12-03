@@ -15,6 +15,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'home_hub_model.dart';
 import '/auth/firebase_auth/auth_util.dart' show currentUserDisplayName, currentUserUid;
 import '/components/notification_bell_widget.dart';
+import '/patient/components/active_care_episodes_section.dart';
 export 'home_hub_model.dart';
 
 class HomeHubWidget extends StatefulWidget {
@@ -433,6 +434,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                   // 1b. PRISE EN CHARGE EN COURS (care episodes actifs)
                   // ═══════════════════════════════════════════════════
 
+                  PendingConsentReminder(onOpen: () => context.pushNamed(ProfileUserWidget.routeName)),
                   _buildAuditLogShortcut(context),
 
                   // ══════════════════════════════════════════════════
