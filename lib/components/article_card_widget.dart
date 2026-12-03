@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
@@ -56,7 +57,9 @@ class _ArticleCardWidgetState extends State<ArticleCardWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Card3D(child: Builder(builder: _buildCard3D));
+
+  Widget _buildCard3D(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(24.0),
       child: Container(

@@ -1,4 +1,5 @@
 import '/components/language_option_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -42,7 +43,9 @@ class _SettingCardChild2WidgetState extends State<SettingCardChild2Widget> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Card3D(child: Builder(builder: _buildCard3D));
+
+  Widget _buildCard3D(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.start,

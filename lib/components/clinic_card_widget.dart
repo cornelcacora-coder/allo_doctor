@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -67,7 +68,9 @@ class _ClinicCardWidgetState extends State<ClinicCardWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Card3D(child: Builder(builder: _buildCard3D));
+
+  Widget _buildCard3D(BuildContext context) {
     if (widget.serviceFilter == null) return _card(context);
     return StreamBuilder<List<QueryDocumentSnapshot<Map<String, dynamic>>>>(
       stream: bookableClinicServices(widget.clinicId),

@@ -530,7 +530,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                 ],
               ),
             ),
-          Container(
+          Card3D(child: Container(
             width: double.infinity,
             padding: padded ? const EdgeInsets.all(14) : EdgeInsets.zero,
             clipBehavior: Clip.antiAlias,
@@ -541,7 +541,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
               boxShadow: const [BoxShadow(color: Color(0x0D0D2B1F), blurRadius: 14, offset: Offset(0, 5))],
             ),
             child: child,
-          ),
+          )),
         ],
       ),
     );

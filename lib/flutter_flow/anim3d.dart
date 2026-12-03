@@ -74,6 +74,72 @@ Future<T?> showModalBottomSheet3D<T>({
   );
 }
 
+/// Carte animée en 3D : apparition en bascule, puis inclinaison vers le
+/// doigt / la souris (sans bloquer les clics de la carte).
+class Card3D extends StatefulWidget {
+  const Card3D({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<Card3D> createState() => _Card3DState();
+}
+
+class _Card3DState extends State<Card3D> {
+  Offset _tilt = Offset.zero;
+  bool _down = false;
+
+  void _aim(Offset local) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || box.size.isEmpty) return;
+    setState(() => _tilt = Offset(
+          (local.dx / box.size.width - 0.5).clamp(-0.5, 0.5) * 2,
+          (local.dy / box.size.height - 0.5).clamp(-0.5, 0.5) * 2,
+        ));
+  }
+
+  void _reset() => setState(() {
+        _tilt = Offset.zero;
+        _down = false;
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    return Entrance3D(
+      child: MouseRegion(
+        onHover: (e) => _aim(e.localPosition),
+        onExit: (_) => _reset(),
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (e) {
+            _down = true;
+            _aim(e.localPosition);
+          },
+          onPointerUp: (_) => _reset(),
+          onPointerCancel: (_) => _reset(),
+          child: TweenAnimationBuilder<Offset>(
+            tween: Tween(end: _tilt),
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOut,
+            child: widget.child,
+            builder: (context, t, child) {
+              final s = _down ? 0.98 : 1.0;
+              return Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.0012)
+                  ..rotateX(-t.dy * 0.06)
+                  ..rotateY(t.dx * 0.06)
+                  ..scaleByDouble(s, s, 1, 1),
+                child: child,
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Apparition 3D réutilisable (cartes, formulaires, sections).
 class Entrance3D extends StatelessWidget {
   const Entrance3D({

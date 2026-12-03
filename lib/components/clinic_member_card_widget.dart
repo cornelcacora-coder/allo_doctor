@@ -92,7 +92,9 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Card3D(child: Builder(builder: _buildCard3D));
+
+  Widget _buildCard3D(BuildContext context) {
     final hasValidPhoto = widget.photoProfile != null &&
         widget.photoProfile!.trim().isNotEmpty &&
         !widget.photoProfile!.contains('gstatic.com') &&

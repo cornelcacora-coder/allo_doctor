@@ -1418,7 +1418,9 @@ class _ConversationTile extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Card3D(child: Builder(builder: _buildCard3D));
+
+  Widget _buildCard3D(BuildContext context) {
     final theme = FlutterFlowTheme.of(context);
     final roleColor = _roleColor(otherUserRole);
     final hasUnread = unreadCount > 0;
