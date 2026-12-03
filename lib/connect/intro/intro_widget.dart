@@ -17,13 +17,12 @@ class IntroWidget extends StatefulWidget {
 }
 
 class _Role {
-  const _Role(this.icon, this.title, this.subtitle, this.image, this.route, this.height);
+  const _Role(this.icon, this.title, this.subtitle, this.image, this.route);
   final IconData icon;
   final String title;
   final String subtitle;
   final String image;
   final String route;
-  final double height;
 }
 
 class _IntroWidgetState extends State<IntroWidget> {
@@ -44,16 +43,18 @@ class _IntroWidgetState extends State<IntroWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final patient = _Role(Icons.person_rounded, 'Patient', 'Je cherche des soins',
-        'assets/images/real_patient.jpg', LoginPatientWidget.routeName, 250);
-    final doctor = _Role(Icons.medical_services_rounded, 'Médecin', 'Je propose des consultations',
-        'assets/images/real_doctor.jpg', LoginDoctorWidget.routeName, 200);
-    final pharma = _Role(Icons.medication_rounded, 'Pharmacien', 'Je gère une pharmacie',
-        'assets/images/real_pharmacist.jpg', LoginPharmacyWidget.routeName, 200);
-    final clinic = _Role(Icons.local_hospital_rounded, 'Établissement', 'Hôpital, clinique, labo',
-        'assets/images/real_hospital.jpg', LoginClinicWidget.routeName, 250);
-    final courier = _Role(Icons.delivery_dining_rounded, 'Livreur', 'Courses santé & livraisons express',
-        'assets/images/real_delivery.jpg', LoginLivreurWidget.routeName, 170);
+    final roles = [
+      _Role(Icons.person_rounded, 'Je suis un patient', 'Je cherche des soins',
+          'assets/images/real_patient.jpg', LoginPatientWidget.routeName),
+      _Role(Icons.medical_services_rounded, 'Je suis médecin', 'Je propose des consultations',
+          'assets/images/real_doctor.jpg', LoginDoctorWidget.routeName),
+      _Role(Icons.medication_rounded, 'Je suis pharmacien', 'Je gère une pharmacie',
+          'assets/images/real_pharmacist.jpg', LoginPharmacyWidget.routeName),
+      _Role(Icons.local_hospital_rounded, 'Établissement de santé', 'Hôpital, clinique ou laboratoire',
+          'assets/images/real_hospital.jpg', LoginClinicWidget.routeName),
+      _Role(Icons.delivery_dining_rounded, 'Je suis livreur', 'Courses santé & livraisons express',
+          'assets/images/real_delivery.jpg', LoginLivreurWidget.routeName),
+    ];
 
     return Scaffold(
       key: scaffoldKey,
@@ -61,21 +62,20 @@ class _IntroWidgetState extends State<IntroWidget> {
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
+            constraints: const BoxConstraints(maxWidth: 520),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
               children: [
-                // ─── En-tête ──────────────────────────────────────────
                 Row(
                   children: [
                     Container(
-                      width: 40,
-                      height: 40,
+                      width: 42,
+                      height: 42,
                       decoration: const BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(colors: [AppPalette.primary, AppPalette.secondary]),
                       ),
-                      child: const Icon(Icons.health_and_safety_rounded, color: Colors.white, size: 22),
+                      child: const Icon(Icons.health_and_safety_rounded, color: Colors.white, size: 23),
                     ),
                     const SizedBox(width: 10),
                     Text('Allô Docteur',
@@ -83,39 +83,19 @@ class _IntroWidgetState extends State<IntroWidget> {
                             fontSize: 19, fontWeight: FontWeight.w800, color: AppPalette.primary)),
                   ],
                 ),
-                const SizedBox(height: 22),
-                Text('Bienvenue 👋',
-                    style: GoogleFonts.outfit(fontSize: 15, color: AppPalette.textMuted)),
+                const SizedBox(height: 28),
                 Text('Choisissez votre espace',
                     style: GoogleFonts.outfit(
-                        fontSize: 27, fontWeight: FontWeight.w800, color: AppPalette.textDark, height: 1.2)),
-                const SizedBox(height: 18),
-
-                // ─── Grille façon Pinterest ───────────────────────────
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(children: [
-                        _PinCard(role: patient),
-                        const SizedBox(height: 12),
-                        _PinCard(role: pharma),
-                      ]),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(children: [
-                        _PinCard(role: doctor),
-                        const SizedBox(height: 12),
-                        _PinCard(role: clinic),
-                      ]),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                _PinCard(role: courier, wide: true),
+                        fontSize: 26, fontWeight: FontWeight.w800, color: AppPalette.textDark, height: 1.2)),
+                const SizedBox(height: 6),
+                Text('Connectez-vous ou créez un compte selon votre profil.',
+                    style: GoogleFonts.outfit(fontSize: 14, color: AppPalette.textMuted)),
                 const SizedBox(height: 22),
-
+                for (final r in roles) ...[
+                  _RoleCard(role: r),
+                  const SizedBox(height: 12),
+                ],
+                const SizedBox(height: 14),
                 Text(
                   'En continuant, vous acceptez nos Conditions d\'utilisation\net notre Politique de confidentialité.',
                   textAlign: TextAlign.center,
@@ -130,96 +110,104 @@ class _IntroWidgetState extends State<IntroWidget> {
   }
 }
 
-class _PinCard extends StatefulWidget {
-  const _PinCard({required this.role, this.wide = false});
+class _RoleCard extends StatefulWidget {
+  const _RoleCard({required this.role});
   final _Role role;
-  final bool wide;
 
   @override
-  State<_PinCard> createState() => _PinCardState();
+  State<_RoleCard> createState() => _RoleCardState();
 }
 
-class _PinCardState extends State<_PinCard> {
+class _RoleCardState extends State<_RoleCard> {
   bool _pressed = false;
+  bool _hover = false;
 
   @override
   Widget build(BuildContext context) {
     final r = widget.role;
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTapUp: (_) => setState(() => _pressed = false),
-      onTap: () => context.pushNamed(r.route),
-      child: AnimatedScale(
-        scale: _pressed ? 0.97 : 1,
-        duration: const Duration(milliseconds: 140),
-        child: Container(
-          height: r.height,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            boxShadow: const [BoxShadow(color: Color(0x220D2B1F), blurRadius: 16, offset: Offset(0, 6))],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(r.image, fit: BoxFit.cover),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0.35, 1],
-                    colors: [Colors.transparent, Color(0xE6003D32)],
+    final active = _pressed || _hover;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTap: () => context.pushNamed(r.route),
+        child: AnimatedScale(
+          scale: _pressed ? 0.98 : 1,
+          duration: const Duration(milliseconds: 120),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: active ? AppPalette.secondary : AppPalette.border),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0D2B1F).withValues(alpha: active ? 0.10 : 0.05),
+                  blurRadius: active ? 18 : 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 62,
+                  height: 62,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      ClipOval(
+                        child: Image.asset(r.image, width: 62, height: 62, fit: BoxFit.cover),
+                      ),
+                      Positioned(
+                        right: -2,
+                        bottom: -2,
+                        child: Container(
+                          width: 24,
+                          height: 24,
+                          decoration: BoxDecoration(
+                            color: AppPalette.primary,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                          child: Icon(r.icon, color: Colors.white, size: 13),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              Positioned(
-                top: 12,
-                left: 12,
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: Icon(r.icon, color: AppPalette.primary, size: 21),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(r.title,
+                          style: GoogleFonts.outfit(
+                              fontSize: 16, fontWeight: FontWeight.w700, color: AppPalette.textDark)),
+                      const SizedBox(height: 3),
+                      Text(r.subtitle,
+                          style: GoogleFonts.outfit(fontSize: 12.5, color: AppPalette.textMuted)),
+                    ],
+                  ),
                 ),
-              ),
-              Positioned(
-                left: 14,
-                right: 14,
-                bottom: 14,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(r.title,
-                              style: GoogleFonts.outfit(
-                                  fontSize: widget.wide ? 20 : 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white)),
-                          const SizedBox(height: 2),
-                          Text(r.subtitle,
-                              maxLines: 2,
-                              style: GoogleFonts.outfit(
-                                  fontSize: 12.5, color: Colors.white.withValues(alpha: 0.88), height: 1.25)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: const BoxDecoration(color: Color(0xFF00C896), shape: BoxShape.circle),
-                      child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 18),
-                    ),
-                  ],
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: active ? AppPalette.primary : AppPalette.soft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.chevron_right_rounded,
+                      size: 22, color: active ? Colors.white : AppPalette.primary),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
