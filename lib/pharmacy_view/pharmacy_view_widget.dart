@@ -1,4 +1,5 @@
 import '/components/griditem_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/main_floating_navbar_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -278,7 +279,7 @@ class _PharmacyViewWidgetState extends State<PharmacyViewWidget> {
                                     Padding(
                                       padding: EdgeInsets.all(2.0),
                                       child: Container(
-                                        child: GridView(
+                                        child: GridView3D(
                                           padding: EdgeInsets.zero,
                                           gridDelegate:
                                               SliverGridDelegateWithFixedCrossAxisCount(

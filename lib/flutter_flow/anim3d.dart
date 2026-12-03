@@ -251,3 +251,70 @@ class ListView3D {
         itemBuilder: (c, i) => _item(itemBuilder(c, i), i, reverse),
       );
 }
+
+/// Grilles animées en 3D : chaque case bascule en place, en cascade.
+class GridView3D extends StatelessWidget {
+  const GridView3D({
+    super.key,
+    required this.gridDelegate,
+    this.children = const [],
+    this.padding,
+    this.primary,
+    this.shrinkWrap = false,
+    this.physics,
+    this.scrollDirection = Axis.vertical,
+    this.controller,
+  });
+
+  final SliverGridDelegate gridDelegate;
+  final List<Widget> children;
+  final EdgeInsetsGeometry? padding;
+  final bool? primary;
+  final bool shrinkWrap;
+  final ScrollPhysics? physics;
+  final Axis scrollDirection;
+  final ScrollController? controller;
+
+  static Widget _cell(Widget w, int i) =>
+      Entrance3D(alignment: Alignment.center, delay: Duration(milliseconds: 60 * (i > 10 ? 10 : i)), child: w);
+
+  static Widget builder({
+    Key? key,
+    required SliverGridDelegate gridDelegate,
+    required NullableIndexedWidgetBuilder itemBuilder,
+    int? itemCount,
+    EdgeInsetsGeometry? padding,
+    bool? primary,
+    bool shrinkWrap = false,
+    ScrollPhysics? physics,
+    Axis scrollDirection = Axis.vertical,
+    ScrollController? controller,
+  }) =>
+      GridView.builder(
+        key: key,
+        gridDelegate: gridDelegate,
+        itemCount: itemCount,
+        padding: padding,
+        primary: primary,
+        shrinkWrap: shrinkWrap,
+        physics: physics,
+        scrollDirection: scrollDirection,
+        controller: controller,
+        itemBuilder: (c, i) {
+          final w = itemBuilder(c, i);
+          return w == null ? null : _cell(w, i);
+        },
+      );
+
+  @override
+  Widget build(BuildContext context) => GridView(
+        gridDelegate: gridDelegate,
+        padding: padding,
+        primary: primary,
+        shrinkWrap: shrinkWrap,
+        physics: physics,
+        scrollDirection: scrollDirection,
+        controller: controller,
+        children: [for (var i = 0; i < children.length; i++) _cell(children[i], i)],
+      );
+}

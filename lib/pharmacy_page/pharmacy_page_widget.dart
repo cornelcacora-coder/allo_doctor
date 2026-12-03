@@ -1,4 +1,5 @@
 import '/components/article_card_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/info_tag_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -427,7 +428,7 @@ class _PharmacyPageWidgetState extends State<PharmacyPageWidget> {
                                     lineHeight: 1.4,
                                   ),
                             ),
-                            GridView(
+                            GridView3D(
                               padding: EdgeInsets.zero,
                               gridDelegate:
                                   SliverGridDelegateWithFixedCrossAxisCount(

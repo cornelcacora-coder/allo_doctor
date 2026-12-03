@@ -402,7 +402,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
                           ),
                           const SizedBox(height: 10),
 
-                          GridView.builder(
+                          GridView3D.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: _bloodGroups.length,
