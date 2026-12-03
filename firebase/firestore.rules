@@ -692,6 +692,9 @@ service cloud.firestore {
               || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['appointment_date', 'date_key', 'slot_key', 'time', 'date', 'slot']))
           && (request.resource.data.status == 'completed'
               || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['amount_paid']))
+          // Rendez-vous d'établissement : le médecin ne saisit pas l'encaissement.
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['amount_paid', 'payment_status', 'paid_at'])
+              || (resource.data.get('clinic_id', '') == '' && resource.data.get('clinic_uid', '') == ''))
           && (request.resource.data.get('status', '') == resource.data.get('status', '')
               || (resource.data.get('status', 'pending') == 'pending'
                   && request.resource.data.status in ['confirmed', 'refused', 'rescheduled', 'cancelled'])
@@ -706,7 +709,10 @@ service cloud.firestore {
           && (request.resource.data.get('status', '') == 'rescheduled'
               || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['appointment_date', 'date_key', 'slot_key', 'time', 'date', 'slot']))
           && (request.resource.data.get('status', '') == 'completed'
-              || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['amount_paid'])))
+              || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['amount_paid']))
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['amount_paid', 'payment_status', 'paid_at'])
+              || isClinicOwner(resource.data.get('clinic_id', resource.data.get('clinic_uid', '')))
+              || isCashier(resource.data.get('clinic_id', resource.data.get('clinic_uid', '')))))
         // Patient : accepte ou refuse un report proposé.
         || (apptPatient(resource.data)
             && resource.data.get('status', '') == 'rescheduled'
@@ -788,8 +794,13 @@ service cloud.firestore {
         || (isCaregiver() && (clinicLinked(resource.data.get('patient_uid', '')) || careLinked(resource.data.get('patient_uid', '')))));
       allow create: if isAuthenticated() && isCaregiver() && request.resource.data.get('doctor_uid', '') == request.auth.uid
         && (clinicLinked(request.resource.data.get('patient_uid', '')) || careLinked(request.resource.data.get('patient_uid', '')));
+      // Correction par l'auteur dans les 24 h, patient inchangé, version précédente conservée.
       allow update: if isAuthenticated() && resource.data.get('doctor_uid', '') == request.auth.uid
-        && request.resource.data.get('doctor_uid', '') == request.auth.uid;
+        && request.resource.data.get('doctor_uid', '') == request.auth.uid
+        && request.resource.data.get('patient_uid', '') == resource.data.get('patient_uid', '')
+        && resource.data.get('created_at', null) is timestamp
+        && request.time < resource.data.created_at + duration.value(24, 'h')
+        && request.resource.data.get('revisions', []).size() == resource.data.get('revisions', []).size() + 1;
       allow delete: if false;
     }
 
@@ -828,7 +839,8 @@ service cloud.firestore {
       // Seul un soignant écrit une ordonnance à son nom. Le patient peut seulement joindre
       // la photo d'une ordonnance papier, marquée « non vérifiée » pour le pharmacien.
       allow create: if isAuthenticated() && (
-        (isCaregiver() && request.resource.data.get('doctor_uid', '') == request.auth.uid)
+        (isCaregiver() && request.resource.data.get('doctor_uid', '') == request.auth.uid
+          && (request.resource.data.get('patient_uid', '') == '' || rxCare(request.resource.data)))
         || (request.resource.data.get('patient_uid', '') == request.auth.uid
             && request.resource.data.get('doctor_uid', '') == ''
             && request.resource.data.get('source', '') == 'product_order'
@@ -936,8 +948,13 @@ service cloud.firestore {
         || (isCaregiver() && (clinicLinked(resource.data.get('patient_uid', '')) || careLinked(resource.data.get('patient_uid', '')))));
       allow create: if isAuthenticated() && isCaregiver() && request.resource.data.get('doctor_uid', '') == request.auth.uid
         && (clinicLinked(request.resource.data.get('patient_uid', '')) || careLinked(request.resource.data.get('patient_uid', '')));
+      // Correction par l'auteur dans les 24 h, patient inchangé, version précédente conservée.
       allow update: if isAuthenticated() && resource.data.get('doctor_uid', '') == request.auth.uid
-        && request.resource.data.get('doctor_uid', '') == request.auth.uid;
+        && request.resource.data.get('doctor_uid', '') == request.auth.uid
+        && request.resource.data.get('patient_uid', '') == resource.data.get('patient_uid', '')
+        && resource.data.get('created_at', null) is timestamp
+        && request.time < resource.data.created_at + duration.value(24, 'h')
+        && request.resource.data.get('revisions', []).size() == resource.data.get('revisions', []).size() + 1;
       allow delete: if false;
     }
 

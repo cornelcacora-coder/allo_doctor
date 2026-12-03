@@ -9,6 +9,9 @@ import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'teleconsultation_model.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:firebase_auth/firebase_auth.dart';
 export 'teleconsultation_model.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -17,6 +20,36 @@ export 'teleconsultation_model.dart';
 const String _agoraAppId = '1b57338080574e3ba72e5cb091a8cb45';
 // Une salle privée par rendez-vous : « appt_<id> ». Plus de salle ni de jeton partagés.
 String _channelFor(String appointmentId) => 'appt_$appointmentId';
+
+/// Serveur de jetons (fonction Vercel). Sur Firebase Hosting, passer l'adresse complète :
+/// flutter build web --dart-define=AGORA_TOKEN_URL=https://<projet>.vercel.app/api/agora-token
+const String _tokenUrl = String.fromEnvironment('AGORA_TOKEN_URL', defaultValue: '/api/agora-token');
+
+/// Jeton de la salle, délivré par le serveur après vérification (participant, rendez-vous du jour).
+/// Renvoie '' si le serveur n'est pas encore configuré ; lève une erreur lisible s'il refuse.
+Future<String> _fetchAgoraToken(String appointmentId) async {
+  final idToken = await FirebaseAuth.instance.currentUser?.getIdToken();
+  if (idToken == null) throw 'Vous devez être connecté.';
+  final http.Response res;
+  try {
+    res = await http.post(Uri.base.resolve(_tokenUrl),
+        headers: {'Authorization': 'Bearer $idToken', 'Content-Type': 'application/json'},
+        body: jsonEncode({'appointmentId': appointmentId}));
+  } catch (_) {
+    return ''; // serveur injoignable : mode transitoire
+  }
+  if (res.statusCode == 200) return (jsonDecode(res.body)['token'] ?? '').toString();
+  if (res.statusCode == 503 || res.statusCode == 404) return ''; // pas encore configuré
+  final err = (() { try { return jsonDecode(res.body)['error']; } catch (_) { return ''; } })();
+  switch (err) {
+    case 'outside_window':
+      throw "La salle n'est ouverte que le jour du rendez-vous, autour de l'heure prévue.";
+    case 'not_confirmed':
+      throw "Ce rendez-vous n'est pas confirmé.";
+    default:
+      throw "Vous n'êtes pas autorisé à rejoindre cette consultation.";
+  }
+}
 // ─────────────────────────────────────────────────────────────────────────────
 
 class TeleconsultationWidget extends StatefulWidget {
@@ -96,6 +129,13 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
         _showNoRoom('Vous n\x27êtes pas autorisé à rejoindre cette consultation.');
         return;
       }
+      String token;
+      try {
+        token = await _fetchAgoraToken(apptId);
+      } catch (e) {
+        _showNoRoom(e.toString());
+        return;
+      }
       // Demande des permissions uniquement sur mobile (Android / iOS)
       // Sur le Web, le navigateur gère automatiquement la demande de permission
       if (!kIsWeb) {
@@ -154,7 +194,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
       await engine.startPreview();
 
       await engine.joinChannel(
-        token: (widget.token ?? '').isEmpty ? '' : widget.token!,
+        token: token,
         channelId: _channelFor(widget.appointmentId!),
         uid: 0,
         options: const ChannelMediaOptions(

@@ -172,7 +172,22 @@ class _AgendaWidgetState extends State<AgendaWidget>
   /// Fin de consultation : enregistre le montant réellement encaissé (base des revenus).
   Future<void> _completeAppointment(BuildContext context, AppointmentsRecord appt) async {
     final d = appt.snapshotData;
-    final due = (d['remaining_amount'] ?? d['total_price'] ?? '').toString().replaceAll(RegExp(r'[^0-9]'), '');
+    // Rendez-vous d'établissement : l'encaissement est saisi par la caisse, pas par le médecin.
+    if ((d['clinic_id'] ?? d['clinic_uid'] ?? '').toString().isNotEmpty) {
+      await appt.reference.update({
+        'status': 'completed',
+        'completed_at': FieldValue.serverTimestamp(),
+        'updated_at': FieldValue.serverTimestamp(),
+      });
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Consultation terminée. L\'encaissement sera saisi par la caisse de l\'établissement.'),
+          backgroundColor: Color(0xFF00A884),
+        ));
+      }
+      return;
+    }
+    final due =(d['remaining_amount'] ?? d['total_price'] ?? '').toString().replaceAll(RegExp(r'[^0-9]'), '');
     final amountCtrl = TextEditingController(text: due);
     final amount = await showDialog3D<int>(
       context: context,
