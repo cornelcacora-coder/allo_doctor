@@ -146,7 +146,7 @@ Future<void> signDeliveryStep({
   if (step == DeliveryStep.delivered) {
     if (orderId.isNotEmpty) {
       final order = (await _db.collection('orders').doc(orderId).get()).data() ?? {};
-      await _addPaymentToBatch(batch, 'order_', {
+      await _addPaymentToBatch(batch, 'order_$orderId', {
         'order_id': orderId,
         'pharmacy_id': order['pharmacy_id'] ?? '',
         'pharmacy_name': order['pharmacy_name'] ?? '',
@@ -171,7 +171,7 @@ Future<void> signDeliveryStep({
     if (prescriptionId.isNotEmpty) {
       final rx = (await _db.collection('prescriptions').doc(prescriptionId).get()).data() ?? {};
       final meds = (rx['reserved_items'] as List? ?? const []).map((e) => e is Map ? e['name'] : e).join(', ');
-      await _addPaymentToBatch(batch, 'rx_', {
+      await _addPaymentToBatch(batch, 'rx_$prescriptionId', {
         'prescription_id': prescriptionId,
         'pharmacy_id': rx['pharmacy_uid'] ?? '',
         'pharmacy_name': rx['pharmacy_name'] ?? '',
@@ -185,7 +185,7 @@ Future<void> signDeliveryStep({
         'type': 'ordonnance',
       });
       if (_paidToCourier(rx)) {
-        _addCashToBatch(batch, 'rx_', {
+        _addCashToBatch(batch, 'rx_$prescriptionId', {
           'prescription_id': prescriptionId,
           'pharmacy_id': rx['pharmacy_uid'] ?? '',
           'patient_name': rx['patient_name'] ?? '',
