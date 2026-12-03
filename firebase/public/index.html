@@ -20,6 +20,31 @@
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
+  <!-- Rechargement de secours Firestore -->
+  <script>
+    // Bug du SDK Firestore : après « INTERNAL ASSERTION FAILED », plus rien ne répond
+    // jusqu'au rechargement. On recharge, au plus une fois par minute.
+    (function () {
+      function check(text) {
+        text = String(text);
+        if (text.indexOf('INTERNAL ASSERTION FAILED') < 0 || !/firestore/i.test(text)) return;
+        var last = Number(sessionStorage.getItem('firestoreReload') || 0);
+        if (Date.now() - last < 60000) return;
+        sessionStorage.setItem('firestoreReload', String(Date.now()));
+        setTimeout(function () { location.reload(); }, 500);
+      }
+      var original = console.error;
+      console.error = function () {
+        original.apply(console, arguments);
+        try { check(Array.prototype.join.call(arguments, ' ')); } catch (e) {}
+      };
+      window.addEventListener('error', function (e) { check(e.message); });
+      window.addEventListener('unhandledrejection', function (e) {
+        check((e.reason && e.reason.message) || e.reason);
+      });
+    })();
+  </script>
+
   <!-- Script de protection contre le bug Flutter Web ViewInsets négatifs en émulation mobile -->
   <script>
     (function() {
