@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/backend/pharmacy_delivery_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -1469,6 +1470,7 @@ class _AvailableLivreursModalState extends State<_AvailableLivreursModal> {
         final ref = await FirebaseFirestore.instance.collection('deliveries').add(deliveryPayload);
         deliveryId = ref.id;
       }
+        await createDeliveryCode(deliveryId: deliveryId, patientUid: (deliveryPayload['patient_uid'] ?? '').toString(), pharmacyId: currentUserUid);
 
       await FirebaseFirestore.instance.collection('prescriptions').doc(widget.prescriptionId).update({
         'delivery_type': 'delivery',

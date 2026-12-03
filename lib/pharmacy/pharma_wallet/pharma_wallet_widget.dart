@@ -1,4 +1,5 @@
 import '/components/document_download_helper.dart';
+import '/components/courier_cash_card.dart';
 import '/backend/pharmacy_stock_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
@@ -933,6 +934,8 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
+                                  const CourierCashCard(),
+                                  const SizedBox(height: 12),
                                   // ─── CARTE SOLDE EN TEMPS RÉEL ───────────────────────
                                   Container(
                                     padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),

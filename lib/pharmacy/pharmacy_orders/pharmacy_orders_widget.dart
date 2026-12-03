@@ -167,7 +167,7 @@ class _OrdersList extends StatelessWidget {
         }
         final filtered = (snap.data?.docs ?? []).where((d) {
           final data = d.data() as Map<String, dynamic>;
-          final st = (data['status'] as String? ?? 'pending').toLowerCase().trim(); if (status == 'confirmed') { return st == 'confirmed' || st == 'in_preparation' || st == 'ready' || st == 'out_for_delivery'; } return st == status;
+          final st = (data['status'] as String? ?? 'pending').toLowerCase().trim(); if (status == 'confirmed') { return st == 'confirmed' || st == 'in_preparation' || st == 'ready' || st == 'out_for_delivery' || st == 'non_recupere'; } return st == status;
         }).toList()..sort((a, b) {
           final ta = (a.data() as Map<String, dynamic>)['created_at'] as Timestamp?;
           final tb = (b.data() as Map<String, dynamic>)['created_at'] as Timestamp?;
@@ -185,7 +185,7 @@ class _OrdersList extends StatelessWidget {
           itemBuilder: (_, i) {
             final doc = filtered[i];
             final data = doc.data() as Map<String, dynamic>;
-            return _OrderCard(docId: doc.id, data: data, status: status);
+            return _OrderCard(docId: doc.id, data: data, status: data['status'] == 'non_recupere' ? 'non_recupere' : status);
           },
         );
       },
@@ -438,6 +438,27 @@ class _OrderCard extends StatelessWidget {
                 ],
 
                 // Mark as delivered or open cashier (for confirmed)
+                if (status == 'non_recupere') ...[
+                  const SizedBox(height: 14),
+                  Text('Client absent : le livreur rapporte la commande.',
+                      style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFFE67E22), fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton3D.icon(
+                      icon: const Icon(Icons.inventory_rounded, size: 16),
+                      label: Text('Produit récupéré — remettre en stock',
+                          style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFE67E22),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                      ),
+                      onPressed: () => _updateStatus(context, docId, 'cancelled'),
+                    ),
+                  ),
+                ],
                 if (status == 'confirmed') ...[
                   const SizedBox(height: 14),
                   SizedBox(
@@ -513,6 +534,7 @@ class _OrderCard extends StatelessWidget {
       const allowed = {
         'pending': ['confirmed', 'cancelled'],
         'confirmed': ['delivered', 'cancelled'],
+        'non_recupere': ['cancelled'],
       };
       if (!(allowed[current]?.contains(newStatus) ?? false)) {
         warn('Action impossible : la commande est déjà « $current ».');

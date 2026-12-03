@@ -160,6 +160,10 @@ class DeliveryTrackingWidget extends StatelessWidget {
         // Status banner
         _StatusBanner(status: status),
         const SizedBox(height: 16),
+        if (data['patient_uid'] == currentUserUid && status != 'delivered' && status != 'non_recupere') ...[
+          _DeliveryCodeCard(deliveryId: docId),
+          const SizedBox(height: 16),
+        ],
 
         // Boutons de confirmation pour le livreur
         _LivreurActionSection(docId: docId, data: data),
@@ -359,6 +363,11 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
 
   /// Étape signée par le livreur : prise en charge, en route, remise.
   Future<void> _signStep(DeliveryStep step) async {
+    String? code;
+    if (step == DeliveryStep.delivered) {
+      code = await _askDeliveryCode();
+      if (code == null || !mounted) return;
+    }
     final sig = await showSignaturePad(
       context,
       title: step.label,
@@ -376,6 +385,7 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
         step: step,
         signaturePng: sig.pngDataUri,
         receivedBy: sig.receivedBy,
+        code: code,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -384,11 +394,48 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red));
+        final denied = e.toString().contains('permission-denied');
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(denied ? 'Code de remise incorrect ou action non autorisée.' : 'Erreur: $e'),
+          backgroundColor: Colors.red));
       }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<String?> _askDeliveryCode() async {
+    final ctrl = TextEditingController();
+    final res = await showDialog3D<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        title: Text3D(child: Text('Code de remise', style: GoogleFonts.outfit(fontWeight: FontWeight.bold))),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text('Demandez au patient le code à 4 chiffres affiché dans son suivi de livraison.',
+              style: GoogleFonts.outfit(fontSize: 13)),
+          const SizedBox(height: 12),
+          Field3D(child: TextField(
+            controller: ctrl,
+            keyboardType: TextInputType.number,
+            maxLength: 4,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(fontSize: 24, letterSpacing: 8, fontWeight: FontWeight.bold),
+            decoration: InputDecoration(border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))),
+          )),
+        ]),
+        actions: [
+          TextButton3D(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+          ElevatedButton3D(
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560), foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
+            child: const Text('Valider'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    return (res == null || res.isEmpty) ? null : res;
   }
 
   Future<void> _confirmPickup() => _signStep(DeliveryStep.pickup);
@@ -397,27 +444,7 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
   Future<void> _confirmNotCollected() async {
     setState(() => _busy = true);
     try {
-      await FirebaseFirestore.instance.collection('deliveries').doc(widget.docId).update({
-        'status': 'non_recupere',
-        'delivery_status': 'non_recupere',
-        'updated_at': FieldValue.serverTimestamp(),
-      });
-      final orderId = widget.data['order_id'] as String?;
-      if (orderId != null && orderId.isNotEmpty) {
-        await FirebaseFirestore.instance.collection('orders').doc(orderId).update({
-          'status': 'non_recupere',
-          'delivery_status': 'non_recupere',
-          'updated_at': FieldValue.serverTimestamp(),
-        });
-      }
-      final prescriptionId = widget.data['prescription_id'] as String?;
-      if (prescriptionId != null && prescriptionId.isNotEmpty) {
-        await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).update({
-          'status': 'non_recupere',
-          'delivery_status': 'non_recupere',
-          'updated_at': FieldValue.serverTimestamp(),
-        });
-      }
+      await markDeliveryNotCollected(widget.docId, widget.data);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Livraison marquée comme Non récupérée'), backgroundColor: Color(0xFFE67E22)),
@@ -514,6 +541,41 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
           );
         }
         return const SizedBox.shrink();
+      },
+    );
+  }
+}
+
+/// Code de remise montré au patient : il le donne au livreur à la réception.
+class _DeliveryCodeCard extends StatelessWidget {
+  const _DeliveryCodeCard({required this.deliveryId});
+  final String deliveryId;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance.collection('delivery_codes').doc(deliveryId).snapshots(),
+      builder: (context, snap) {
+        final code = snap.data?.data()?['code']?.toString();
+        if (code == null) return const SizedBox.shrink();
+        return Card3D(
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [Color(0xFF0F8A7E), Color(0xFF139687)]),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(children: [
+              Text('Votre code de remise', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13)),
+              const SizedBox(height: 6),
+              Text(code, style: GoogleFonts.outfit(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: 10)),
+              const SizedBox(height: 6),
+              Text('Donnez ce code au livreur uniquement quand vous avez reçu votre commande.',
+                  textAlign: TextAlign.center, style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
+            ]),
+          ),
+        );
       },
     );
   }

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/backend/pharmacy_delivery_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
@@ -1583,6 +1584,7 @@ class _PharmacyPrescriptionProcessingSheetState
                               final ref = await FirebaseFirestore.instance.collection('deliveries').add(deliveryPayload);
                               delivId = ref.id;
                             }
+                              await createDeliveryCode(deliveryId: delivId, patientUid: (deliveryPayload['patient_uid'] ?? '').toString(), pharmacyId: currentUserUid);
                             await FirebaseFirestore.instance.collection('prescriptions').doc(widget.prescriptionId).update({
                               'delivery_id': delivId,
                               if (_selectedLivreurId != null) 'livreur_id': _selectedLivreurId,

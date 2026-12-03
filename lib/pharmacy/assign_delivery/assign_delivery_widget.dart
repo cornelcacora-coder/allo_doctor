@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/backend/pharmacy_delivery_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -605,6 +606,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
         final ref = await FirebaseFirestore.instance.collection('deliveries').add(deliveryPayload);
         deliveryDocId = ref.id;
       }
+        await createDeliveryCode(deliveryId: deliveryDocId, patientUid: (widget.orderData['patient_uid'] ?? '').toString(), pharmacyId: widget.pharmacyId);
 
       // Mise à jour de la commande
       await FirebaseFirestore.instance.collection('orders').doc(widget.orderId).update({
@@ -647,40 +649,6 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
     }
   }
 
-  // Crée un livreur de démonstration si la liste est vide
-  Future<void> _createDemoLivreur() async {
-    setState(() => _assigning = true);
-    try {
-      final docRef = FirebaseFirestore.instance.collection('livreurs').doc();
-      await docRef.set({
-        'id': docRef.id,
-        'uid': docRef.id,
-        'name': 'Michel Ondongo (Livreur Pro)',
-        'phone': '+242 06 888 77 66',
-        'city': 'Brazzaville',
-        'vehicle': 'Moto',
-        'is_online': true,
-        'rating': 4.9,
-        'deliveries_count': 32,
-        'created_at': FieldValue.serverTimestamp(),
-      });
-      // Et un livreur hors-ligne pour la démonstration du grisé
-      final docRefOff = FirebaseFirestore.instance.collection('livreurs').doc();
-      await docRefOff.set({
-        'id': docRefOff.id,
-        'uid': docRefOff.id,
-        'name': 'Alain Mbemba',
-        'phone': '+242 05 555 44 33',
-        'city': 'Brazzaville',
-        'vehicle': 'Voiture',
-        'is_online': false,
-        'rating': 4.7,
-        'deliveries_count': 14,
-        'created_at': FieldValue.serverTimestamp(),
-      });
-    } catch (_) {}
-    if (mounted) setState(() => _assigning = false);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -763,20 +731,9 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            'Créez des livreurs de test pour visualiser les statuts disponibles et grisés.',
+                            'Aucun livreur inscrit pour le moment. Les livreurs apparaissent ici dès qu\x27ils créent leur compte.',
                             style: GoogleFonts.outfit(color: Colors.grey.shade600, fontSize: 13),
                             textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 18),
-                          ElevatedButton3D.icon(
-                            icon: const Icon(Icons.add_rounded),
-                            label: const Text('Générer des livreurs de test'),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF007560),
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                            ),
-                            onPressed: _assigning ? null : _createDemoLivreur,
                           ),
                         ],
                       ),

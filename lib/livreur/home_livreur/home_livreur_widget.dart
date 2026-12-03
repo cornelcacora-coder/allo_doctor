@@ -1,4 +1,5 @@
 import '/components/nav_bar_livreur_widget.dart';
+import '/backend/pharmacy_delivery_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -241,7 +242,13 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
     return TabBarView(
       controller: _tabController,
       children: [
-        _DeliveryList(livreurId: _livreurId ?? '', statusFilter: 'pending_pickup', showAcceptButton: true, emptyMessage: 'Aucune livraison disponible', emptyIcon: Icons.inbox_outlined),
+        _isOnline
+            ? _DeliveryList(livreurId: _livreurId ?? '', statusFilter: 'pending_pickup', showAcceptButton: true, emptyMessage: 'Aucune livraison disponible', emptyIcon: Icons.inbox_outlined)
+            : Center(child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('Vous êtes hors ligne. Passez en ligne pour recevoir les offres de livraison.',
+                    textAlign: TextAlign.center, style: GoogleFonts.outfit(fontSize: 14, color: Colors.grey.shade600)),
+              )),
         _DeliveryList(livreurId: _livreurId ?? '', statusFilter: 'in_progress', emptyMessage: 'Aucune livraison en cours', emptyIcon: Icons.directions_bike_outlined),
         _DeliveryList(livreurId: _livreurId ?? '', statusFilter: 'non_recupere', emptyMessage: 'Aucune livraison non récupérée', emptyIcon: Icons.hourglass_empty_rounded),
         _DeliveryList(livreurId: _livreurId ?? '', statusFilter: 'delivered', emptyMessage: 'Aucune livraison termin\u00e9e', emptyIcon: Icons.done_all),
@@ -277,7 +284,11 @@ class _DeliveryList extends StatelessWidget {
     if (statusFilter == 'pending_pickup') {
       return FirebaseFirestore.instance
           .collection('deliveries')
-          .where('status', isEqualTo: 'pending_pickup')
+          // Offres libres ou réservées à ce livreur uniquement.
+          .where(Filter.and(
+            Filter('status', isEqualTo: 'pending_pickup'),
+            Filter.or(Filter('livreur_id', isNull: true), Filter('livreur_id', isEqualTo: livreurId)),
+          ))
           .snapshots();
     }
     return FirebaseFirestore.instance
@@ -482,27 +493,7 @@ class _DeliveryCard extends StatelessWidget {
 
   Future<void> _markNotCollected(BuildContext context) async {
     try {
-      await FirebaseFirestore.instance.collection('deliveries').doc(docId).update({
-        'status': 'non_recupere',
-        'delivery_status': 'non_recupere',
-        'updated_at': FieldValue.serverTimestamp(),
-      });
-      final orderId = data['order_id'] as String?;
-      if (orderId != null && orderId.isNotEmpty) {
-        await FirebaseFirestore.instance.collection('orders').doc(orderId).update({
-          'status': 'non_recupere',
-          'delivery_status': 'non_recupere',
-          'updated_at': FieldValue.serverTimestamp(),
-        });
-      }
-      final prescriptionId = data['prescription_id'] as String?;
-      if (prescriptionId != null && prescriptionId.isNotEmpty) {
-        await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).update({
-          'status': 'non_recupere',
-          'delivery_status': 'non_recupere',
-          'updated_at': FieldValue.serverTimestamp(),
-        });
-      }
+      await markDeliveryNotCollected(docId, Map<String, dynamic>.from(data));
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Livraison marquée comme Non récupérée'), backgroundColor: Color(0xFFE67E22)),

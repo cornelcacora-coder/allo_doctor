@@ -1,6 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'dart:math';
+
 import '/auth/firebase_auth/auth_util.dart';
+import '/backend/notification_service.dart';
 
 final _db = FirebaseFirestore.instance;
 
@@ -65,6 +68,7 @@ Future<void> signDeliveryStep({
   required DeliveryStep step,
   required String signaturePng,
   String? receivedBy,
+  String? code,
 }) async {
   final now = Timestamp.now();
   final entry = {
@@ -93,6 +97,7 @@ Future<void> signDeliveryStep({
       'delivered_at': FieldValue.serverTimestamp(),
       'signature_confirmed': true,
       'signed_by': receivedBy ?? 'Patient',
+      if (code != null) 'code_entered': code,
     },
     'updated_at': FieldValue.serverTimestamp(),
   });
@@ -118,5 +123,75 @@ Future<void> signDeliveryStep({
   if (step == DeliveryStep.delivered && orderId.isNotEmpty) {
     final order = await _db.collection('orders').doc(orderId).get();
     await recordOrderPayment(orderId, order.data() ?? delivery);
+    await _recordCourierCash(orderId, order.data() ?? delivery);
+  }
+}
+
+/// Espèces encaissées par le livreur : la pharmacie voit ce que chaque livreur lui doit.
+Future<void> _recordCourierCash(String orderId, Map<String, dynamic> order) async {
+  final mode = (order['payment_mode'] ?? '').toString();
+  final label = (order['payment_method'] ?? '').toString().toLowerCase();
+  if (mode != 'delivery_cash' && !label.contains('livreur')) return;
+  final ref = _db.collection('courier_cash').doc(orderId);
+  try {
+    if ((await ref.get()).exists) return;
+  } catch (_) {}
+  await ref.set({
+    'order_id': orderId,
+    'livreur_uid': currentUserUid,
+    'livreur_name': currentUserDisplayName,
+    'pharmacy_id': order['pharmacy_id'] ?? '',
+    'patient_name': order['patient_name'] ?? '',
+    'amount': order['total_price'] ?? 0,
+    'status': 'due',
+    'created_at': FieldValue.serverTimestamp(),
+  });
+}
+
+/// Code de remise à 4 chiffres : visible par le patient, demandé au livreur à la remise.
+Future<void> createDeliveryCode({
+  required String deliveryId,
+  required String patientUid,
+  required String pharmacyId,
+}) async {
+  if (deliveryId.isEmpty || patientUid.isEmpty) return;
+  final ref = _db.collection('delivery_codes').doc(deliveryId);
+  try {
+    if ((await ref.get()).exists) return;
+  } catch (_) {}
+  final code = (1000 + Random.secure().nextInt(9000)).toString();
+  await ref.set({
+    'code': code,
+    'patient_uid': patientUid,
+    'pharmacy_id': pharmacyId,
+    'created_at': FieldValue.serverTimestamp(),
+  });
+}
+
+/// Client absent : la livraison, la commande et l'ordonnance passent « non récupérée »
+/// et la pharmacie est prévenue pour remettre le produit en stock.
+Future<void> markDeliveryNotCollected(String deliveryId, Map<String, dynamic> delivery) async {
+  final batch = _db.batch();
+  final upd = {
+    'status': 'non_recupere',
+    'delivery_status': 'non_recupere',
+    'updated_at': FieldValue.serverTimestamp(),
+  };
+  batch.update(_db.collection('deliveries').doc(deliveryId), upd);
+  final orderId = (delivery['order_id'] ?? '').toString();
+  if (orderId.isNotEmpty) batch.update(_db.collection('orders').doc(orderId), upd);
+  final prescriptionId = (delivery['prescription_id'] ?? '').toString();
+  if (prescriptionId.isNotEmpty) batch.update(_db.collection('prescriptions').doc(prescriptionId), upd);
+  await batch.commit();
+  final pharmacyId = (delivery['pharmacy_id'] ?? '').toString();
+  if (pharmacyId.isNotEmpty) {
+    await NotificationService.sendNotification(
+      recipientUid: pharmacyId,
+      title: '📦 Livraison non récupérée',
+      message: '${delivery['medicine_name'] ?? 'Commande'} pour ${delivery['patient_name'] ?? 'le patient'} '
+          'revient à la pharmacie. Remettez-la en stock depuis vos commandes.',
+      type: 'delivery',
+      referenceId: orderId.isNotEmpty ? orderId : deliveryId,
+    );
   }
 }
