@@ -59,7 +59,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
   }
 
   Future<void> _loadPatientId() async {
-    final uid = currentUserUid.isNotEmpty ? currentUserUid : 'patient_cora';
+    final uid = currentUserUid.isNotEmpty ? currentUserUid : '';
     final pid = await PrescriptionService.getOrCreatePatientId(
       uid,
       displayName: currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Patient',
@@ -153,7 +153,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
 
   @override
   Widget build(BuildContext context) {
-    final effectiveUid = currentUserUid.isNotEmpty ? currentUserUid : 'patient_cora';
+    final effectiveUid = currentUserUid.isNotEmpty ? currentUserUid : '';
     final effectiveName = currentUserDisplayName.isNotEmpty ? currentUserDisplayName : '';
 
     return Scaffold(
@@ -275,11 +275,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                 final pId = (data['patient_id'] as String?) ?? '';
                 final pName = (data['patient_name'] as String?) ?? '';
                 // Filtre patient : correspond à l'utilisateur courant ou dev fallback
-                final isMe = pUid == uid ||
-                    pId == uid ||
-                    (name.isNotEmpty && pName.toLowerCase() == name.toLowerCase()) ||
-                    uid == 'patient_cora' ||
-                    uid.isEmpty;
+                final isMe = uid.isNotEmpty && (pUid == uid || pId == uid);
                 if (!isMe) return false;
                 return true;
               }).toList()
@@ -595,7 +591,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
           .collection('soap_notes')
-          .orderBy('created_at', descending: true)
+          .where('patient_uid', isEqualTo: currentUserUid)
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -605,7 +601,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
         final docs = snapshot.data?.docs.where((doc) {
           final data = doc.data();
           final pUid = (data['patient_uid'] as String?) ?? '';
-          return pUid == uid || uid == 'patient_cora' || uid.isEmpty;
+          return uid.isNotEmpty && pUid == uid;
         }).toList() ?? [];
 
         if (docs.isEmpty) {
@@ -797,7 +793,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
           .collection('patient_history')
-          .orderBy('created_at', descending: true)
+          .where('patient_uid', isEqualTo: currentUserUid)
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -807,7 +803,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
         final docs = snapshot.data?.docs.where((doc) {
           final data = doc.data();
           final pUid = (data['patient_uid'] as String?) ?? '';
-          return pUid == uid || uid == 'patient_cora' || uid.isEmpty;
+          return uid.isNotEmpty && pUid == uid;
         }).toList() ?? [];
 
         if (docs.isEmpty) {

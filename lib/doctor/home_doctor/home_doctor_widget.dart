@@ -103,6 +103,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
           .snapshots();
       _appointmentsStream = FirebaseFirestore.instance
           .collection('appointments')
+          .where(Filter.or(Filter('doctor_id', isEqualTo: currentUserUid), Filter('doctor_uid', isEqualTo: currentUserUid)))
           .snapshots();
       _prescriptionsStream = FirebaseFirestore.instance
           .collection('prescriptions')

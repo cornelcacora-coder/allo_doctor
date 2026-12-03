@@ -1,4 +1,5 @@
 import '/components/nav_bar_doctor_widget.dart';
+import '/backend/slot_counter_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -79,6 +80,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
       _lastLoadedUid = uid;
       // Un seul stream pour TOUS les rendez-vous
       _allAppointmentsStream = queryAppointmentsRecord(
+        queryBuilder: (q) => q.where(Filter.or(Filter('doctor_id', isEqualTo: uid), Filter('doctor_uid', isEqualTo: uid))),
         limit: 200,
       );
     } else if (uid.isEmpty) {
@@ -832,7 +834,12 @@ class _AgendaWidgetState extends State<AgendaWidget>
                                     ),
                                   );
                                   if (confirm == true) {
-                                    await appt.reference.update({'status': 'refused', 'updated_at': FieldValue.serverTimestamp()});
+                                    await appt.reference.update({
+                                      'status': 'refused',
+                                      if (appt.snapshotData['payment_status'] == 'deposit_paid_30') 'refund_status': 'to_refund',
+                                      'updated_at': FieldValue.serverTimestamp(),
+                                    });
+                                    await SlotCounterService.release(appt.snapshotData);
                                     if (appt.patientId.isNotEmpty) {
                                       await NotificationService.sendNotification(
                                         recipientUid: appt.patientId,

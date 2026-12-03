@@ -43,6 +43,7 @@ class _ConsultationWidgetState extends State<ConsultationWidget> {
       _lastLoadedUid = uid;
       _consultationsStream = FirebaseFirestore.instance
           .collection('appointments')
+          .where(Filter.or(Filter('doctor_id', isEqualTo: currentUserUid), Filter('doctor_uid', isEqualTo: currentUserUid)))
           .snapshots();
     } else if (uid.isEmpty) {
       _lastLoadedUid = null;

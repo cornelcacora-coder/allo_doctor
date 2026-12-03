@@ -1,4 +1,5 @@
 import '/components/patient_appointments_widget.dart';
+import '/backend/medical_profile_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -40,6 +41,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => CarnetSanteModel());
+    MedicalProfileService.migrateOwn(currentUserUid);
 
     _model.textController1 ??= TextEditingController();
     _model.textFieldFocusNode1 ??= FocusNode();
@@ -141,10 +143,11 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
   Future<void> _updateBloodGroup(String bg) async {
     if (currentUserUid.isEmpty) return;
     try {
-      await FirebaseFirestore.instance.collection('users').doc(currentUserUid).set({
+      await MedicalProfileService.ref(currentUserUid).set({
         'bloodGroup': bg,
         'blood_group': bg,
         'groupe_sanguin': bg,
+        'patient_uid': currentUserUid,
       }, SetOptions(merge: true));
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -169,7 +172,8 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
     if (text.isEmpty) return;
     if (currentUserUid.isEmpty) return;
     try {
-      await FirebaseFirestore.instance.collection('users').doc(currentUserUid).set({
+      await MedicalProfileService.ref(currentUserUid).set({
+        'patient_uid': currentUserUid,
         fieldName: FieldValue.arrayUnion([text]),
       }, SetOptions(merge: true));
       controller?.clear();
@@ -210,7 +214,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
     );
     if (confirm == true) {
       try {
-        await FirebaseFirestore.instance.collection('users').doc(currentUserUid).set({
+        await MedicalProfileService.ref(currentUserUid).set({
           fieldName: FieldValue.arrayRemove([item]),
         }, SetOptions(merge: true));
       } catch (e) {
@@ -455,15 +459,13 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
           centerTitle: false,
           elevation: 4.0,
         ),
-        body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-          stream: currentUserUid.isNotEmpty
-              ? FirebaseFirestore.instance.collection('users').doc(currentUserUid).snapshots()
-              : null,
+        body: StreamBuilder<Map<String, dynamic>>(
+          stream: currentUserUid.isNotEmpty ? MedicalProfileService.mergedStream(currentUserUid) : null,
           builder: (context, userSnap) {
-            final userData = userSnap.data?.data();
+            final userData = userSnap.data;
             final displayName = (userData?['displayName'] as String?)?.trim().isNotEmpty == true
                 ? userData!['displayName'] as String
-                : (currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'BITODI Cornelca Cora');
+                : (currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Patient');
             final photoUrl = (userData?['photoUrl'] as String?) ?? currentUserPhoto;
             final allergies = (userData?['allergies'] as List<dynamic>?)?.cast<String>() ?? [];
             final antecedents = (userData?['antecedents'] as List<dynamic>?)?.cast<String>() ??

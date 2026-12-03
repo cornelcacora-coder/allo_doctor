@@ -1,4 +1,5 @@
 import '/backend/backend.dart';
+import '/auth/firebase_auth/auth_util.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
@@ -843,8 +844,8 @@ class _EmergencyCallWidgetState extends State<EmergencyCallWidget> {
                     final isOxygen = _model.isOxygenValue ?? false;
 
                     try {
-                      await SosEmergenciesRecord.collection.add(
-                        createSosEmergenciesRecordData(
+                      await SosEmergenciesRecord.collection.add({
+                        ...createSosEmergenciesRecordData(
                           emergencyType: emergencyType,
                           zone: zone,
                           address: address,
@@ -854,7 +855,8 @@ class _EmergencyCallWidgetState extends State<EmergencyCallWidget> {
                           status: 'Declenche',
                           createdAt: getCurrentTimestamp,
                         ),
-                      );
+                        'patient_uid': currentUserUid,
+                      });
                     } catch (e) {
                       print('Erreur enregistrement SOS Firestore: $e');
                     }

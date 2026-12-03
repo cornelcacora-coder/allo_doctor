@@ -418,14 +418,53 @@ service cloud.firestore {
     }
 
     // ─── RENDEZ-VOUS & SOINS ───
+    // Rendez-vous : patient, médecin et établissement concernés (anciens et nouveaux noms de champs).
+    function apptPatient(d) {
+      return d.get('patient_id', '') == request.auth.uid || d.get('patient_uid', '') == request.auth.uid;
+    }
+    function apptPro(d) {
+      return d.get('doctor_id', '') == request.auth.uid || d.get('doctor_uid', '') == request.auth.uid
+        || labStaff(d.get('clinic_id', '')) || labStaff(d.get('clinic_uid', ''));
+    }
     match /appointments/{docId} {
+      allow read: if isAuthenticated() && (apptPatient(resource.data) || apptPro(resource.data) || isCaregiver());
+      allow create: if isAuthenticated()
+        && ((apptPatient(request.resource.data) && request.resource.data.status == 'pending')
+            || apptPro(request.resource.data));
+      // Le patient peut seulement annuler une demande encore en attente.
+      allow update: if isAuthenticated() && (apptPro(resource.data)
+        || (apptPatient(resource.data)
+            && resource.data.get('status', 'pending') == 'pending'
+            && request.resource.data.status == 'cancelled'
+            && onlyChanges(['status', 'updated_at', 'cancelled_at', 'refund_status'])));
+      allow delete: if false;
+    }
+
+    // Places par créneau (aucune donnée personnelle) : +1 ou -1 à la fois.
+    match /slot_counters/{slotId} {
       allow read: if isAuthenticated();
-      allow write: if isAuthenticated();
+      allow create: if isAuthenticated() && request.resource.data.count == 1;
+      allow update: if isAuthenticated() && onlyChanges(['count'])
+        && (request.resource.data.count == resource.data.count + 1
+            || request.resource.data.count == resource.data.count - 1)
+        && request.resource.data.count >= 0;
+      allow delete: if false;
+    }
+
+    // Fiche médicale (groupe sanguin, allergies, antécédents, traitements).
+    match /medical_profiles/{patientUid} {
+      allow read, create, update: if isAuthenticated() && (request.auth.uid == patientUid || isCaregiver());
+      allow delete: if false;
     }
 
     // ─── DONNÉES MÉDICALES SENSIBLES (DMP, Ordonnances, Examens) ───
+    // Historique et notes de consultation : le patient lit, seul l'auteur soignant modifie.
     match /patient_history/{docId} {
-      allow read, write: if isAuthenticated();
+      allow read: if isAuthenticated() && (resource.data.get('patient_uid', '') == request.auth.uid || isCaregiver());
+      allow create: if isAuthenticated() && isCaregiver() && request.resource.data.get('doctor_uid', '') == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.get('doctor_uid', '') == request.auth.uid
+        && request.resource.data.get('doctor_uid', '') == request.auth.uid;
+      allow delete: if false;
     }
 
     // Ordonnances : patient, médecin prescripteur, pharmacie destinataire, soignants.
@@ -491,11 +530,18 @@ service cloud.firestore {
     }
 
     match /soap_notes/{docId} {
-      allow read, write: if isAuthenticated();
+      allow read: if isAuthenticated() && (resource.data.get('patient_uid', '') == request.auth.uid || isCaregiver());
+      allow create: if isAuthenticated() && isCaregiver() && request.resource.data.get('doctor_uid', '') == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.get('doctor_uid', '') == request.auth.uid
+        && request.resource.data.get('doctor_uid', '') == request.auth.uid;
+      allow delete: if false;
     }
 
     match /sos_emergencies/{docId} {
-      allow read, write: if isAuthenticated();
+      allow read: if isAuthenticated() && (resource.data.get('patient_uid', '') == request.auth.uid || isCaregiver());
+      allow create: if isAuthenticated() && request.resource.data.get('patient_uid', '') == request.auth.uid;
+      allow update: if isAuthenticated() && isCaregiver();
+      allow delete: if false;
     }
 
     // ─── COMMANDES & LIVRAISONS & PAIEMENTS ───
@@ -650,17 +696,40 @@ service cloud.firestore {
     }
 
     // ─── MESSAGERIE & CHAT ───
+    // Conversations : seulement leurs participants.
+    function chatParty(d) {
+      return request.auth.uid in d.get('participants', [])
+        || d.get('pharmacyId', '') == request.auth.uid
+        || d.get('patientId', '') == request.auth.uid;
+    }
     match /chats/{chatId} {
-      allow read, write: if isAuthenticated();
+      allow read: if isAuthenticated() && (resource == null || chatParty(resource.data));
+      allow create: if isAuthenticated() && chatParty(request.resource.data);
+      allow update: if isAuthenticated() && chatParty(resource.data) && chatParty(request.resource.data);
+      allow delete: if false;
 
       match /messages/{messageId} {
-        allow read, write: if isAuthenticated();
+        allow read, create: if isAuthenticated()
+          && (!exists(/databases/$(database)/documents/chats/$(chatId)) || chatParty(get(/databases/$(database)/documents/chats/$(chatId)).data));
+        allow update: if isAuthenticated()
+          && exists(/databases/$(database)/documents/chats/$(chatId)) && chatParty(get(/databases/$(database)/documents/chats/$(chatId)).data);
+        allow delete: if false;
       }
     }
 
     // ─── NOTIFICATIONS & AVIS ───
+    // Notifications : chacun ne lit et ne marque que les siennes.
+    function notifMine(d) {
+      return d.get('recipient_uid', '') == request.auth.uid
+        || d.get('user_uid', '') == request.auth.uid
+        || d.get('to_uid', '') == request.auth.uid;
+    }
     match /notifications/{notifId} {
-      allow read, write: if isAuthenticated();
+      allow read: if isAuthenticated() && notifMine(resource.data);
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && notifMine(resource.data)
+        && onlyChanges(['is_read', 'read', 'read_at', 'updated_at']);
+      allow delete: if isAuthenticated() && notifMine(resource.data);
     }
 
     match /reviews/{reviewId} {

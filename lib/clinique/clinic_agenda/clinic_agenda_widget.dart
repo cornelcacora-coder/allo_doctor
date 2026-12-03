@@ -304,6 +304,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                   StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                       stream: FirebaseFirestore.instance
                           .collection('appointments')
+                          .where(Filter.or(Filter('clinic_id', isEqualTo: currentUserUid), Filter('clinic_uid', isEqualTo: currentUserUid)))
                           .snapshots(),
                       builder: (context, snapshot) {
                         if (snapshot.connectionState == ConnectionState.waiting) {

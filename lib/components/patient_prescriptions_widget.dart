@@ -29,13 +29,13 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
   }
 
   Future<void> _loadPatientId() async {
-    final uid = currentUserUid.isNotEmpty ? currentUserUid : 'patient_bitodi_cora';
+    final uid = currentUserUid.isNotEmpty ? currentUserUid : '';
     final pid = await PrescriptionService.getOrCreatePatientId(uid, displayName: currentUserDisplayName);
     if (mounted) setState(() => _patientId = pid);
   }
 
   void _showPatientQrDialog(BuildContext context) {
-    final patientName = currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'BITODI Cornelca Cora';
+    final patientName = currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Patient';
     showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(

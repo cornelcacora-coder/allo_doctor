@@ -62,7 +62,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
 
     if (currentUserUid.isNotEmpty) {
       _appointmentsStream =
-          FirebaseFirestore.instance.collection('appointments').snapshots();
+          FirebaseFirestore.instance.collection('appointments').where(Filter.or(Filter('clinic_id', isEqualTo: currentUserUid), Filter('clinic_uid', isEqualTo: currentUserUid))).snapshots();
       _labOrdersStream =
           FirebaseFirestore.instance
           .collection('lab_orders')

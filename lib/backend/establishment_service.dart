@@ -1,4 +1,5 @@
 import 'dart:math';
+import '/backend/medical_profile_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -567,9 +568,8 @@ class EstablishmentService {
   static Future<Map<String, dynamic>> getEmergencyCard(String patientUid) async {
     if (patientUid.isEmpty) return {};
     try {
-      final snap = await _firestore.collection('users').doc(patientUid).get();
-      if (!snap.exists) return {};
-      final d = snap.data()!;
+      final d = await MedicalProfileService.getMerged(patientUid);
+      if (d.isEmpty) return {};
       String toStr(dynamic v) {
         if (v == null) return '';
         if (v is List) return v.map((e) => e.toString().trim()).where((e) => e.isNotEmpty).join(', ');

@@ -71,9 +71,9 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
       _prescriptionsStream =
           FirebaseFirestore.instance.collection('prescriptions').where('doctor_uid', isEqualTo: currentUserUid).snapshots();
       _soapStream =
-          FirebaseFirestore.instance.collection('soap_notes').snapshots();
+          FirebaseFirestore.instance.collection('soap_notes').where('doctor_uid', isEqualTo: currentUserUid).snapshots();
       _appointmentsStream =
-          FirebaseFirestore.instance.collection('appointments').snapshots();
+          FirebaseFirestore.instance.collection('appointments').where(Filter.or(Filter('doctor_id', isEqualTo: currentUserUid), Filter('doctor_uid', isEqualTo: currentUserUid))).snapshots();
     }
   }
 

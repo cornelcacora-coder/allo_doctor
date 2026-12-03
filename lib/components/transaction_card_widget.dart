@@ -322,7 +322,7 @@ class _TransactionCardWidgetState extends State<TransactionCardWidget> {
                           Text(
                             valueOrDefault<String>(
                               widget!.pharmacian,
-                              'BITODI Cornelca Cora',
+                              'Patient',
                             ),
                             style:
                                 FlutterFlowTheme.of(context).bodySmall.override(

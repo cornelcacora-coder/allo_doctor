@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_choice_chips.dart';
+import '/backend/slot_counter_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
@@ -14,7 +15,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'get_medical_appointment_model.dart';
-import 'mobile_payment_modal.dart';
 import '/backend/notification_service.dart';
 import '/backend/clinic_services_util.dart';
 export 'get_medical_appointment_model.dart';
@@ -586,17 +586,23 @@ class _GetMedicalAppointmentWidgetState
                           consultMode = 'teleconsultation';
                         }
 
-                        // ── Paiement obligatoire de l'acompte de 30% (Airtel Money / Mobile Money) ──
-                        final paymentResult = await MobilePaymentModal.show(
-                          context,
-                          doctorName: widget.doctorName ?? 'Médecin',
-                          appointmentDate: selectedDay,
-                          appointmentTime: selectedSlot,
-                          totalPrice: _calculateTotalPrice(),
-                        );
+                        // ── Paiement : aucun prélèvement en ligne pour l'instant, règlement sur place.
+                        final totalPrice = _calculateTotalPrice();
 
-                        if (paymentResult == null || paymentResult['success'] != true) {
-                          // L'utilisateur a annulé ou le paiement n'a pas abouti
+                        // ── Vraie date du rendez-vous et place disponible sur le créneau ──
+                        final apptDate = SlotCounterService.nextDateFor(selectedDay);
+                        final owner = (widget.clinicId ?? '').isNotEmpty
+                            ? '${widget.clinicId}_${_selectedServiceId ?? ''}'
+                            : (widget.doctorId ?? '');
+                        final slotKey = SlotCounterService.keyFor(owner, apptDate, selectedSlot);
+                        bool hasPlace = false;
+                        try {
+                          hasPlace = await SlotCounterService.reserve(slotKey);
+                        } catch (_) {}
+                        if (!hasPlace) {
+                          safeSetState(() {
+                            _validationError = 'Ce créneau est complet le $selectedDay ${apptDate.day.toString().padLeft(2, '0')}/${apptDate.month.toString().padLeft(2, '0')}. Choisissez un autre créneau.';
+                          });
                           return;
                         }
 
@@ -605,10 +611,12 @@ class _GetMedicalAppointmentWidgetState
                           await AppointmentsRecord.collection.add({
                             'patient_ref': currentUserReference,
                             'patient_id': currentUserUid,
+                            'patient_uid': currentUserUid,
                             'patient_name': currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Patient',
                             'patient_email': currentUserEmail,
                             'doctor_name': widget.doctorName ?? '',
                             'doctor_id': widget.doctorId ?? '',
+                            'doctor_uid': widget.doctorId ?? '',
                             'appointment_type': _selectedPrestations.isNotEmpty ? _selectedPrestations.first['title'] : (selectedType ?? 'Consultation'),
                             'consult_mode': consultMode,
                             'day': selectedDay,
@@ -617,6 +625,7 @@ class _GetMedicalAppointmentWidgetState
                             'selected_prestations': _selectedPrestations.map((p) => p['title']).toList(),
                             'prestations_details': _selectedPrestations,
                             'clinic_id': widget.clinicId ?? '',
+                            'clinic_uid': widget.clinicId ?? '',
                             'clinic_name': widget.clinicName ?? '',
                             if (_selectedServiceId != null) 'service_id': _selectedServiceId,
                             if (_selectedServiceId != null) 'service_name': _selectedServiceName,
@@ -626,13 +635,13 @@ class _GetMedicalAppointmentWidgetState
                             'appointment_cause': _causeController.text.trim(),
                             'import_full_history': _shareExistingRecord,
                             'medical_documents': _attachedDocuments,
-                            'total_price': paymentResult['totalPrice'],
-                            'deposit_amount': paymentResult['depositAmount'],
-                            'remaining_amount': paymentResult['remainingAmount'],
-                            'payment_operator': paymentResult['operator'],
-                            'payment_phone': paymentResult['phone'],
-                            'payment_reference': paymentResult['reference'],
-                            'payment_status': 'deposit_paid_30',
+                            'total_price': totalPrice,
+                            'deposit_amount': 0,
+                            'remaining_amount': totalPrice,
+                            'payment_status': 'to_pay_on_site',
+                            'appointment_date': Timestamp.fromDate(apptDate),
+                            'date_key': SlotCounterService.dateKey(apptDate),
+                            'slot_key': slotKey,
                             'created_at': FieldValue.serverTimestamp(),
                             'updated_at': FieldValue.serverTimestamp(),
                           });
@@ -645,7 +654,7 @@ class _GetMedicalAppointmentWidgetState
                           await NotificationService.sendNotification(
                             recipientUid: currentUserUid,
                             title: '📅 Demande de rendez-vous transmise',
-                            message: 'Votre demande avec le Dr. $docName pour le $selectedDay à $selectedSlot a bien été envoyée. Elle est en attente de confirmation.',
+                            message: 'Votre demande avec le Dr. $docName pour le $selectedDay ${apptDate.day}/${apptDate.month} à $selectedSlot a bien été envoyée. Le paiement se fera sur place. Elle est en attente de confirmation.',
                             type: 'appointment',
                           );
 
@@ -664,7 +673,7 @@ class _GetMedicalAppointmentWidgetState
                             await NotificationService.sendNotification(
                               recipientUid: widget.doctorId!,
                               title: '🔔 Nouvelle demande de rendez-vous',
-                              message: '$patientName a sollicité un rendez-vous le $selectedDay à $selectedSlot (Acompte 30% réglé via ${paymentResult['operator']}). Veuillez valider ou reporter.',
+                              message: '$patientName a sollicité un rendez-vous le $selectedDay à $selectedSlot (règlement au cabinet). Veuillez valider ou reporter.',
                               type: 'appointment',
                             );
                           }

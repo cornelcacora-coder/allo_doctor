@@ -321,8 +321,7 @@ class OfflineService extends ChangeNotifier {
       // Re-télécharger les ordonnances
       final prescSnap = await FirebaseFirestore.instance
           .collection('prescriptions')
-          .where('patientId', isEqualTo: uid)
-          .orderBy('createdAt', descending: true)
+          .where('patient_uid', isEqualTo: uid)
           .limit(50)
           .get();
 
@@ -336,8 +335,7 @@ class OfflineService extends ChangeNotifier {
       // Re-télécharger les RDV
       final apptSnap = await FirebaseFirestore.instance
           .collection('appointments')
-          .where('patientId', isEqualTo: uid)
-          .orderBy('date', descending: true)
+          .where('patient_id', isEqualTo: uid)
           .limit(30)
           .get();
 

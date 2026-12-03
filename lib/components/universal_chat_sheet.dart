@@ -204,6 +204,7 @@ class _UniversalChatSheetState extends State<UniversalChatSheet> {
       // Crée un doc dans 'notifications' — traité par Cloud Function ou FCM direct
       await FirebaseFirestore.instance.collection('notifications').add({
         'to_uid': recipientUid,
+        'recipient_uid': recipientUid,
         'from_uid': currentUserUid,
         'from_name': senderName,
         'type': 'chat',

@@ -36,6 +36,7 @@ class NotificationBellWidget extends StatelessWidget {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
           .collection('notifications')
+          .where('recipient_uid', isEqualTo: currentUserUid)
           .snapshots(),
       builder: (context, snapshot) {
         final allDocs = snapshot.data?.docs ?? [];
@@ -48,13 +49,13 @@ class NotificationBellWidget extends StatelessWidget {
           final recId = (data['recipient_id'] as String?) ?? '';
           return rUid == uid || uUid == uid || cUid == uid || recId == uid;
           }
-          return rUid == 'patient_bitodi_cora' || uUid == 'patient_bitodi_cora';
+          return false;
         }).toList();
 
         final unreadCount = userDocs.where((d) => d.data()['is_read'] != true).length;
 
         return InkWell(
-          onTap: () => _showNotificationCenter(context, uid.isNotEmpty ? uid : 'patient_bitodi_cora'),
+          onTap: () => _showNotificationCenter(context, uid.isNotEmpty ? uid : ''),
           borderRadius: BorderRadius.circular(20),
           child: Padding(
             padding: const EdgeInsets.all(6.0),
@@ -196,6 +197,7 @@ class _NotificationCenterSheet extends StatelessWidget {
               child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                 stream: FirebaseFirestore.instance
                     .collection('notifications')
+                    .where('recipient_uid', isEqualTo: currentUserUid)
                     .snapshots(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {

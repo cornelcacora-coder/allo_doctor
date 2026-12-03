@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_button_tabbar.dart';
+import '/backend/medical_profile_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
@@ -47,7 +48,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
 
   String get defaultPatientUid => (widget.patientUid != null && widget.patientUid!.trim().isNotEmpty)
       ? widget.patientUid!.trim()
-      : 'patient_cora';
+      : '';
 
   String get defaultPatientName => (widget.patientName != null && widget.patientName!.trim().isNotEmpty)
       ? widget.patientName!.trim()
@@ -141,7 +142,8 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
 
     if (result != null && result.isNotEmpty) {
       try {
-        await FirebaseFirestore.instance.collection('users').doc(patientId).set({
+        await MedicalProfileService.ref(patientId).set({
+          'patient_uid': patientId,
           fieldName: FieldValue.arrayUnion([result]),
         }, SetOptions(merge: true));
         if (mounted) {
@@ -176,7 +178,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
     );
 
     if (confirmed == true) {
-      await FirebaseFirestore.instance.collection('users').doc(patientId).set({
+      await MedicalProfileService.ref(patientId).set({
         fieldName: FieldValue.arrayRemove([item]),
       }, SetOptions(merge: true));
     }
@@ -417,10 +419,10 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final patientId = defaultPatientUid;
 
-    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance.collection('users').doc(patientId).snapshots(),
+    return StreamBuilder<Map<String, dynamic>>(
+      stream: MedicalProfileService.mergedStream(patientId),
       builder: (context, userSnap) {
-        final userData = userSnap.data?.data();
+        final userData = userSnap.data;
         final currentPatientName = (userData?['displayName'] as String?)?.trim().isNotEmpty == true
             ? (userData!['displayName'] as String).trim()
             : ((userData?['name'] as String?)?.trim().isNotEmpty == true

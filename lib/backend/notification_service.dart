@@ -41,6 +41,7 @@ class NotificationService {
 
     return _firestore
         .collection('notifications')
+        .where('recipient_uid', isEqualTo: userUid)
         .snapshots();
   }
 
@@ -58,6 +59,7 @@ class NotificationService {
     try {
       final unreadDocs = await _firestore
           .collection('notifications')
+          .where('recipient_uid', isEqualTo: userUid)
           .where('is_read', isEqualTo: false)
           .get();
 

@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/backend/slot_counter_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -112,6 +113,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
               stream: FirebaseFirestore.instance
                   .collection('appointments')
+                  .where(Filter.or(Filter('patient_id', isEqualTo: currentUserUid), Filter('patient_uid', isEqualTo: currentUserUid)))
                   .snapshots(),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
@@ -456,6 +458,28 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
               ),
             ),
 
+            if (data['refund_status'] == 'to_refund' || data['payment_status'] == 'to_pay_on_site')
+
+              Padding(
+
+                padding: const EdgeInsets.only(top: 8),
+
+                child: Text(
+
+                  data['refund_status'] == 'to_refund'
+
+                      ? '💸 Acompte à rembourser par le cabinet'
+
+                      : '💳 Paiement à régler sur place le jour du rendez-vous',
+
+                  style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600,
+
+                      color: data['refund_status'] == 'to_refund' ? const Color(0xFFE67E22) : const Color(0xFF007560)),
+
+                ),
+
+              ),
+
             // Option to cancel pending appointment
             if (status == 'pending') ...[
               SizedBox(height: 8),
@@ -484,8 +508,11 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                     if (confirm == true) {
                       await ref.update({
                         'status': 'cancelled',
+                        if (data['payment_status'] == 'deposit_paid_30') 'refund_status': 'to_refund',
+                        'cancelled_at': FieldValue.serverTimestamp(),
                         'updated_at': FieldValue.serverTimestamp(),
                       });
+                      await SlotCounterService.release(data);
 await NotificationService.sendNotification(
   recipientUid: data['doctor_id'] ?? '',
   title: '📅 Rendez-vous annulé',

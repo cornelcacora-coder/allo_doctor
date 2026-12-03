@@ -43,7 +43,7 @@ class _VisiteWidgetState extends State<VisiteWidget> {
       _lastLoadedUid = uid;
       _visiteStream = FirebaseFirestore.instance
           .collection('appointments')
-          .where('consult_mode', isEqualTo: 'domicile')
+          .where(Filter.and(Filter('consult_mode', isEqualTo: 'domicile'), Filter.or(Filter('doctor_id', isEqualTo: currentUserUid), Filter('doctor_uid', isEqualTo: currentUserUid))))
           .snapshots();
     } else if (uid.isEmpty) {
       _lastLoadedUid = null;
