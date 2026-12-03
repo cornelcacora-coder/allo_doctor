@@ -566,7 +566,7 @@ service cloud.firestore {
         && !request.resource.data.keys().hasAny(['rating', 'rating_sum', 'reviews_count', 'reviewsCount', 'rating_count']);
       // Le propriétaire ne touche ni à sa vérification ni à sa note.
       allow update: if isAdmin()
-        || (ownsPharmacy(id)
+        || (ownsPharmacyAccount(id)
           && request.resource.data.get('owner_uid', '') == resource.data.get('owner_uid', '')
           && !request.resource.data.diff(resource.data).affectedKeys()
                .hasAny(['verification_status', 'rating', 'rating_sum', 'reviews_count', 'reviewsCount', 'rating_count']));
@@ -574,11 +574,11 @@ service cloud.firestore {
 
       match /products/{pid} {
         allow read: if true;
-        allow write: if ownsPharmacy(id);
+        allow write: if ownsPharmacyAccount(id);
       }
 
       match /inventaire/{itemId} {
-        allow read, write: if ownsPharmacy(id);
+        allow read, write: if ownsPharmacyAccount(id);
       }
     }
 
@@ -607,7 +607,7 @@ service cloud.firestore {
 
     // Catalogue : seule la pharmacie propriétaire (pharmacy_uid) gère ses produits et son stock.
     function ownsCatalogItem(d) {
-      return (d.get('pharmacy_uid', '') != '' && ownsPharmacy(d.get('pharmacy_uid', '')))
+      return (d.get('pharmacy_uid', '') != '' && ownsPharmacyAccount(d.get('pharmacy_uid', '')))
         // Catalogue commun (sans pharmacie) : administrateur seulement.
         || (d.get('pharmacy_uid', '') == '' && isAdmin());
     }
@@ -831,9 +831,24 @@ service cloud.firestore {
         || (d.get('pharmacy_uid', '') != '' && ownsPharmacy(d.get('pharmacy_uid', '')));
     }
 
+    function verifiedPharmacyDoc(pid) {
+      return pid != '' && exists(/databases/$(database)/documents/pharmacies/$(pid))
+        && get(/databases/$(database)/documents/pharmacies/$(pid)).data.get('verification_status', 'verified') == 'verified';
+    }
+    // Étapes d'une ordonnance côté pharmacie ; la remise d'une course passe par le code du livreur.
+    function rxNext(from, to) {
+      return to == from
+        || (from in ['active', 'actif', 'sent_to_pharmacy']
+            && to in ['in_preparation', 'ready', 'out_for_delivery', 'delivered', 'cancelled', 'refused'])
+        || (from == 'in_preparation' && to in ['ready', 'out_for_delivery', 'delivered', 'cancelled'])
+        || (from == 'ready' && to in ['in_preparation', 'out_for_delivery', 'delivered', 'non_recupere', 'cancelled'])
+        || (from in ['out_for_delivery', 'in_progress'] && to in ['non_recupere', 'cancelled'])
+        || (from == 'non_recupere' && to in ['ready', 'delivered', 'cancelled']);
+    }
+
     match /prescriptions/{docId} {
       // Lecture unitaire (QR code scanné en officine) : aussi pharmaciens et livreurs.
-      allow get: if isAuthenticated() && (rxParty(resource.data) || rxCare(resource.data) || isPharmacist()
+      allow get: if isAuthenticated() && (rxParty(resource.data) || rxCare(resource.data) || isVerifiedPharmacist()
         || (isCourier() && courierRead(resource.data.get('delivery_id', ''))));
       allow list: if isAuthenticated() && (rxParty(resource.data) || rxCare(resource.data));
       // Seul un soignant écrit une ordonnance à son nom. Le patient peut seulement joindre
@@ -845,7 +860,8 @@ service cloud.firestore {
             && request.resource.data.get('doctor_uid', '') == ''
             && request.resource.data.get('source', '') == 'product_order'
             && request.resource.data.get('verified', true) == false
-            && request.resource.data.get('status', '') == 'sent_to_pharmacy')
+            && request.resource.data.get('status', '') == 'sent_to_pharmacy'
+            && verifiedPharmacyDoc(request.resource.data.get('pharmacy_uid', '')))
         || (request.resource.data.get('pharmacy_uid', '') != ''
             && ownsPharmacy(request.resource.data.get('pharmacy_uid', ''))
             && request.resource.data.get('doctor_uid', '') == ''
@@ -859,18 +875,27 @@ service cloud.firestore {
                 || resource.data.get('status', 'active') in ['active', 'actif', 'sent_to_pharmacy', 'refused', 'cancelled', 'canceled'])
             && onlyChanges(['pharmacy_uid', 'pharmacy_id', 'pharmacy_name', 'status', 'order_id',
                             'payment_method', 'delivery_type', 'delivery_mode', 'delivery_address',
-                            'updated_at'])
-            && request.resource.data.status == 'sent_to_pharmacy')
-        || (!request.resource.data.diff(resource.data).affectedKeys().hasAny(rxContentKeys())
-            && ((resource.data.get('pharmacy_uid', '') != '' && ownsPharmacy(resource.data.get('pharmacy_uid', '')))
-                || isCaregiver()))
+                            'pharmacy_ref', 'pharmacy_phone', 'patient_phone', 'delivery_phone', 'updated_at'])
+            && request.resource.data.status == 'sent_to_pharmacy'
+            && verifiedPharmacyDoc(request.resource.data.get('pharmacy_uid', '')))
+        // Pharmacie destinataire : suivi dans l'ordre, contenu médical intact.
+        || (resource.data.get('pharmacy_uid', '') != '' && ownsPharmacy(resource.data.get('pharmacy_uid', ''))
+            && ownsPharmacy(request.resource.data.get('pharmacy_uid', ''))
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(rxContentKeys())
+            && rxNext(resource.data.get('status', 'active'), request.resource.data.get('status', 'active')))
         || (isCourier() && courierOf(resource.data.get('delivery_id', ''))
             && onlyChanges(['status', 'delivery_status', 'updated_at'])
             && request.resource.data.get('status', '') in ['out_for_delivery', 'in_progress', 'delivered', 'non_recupere']
             && (request.resource.data.get('status', '') != 'delivered'
                 || getAfter(/databases/$(database)/documents/deliveries/$(resource.data.delivery_id)).data.get('status', '') == 'delivered'))
-        || (isPharmacist() && resource.data.get('pharmacy_uid', '') == ''
+        // Ordonnance présentée au comptoir (QR) : une pharmacie vérifiée la prend à son nom.
+        || (isVerifiedPharmacist() && resource.data.get('pharmacy_uid', '') == ''
+            && resource.data.get('status', 'active') in ['active', 'actif']
+            && request.resource.data.get('pharmacy_uid', '') == request.auth.uid
+            && request.resource.data.get('status', 'active') in ['sent_to_pharmacy', 'in_preparation']
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(rxContentKeys())))
+        // Délivrée : définitif.
+        && resource.data.get('status', 'active') != 'delivered'
         && request.resource.data.get('patient_uid', '') == resource.data.get('patient_uid', '')
         && request.resource.data.get('doctor_uid', '') == resource.data.get('doctor_uid', '');
       allow delete: if false;
@@ -1051,7 +1076,17 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/deliveries/$(deliveryId)).data.get('status', '') in ['pending_pickup', 'in_progress'];
     }
     // La pharmacie est identifiée par l'uid du pharmacien ou par une fiche pharmacies qu'il possède.
+    // Pharmacie vérifiée par l'administrateur (comptes antérieurs sans statut : vérifiés).
+    function isVerifiedPharmacist() {
+      return isPharmacist()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('verification_status', 'verified') == 'verified';
+    }
+    // Argent, commandes, ordonnances, livraisons : pharmacie vérifiée seulement.
     function ownsPharmacy(pid) {
+      return ownsPharmacyAccount(pid) && isVerifiedPharmacist();
+    }
+    // Fiche et catalogue : préparés dès l'inscription, avant vérification.
+    function ownsPharmacyAccount(pid) {
       return isAuthenticated()
         // Seul un compte au rôle pharmacie peut posséder une pharmacie.
         && isPharmacist()
@@ -1091,8 +1126,13 @@ service cloud.firestore {
               || (resource.data.get('status', 'pending') == 'pending' && request.resource.data.status == 'confirmed'
                   && request.resource.data.get('price_confirmed_by_pharmacy', false) == true
                   && request.resource.data.unit_price is int && request.resource.data.unit_price > 0
-                  && request.resource.data.total_price == request.resource.data.unit_price * request.resource.data.get('quantity', 1))
-              || (resource.data.get('status', '') == 'confirmed' && request.resource.data.status in ['delivered', 'cancelled', 'non_recupere'])
+                  && request.resource.data.total_price == request.resource.data.unit_price * request.resource.data.get('quantity', 1)
+                  && (resource.data.get('requires_prescription', false) != true
+                      || request.resource.data.get('prescription_checked', false) == true))
+              || (resource.data.get('status', '') == 'confirmed' && request.resource.data.status in ['cancelled', 'non_recupere'])
+              // Remise au comptoir : impossible quand une course est en cours (code du patient requis).
+              || (resource.data.get('status', '') == 'confirmed' && request.resource.data.status == 'delivered'
+                  && resource.data.get('delivery_id', '') == '')
               || (resource.data.get('status', '') == 'non_recupere' && request.resource.data.status == 'cancelled')))
         // Le livreur assigné (ou en diffusion) met à jour uniquement l'avancement.
         || (isCourier()
@@ -1107,19 +1147,50 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    function assignableCourier(uid) {
+      return uid == null
+        || (get(/databases/$(database)/documents/users/$(uid)).data.get('role', '') == 'livreur'
+            && get(/databases/$(database)/documents/users/$(uid)).data.get('verification_status', 'verified') == 'verified'
+            && get(/databases/$(database)/documents/users/$(uid)).data.get('suspended', false) != true);
+    }
+    // Une course porte sur une commande confirmée ou une ordonnance non délivrée de cette pharmacie.
+    function deliverySource(d) {
+      return (d.get('order_id', '') != ''
+          && get(/databases/$(database)/documents/orders/$(d.order_id)).data.get('pharmacy_id', '') == d.pharmacy_id
+          && get(/databases/$(database)/documents/orders/$(d.order_id)).data.get('patient_uid', '') == d.get('patient_uid', '')
+          && get(/databases/$(database)/documents/orders/$(d.order_id)).data.get('status', '') == 'confirmed')
+        || (d.get('prescription_id', '') != ''
+          && get(/databases/$(database)/documents/prescriptions/$(d.prescription_id)).data.get('pharmacy_uid', '') == d.pharmacy_id
+          && get(/databases/$(database)/documents/prescriptions/$(d.prescription_id)).data.get('patient_uid', '') == d.get('patient_uid', '')
+          && get(/databases/$(database)/documents/prescriptions/$(d.prescription_id)).data.get('status', '') != 'delivered');
+    }
+
     match /deliveries/{deliveryId} {
       allow read: if isAuthenticated()
         && (resource.data.get('patient_uid', '') == request.auth.uid
             || (isCourier() && (resource.data.get('livreur_id', null) == request.auth.uid
                 || (resource.data.get('livreur_id', null) == null && resource.data.get('status', '') == 'pending_pickup')))
             || ownsPharmacy(resource.data.get('pharmacy_id', '')));
-      allow create: if ownsPharmacy(request.resource.data.get('pharmacy_id', ''));
+      allow create: if ownsPharmacy(request.resource.data.get('pharmacy_id', ''))
+        && request.resource.data.get('status', '') == 'pending_pickup'
+        && !request.resource.data.keys().hasAny(['code_attempts', 'code_entered'])
+        && assignableCourier(request.resource.data.get('livreur_id', null))
+        && deliverySource(request.resource.data);
       allow update: if
         // Pharmacie : ne déclare jamais la livraison reçue ; ne peut que remettre les essais de code à zéro ;
         // n'attribue la course qu'à un livreur vérifié et actif.
         (ownsPharmacy(resource.data.get('pharmacy_id', ''))
           && request.resource.data.get('pharmacy_id', '') == resource.data.get('pharmacy_id', '')
-          && (request.resource.data.get('status', '') != 'delivered' || resource.data.get('status', '') == 'delivered')
+          // Une course livrée est figée ; une course en route ne se réattribue pas.
+          && resource.data.get('status', '') != 'delivered'
+          && (request.resource.data.get('status', '') == resource.data.get('status', '')
+              || (request.resource.data.get('status', '') == 'pending_pickup'
+                  && resource.data.get('status', '') in ['non_recupere', 'cancelled'])
+              || (request.resource.data.get('status', '') == 'cancelled'
+                  && resource.data.get('status', '') in ['pending_pickup', 'non_recupere']))
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['order_id', 'prescription_id', 'patient_uid'])
+          && (resource.data.get('status', '') != 'in_progress'
+              || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['livreur_id']))
           && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['code_attempts'])
               || request.resource.data.code_attempts == 0)
           && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['livreur_id'])
@@ -1198,8 +1269,10 @@ service cloud.firestore {
       allow read: if isAuthenticated()
         && (resource == null
             || ownsPharmacy(resource.data.get('pharmacy_id', ''))
+            || isAdmin()
             || (isCourier() && (transId.matches('order_.*') || transId.matches('rx_.*'))));
-      allow create: if ownsPharmacy(request.resource.data.get('pharmacy_id', ''))
+      allow create: if (ownsPharmacy(request.resource.data.get('pharmacy_id', ''))
+            && request.resource.data.get('type', '') != 'retrait')
         // Encaissement automatique à la remise signée : une seule transaction par commande livrée.
         || (isCourier()
           && transId == 'order_' + request.resource.data.order_id
@@ -1216,9 +1289,8 @@ service cloud.firestore {
           && courierOf(get(/databases/$(database)/documents/prescriptions/$(request.resource.data.prescription_id)).data.get('delivery_id', ''))
           && request.resource.data.pharmacy_id
                == get(/databases/$(database)/documents/prescriptions/$(request.resource.data.prescription_id)).data.get('pharmacy_uid', ''));
-      allow update: if ownsPharmacy(resource.data.get('pharmacy_id', ''))
-        && request.resource.data.get('pharmacy_id', '') == resource.data.get('pharmacy_id', '');
-      allow delete: if false;
+      // Une écriture de caisse ne se modifie pas.
+      allow update, delete: if false;
     }
 
     // Journal d'administration : lu par les administrateurs, jamais modifié ni effacé.
@@ -1253,7 +1325,7 @@ service cloud.firestore {
 
     // Fiche livreur : créée et modifiée seulement par le livreur lui-même (compte au rôle livreur).
     match /livreurs/{livreurId} {
-      allow read: if isAuthenticated() && (livreurId == request.auth.uid || isPharmacist() || isAdmin());
+      allow read: if isAuthenticated() && (livreurId == request.auth.uid || isVerifiedPharmacist() || isAdmin());
       allow create, update: if isAuthenticated() && livreurId == request.auth.uid && myRole() == 'livreur';
       allow delete: if false;
     }

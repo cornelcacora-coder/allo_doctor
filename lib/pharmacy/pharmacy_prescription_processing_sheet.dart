@@ -1556,6 +1556,31 @@ class _PharmacyPrescriptionProcessingSheetState
 
                           final parsedTotal = double.tryParse(_totalPriceCtrl.text.trim());
                           if (isDelivery) {
+                            if (parsedTotal == null || parsedTotal <= 0) {
+                              throw "Indiquez le montant total avant d'envoyer un livreur.";
+                            }
+                            if (await PrescriptionService.linkedToActiveOrder(widget.prescriptionData)) {
+                              throw 'Cette ordonnance accompagne une commande : gérez la livraison depuis « Commandes ».';
+                            }
+                          }
+                          // Stock réservé avant que la course soit proposée aux livreurs.
+                          await PrescriptionService.updateOrderStatus(
+                            prescriptionId: widget.prescriptionId,
+                            newStatus: nextStatus,
+                            patientUid: patientUid,
+                            availableMedications: _getSelectedMedicationNames(),
+                            deliveryPersonName: riderName,
+                            deliveryPersonPhone: riderPhone,
+                            pharmacyUid: activeUid,
+                            pharmacyName: activeName,
+                            pharmacyPhone: activePhone,
+                            paymentMethod: _selectedPaymentMethod,
+                            totalPrice: parsedTotal,
+                            messageForPatient: isDelivery
+                                ? 'Votre ordonnance a été préparée et le livreur $riderName ($riderPhone) est en route.'
+                                : 'Votre ordonnance a été préparée et est prête pour le retrait en pharmacie.',
+                          );
+                          if (isDelivery) {
                             final meds = _extractMedications();
                             final medSummary = meds.map((m) => m['name'] ?? 'Médicament').join(', ');
                             final deliveryPayload = <String, dynamic>{
@@ -1593,22 +1618,6 @@ class _PharmacyPrescriptionProcessingSheetState
                             });
                           }
 
-                          await PrescriptionService.updateOrderStatus(
-                            prescriptionId: widget.prescriptionId,
-                            newStatus: nextStatus,
-                            patientUid: patientUid,
-                            availableMedications: _getSelectedMedicationNames(),
-                            deliveryPersonName: riderName,
-                            deliveryPersonPhone: riderPhone,
-                            pharmacyUid: activeUid,
-                            pharmacyName: activeName,
-                            pharmacyPhone: activePhone,
-                            paymentMethod: _selectedPaymentMethod,
-                            totalPrice: parsedTotal,
-                            messageForPatient: isDelivery
-                                ? 'Votre ordonnance a été préparée et le livreur $riderName ($riderPhone) est en route.'
-                                : 'Votre ordonnance a été préparée et est prête pour le retrait en pharmacie.',
-                          );
 
                           if (mounted) {
                             setState(() => _isSaving = false);

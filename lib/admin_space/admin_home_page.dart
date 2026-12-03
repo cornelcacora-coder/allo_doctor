@@ -1,3 +1,4 @@
+import '/backend/pharmacy_balance.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -296,7 +297,11 @@ class _WithdrawalsTab extends StatelessWidget {
       // Jamais de versement au-delà du solde réel de l'établissement.
       final clinicUid = (d['clinic_uid'] ?? '').toString();
       final amount = (d['amount'] as num?)?.toDouble() ?? 0;
-      if (clinicUid.isNotEmpty && await clinicBalance(clinicUid) < amount) {
+      final pharmacyId = (d['pharmacy_id'] ?? '').toString();
+      final short = clinicUid.isNotEmpty
+          ? await clinicBalance(clinicUid) < amount
+          : (pharmacyId.isEmpty || await pharmacyBalance(pharmacyId) < amount);
+      if (short) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
               content: Text('Solde insuffisant : ce retrait ne peut pas être versé.'), backgroundColor: Colors.red));
@@ -367,7 +372,7 @@ class _WithdrawalsTab extends StatelessWidget {
                     style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.w800, color: _ink)),
                 Text('${d['operator'] ?? ''} — ${d['phone'] ?? ''}', style: GoogleFonts.outfit(fontSize: 13, color: _ink)),
                 Text('Demandé le ${_date(d['created_at'])}', style: GoogleFonts.outfit(fontSize: 12, color: _muted)),
-                _BalanceLine(clinicUid: (d['clinic_uid'] ?? '').toString(), requested: (d['amount'] as num?)?.toDouble() ?? 0),
+                _BalanceLine(clinicUid: (d['clinic_uid'] ?? '').toString(), pharmacyId: (d['pharmacy_id'] ?? '').toString(), requested: (d['amount'] as num?)?.toDouble() ?? 0),
                 const SizedBox(height: 10),
                 Row(children: [
                   Expanded(
@@ -435,15 +440,16 @@ class _LogTab extends StatelessWidget {
 
 /// Solde de l'établissement : recettes des rendez-vous terminés moins les retraits versés ou en cours.
 class _BalanceLine extends StatelessWidget {
-  const _BalanceLine({required this.clinicUid, required this.requested});
+  const _BalanceLine({required this.clinicUid, required this.pharmacyId, required this.requested});
   final String clinicUid;
+  final String pharmacyId;
   final double requested;
 
-  Future<double> _balance() => clinicBalance(clinicUid);
+  Future<double> _balance() => clinicUid.isNotEmpty ? clinicBalance(clinicUid) : pharmacyBalance(pharmacyId);
 
   @override
   Widget build(BuildContext context) {
-    if (clinicUid.isEmpty) return const SizedBox.shrink();
+    if (clinicUid.isEmpty && pharmacyId.isEmpty) return const SizedBox.shrink();
     return FutureBuilder<double>(
       future: _balance(),
       builder: (context, snap) {
@@ -455,7 +461,7 @@ class _BalanceLine extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Text(
-            'Solde disponible : ${snap.data!.toStringAsFixed(0)} FCFA${ok ? '' : ' — INSUFFISANT pour ce retrait'}',
+            '${pharmacyId.isNotEmpty ? 'Pharmacie — ventes Mobile Money déclarées, à vérifier. ' : ''}Solde disponible : ${snap.data!.toStringAsFixed(0)} FCFA${ok ? '' : ' — INSUFFISANT pour ce retrait'}',
             style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w700, color: ok ? _teal : Colors.red),
           ),
         );

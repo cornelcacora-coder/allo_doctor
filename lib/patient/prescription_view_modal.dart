@@ -123,28 +123,6 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
       }
     } catch (_) {}
 
-    // 2. Charger depuis la collection 'User' (utilisateurs inscrits en tant que pharmacie)
-    try {
-      final userSnap = await FirebaseFirestore.instance
-          .collection('User')
-          .where('user_category', whereIn: ['pharmacie', 'pharmacy', 'Pharmacie'])
-          .limit(20)
-          .get();
-      for (final doc in userSnap.docs) {
-        final d = doc.data();
-        final name = (d['display_name'] as String?)?.trim() ?? '';
-        if (name.isNotEmpty && !pharmaList.any((p) => p['name'] == name || p['id'] == doc.id)) {
-          pharmaList.add({
-            'id': doc.id,
-            'name': name,
-            'phone': (d['phone_number'] as String?) ?? (d['phone'] as String?) ?? '+242 06 000 0000',
-            'address': (d['address'] as String?) ?? 'Brazzaville',
-            'is_guard': false,
-          });
-        }
-      }
-    } catch (_) {}
-
     // Aucune pharmacie de test forcée
     if (pharmaList.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(

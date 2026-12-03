@@ -1,3 +1,4 @@
+import '/patient/prescription_view_modal.dart';
 import '/backend/pharmacy_delivery_service.dart';
 import '/backend/pharmacy_stock_service.dart';
 import '/flutter_flow/buttons3d.dart';
@@ -400,6 +401,18 @@ class _OrderCard extends StatelessWidget {
                   ),
                 ],
 
+                if (data['requires_prescription'] == true || (data['prescription_id'] ?? '').toString().isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  (data['prescription_id'] ?? '').toString().isEmpty
+                      ? Text('⚠️ Ordonnance obligatoire, aucune jointe',
+                          style: GoogleFonts.outfit(color: Colors.red, fontSize: 12, fontWeight: FontWeight.w700))
+                      : TextButton.icon(
+                          icon: const Icon(Icons.description_outlined, size: 16),
+                          label: Text(data['requires_prescription'] == true ? 'Ordonnance obligatoire : voir' : 'Voir l\'ordonnance'),
+                          onPressed: () => _openPrescription(context, data['prescription_id'].toString()),
+                        ),
+                ],
+
                 // Action buttons (only for pending)
                 if (status == 'pending') ...[
                   const SizedBox(height: 14),
@@ -459,7 +472,12 @@ class _OrderCard extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (status == 'confirmed') ...[
+                if (status == 'confirmed' && (data['delivery_id'] ?? '').toString().isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text('Course en cours : la remise se valide avec le code du patient.',
+                      style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF007560), fontWeight: FontWeight.w600)),
+                ],
+                if (status == 'confirmed' && (data['delivery_id'] ?? '').toString().isEmpty) ...[
                   const SizedBox(height: 14),
                   SizedBox(
                     width: double.infinity,
@@ -508,6 +526,12 @@ class _OrderCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _openPrescription(BuildContext context, String rxId) async {
+    final doc = await FirebaseFirestore.instance.collection('prescriptions').doc(rxId).get();
+    if (!doc.exists || !context.mounted) return;
+    await PrescriptionViewModal.show(context, prescriptionId: rxId, prescriptionData: doc.data()!);
   }
 
   Future<bool> _updateStatus(BuildContext context, String id, String newStatus) async {
@@ -564,6 +588,30 @@ class _OrderCard extends StatelessWidget {
       final qty = q is num ? q.toInt() : (int.tryParse('${q ?? 1}') ?? 1);
       final reserved = order['stock_reserved'] == true;
       bool reserve = false, release = false;
+      // Ordonnance : la pharmacie la consulte et l'atteste avant de confirmer.
+      bool prescriptionChecked = false;
+      final rxId = (order['prescription_id'] ?? '').toString();
+      if (newStatus == 'confirmed' && (order['requires_prescription'] == true || rxId.isNotEmpty)) {
+        if (rxId.isEmpty) {
+          warn('Ordonnance obligatoire mais absente : refusez la commande.');
+          return false;
+        }
+        if (!context.mounted) return false;
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (dCtx) => AlertDialog(
+            title: const Text('Ordonnance vérifiée ?'),
+            content: const Text('Confirmez que vous avez consulté l\'ordonnance jointe et qu\'elle couvre ce produit.'),
+            actions: [
+              TextButton(onPressed: () => _openPrescription(dCtx, rxId), child: const Text('Voir l\'ordonnance')),
+              TextButton(onPressed: () => Navigator.pop(dCtx, false), child: const Text('Annuler')),
+              ElevatedButton(onPressed: () => Navigator.pop(dCtx, true), child: const Text('Ordonnance vérifiée')),
+            ],
+          ),
+        );
+        if (ok != true) return false;
+        prescriptionChecked = true;
+      }
       // À la confirmation, la pharmacie fixe le prix unitaire : le prix envoyé par le patient ne fait pas foi.
       int? confirmedUnit;
       if (newStatus == 'confirmed') {
@@ -600,27 +648,14 @@ class _OrderCard extends StatelessWidget {
         confirmedUnit = entered;
       }
       if (newStatus == 'confirmed' && !reserved) {
-        // Le stock est retiré une seule fois, à la confirmation par la pharmacie.
-        final ok = await PharmacyStockService.adjust(pharmacyId,
-            productId: order['medicine_id']?.toString(),
-            name: order['medicine_name']?.toString(),
-            delta: -qty);
-        if (!ok) {
-          warn('Stock insuffisant ou produit introuvable dans votre catalogue.');
-          return false;
-        }
         reserve = true;
       } else if (newStatus == 'cancelled' && reserved) {
-        // Refus après confirmation : les unités reviennent en stock.
-        await PharmacyStockService.adjust(pharmacyId,
-            productId: order['medicine_id']?.toString(),
-            name: order['medicine_name']?.toString(),
-            delta: qty);
         release = true;
       }
-      await ref.update({
+      final update = <String, dynamic>{
         'status': newStatus,
         if (returnConfirmed) 'return_confirmed': true,
+        if (prescriptionChecked) 'prescription_checked': true,
         if (reserve) 'stock_reserved': true,
         if (release) 'stock_reserved': false,
         if (confirmedUnit != null) ...{
@@ -630,7 +665,25 @@ class _OrderCard extends StatelessWidget {
           'price_confirmed_by_pharmacy': true,
         },
         'updated_at': FieldValue.serverTimestamp(),
-      });
+      };
+      if (reserve || release) {
+        // Stock et commande enregistrés ensemble : aucune unité perdue en cas d'échec.
+        final ok = await PharmacyStockService.adjust(pharmacyId,
+            productId: order['medicine_id']?.toString(),
+            name: order['medicine_name']?.toString(),
+            delta: reserve ? -qty : qty,
+            alsoWrite: (tx) => tx.update(ref, update));
+        if (!ok) {
+          if (reserve) {
+            warn('Stock insuffisant ou produit introuvable dans votre catalogue.');
+            return false;
+          }
+          // Annulation d'un produit retiré du catalogue : la commande est annulée quand même.
+          await ref.update(update);
+        }
+      } else {
+        await ref.update(update);
+      }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(labels[newStatus] ?? 'Mis a jour'),

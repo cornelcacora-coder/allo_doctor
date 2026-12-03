@@ -1004,6 +1004,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
                                                                     newStatus: val,
                                                                   ),
                                                                   itemBuilder: (ctx) => [
+                                                                    if (!(data['status'] == 'out_for_delivery' && (data['delivery_id'] ?? '').toString().isNotEmpty))
                                                                     PopupMenuItem(
                                                                       value: 'delivered',
                                                                       child: Row(
@@ -1441,6 +1442,27 @@ class _AvailableLivreursModalState extends State<_AvailableLivreursModal> {
           ? currentUserDisplayName
           : ((data['pharmacy_name'] as String?) ?? 'Pharmacie Partenaire');
 
+      final price = num.tryParse('${data['total_price'] ?? ''}') ?? 0;
+      if (price <= 0) {
+        throw "Fixez d'abord le prix : ouvrez le traitement de l'ordonnance.";
+      }
+      if (await PrescriptionService.linkedToActiveOrder(data)) {
+        throw 'Cette ordonnance accompagne une commande : gérez la livraison depuis « Commandes ».';
+      }
+      // Stock réservé avant que la course soit proposée aux livreurs.
+      await PrescriptionService.updateOrderStatus(
+        prescriptionId: widget.prescriptionId,
+        newStatus: 'out_for_delivery',
+        patientUid: patUid,
+        deliveryPersonName: livreurName ?? 'Livreur disponible',
+        deliveryPersonPhone: livreurPhone ?? '',
+        pharmacyUid: currentUserUid,
+        pharmacyName: pharmacyName,
+        messageForPatient: livreurName != null
+            ? 'Votre ordonnance a été confiée au livreur $livreurName ($livreurPhone).'
+            : 'Votre ordonnance a été envoyée aux livreurs disponibles.',
+      );
+
       final deliveryPayload = <String, dynamic>{
         'prescription_id': widget.prescriptionId,
         'patient_name': patName,
@@ -1479,19 +1501,6 @@ class _AvailableLivreursModalState extends State<_AvailableLivreursModal> {
         'delivery_id': deliveryId,
         if (livreurId != null) 'livreur_id': livreurId,
       });
-
-      await PrescriptionService.updateOrderStatus(
-        prescriptionId: widget.prescriptionId,
-        newStatus: 'out_for_delivery',
-        patientUid: patUid,
-        deliveryPersonName: livreurName ?? 'Livreur disponible',
-        deliveryPersonPhone: livreurPhone ?? '',
-        pharmacyUid: currentUserUid,
-        pharmacyName: pharmacyName,
-        messageForPatient: livreurName != null
-            ? 'Votre ordonnance a été confiée au livreur $livreurName ($livreurPhone).'
-            : 'Votre ordonnance a été envoyée aux livreurs disponibles.',
-      );
 
       if (livreurId != null && livreurId.isNotEmpty) {
         await FirebaseFirestore.instance.collection('notifications').add({

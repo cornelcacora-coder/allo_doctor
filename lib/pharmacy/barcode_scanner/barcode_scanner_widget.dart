@@ -747,6 +747,44 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
     super.dispose();
   }
 
+  // ── Catalogue `medicines` : stock de référence (ventes, patients), un seul produit par code ──
+  Future<List<QueryDocumentSnapshot<Map<String, dynamic>>>> _catalogDocs(String barcode) async => (await FirebaseFirestore.instance
+          .collection('medicines')
+          .where('pharmacy_uid', isEqualTo: _pharmacyUid)
+          .where('barcode', isEqualTo: barcode)
+          .get())
+      .docs;
+
+  /// `delta` ajuste le stock du catalogue ; sans `delta`, la fiche validée le remplace.
+  Future<void> _syncCatalog(ScannedProduct p, {int? delta}) async {
+    try {
+      final docs = await _catalogDocs(p.barcode);
+      final ref = docs.isNotEmpty
+          ? docs.first.reference
+          : FirebaseFirestore.instance.collection('medicines').doc('${_pharmacyUid}_${p.barcode}');
+      for (final extra in docs.skip(1)) {
+        await extra.reference.delete(); // anciens doublons
+      }
+      final current = docs.isNotEmpty ? (num.tryParse('${docs.first.data()['stock'] ?? ''}')?.toInt()) : null;
+      final stock = delta != null && current != null ? (current + delta).clamp(0, 999999) : p.quantity;
+      await ref.set({
+        if (delta == null || docs.isEmpty) ...p.toFirestore(),
+        'pharmacy_uid': _pharmacyUid,
+        'pharmacy_name': currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Pharmacie',
+        'stock': stock,
+        'quantite': stock,
+        'is_in_stock': stock > 0,
+        'availability': stock > 0 ? 'En Stock' : 'En Rupture',
+        'updated_at': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Catalogue non mis à jour : vérifiez la connexion.'), backgroundColor: Colors.orange));
+      }
+    }
+  }
+
   // ── Charger l'inventaire Firestore ─────────────────────
   Future<void> _loadProductsFromFirestore() async {
     if (!mounted) return;
@@ -760,9 +798,21 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
           .get()
           .timeout(const Duration(seconds: 5));
 
+      // Les quantités affichées sont celles du catalogue (les ventes y sont déduites).
+      final Map<String, int> catalogStock = {};
+      try {
+        final cat = await FirebaseFirestore.instance.collection('medicines').where('pharmacy_uid', isEqualTo: _pharmacyUid).get();
+        for (final d in cat.docs) {
+          final code = (d.data()['barcode'] ?? '').toString();
+          final s = num.tryParse('${d.data()['stock'] ?? ''}')?.toInt();
+          if (code.isNotEmpty && s != null) catalogStock[code] = s;
+        }
+      } catch (_) {}
+
       final Map<String, List<ScannedProduct>> grouped = {};
       for (final doc in snap.docs) {
         final p = ScannedProduct.fromFirestore(doc);
+        p.quantity = catalogStock[p.barcode] ?? p.quantity;
         grouped.putIfAbsent(p.category, () => []).add(p);
       }
       if (mounted) {
@@ -811,6 +861,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
 
     if (existingLocal != null) {
       existingLocal.quantity += 1;
+      _syncCatalog(existingLocal, delta: 1);
       try {
         docRef.update({
           'quantite': FieldValue.increment(1),
@@ -840,6 +891,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
     if (existingDoc != null && existingDoc.exists) {
       final p = ScannedProduct.fromFirestore(existingDoc);
       p.quantity += 1;
+      _syncCatalog(p, delta: 1);
       try {
         docRef.update({
           'quantite': FieldValue.increment(1),
@@ -866,25 +918,6 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
 
     // 4. Si non trouvé en ligne, pré-remplir avec déduction intelligente
     product ??= _createDefaultProductFromBarcode(barcode);
-
-    // Sauvegarder dans Firestore (non bloquant)
-    try {
-      docRef.set({
-        ...product.toFirestore(),
-        'createdAt': FieldValue.serverTimestamp(),
-      }).timeout(const Duration(seconds: 3));
-
-      // Dupliquer également dans la collection globale 'medicines'
-      FirebaseFirestore.instance.collection('medicines').add({
-        ...product.toFirestore(),
-        'pharmacy_uid': _pharmacyUid,
-        'pharmacy_name': 'Pharmacie',
-        'is_in_stock': true,
-      }).catchError((_) => null as dynamic);
-    } catch (_) {}
-
-    // Ajouter localement
-    _addLocalProduct(product);
 
     if (mounted) {
       setState(() {
@@ -1094,7 +1127,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
       route: 'Voie orale',
       requiresPrescription: reqPrescription,
       storage: 'Température ambiante (< 25°C)',
-      price: 1500.0,
+      price: 0,
       imageUrl: '',
       quantity: 1,
       lastScanned: DateTime.now(),
@@ -1640,7 +1673,13 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
                           ),
                           onPressed: () async {
                             final name = nameCtrl.text.trim();
-                            final finalName = name.isNotEmpty ? name : 'Médicament ${product.barcode}';
+                            if (name.isEmpty || (double.tryParse(priceCtrl.text.trim()) ?? 0) <= 0) {
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                  content: Text('Indiquez le nom et le prix avant de mettre le produit en vente.'),
+                                  backgroundColor: Colors.orange));
+                              return;
+                            }
+                            final finalName = name;
                             final qty = int.tryParse(qtyCtrl.text.trim()) ?? 1;
                             final price = double.tryParse(priceCtrl.text.trim()) ?? product.price;
 
@@ -1666,15 +1705,8 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
                               }, SetOptions(merge: true)).timeout(const Duration(seconds: 4));
                             } catch (_) {}
 
-                            // 2. Synchroniser dans la collection générale 'medicines'
-                            try {
-                              await FirebaseFirestore.instance.collection('medicines').add({
-                                ...product.toFirestore(),
-                                'pharmacy_uid': _pharmacyUid,
-                                'pharmacy_name': 'Pharmacie',
-                                'is_in_stock': qty > 0,
-                              }).timeout(const Duration(seconds: 4));
-                            } catch (_) {}
+                            // 2. Catalogue vu par les patients
+                            await _syncCatalog(product);
 
                             // Mettre à jour localement immédiatement
                             _addLocalProduct(product);
@@ -1761,7 +1793,11 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
   Future<void> _deleteProduct(ScannedProduct p) async {
     try {
       _inventoryDoc(p.barcode).delete().timeout(const Duration(seconds: 3));
+      for (final d in await _catalogDocs(p.barcode)) {
+        await d.reference.delete(); // retiré de la vente
+      }
     } catch (_) {}
+    if (!mounted) return;
 
     setState(() {
       _productsByCategory[p.category]?.removeWhere((x) => x.barcode == p.barcode);
@@ -1788,6 +1824,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
       }).timeout(const Duration(seconds: 3));
     } catch (_) {}
 
+    _syncCatalog(p, delta: newQty - p.quantity);
     setState(() => p.quantity = newQty);
     _refocusScanner();
   }

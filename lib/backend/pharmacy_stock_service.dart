@@ -40,6 +40,8 @@ class PharmacyStockService {
     String? productId,
     String? name,
     required int delta,
+    // Écriture liée (la commande) : enregistrée avec le stock, ou pas du tout.
+    void Function(Transaction tx)? alsoWrite,
   }) async {
     final ref = await findProduct(pharmacyId, productId: productId, name: name);
     if (ref == null) return false;
@@ -54,6 +56,7 @@ class PharmacyStockService {
         'availability': next > 0 ? 'En Stock' : 'En Rupture',
         'updated_at': FieldValue.serverTimestamp(),
       });
+      alsoWrite?.call(tx);
       return true;
     });
   }

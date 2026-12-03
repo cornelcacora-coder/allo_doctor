@@ -90,34 +90,6 @@ class PharmacyDirectoryService {
       }
     } catch (_) {}
 
-    // 2. Charger depuis Firestore collection 'users' où role est pharmacie
-    try {
-      final userSnap = await _firestore
-          .collection('users')
-          .where('role', whereIn: ['pharmacie', 'pharmacy', 'Pharmacie', 'pharmacien'])
-          .get();
-      for (final doc in userSnap.docs) {
-        if (map.containsKey(doc.id)) continue;
-        final d = doc.data();
-        final name = _extractName(d);
-        if (name.isEmpty) continue;
-        map[doc.id] = {
-          'id': doc.id,
-          'name': name,
-          'address': (d['address'] as String?) ?? (d['city'] as String?) ?? (d['ville'] as String?) ?? 'Brazzaville',
-          'city': (d['city'] as String?) ?? (d['ville'] as String?) ?? 'Brazzaville',
-          'phone_number': (d['phone'] as String?) ?? (d['telephone'] as String?) ?? '',
-          'phone': (d['phone'] as String?) ?? (d['telephone'] as String?) ?? '',
-          'is_guard': (d['is_guard'] as bool?) ?? false,
-          'is_open': (d['is_open'] as bool?) ?? true,
-          'is_available': (d['is_available'] as bool?) ?? true,
-          'guard_hours': '08h00 - 20h00',
-          'hours': '08h00 - 20h00',
-          'photo_url': (d['photo_url'] as String?) ?? (d['photoUrl'] as String?) ?? '',
-        };
-      }
-    } catch (_) {}
-
     return map.values.toList();
   }
 }

@@ -1,3 +1,6 @@
+import 'dart:async';
+import '/backend/pharmacy_balance.dart';
+import '/backend/prescription_service.dart';
 import '/components/document_download_helper.dart';
 import '/components/courier_cash_card.dart';
 import '/backend/pharmacy_stock_service.dart';
@@ -325,15 +328,45 @@ class PharmaWalletWidget extends StatefulWidget {
                                 };
 
                                 bool orderAlreadyReserved = false;
-                                if (orderId != null && orderId.isNotEmpty) {
+                                final isRx = prescriptionId != null && prescriptionId.isNotEmpty;
+                                void stop(String msg) {
+                                  setModalState(() => isSaving = false);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text(msg), backgroundColor: Colors.red));
+                                }
+                                if (isRx) {
+                                  final rx = (await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).get()).data() ?? {};
+                                  if (rx['status'] == 'delivered') {
+                                    stop('Cette ordonnance a déjà été délivrée.');
+                                    return;
+                                  }
+                                  if (await PrescriptionService.linkedToActiveOrder(rx)) {
+                                    stop('Cette ordonnance accompagne une commande : encaissez-la depuis « Commandes ».');
+                                    return;
+                                  }
+                                  // Stock retiré médicament par médicament, vente unique « rx_ ».
+                                  await PrescriptionService.updateOrderStatus(
+                                    prescriptionId: prescriptionId,
+                                    newStatus: 'delivered',
+                                    patientUid: (rx['patient_uid'] ?? '').toString(),
+                                    pharmacyUid: uid,
+                                    paymentMethod: paymentMethod,
+                                    totalPrice: totalPrice,
+                                    messageForPatient: 'Votre ordonnance a été retirée en pharmacie.',
+                                  );
+                                } else if (orderId != null && orderId.isNotEmpty) {
                                   // Une commande ne s'encaisse qu'une fois, et seulement si elle est confirmée.
                                   final oSnap = await FirebaseFirestore.instance.collection('orders').doc(orderId).get();
                                   final oStatus = (oSnap.data()?['status'] ?? '').toString();
                                   final txRef = FirebaseFirestore.instance.collection('transactions').doc('order_$orderId');
+                                  if ((oSnap.data()?['delivery_id'] ?? '').toString().isNotEmpty) {
+                                    stop('Course en cours : la remise se valide avec le code du patient.');
+                                    return;
+                                  }
                                   if (oStatus != 'confirmed' || (await txRef.get()).exists) {
                                     setModalState(() => isSaving = false);
                                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                                      content: Text('Cette commande a déjà été encaissée ou n''est pas confirmée.'),
+                                      content: Text("Cette commande a déjà été encaissée ou n'est pas confirmée."),
                                       backgroundColor: Colors.red,
                                     ));
                                     return;
@@ -343,13 +376,13 @@ class PharmaWalletWidget extends StatefulWidget {
                                 } else {
                                   await FirebaseFirestore.instance.collection('transactions').add(salePayload);
                                 }
-                                if (orderId != null && orderId.isNotEmpty) {
+                                if (!isRx && orderId != null && orderId.isNotEmpty) {
                                   await FirebaseFirestore.instance.collection('orders').doc(orderId).update({
                                     'status': 'delivered',
                                     'delivery_status': 'delivered',
                                     'updated_at': FieldValue.serverTimestamp(),
                                   });
-                                } else {
+                                } else if (!isRx) {
                                   await FirebaseFirestore.instance.collection('orders').add({
                                     ...salePayload,
                                     'order_type': 'comptoir',
@@ -357,18 +390,9 @@ class PharmaWalletWidget extends StatefulWidget {
                                   });
                                 }
 
-                                if (prescriptionId != null && prescriptionId.isNotEmpty) {
-                                  await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).update({
-                                    'status': 'delivered',
-                                    'total_price': totalPrice,
-                                    'payment_method': paymentMethod,
-                                    'updated_at': FieldValue.serverTimestamp(),
-                                  });
-                                }
-
                                 final prodName = nameController.text.trim();
                                 // Stock : déjà retiré à la confirmation pour une commande ; sinon on le retire ici.
-                                if (prodName.isNotEmpty && !orderAlreadyReserved) {
+                                if (!isRx && prodName.isNotEmpty && !orderAlreadyReserved) {
                                   final ok = await PharmacyStockService.adjust(uid, name: prodName, delta: -quantity);
                                   if (!ok && context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -437,6 +461,9 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
   String _filterType = 'all'; // 'all', 'vente_directe', 'commande', 'ordonnance', 'retrait'
   String? _pharmacyId;
 
+  List<Map<String, dynamic>> _withdrawals = [];
+  StreamSubscription<List<Map<String, dynamic>>>? _withdrawalSub;
+
   @override
   void initState() {
     super.initState();
@@ -445,6 +472,11 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
     });
     _model = createModel(context, () => PharmaWalletModel());
     _loadPharmacyId();
+    if (currentUserUid.isNotEmpty) {
+      _withdrawalSub = pharmacyWithdrawals(currentUserUid).listen((w) {
+        if (mounted) setState(() => _withdrawals = w);
+      }, onError: (_) {});
+    }
   }
 
   Future<void> _loadPharmacyId() async {
@@ -469,6 +501,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
 
   @override
   void dispose() {
+    _withdrawalSub?.cancel();
     _model.dispose();
     super.dispose();
   }
@@ -676,26 +709,22 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                           : () async {
                               setModalState(() => isSaving = true);
                               try {
-                                final now = DateTime.now();
-                                await FirebaseFirestore.instance.collection('transactions').add({
-                                  'type': 'retrait',
-                                  'status': 'completed',
-                                  'title': 'Retrait $operator',
-                                  'amount': amount,
-                                  'phone': phoneController.text.trim(),
-                                  'operator': operator,
-                                  'pharmacy_id': uid,
-                                  'pharmacy_uid': uid,
-                                  'createdAt': FieldValue.serverTimestamp(),
-                                  'created_at': FieldValue.serverTimestamp(),
-                                  'date': '${now.day.toString().padLeft(2, '0')}/${now.month.toString().padLeft(2, '0')}/${now.year}',
-                                });
+                                final sent = await requestPharmacyWithdrawal(
+                                    pharmacyId: uid, amount: amount, operator: operator, phone: phoneController.text.trim());
+                                if (!sent) {
+                                  setModalState(() => isSaving = false);
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                        content: Text('Une demande de retrait est déjà en cours de traitement.')));
+                                  }
+                                  return;
+                                }
 
                                 if (ctx.mounted) Navigator.pop(modalCtx);
                                 if (context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
-                                      content: Text('Retrait de ${amount.toStringAsFixed(0)} F CFA envoyé avec succès !'),
+                                      content: Text('Demande de retrait de ${amount.toStringAsFixed(0)} F CFA transmise à l\'administrateur.'),
                                       backgroundColor: const Color(0xFF00A884),
                                     ),
                                   );
@@ -844,7 +873,8 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                           }
                         }
 
-                        final currentBalance = (totalEncaisse - totalRetraits) > 0 ? (totalEncaisse - totalRetraits) : 0.0;
+                        // Solde retirable : ventes Mobile Money, moins les retraits demandés ou versés.
+                        final currentBalance = pharmacyAvailable(transDocs.map((d) => d.data()), _withdrawals);
                         final presCount = presSnap.data?.docs.length ?? 0;
 
                         // Liste unifiée des transactions
@@ -911,6 +941,12 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                           d['title'] = 'Ordonnance #${doc.id.substring(0, doc.id.length > 5 ? 5 : doc.id.length).toUpperCase()}';
                           d['amount'] = _toDouble(d['total_price'] ?? d['amount']);
                           combinedList.add(d);
+                        }
+
+                        // Demandes de retrait et leur suivi
+                        for (final w in _withdrawals) {
+                          final s = w['status'] == 'paid' ? 'versé' : (w['status'] == 'rejected' ? 'refusé' : 'en attente');
+                          combinedList.add({...w, 'type': 'retrait', 'title': 'Retrait ${w['operator'] ?? ''} • $s'});
                         }
 
                         // Filtrer

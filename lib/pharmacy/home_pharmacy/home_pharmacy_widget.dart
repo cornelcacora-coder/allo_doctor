@@ -1,3 +1,5 @@
+import 'dart:async';
+import '/backend/pharmacy_balance.dart';
 import '/components/log_out_widget.dart';
 import '/backend/pharmacy_delivery_service.dart';
 import '/components/verification_pending_banner.dart';
@@ -46,10 +48,18 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
   Stream<QuerySnapshot<Map<String, dynamic>>>? _prescriptionsStream;
   Stream<List<Map<String, dynamic>>>? _productsStream;
 
+  List<Map<String, dynamic>> _withdrawals = [];
+  StreamSubscription<List<Map<String, dynamic>>>? _withdrawalSub;
+
   @override
   void initState() {
     super.initState();
     _model = createModel(context, () => HomePharmacyModel());
+    if (currentUserUid.isNotEmpty) {
+      _withdrawalSub = pharmacyWithdrawals(currentUserUid).listen((w) {
+        if (mounted) setState(() => _withdrawals = w);
+      }, onError: (_) {});
+    }
 
     _model.switchValue = true;
     _model.textController ??= TextEditingController();
@@ -139,6 +149,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
 
   @override
   void dispose() {
+    _withdrawalSub?.cancel();
     _model.dispose();
 
     super.dispose();
@@ -661,7 +672,6 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
 
                     // 3. Caisse globale + Commandes livrées + Top produits vendus
                     double globalEncaisse = 0.0;
-                    double globalRetraits = 0.0;
                     double periodRevenue = 0.0;
                     double periodCounterRevenue = 0.0;
                     double periodDeliveryRevenue = 0.0;
@@ -680,8 +690,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                       final inPeriod = _isInSelectedPeriod(dt, now);
 
                       if (type == 'retrait') {
-                        globalRetraits += amount;
-                        if (inPeriod) periodWithdrawals += amount;
+                        // ancienne écriture « retrait » : jamais transmise à l'administrateur
                       } else {
                         globalEncaisse += amount;
                         if (inPeriod) {
@@ -756,9 +765,13 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                       }
                     }
 
-                    final globalBalance = (globalEncaisse - globalRetraits) > 0
-                        ? (globalEncaisse - globalRetraits)
-                        : 0.0;
+                    // Demandes de retrait de la période et solde retirable (Mobile Money).
+                    for (final w in _withdrawals) {
+                      if (w['status'] != 'rejected' && _isInSelectedPeriod(_parsePharmaDate(w), now)) {
+                        periodWithdrawals += _toDouble(w['amount']);
+                      }
+                    }
+                    final globalBalance = pharmacyAvailable(transDocs.map((d) => d.data()), _withdrawals);
 
                     // 4. Construction des points de courbe selon la période et métrique
                     int bucketCount = 7;

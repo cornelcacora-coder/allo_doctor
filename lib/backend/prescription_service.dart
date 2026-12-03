@@ -149,6 +149,19 @@ class PrescriptionService {
     });
   }
 
+  /// Ordonnance jointe à une commande encore active : stock et vente sont gérés par la commande.
+  static Future<bool> linkedToActiveOrder(Map<String, dynamic> rx) async {
+    final orderId = (rx['order_id'] ?? '').toString();
+    if (orderId.isEmpty) return false;
+    try {
+      final order = (await _firestore.collection('orders').doc(orderId).get()).data();
+      if (order == null) return false;
+      return order['pharmacy_id'] == rx['pharmacy_uid'] && order['status'] != 'cancelled';
+    } catch (_) {
+      return false; // commande d'une autre pharmacie
+    }
+  }
+
   /// La pharmacie met à jour l'état de la commande (3 étapes : disponibilité, préparation, envoi livreur)
   static Future<void> updateOrderStatus({
     required String prescriptionId,
@@ -201,8 +214,9 @@ class PrescriptionService {
     final rx = (await rxRef.get()).data() ?? {};
     final pharmacyId = (pharmacyUid?.isNotEmpty == true ? pharmacyUid! : (rx['pharmacy_uid'] ?? '').toString());
     final reserved = rx['stock_reserved'] == true;
+    final linked = await linkedToActiveOrder(rx);
     if ((newStatus == 'ready' || newStatus == 'out_for_delivery' || newStatus == 'delivered') &&
-        !reserved && pharmacyId.isNotEmpty) {
+        !reserved && !linked && pharmacyId.isNotEmpty) {
       final chosen = (availableMedications ?? (rx['available_medications'] as List?)?.map((e) => e.toString()).toList())
           ?.map((e) => e.toLowerCase().trim())
           .toSet();
@@ -242,7 +256,7 @@ class PrescriptionService {
     await rxRef.update(updateData);
 
     // ─── Caisse : une seule vente par ordonnance remise, au prix fixé par la pharmacie ───
-    if (newStatus == 'delivered' && pharmacyId.isNotEmpty) {
+    if (newStatus == 'delivered' && !linked && pharmacyId.isNotEmpty) {
       await recordPrescriptionPayment(prescriptionId, {...rx, ...updateData});
     }
 
