@@ -495,7 +495,8 @@ class _DeliveryCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 10),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                onPressed: () => _markNotCollected(context),
+                // Le motif se renseigne sur la page de suivi.
+                onPressed: () => _openSigning(context),
               ),
             ),
           ],
@@ -507,19 +508,6 @@ class _DeliveryCard extends StatelessWidget {
   /// Les étapes de livraison se signent sur la page de suivi.
   void _openSigning(BuildContext context) =>
       context.pushNamed(DeliveryTrackingWidget.routeName, queryParameters: {'deliveryId': docId});
-
-  Future<void> _markNotCollected(BuildContext context) async {
-    try {
-      await markDeliveryNotCollected(docId, Map<String, dynamic>.from(data));
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Livraison marquée comme Non récupérée'), backgroundColor: Color(0xFFE67E22)),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red));
-    }
-  }
 }
 
 class _InfoRow extends StatelessWidget {
