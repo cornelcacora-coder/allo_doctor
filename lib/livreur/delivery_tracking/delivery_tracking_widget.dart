@@ -4,6 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/livreur/home_livreur/home_livreur_widget.dart';
+import '/backend/pharmacy_delivery_service.dart';
+import '/components/signature_pad_dialog.dart';
 
 /// Page de suivi de livraison en temps reel.
 /// Accessible au patient et au livreur.
@@ -351,29 +353,29 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
         : FirebaseFirestore.instance.collection('livreurs').doc(currentUserUid).get();
   }
 
-  Future<void> _confirmPickup() async {
+  /// Étape signée par le livreur : prise en charge, en route, remise.
+  Future<void> _signStep(DeliveryStep step) async {
+    final sig = await showSignaturePad(
+      context,
+      title: step.label,
+      subtitle: step == DeliveryStep.delivered
+          ? 'Faites signer la remise et indiquez qui reçoit la commande.'
+          : 'Votre signature confirme cette étape de la livraison.',
+      askReceiverName: step == DeliveryStep.delivered,
+    );
+    if (sig == null || !mounted) return;
     setState(() => _busy = true);
     try {
-      await FirebaseFirestore.instance.collection('deliveries').doc(widget.docId).update({
-        'livreur_id': currentUserUid,
-        'status': 'in_progress',
-        'delivery_status': 'in_progress',
-        'accepted_at': FieldValue.serverTimestamp(),
-      });
-      final orderId = widget.data['order_id'] as String?;
-      if (orderId != null && orderId.isNotEmpty) {
-        await FirebaseFirestore.instance.collection('orders').doc(orderId).update({'delivery_status': 'in_progress'});
-      }
-      final prescriptionId = widget.data['prescription_id'] as String?;
-      if (prescriptionId != null && prescriptionId.isNotEmpty) {
-        await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).update({
-          'delivery_status': 'in_progress',
-          'updated_at': FieldValue.serverTimestamp(),
-        });
-      }
+      await signDeliveryStep(
+        deliveryId: widget.docId,
+        delivery: widget.data,
+        step: step,
+        signaturePng: sig.pngDataUri,
+        receivedBy: sig.receivedBy,
+      );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Livraison prise en charge — En cours !'), backgroundColor: Color(0xFF007560)),
+          SnackBar(content: Text('${step.label} — signé ✓'), backgroundColor: const Color(0xFF007560)),
         );
       }
     } catch (e) {
@@ -385,44 +387,8 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
     }
   }
 
-  Future<void> _confirmDelivered() async {
-    setState(() => _busy = true);
-    try {
-      await FirebaseFirestore.instance.collection('deliveries').doc(widget.docId).update({
-        'status': 'delivered',
-        'delivery_status': 'delivered',
-        'delivered_at': FieldValue.serverTimestamp(),
-      });
-      final orderId = widget.data['order_id'] as String?;
-      if (orderId != null && orderId.isNotEmpty) {
-        await FirebaseFirestore.instance.collection('orders').doc(orderId).update({
-          'status': 'delivered',
-          'delivery_status': 'delivered',
-          'updated_at': FieldValue.serverTimestamp(),
-        });
-      }
-      final prescriptionId = widget.data['prescription_id'] as String?;
-      if (prescriptionId != null && prescriptionId.isNotEmpty) {
-        await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).update({
-          'status': 'delivered',
-          'delivery_status': 'delivered',
-          'delivered_at': FieldValue.serverTimestamp(),
-          'updated_at': FieldValue.serverTimestamp(),
-        });
-      }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Livraison reçue confirmée ✓ !'), backgroundColor: Color(0xFF00A884)),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red));
-      }
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
+  Future<void> _confirmPickup() => _signStep(DeliveryStep.pickup);
+  Future<void> _confirmDelivered() => _signStep(DeliveryStep.delivered);
 
   Future<void> _confirmNotCollected() async {
     setState(() => _busy = true);
@@ -480,9 +446,9 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: _busy ? null : _confirmPickup,
-                icon: const Icon(Icons.check_rounded, size: 18),
+                icon: const Icon(Icons.draw_outlined, size: 18),
                 label: Text(
-                  'J\'ai reçu la livraison',
+                  'Signer la prise en charge',
                   style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14),
                 ),
                 style: ElevatedButton.styleFrom(
@@ -496,6 +462,8 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
           );
         }
         if (status == 'in_progress') {
+          final sigs = widget.data['signatures'] as Map? ?? const {};
+          final inTransitSigned = sigs['in_transit'] != null;
           return Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Column(
@@ -503,10 +471,12 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton.icon(
-                    onPressed: _busy ? null : _confirmDelivered,
-                    icon: const Icon(Icons.done_all_rounded, size: 18),
+                    onPressed: _busy
+                        ? null
+                        : (inTransitSigned ? _confirmDelivered : () => _signStep(DeliveryStep.inTransit)),
+                    icon: Icon(inTransitSigned ? Icons.done_all_rounded : Icons.draw_outlined, size: 18),
                     label: Text(
-                      'Livraison reçue ✓',
+                      inTransitSigned ? 'Signer la remise au patient' : 'Signer : en route',
                       style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     style: ElevatedButton.styleFrom(

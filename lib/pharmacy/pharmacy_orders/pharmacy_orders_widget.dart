@@ -1,3 +1,4 @@
+import '/backend/pharmacy_delivery_service.dart';
 import '/auth/role_guard.dart';
 import '/pharmacy/pharma_wallet/pharma_wallet_widget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -225,9 +226,24 @@ class _OrderCard extends StatelessWidget {
   String get _shortId => docId.length > 8 ? docId.substring(0, 8).toUpperCase() : docId.toUpperCase();
 
   String get _deliveryLabel => data['delivery_mode'] == 'delivery' ? 'Livraison' : 'Retrait';
-  String get _paymentLabel => data['payment_mode'] == 'momo' ? 'MoMo' : 'Sur place';
+  /// Mode de paiement choisi par le patient, repris tel quel à l'encaissement.
+  String get _paymentLabel {
+    switch (data['payment_mode']) {
+      case 'momo':
+        return 'Mobile Money (MoMo)';
+      case 'delivery_cash':
+        return 'Au livreur';
+      default:
+        return 'Chez le caissier';
+    }
+  }
+
   Color get _paymentColor => data['payment_mode'] == 'momo' ? const Color(0xFFFFAB00) : const Color(0xFF14563C);
-  IconData get _paymentIcon => data['payment_mode'] == 'momo' ? Icons.phone_android : Icons.store_mall_directory;
+  IconData get _paymentIcon => switch (data['payment_mode']) {
+        'momo' => Icons.phone_android,
+        'delivery_cash' => Icons.delivery_dining,
+        _ => Icons.store_mall_directory,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -453,6 +469,7 @@ class _OrderCard extends StatelessWidget {
                           );
                         } else {
                           _updateStatus(context, docId, 'delivered');
+                          recordOrderPayment(docId, data);
                         }
                       },
                     ),

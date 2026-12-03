@@ -433,9 +433,9 @@ class _DeliveryCard extends StatelessWidget {
             const SizedBox(height: 12),
             SizedBox(width: double.infinity, child: ElevatedButton.icon(
               icon: const Icon(Icons.check_rounded, size: 16),
-              label: Text('J\'ai reçu la livraison', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
+              label: Text('Signer la prise en charge', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-              onPressed: () => _acceptDelivery(context),
+              onPressed: () => _openSigning(context),
             )),
           ],
           if (data['status'] == 'in_progress') ...[
@@ -450,9 +450,9 @@ class _DeliveryCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(flex: 2, child: ElevatedButton.icon(
                 icon: const Icon(Icons.done_all, size: 16),
-                label: Text('Livraison reçue ✓', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
+                label: Text('Signer l\'étape suivante', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00A884), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-                onPressed: () => _markDelivered(context),
+                onPressed: () => _openSigning(context),
               )),
             ]),
             const SizedBox(height: 8),
@@ -476,45 +476,9 @@ class _DeliveryCard extends StatelessWidget {
     );
   }
 
-  Future<void> _acceptDelivery(BuildContext context) async {
-    try {
-      await FirebaseFirestore.instance.collection('deliveries').doc(docId).update({'livreur_id': livreurId, 'status': 'in_progress', 'delivery_status': 'in_progress', 'accepted_at': FieldValue.serverTimestamp()});
-      final orderId = data['order_id'] as String?;
-      if (orderId != null && orderId.isNotEmpty) await FirebaseFirestore.instance.collection('orders').doc(orderId).update({'delivery_status': 'in_progress'});
-      final prescriptionId = data['prescription_id'] as String?;
-      if (prescriptionId != null && prescriptionId.isNotEmpty) {
-        await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).update({
-          'delivery_status': 'in_progress',
-          'updated_at': FieldValue.serverTimestamp(),
-        });
-      }
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Livraison reçue par le livreur — En cours !'), backgroundColor: Color(0xFF007560)));
-    } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red));
-    }
-  }
-
-  Future<void> _markDelivered(BuildContext context) async {
-    try {
-      await FirebaseFirestore.instance.collection('deliveries').doc(docId).update({'status': 'delivered', 'delivered_at': FieldValue.serverTimestamp()});
-      final orderId = data['order_id'] as String?;
-      if (orderId != null && orderId.isNotEmpty) {
-        await FirebaseFirestore.instance.collection('orders').doc(orderId).update({'status': 'delivered', 'delivery_status': 'delivered', 'updated_at': FieldValue.serverTimestamp()});
-      }
-      final prescriptionId = data['prescription_id'] as String?;
-      if (prescriptionId != null && prescriptionId.isNotEmpty) {
-        await FirebaseFirestore.instance.collection('prescriptions').doc(prescriptionId).update({
-          'status': 'delivered',
-          'delivery_status': 'delivered',
-          'delivered_at': FieldValue.serverTimestamp(),
-          'updated_at': FieldValue.serverTimestamp(),
-        });
-      }
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Livraison marqu\u00e9e comme effectu\u00e9e !'), backgroundColor: Color(0xFF00A884)));
-    } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: $e'), backgroundColor: Colors.red));
-    }
-  }
+  /// Les étapes de livraison se signent sur la page de suivi.
+  void _openSigning(BuildContext context) =>
+      context.pushNamed(DeliveryTrackingWidget.routeName, queryParameters: {'deliveryId': docId});
 
   Future<void> _markNotCollected(BuildContext context) async {
     try {

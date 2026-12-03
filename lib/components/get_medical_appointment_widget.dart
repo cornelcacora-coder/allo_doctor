@@ -1933,7 +1933,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
 
   bool _isDocumentAttached(Map<String, dynamic> doc) {
     return widget.attachedDocuments.any((a) {
-      if (a['id'] != null && doc['id'] != null && a['id'] == doc['id']) return true;
+      if (a['id'] != null && doc['id'] != null) return a['id'] == doc['id'];
       return a['title'] == doc['title'] && a['date'] == doc['date'];
     });
   }
@@ -1941,7 +1941,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
   void _toggleDocumentAttachment(Map<String, dynamic> doc) {
     setState(() {
       final index = widget.attachedDocuments.indexWhere((a) {
-        if (a['id'] != null && doc['id'] != null && a['id'] == doc['id']) return true;
+        if (a['id'] != null && doc['id'] != null) return a['id'] == doc['id'];
         return a['title'] == doc['title'] && a['date'] == doc['date'];
       });
 

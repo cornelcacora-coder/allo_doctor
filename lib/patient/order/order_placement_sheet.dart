@@ -146,14 +146,15 @@ class _OrderSheetState extends State<_OrderSheet> {
     }
   }
 
-  Future<void> _pickPrescriptionImage() async {
+  Future<void> _pickPrescriptionImage(ImageSource source) async {
     try {
       final picker = ImagePicker();
       final XFile? picked = await picker.pickImage(
-        source: ImageSource.gallery,
-        imageQuality: 65,
-        maxWidth: 900,
-        maxHeight: 900,
+        source: source,
+        preferredCameraDevice: CameraDevice.rear,
+        imageQuality: 70,
+        maxWidth: 1400,
+        maxHeight: 1400,
       );
       if (picked == null) return;
       final bytes = await picked.readAsBytes();
@@ -162,7 +163,8 @@ class _OrderSheetState extends State<_OrderSheet> {
         setState(() {
           _prescriptionImageDataUri = dataUri;
           _selectedPrescriptionId = null;
-          _selectedPrescriptionLabel = 'Photo d\'ordonnance ajoutée';
+          _selectedPrescriptionLabel =
+              source == ImageSource.camera ? 'Ordonnance scannée' : 'Photo d\'ordonnance ajoutée';
         });
       }
     } catch (e) {
@@ -405,23 +407,9 @@ class _OrderSheetState extends State<_OrderSheet> {
 
       final orderRef = await FirebaseFirestore.instance.collection('orders').add(orderPayload);
 
-      // Enregistre également la transaction correspondante dans la collection caisse
-      try {
-        await FirebaseFirestore.instance.collection('transactions').add({
-          'order_id': orderRef.id,
-          'pharmacy_id': _selectedPharmacyId,
-          'pharmacy_name': _selectedPharmacyName ?? '',
-          'client_name': patientName,
-          'product_name': widget.productName,
-          'quantity': _qty,
-          'amount': _totalPrice,
-          'total_price': _totalPrice,
-          'payment_method': _readablePaymentModeName(_paymentMode),
-          'delivery_mode': _deliveryMode,
-          'type': 'commande',
-          'created_at': FieldValue.serverTimestamp(),
-        });
-      } catch (_) {}
+      // La transaction de caisse est créée au moment de l'encaissement réel
+      // (retrait en officine ou livraison confirmée), avec le mode de paiement choisi ici.
+      await orderRef.update({'payment_method': _readablePaymentModeName(_paymentMode)});
 
       // Si le patient a joint une ordonnance (photo ou ordonnance existante),
       // la rendre visible dans l'onglet "Nouvelles ordonnances" de la pharmacie.
@@ -703,14 +691,27 @@ class _OrderSheetState extends State<_OrderSheet> {
                               children: [
                                 Expanded(
                                   child: OutlinedButton.icon(
-                                    icon: const Icon(Icons.add_photo_alternate_outlined, size: 16),
-                                    label: Text('Photo', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
+                                    icon: const Icon(Icons.document_scanner_outlined, size: 16),
+                                    label: Text('Scanner', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: const Color(0xFF7B1FA2),
                                       side: const BorderSide(color: Color(0xFF7B1FA2)),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                     ),
-                                    onPressed: _pickPrescriptionImage,
+                                    onPressed: () => _pickPrescriptionImage(ImageSource.camera),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: OutlinedButton.icon(
+                                    icon: const Icon(Icons.add_photo_alternate_outlined, size: 16),
+                                    label: Text('Galerie', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: const Color(0xFF7B1FA2),
+                                      side: const BorderSide(color: Color(0xFF7B1FA2)),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                    ),
+                                    onPressed: () => _pickPrescriptionImage(ImageSource.gallery),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
