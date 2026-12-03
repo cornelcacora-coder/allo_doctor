@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -243,7 +244,7 @@ class _PharmacyChatSheetState extends State<PharmacyChatSheet> {
                   }
                 });
 
-                return ListView.builder(
+                return ListView3D.builder(
                   controller: _scrollController,
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16.0, vertical: 12.0),

@@ -608,7 +608,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
 
         return Padding(
           padding: EdgeInsets.all(24),
-          child: ListView.separated(
+          child: ListView3D.separated(
             padding: EdgeInsets.zero,
             shrinkWrap: true,
             itemCount: filtered.length,

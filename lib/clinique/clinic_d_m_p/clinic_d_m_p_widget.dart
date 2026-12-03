@@ -1473,7 +1473,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                     );
                                                   }
 
-                                                  return ListView.separated(
+                                                  return ListView3D.separated(
                                                     padding: const EdgeInsets.only(top: 8.0),
                                                     primary: false,
                                                     shrinkWrap: true,
@@ -1778,7 +1778,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                           );
                                         }
 
-                                        return ListView.builder(
+                                        return ListView3D.builder(
                                           padding: EdgeInsets.zero,
                                           primary: false,
                                           shrinkWrap: true,

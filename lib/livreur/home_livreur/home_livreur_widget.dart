@@ -335,7 +335,7 @@ class _DeliveryList extends StatelessWidget {
             ),
           );
         }
-        return ListView.builder(
+        return ListView3D.builder(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
           itemCount: docs.length,
           itemBuilder: (_, i) {

@@ -404,7 +404,7 @@ class _UniversalChatSheetState extends State<UniversalChatSheet> {
                   );
                 }
                 _scrollToBottom();
-                return ListView.builder(
+                return ListView3D.builder(
                   controller: _scroll,
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16, vertical: 12),
@@ -959,7 +959,7 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
                           ),
                         ),
                       )
-                    : ListView.separated(
+                    : ListView3D.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                         itemCount: filteredDocs.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
@@ -1270,7 +1270,7 @@ class _NewChatContactPickerState extends State<_NewChatContactPicker> {
                   );
                 }
 
-                return ListView.separated(
+                return ListView3D.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   itemCount: contacts.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 6),

@@ -201,7 +201,7 @@ class _OrderSheetState extends State<_OrderSheet> {
           title: Text('Mes ordonnances', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
           content: SizedBox(
             width: double.maxFinite,
-            child: ListView.separated(
+            child: ListView3D.separated(
               shrinkWrap: true,
               itemCount: snap.docs.length,
               separatorBuilder: (_, __) => const Divider(height: 1),

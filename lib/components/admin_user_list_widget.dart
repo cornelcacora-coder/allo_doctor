@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import 'dart:ui';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -162,7 +163,7 @@ class _AdminUserListWidgetState extends State<AdminUserListWidget> {
                       ),
                     );
                   }
-                  return ListView.separated(
+                  return ListView3D.separated(
                     shrinkWrap: true,
                     physics: NeverScrollableScrollPhysics(),
                     padding: EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 16.0),

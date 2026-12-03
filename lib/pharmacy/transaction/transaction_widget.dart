@@ -1,4 +1,5 @@
 import '/components/document_download_helper.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/auth/role_guard.dart';
@@ -266,7 +267,7 @@ class _TransactionWidgetState extends State<TransactionWidget> {
                                         ),
                                       );
                                     }
-                                    return ListView.separated(
+                                    return ListView3D.separated(
                                       padding: EdgeInsets.zero,
                                       itemCount: docs.length,
                                       separatorBuilder: (_, __) => const SizedBox(height: 12),

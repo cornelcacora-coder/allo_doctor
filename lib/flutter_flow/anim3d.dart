@@ -183,3 +183,71 @@ class Entrance3D extends StatelessWidget {
 /// Pour une tuile qui est un [Expanded] : garde l'Expanded à l'extérieur
 /// et anime son contenu en 3D.
 Widget card3DExpanded(Expanded e) => Expanded(flex: e.flex, child: Card3D(child: e.child));
+
+/// Listes animées en 3D : chaque élément bascule en place, en cascade.
+/// Mêmes paramètres que ListView.builder / ListView.separated.
+class ListView3D {
+  static Widget _item(Widget? w, int i, bool reverse) {
+    if (w == null) return const SizedBox.shrink();
+    if (reverse) return w; // fils de discussion : pas d'animation
+    return Entrance3D(delay: Duration(milliseconds: 55 * (i > 8 ? 8 : i)), child: w);
+  }
+
+  static Widget builder({
+    Key? key,
+    Axis scrollDirection = Axis.vertical,
+    bool reverse = false,
+    ScrollController? controller,
+    bool? primary,
+    ScrollPhysics? physics,
+    bool shrinkWrap = false,
+    EdgeInsetsGeometry? padding,
+    double? itemExtent,
+    required NullableIndexedWidgetBuilder itemBuilder,
+    int? itemCount,
+    ScrollViewKeyboardDismissBehavior keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.manual,
+  }) =>
+      ListView.builder(
+        key: key,
+        scrollDirection: scrollDirection,
+        reverse: reverse,
+        controller: controller,
+        primary: primary,
+        physics: physics,
+        shrinkWrap: shrinkWrap,
+        padding: padding,
+        itemExtent: itemExtent,
+        itemCount: itemCount,
+        keyboardDismissBehavior: keyboardDismissBehavior,
+        itemBuilder: (c, i) => _item(itemBuilder(c, i), i, reverse),
+      );
+
+  static Widget separated({
+    Key? key,
+    Axis scrollDirection = Axis.vertical,
+    bool reverse = false,
+    ScrollController? controller,
+    bool? primary,
+    ScrollPhysics? physics,
+    bool shrinkWrap = false,
+    EdgeInsetsGeometry? padding,
+    required NullableIndexedWidgetBuilder itemBuilder,
+    required IndexedWidgetBuilder separatorBuilder,
+    required int itemCount,
+    ScrollViewKeyboardDismissBehavior keyboardDismissBehavior = ScrollViewKeyboardDismissBehavior.manual,
+  }) =>
+      ListView.separated(
+        key: key,
+        scrollDirection: scrollDirection,
+        reverse: reverse,
+        controller: controller,
+        primary: primary,
+        physics: physics,
+        shrinkWrap: shrinkWrap,
+        padding: padding,
+        itemCount: itemCount,
+        keyboardDismissBehavior: keyboardDismissBehavior,
+        separatorBuilder: separatorBuilder,
+        itemBuilder: (c, i) => _item(itemBuilder(c, i), i, reverse),
+      );
+}

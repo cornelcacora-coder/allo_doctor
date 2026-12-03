@@ -1,4 +1,5 @@
 import '/components/document_download_helper.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -168,7 +169,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
           );
         }
 
-        return ListView.separated(
+        return ListView3D.separated(
           padding: const EdgeInsets.all(16.0),
           itemCount: docs.length,
           separatorBuilder: (_, __) => const SizedBox(height: 14.0),

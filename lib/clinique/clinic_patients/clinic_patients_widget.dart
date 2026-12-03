@@ -1,4 +1,5 @@
 import '/components/patient_card_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -339,7 +340,7 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                     return Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        ListView.separated(
+                        ListView3D.separated(
                           padding: EdgeInsets.zero,
                           primary: false,
                           shrinkWrap: true,

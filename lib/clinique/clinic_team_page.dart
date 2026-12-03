@@ -471,7 +471,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                 }
 
                 final visible = filtered.take(_displayedCount).toList();
-                return ListView.separated(
+                return ListView3D.separated(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   itemCount: visible.length + (filtered.length > _displayedCount ? 1 : 0),
                   separatorBuilder: (_, __) => const SizedBox(height: 10),

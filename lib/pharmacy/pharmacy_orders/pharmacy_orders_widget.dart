@@ -1,4 +1,5 @@
 import '/backend/pharmacy_delivery_service.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
 import '/pharmacy/pharma_wallet/pharma_wallet_widget.dart';
@@ -176,7 +177,7 @@ class _OrdersList extends StatelessWidget {
         if (filtered.isEmpty) {
           return _EmptyState(status: status);
         }
-        return ListView.builder(
+        return ListView3D.builder(
           padding: const EdgeInsets.all(16),
           itemCount: filtered.length,
           itemBuilder: (_, i) {

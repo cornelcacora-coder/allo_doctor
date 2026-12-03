@@ -1286,7 +1286,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
                     ),
                   )
                 else
-                  ListView.separated(
+                  ListView3D.separated(
                     padding: EdgeInsets.zero,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -1862,7 +1862,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
               const SizedBox(height: 14),
 
               // Liste des avis récents
-              ListView.separated(
+              ListView3D.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: reviews.length,

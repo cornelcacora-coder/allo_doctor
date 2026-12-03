@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -240,7 +241,7 @@ class _PharmacyJournalWidgetState extends State<PharmacyJournalWidget> {
                                             ),
                                           ),
                                         )
-                                      : ListView.separated(
+                                      : ListView3D.separated(
                                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                                           itemCount: filteredList.length,
                                           separatorBuilder: (_, __) => const SizedBox(height: 8),

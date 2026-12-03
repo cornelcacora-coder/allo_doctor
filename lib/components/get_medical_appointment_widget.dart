@@ -2169,7 +2169,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                     style: GoogleFonts.outfit(fontSize: 13, color: Colors.grey.shade600),
                   ),
                 )
-              : ListView.separated(
+              : ListView3D.separated(
                   padding: const EdgeInsets.all(16),
                   itemCount: filtered.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 10),

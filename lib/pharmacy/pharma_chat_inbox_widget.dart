@@ -56,7 +56,7 @@ class PharmaChatInboxWidget extends StatelessWidget {
           );
         }
 
-        return ListView.separated(
+        return ListView3D.separated(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           itemCount: docs.length,
           separatorBuilder: (_, __) => const SizedBox(height: 8),
@@ -367,7 +367,7 @@ class _PharmaChatReplySheetState extends State<_PharmaChatReplySheet> {
                         curve: Curves.easeOut);
                   }
                 });
-                return ListView.builder(
+                return ListView3D.builder(
                   controller: _scroll,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

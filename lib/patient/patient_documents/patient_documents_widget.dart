@@ -316,7 +316,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                 );
               }
 
-              return ListView.builder(
+              return ListView3D.builder(
                 padding: const EdgeInsets.all(16.0),
                 itemCount: myDocs.length,
                 itemBuilder: (context, index) {
@@ -632,7 +632,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
           );
         }
 
-        return ListView.builder(
+        return ListView3D.builder(
           padding: const EdgeInsets.all(16.0),
           itemCount: docs.length,
           itemBuilder: (context, index) {
@@ -834,7 +834,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
           );
         }
 
-        return ListView.builder(
+        return ListView3D.builder(
           padding: const EdgeInsets.all(16.0),
           itemCount: docs.length,
           itemBuilder: (context, index) {
@@ -1064,7 +1064,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
               }
             }
 
-            return ListView.builder(
+            return ListView3D.builder(
               padding: const EdgeInsets.all(16),
               itemCount: docs.length,
               itemBuilder: (context, index) {

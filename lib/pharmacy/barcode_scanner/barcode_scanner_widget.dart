@@ -2132,7 +2132,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
     return RefreshIndicator(
       onRefresh: _loadProductsFromFirestore,
       color: _primary,
-      child: ListView.builder(
+      child: ListView3D.builder(
         padding: const EdgeInsets.all(12),
         itemCount: filtered.length,
         itemBuilder: (ctx, i) {

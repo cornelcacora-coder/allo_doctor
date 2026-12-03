@@ -411,7 +411,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                 );
               }
 
-              return ListView.separated(
+              return ListView3D.separated(
                 padding: EdgeInsets.all(16.0),
                 itemCount: filtered.length,
                 separatorBuilder: (_, __) => SizedBox(height: 16.0),
@@ -592,7 +592,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                 );
               }
 
-              return ListView.separated(
+              return ListView3D.separated(
                 padding: EdgeInsets.fromLTRB(16.0, 0, 16.0, 16.0),
                 itemCount: filtered.length,
                 separatorBuilder: (_, __) => SizedBox(height: 16.0),

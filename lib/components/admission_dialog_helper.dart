@@ -428,7 +428,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                         border: Border.all(color: Colors.grey.shade300),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: ListView.separated(
+                      child: ListView3D.separated(
                         shrinkWrap: true,
                         itemCount: _matchingPatients.length,
                         separatorBuilder: (_, __) => const Divider(height: 1),

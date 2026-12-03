@@ -128,7 +128,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
         title: Text('Affecter $bedLabel', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
         content: SizedBox(
           width: double.maxFinite,
-          child: ListView.separated(
+          child: ListView3D.separated(
             shrinkWrap: true,
             itemCount: episodes.length,
             separatorBuilder: (_, __) => const Divider(height: 1),
@@ -266,7 +266,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
                                 ),
                               ),
                             )
-                          : ListView.separated(
+                          : ListView3D.separated(
                               padding: const EdgeInsets.all(16),
                               itemCount: filtered.length,
                               separatorBuilder: (_, __) => const SizedBox(height: 10),

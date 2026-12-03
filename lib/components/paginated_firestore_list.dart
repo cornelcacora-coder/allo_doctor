@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -130,7 +131,7 @@ class _PaginatedFirestoreListState extends State<PaginatedFirestoreList> {
         final itemCount =
             _allDocs.length + (_hasMore ? 1 : 0) + (_isLoading ? 1 : 0);
 
-        return ListView.separated(
+        return ListView3D.separated(
           padding: widget.padding,
           itemCount: itemCount,
           separatorBuilder: (_, __) =>

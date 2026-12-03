@@ -1243,7 +1243,7 @@ class _PharmacyPrescriptionProcessingSheetState
               }
               return SizedBox(
                 height: 76,
-                child: ListView.builder(
+                child: ListView3D.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: docs.length,
                   itemBuilder: (_, i) {

@@ -1444,7 +1444,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                     );
                                                   }
 
-                                                  return ListView.separated(
+                                                  return ListView3D.separated(
                                                     padding: const EdgeInsets.only(top: 8.0),
                                                     primary: false,
                                                     shrinkWrap: true,
@@ -1749,7 +1749,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                           );
                                         }
 
-                                        return ListView.builder(
+                                        return ListView3D.builder(
                                           padding: EdgeInsets.zero,
                                           primary: false,
                                           shrinkWrap: true,

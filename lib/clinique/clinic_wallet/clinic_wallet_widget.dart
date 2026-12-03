@@ -999,7 +999,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                               );
                             }
 
-                            return ListView.separated(
+                            return ListView3D.separated(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               itemCount: docs.length > 10 ? 10 : docs.length,

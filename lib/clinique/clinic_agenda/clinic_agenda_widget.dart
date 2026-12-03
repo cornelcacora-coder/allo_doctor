@@ -333,7 +333,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                         return Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            ListView.separated(
+                            ListView3D.separated(
                               padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 16.0),
                               primary: false,
                               shrinkWrap: true,
@@ -509,7 +509,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                     ),
                   );
                 }
-                return ListView.separated(
+                return ListView3D.separated(
                   itemCount: docs.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 8.0),
                   itemBuilder: (context, i) {

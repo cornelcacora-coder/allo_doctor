@@ -155,7 +155,7 @@ class _AssignList extends StatelessWidget {
         final docs = snap.data?.docs ?? [];
         if (docs.isEmpty) return _Empty(status: status);
 
-        return ListView.builder(
+        return ListView3D.builder(
           padding: const EdgeInsets.all(16),
           itemCount: docs.length,
           itemBuilder: (_, i) {
@@ -1304,7 +1304,7 @@ class _LivreursDirectoryView extends StatelessWidget {
             return bOnline.compareTo(aOnline);
           });
 
-        return ListView.builder(
+        return ListView3D.builder(
           padding: const EdgeInsets.all(16),
           itemCount: sorted.length,
           itemBuilder: (_, i) {

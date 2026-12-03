@@ -469,7 +469,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
                                       ),
                                     ),
                                   )
-                                : ListView.builder(
+                                : ListView3D.builder(
                                     padding: const EdgeInsets.fromLTRB(16, 6, 16, 100),
                                     itemCount: filtered.length,
                                     itemBuilder: (context, index) => _buildDocCard(filtered[index]),

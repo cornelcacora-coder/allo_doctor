@@ -193,7 +193,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                   );
                 }
 
-                return ListView.separated(
+                return ListView3D.separated(
                   padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   itemCount: filtered.length,
                   separatorBuilder: (_, __) => SizedBox(height: 12),

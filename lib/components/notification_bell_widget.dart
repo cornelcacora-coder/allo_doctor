@@ -241,7 +241,7 @@ class _NotificationCenterSheet extends StatelessWidget {
                     );
                   }
 
-                  return ListView.separated(
+                  return ListView3D.separated(
                     controller: scrollController,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     itemCount: docs.length,
