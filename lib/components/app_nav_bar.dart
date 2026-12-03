@@ -106,7 +106,8 @@ class _NavTab extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: active ? null : item.onTap,
-        child: Column(
+        child: FittedBox(fit: BoxFit.scaleDown, child: Column(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             AnimatedContainer(
@@ -155,7 +156,7 @@ class _NavTab extends StatelessWidget {
               ),
             ),
           ],
-        ),
+        )),
       ),
     );
   }
@@ -174,7 +175,8 @@ class _CenterAction extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: action.onTap,
-          child: Column(
+          child: FittedBox(fit: BoxFit.scaleDown, child: Column(
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
@@ -197,7 +199,7 @@ class _CenterAction extends StatelessWidget {
                 style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w700, color: AppPalette.primary),
               ),
             ],
-          ),
+          )),
         ),
       ),
     );

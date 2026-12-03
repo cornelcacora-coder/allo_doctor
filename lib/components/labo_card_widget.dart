@@ -121,10 +121,7 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                       mainAxisSize: MainAxisSize.max,
                       children: [
                         Text(
-                          valueOrDefault<String>(
-                            widget!.price?.toString(),
-                            '3000',
-                          ),
+                          ((widget!.price ?? 0) > 0 ? '${widget!.price} ' : 'Prix à définir'),
                           maxLines: 1,
                           style:
                               FlutterFlowTheme.of(context).titleMedium.override(
@@ -134,7 +131,7 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                                           .titleMedium
                                           .fontStyle,
                                     ),
-                                    color: FlutterFlowTheme.of(context).warning,
+                                    color: const Color(0xFF0F8A7E),
                                     fontSize: 18.0,
                                     letterSpacing: 0.0,
                                     fontWeight: FontWeight.bold,
@@ -146,7 +143,7 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                           overflow: TextOverflow.ellipsis,
                         ),
                         Text(
-                          'F',
+                          ((widget!.price ?? 0) > 0 ? 'FCFA' : ''),
                           maxLines: 1,
                           style:
                               FlutterFlowTheme.of(context).titleMedium.override(
@@ -156,7 +153,7 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                                           .titleMedium
                                           .fontStyle,
                                     ),
-                                    color: FlutterFlowTheme.of(context).warning,
+                                    color: const Color(0xFF0F8A7E),
                                     fontSize: 18.0,
                                     letterSpacing: 0.0,
                                     fontWeight: FontWeight.bold,
@@ -181,7 +178,7 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                       minWidth: double.infinity,
                     ),
                     decoration: BoxDecoration(
-                      color: FlutterFlowTheme.of(context).accent5,
+                      color: const Color(0xFFE9F8EF),
                       borderRadius: BorderRadius.circular(6.0),
                     ),
                     child: Padding(
@@ -194,7 +191,7 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                             alignment: AlignmentDirectional(-1.0, 0.0),
                             child: Icon(
                               Icons.biotech,
-                              color: FlutterFlowTheme.of(context).warning,
+                              color: const Color(0xFF0F8A7E),
                               size: 20.0,
                             ),
                           ),
@@ -219,8 +216,7 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                                                   .bodyMedium
                                                   .fontStyle,
                                         ),
-                                        color: FlutterFlowTheme.of(context)
-                                            .warning,
+                                        color: const Color(0xFF0F8A7E),
                                         letterSpacing: 0.0,
                                         fontWeight: FontWeight.w600,
                                         fontStyle: FlutterFlowTheme.of(context)
@@ -232,10 +228,7 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                             ),
                           ),
                           Text(
-                            valueOrDefault<String>(
-                              dateTimeFormat("relative", widget!.date),
-                              'a moment ago',
-                            ),
+                            _ilYa(widget!.date),
                             textAlign: TextAlign.end,
                             style: FlutterFlowTheme.of(context)
                                 .bodyMedium
@@ -365,8 +358,8 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          Color(0xFF584F14),
-                          FlutterFlowTheme.of(context).warning
+                          Color(0xFF139687),
+                          const Color(0xFF0F8A7E)
                         ],
                         stops: [0.0, 1.0],
                         begin: AlignmentDirectional(1.0, -1.0),
@@ -415,4 +408,16 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
       ),
     );
   }
+}
+
+/// Date relative en français (« il y a 2 h », « hier »…).
+String _ilYa(DateTime? d) {
+  if (d == null) return "à l'instant";
+  final diff = DateTime.now().difference(d);
+  if (diff.inMinutes < 1) return "à l'instant";
+  if (diff.inMinutes < 60) return 'il y a ${diff.inMinutes} min';
+  if (diff.inHours < 24) return 'il y a ${diff.inHours} h';
+  if (diff.inDays == 1) return 'hier';
+  if (diff.inDays < 30) return 'il y a ${diff.inDays} jours';
+  return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
 }
