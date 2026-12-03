@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_choice_chips.dart';
@@ -108,7 +109,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
   }
 
   void _showImageSourceDialog() {
-    showModalBottomSheet(
+    showModalBottomSheet3D(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),

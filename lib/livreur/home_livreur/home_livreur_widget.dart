@@ -1,4 +1,5 @@
 import '/components/nav_bar_livreur_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/log_out_widget.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -162,7 +163,7 @@ class _HomeLivreurWidgetState extends State<HomeLivreurWidget>
                   const SizedBox(width: 8),
                   InkWell(
                     onTap: () async {
-                      await showModalBottomSheet(
+                      await showModalBottomSheet3D(
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,
                         enableDrag: false,

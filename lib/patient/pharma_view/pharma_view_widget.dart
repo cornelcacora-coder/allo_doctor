@@ -1,4 +1,5 @@
 import '/components/product_card_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/pharmacy_chat_sheet.dart';
 import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -40,7 +41,7 @@ class PharmaViewWidget extends StatefulWidget {
 
 class _PharmaViewWidgetState extends State<PharmaViewWidget> {
   void _showPharmaMoreOptions(BuildContext context) {
-    showModalBottomSheet(
+    showModalBottomSheet3D(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
@@ -158,7 +159,7 @@ class _PharmaViewWidgetState extends State<PharmaViewWidget> {
           SnackBar(content: Text(AppI18n.instance.t('pharma_id_missing'))));
       return;
     }
-    showModalBottomSheet(
+    showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

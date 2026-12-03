@@ -1,4 +1,5 @@
 import '/components/agenda_card_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/nav_bar_clinic_widget.dart';
 import '/components/universal_chat_sheet.dart';
@@ -585,7 +586,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
     String? patientPhoto,
     required String sympto,
   }) {
-    showModalBottomSheet(
+    showModalBottomSheet3D(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
@@ -695,7 +696,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
             ListTile(
               onTap: () {
                 Navigator.pop(context);
-                showModalBottomSheet(
+                showModalBottomSheet3D(
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,

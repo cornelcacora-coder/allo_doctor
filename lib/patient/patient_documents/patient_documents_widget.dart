@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -73,7 +74,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
 
   void _showHealthQrDialog(BuildContext context) {
     final patientName = currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Mon Profil Santé';
-    showDialog(
+    showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -1232,7 +1233,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
     required String actorName,
   }) async {
     final ctrl = TextEditingController();
-    final sent = await showDialog<bool>(
+    final sent = await showDialog3D<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

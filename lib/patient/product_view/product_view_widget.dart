@@ -1,4 +1,5 @@
 import '/components/safe_product_image.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -345,7 +346,7 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                               hoverColor: Colors.transparent,
                               highlightColor: Colors.transparent,
                               onTap: () async {
-                                await showModalBottomSheet(
+                                await showModalBottomSheet3D(
                                   isScrollControlled: true,
                                   backgroundColor: Colors.transparent,
                                   enableDrag: false,

@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -16,6 +15,51 @@ class AppPalette {
   static const bgLight = Color(0xFFF7FAF9);
   static const danger = Color(0xFFE53935);
   static const warning = Color(0xFFE67E22);
+}
+
+/// Transition 3D entre les pages : la nouvelle page pivote en perspective
+/// depuis la droite pendant que l'ancienne recule et s'assombrit légèrement.
+class Page3DTransitionsBuilder extends PageTransitionsBuilder {
+  const Page3DTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 480);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final enter = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    final leave = CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOutCubic);
+    return AnimatedBuilder(
+      animation: Listenable.merge([enter, leave]),
+      child: child,
+      builder: (context, child) {
+        final t = enter.value;
+        final s = leave.value;
+        final m = Matrix4.identity()
+          ..setEntry(3, 2, 0.0012)
+          ..translateByDouble(40 * (1 - t), 0, 0, 1)
+          ..rotateY(0.45 * (1 - t) - 0.12 * s)
+          ..scaleByDouble(1 - 0.05 * s, 1 - 0.05 * s, 1, 1);
+        return Opacity(
+          opacity: t.clamp(0.0, 1.0),
+          child: Transform(
+            alignment: Alignment.centerLeft,
+            transform: m,
+            child: ColorFiltered(
+              colorFilter: ColorFilter.mode(Colors.black.withValues(alpha: 0.12 * s), BlendMode.srcATop),
+              child: child,
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 ThemeData buildAppTheme(Brightness brightness) {
@@ -44,11 +88,12 @@ ThemeData buildAppTheme(Brightness brightness) {
     splashFactory: InkSparkle.splashFactory,
     visualDensity: VisualDensity.standard,
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-      TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
-      TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-      TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+      TargetPlatform.android: Page3DTransitionsBuilder(),
+      TargetPlatform.iOS: Page3DTransitionsBuilder(),
+      TargetPlatform.windows: Page3DTransitionsBuilder(),
+      TargetPlatform.macOS: Page3DTransitionsBuilder(),
+      TargetPlatform.linux: Page3DTransitionsBuilder(),
+      TargetPlatform.fuchsia: Page3DTransitionsBuilder(),
     }),
     appBarTheme: AppBarTheme(
       backgroundColor: dark ? const Color(0xFF1D2D26) : AppPalette.primary,

@@ -1,5 +1,6 @@
 // Profile User page – redesigné et entièrement localisé
 import '/auth/firebase_auth/auth_util.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
 import '/components/avatar_image_widget.dart';
@@ -629,7 +630,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
   }
 
   Future<void> _showLanguageAndDisplaySheet(BuildContext context) async {
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
       shape: const RoundedRectangleBorder(
@@ -717,7 +718,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
   }
 
   Future<void> _showPrivacySecuritySheet(BuildContext context) async {
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
       shape: const RoundedRectangleBorder(
@@ -774,7 +775,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
   }
 
   Future<void> _showHelpSupportSheet(BuildContext context) async {
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       backgroundColor: FlutterFlowTheme.of(context).secondaryBackground,
       shape: const RoundedRectangleBorder(
@@ -830,7 +831,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
     );
     bool isSaving = false;
 
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -1005,7 +1006,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
     ];
     bool isSaving = false;
 
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -1159,7 +1160,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
       'Autre',
     ];
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(

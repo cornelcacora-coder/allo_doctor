@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '/backend/establishment_service.dart';
@@ -40,7 +41,7 @@ Future<void> showServiceEditor(
   bool is24h = false;
   final isNew = serviceId == null;
 
-  final ok = await showDialog<bool>(
+  final ok = await showDialog3D<bool>(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setDlg) => AlertDialog(
@@ -124,7 +125,7 @@ Future<void> confirmDeleteService(
   required String serviceId,
   required String serviceName,
 }) async {
-  final ok = await showDialog<bool>(
+  final ok = await showDialog3D<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -155,7 +156,7 @@ Future<void> confirmDeleteService(
 
 Future<void> confirmApplySuggestedServices(BuildContext context, String clinicId) async {
   final names = EstablishmentService.getDefaultServices('clinique').map((s) => '• ${s['name']}').join('\n');
-  final ok = await showDialog<bool>(
+  final ok = await showDialog3D<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/index.dart';
 import '/pharmacy/pharmacy_orders/pharmacy_orders_widget.dart';
@@ -1387,7 +1388,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
     required String prescriptionId,
     required Map<String, dynamic> data,
   }) {
-    showModalBottomSheet(
+    showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

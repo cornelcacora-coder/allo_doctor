@@ -1,4 +1,5 @@
 import '/components/nav_bar_doctor_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/theme_toggle_button.dart';
 import '/components/log_out_widget.dart';
@@ -192,7 +193,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       'Lundi prochain',
     ];
 
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -405,7 +406,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
       if (!context.mounted) return;
 
       // Afficher le loader
-      showDialog(
+      showDialog3D(
         context: context,
         barrierDismissible: false,
         builder: (_) => Center(
@@ -558,7 +559,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
 
     bool isSaving = false;
 
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -892,7 +893,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
 
     bool isSaving = false;
 
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -1325,7 +1326,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
     );
     bool isSaving = false;
 
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -1599,7 +1600,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           size: 24.0,
                         ),
                         onPressed: () async {
-                          await showModalBottomSheet(
+                          await showModalBottomSheet3D(
                             isScrollControlled: true,
                             backgroundColor: Colors.transparent,
                             enableDrag: false,
@@ -2917,7 +2918,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
     final descCtrl = TextEditingController();
     String prestationType = _doctorServiceTab == 'examens' ? 'examen' : 'service';
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -3147,7 +3148,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
 
     final docId = (item['id'] ?? '').toString();
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -3318,7 +3319,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
 
   Future<void> _deleteDoctorPrestation(
       BuildContext context, String docId, String title) async {
-    final confirm = await showDialog<bool>(
+    final confirm = await showDialog3D<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

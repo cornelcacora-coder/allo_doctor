@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -34,7 +35,7 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
 
   void _showPatientQrDialog(BuildContext context) {
     final patientName = currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'BITODI Cornelca Cora';
-    showDialog(
+    showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

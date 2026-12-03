@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -35,7 +36,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
     String? selectedSvcId = services.isNotEmpty ? services.first['id'] as String? : null;
     String selectedSvcName = services.isNotEmpty ? ((services.first['name'] as String?) ?? 'Service') : 'Hospitalisation';
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
@@ -120,7 +121,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
       return;
     }
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

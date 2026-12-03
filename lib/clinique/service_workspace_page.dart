@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -1035,7 +1036,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       'consultation_note': 'Note de consultation',
       'procedure': 'Acte / geste',
     };
-    final ok = await showDialog<bool>(
+    final ok = await showDialog3D<bool>(
       context: context,
       builder: (dCtx) => StatefulBuilder(
         builder: (dCtx, setD) => AlertDialog(
@@ -1196,7 +1197,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
   Future<void> _showCosignDialog(
       String actId, String patient, String actType, String content, bool accept) async {
     final rejectCtrl = TextEditingController();
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -1264,7 +1265,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
   Future<void> _showEmergencyCardDialog(String patientUid, String patientName) async {
     final card = await EstablishmentService.getEmergencyCard(patientUid);
     if (!mounted) return;
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1341,7 +1342,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     final pinCtrl = TextEditingController();
     final confirmCtrl = TextEditingController();
     String? errMsg;
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
@@ -1429,7 +1430,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     required String patientUid,
   }) async {
     final ctrl = TextEditingController();
-    final ok = await showDialog<bool>(
+    final ok = await showDialog3D<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1488,7 +1489,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     String selectedId = services.first['id'] as String;
     String selectedName = (services.first['name'] as String?) ?? '';
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
@@ -1862,7 +1863,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
   Future<void> _showVerifyCodeDialog(String episodeId, String patientName) async {
     final codeCtrl = TextEditingController();
     String? errorMsg;
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
@@ -1922,7 +1923,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     final tempCtrl = TextEditingController();
     final poulsCtrl = TextEditingController();
     final spo2Ctrl = TextEditingController();
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -1981,7 +1982,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     String? selectedBedId = freeBeds.isNotEmpty ? freeBeds.first.id : null;
 
     if (!mounted) return;
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(
@@ -2138,7 +2139,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       {'id': 'pediatrie', 'name': 'Pédiatrie'},
     ];
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -2395,7 +2396,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
         actorName: actorName,
       );
     } else {
-      final confirm = await showDialog<bool>(
+      final confirm = await showDialog3D<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -2433,7 +2434,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     required String actorName,
   }) async {
     final ctrl = TextEditingController();
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

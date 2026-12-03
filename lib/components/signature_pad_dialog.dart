@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '/flutter_flow/anim3d.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -18,7 +19,7 @@ Future<SignatureResult?> showSignaturePad(
   String? subtitle,
   bool askReceiverName = false,
 }) {
-  return showDialog<SignatureResult>(
+  return showDialog3D<SignatureResult>(
     context: context,
     barrierDismissible: false,
     builder: (_) => _SignatureDialog(title: title, subtitle: subtitle, askReceiverName: askReceiverName),

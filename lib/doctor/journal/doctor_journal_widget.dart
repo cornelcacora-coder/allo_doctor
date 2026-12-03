@@ -1,4 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/document_download_helper.dart';
 import '/components/nav_bar_doctor_widget.dart';
@@ -674,7 +675,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
 
   void _viewDocument(_JournalDocItem item) {
     if (item.type == 'prescription') {
-      showModalBottomSheet(
+      showModalBottomSheet3D(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
@@ -688,7 +689,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
 
     if (item.type == 'soap') {
       final s = item.rawData;
-      showDialog(
+      showDialog3D(
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
@@ -734,7 +735,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
             item.rawData['description'] ??
             '')
         .toString();
-    showDialog(
+    showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),

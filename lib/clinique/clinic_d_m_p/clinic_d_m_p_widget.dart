@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_button_tabbar.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -108,7 +109,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
 
   Future<void> _showAddMedicalItemDialog(BuildContext context, String title, String fieldName, String patientId) async {
     final controller = TextEditingController();
-    final result = await showDialog<String>(
+    final result = await showDialog3D<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Ajouter : $title', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600)),
@@ -158,7 +159,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
   }
 
   Future<void> _removeMedicalItem(String fieldName, String item, String patientId) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showDialog3D<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Confirmation'),
@@ -182,7 +183,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
 
   Future<void> _editPatientPhoto(BuildContext context, String patientId, String currentPhoto) async {
     final controller = TextEditingController(text: currentPhoto.startsWith('http') ? currentPhoto : '');
-    final chosen = await showDialog<String>(
+    final chosen = await showDialog3D<String>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
         title: Text(
@@ -1075,7 +1076,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                               });
 
                                               if (context.mounted) {
-                                                await showDialog(
+                                                await showDialog3D(
                                                   context: context,
                                                   builder: (alertDialogContext) => AlertDialog(
                                                     title: const Text('Compte rendu enregistré !'),
@@ -1909,7 +1910,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
 
   Future<void> _showPrescribeLabExamDialog(BuildContext context, String patientUid, String patientName) async {
     final examCtrl = TextEditingController(text: 'Ionogramme sanguin');
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

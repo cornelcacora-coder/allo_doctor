@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -28,7 +29,7 @@ void openChat(
   String? otherUserRole,
   String? otherUserAvatar,
 }) {
-  showModalBottomSheet(
+  showModalBottomSheet3D(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
@@ -663,7 +664,7 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
   }
 
   void _showNewChatDialog(BuildContext context) {
-    showModalBottomSheet(
+    showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

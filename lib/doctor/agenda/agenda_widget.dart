@@ -1,4 +1,5 @@
 import '/components/nav_bar_doctor_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/agenda_card_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -169,7 +170,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
     final timeController = TextEditingController(text: appt.timeSlot.isNotEmpty ? appt.timeSlot : '10h00 - 10h30');
     final noteController = TextEditingController();
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (dCtx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -300,7 +301,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
     final ordoList = docs.where((d) => (d['category'] as String? ?? '').contains('Ordonnances') || (d['category'] as String? ?? '').contains('traitements')).toList();
     final otherList = docs.where((d) => !crList.contains(d) && !bioList.contains(d) && !ordoList.contains(d)).toList();
 
-    showDialog(
+    showDialog3D(
       context: context,
       builder: (dCtx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -813,7 +814,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                             Expanded(
                               child: GestureDetector(
                                 onTap: () async {
-                                  final confirm = await showDialog<bool>(
+                                  final confirm = await showDialog3D<bool>(
                                     context: context,
                                     builder: (dCtx) => AlertDialog(
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

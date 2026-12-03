@@ -1,4 +1,5 @@
 import '/components/log_out_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/nav_bar_pharma_widget.dart';
 import '/components/stateitem_widget.dart';
@@ -235,7 +236,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                           size: 24.0,
                         ),
                         onPressed: () async {
-                          await showModalBottomSheet(
+                          await showModalBottomSheet3D(
                             isScrollControlled: true,
                             backgroundColor: Colors.transparent,
                             enableDrag: false,

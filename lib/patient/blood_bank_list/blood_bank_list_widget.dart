@@ -1,4 +1,5 @@
 import '/components/clinic_blood_card_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/get_blood_widget.dart';
 import '/components/nav_bar_user_widget.dart';
@@ -489,7 +490,7 @@ class _BloodBankListWidgetState extends State<BloodBankListWidget> {
                                             groups: groups,
                                             selectedGroup: _model.choiceChipsValue != 'Tous' ? _model.choiceChipsValue : null,
                                             buyBlood: () async {
-                                              await showModalBottomSheet(
+                                              await showModalBottomSheet3D(
                                                 isScrollControlled: true,
                                                 backgroundColor: Colors.transparent,
                                                 enableDrag: false,

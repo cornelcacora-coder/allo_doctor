@@ -1,4 +1,5 @@
 import '/main.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/theme_toggle_button.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/components/emergency_call_widget.dart';
@@ -205,7 +206,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                             size: 20.0,
                           ),
                           onTap: () async {
-                            await showModalBottomSheet(
+                            await showModalBottomSheet3D(
                               isScrollControlled: true,
                               backgroundColor: Colors.transparent,
                               enableDrag: false,
@@ -790,7 +791,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                                   alignment: Alignment.centerRight,
                                   child: GestureDetector(
                                     onTap: () async {
-                                      await showModalBottomSheet(
+                                      await showModalBottomSheet3D(
                                         isScrollControlled: true,
                                         backgroundColor: Colors.transparent,
                                         enableDrag: false,

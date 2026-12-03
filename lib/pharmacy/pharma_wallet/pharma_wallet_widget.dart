@@ -1,4 +1,5 @@
 import '/components/document_download_helper.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -49,7 +50,7 @@ class PharmaWalletWidget extends StatefulWidget {
       return int.tryParse(v.toString()) ?? 0;
     }
 
-    return showModalBottomSheet<bool>(
+    return showModalBottomSheet3D<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -496,7 +497,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
     String operator = 'MTN Mobile Money'; // 'MTN Mobile Money', 'Airtel Money'
     bool isSaving = false;
 
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

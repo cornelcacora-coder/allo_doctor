@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -27,7 +28,7 @@ class PharmacyPrescriptionProcessingSheet extends StatefulWidget {
     required Map<String, dynamic> prescriptionData,
     required String prescriptionId,
   }) async {
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

@@ -1,4 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
 import '/components/log_out_widget.dart';
@@ -250,7 +251,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                   const SizedBox(width: 8.0),
                   InkWell(
                     onTap: () async {
-                      await showModalBottomSheet(
+                      await showModalBottomSheet3D(
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,
                         enableDrag: false,

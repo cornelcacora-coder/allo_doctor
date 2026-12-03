@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
@@ -212,7 +213,7 @@ class _OrderDeliveryCard extends StatelessWidget {
   final bool showAssign;
 
   void _openLivreurSelector(BuildContext context) {
-    showModalBottomSheet(
+    showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

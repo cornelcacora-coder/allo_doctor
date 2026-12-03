@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/prescription_service.dart';
@@ -24,7 +25,7 @@ class PrescriptionCreationDialog extends StatefulWidget {
     required String patientName,
     String? patientId,
   }) async {
-    return showDialog<bool>(
+    return showDialog3D<bool>(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => PrescriptionCreationDialog(

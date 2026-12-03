@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -57,7 +58,7 @@ class AdmissionDialogHelper {
       return;
     }
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => _AdmissionDialog(
         clinicId: uid,

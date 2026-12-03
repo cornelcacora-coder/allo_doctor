@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -19,7 +20,7 @@ class NotificationBellWidget extends StatelessWidget {
   final double size;
 
   void _showNotificationCenter(BuildContext context, String currentUid) {
-    showModalBottomSheet(
+    showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

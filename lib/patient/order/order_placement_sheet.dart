@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '/flutter_flow/anim3d.dart';
 import '/backend/pharmacy_directory_service.dart';
 import '/backend/notification_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -25,7 +26,7 @@ Future<void> showOrderPlacementSheet(
   String? pharmacyName,
   bool requiresPrescription = false,
 }) async {
-  await showModalBottomSheet(
+  await showModalBottomSheet3D(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -194,7 +195,7 @@ class _OrderSheetState extends State<_OrderSheet> {
         );
         return;
       }
-      await showDialog(
+      await showDialog3D(
         context: context,
         builder: (dCtx) => AlertDialog(
           title: Text('Mes ordonnances', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
@@ -519,7 +520,7 @@ class _OrderSheetState extends State<_OrderSheet> {
   }
 
   Future<void> _showReceipt(BuildContext ctx, String orderId, String clientName) async {
-    await showDialog(
+    await showDialog3D(
       context: ctx,
       barrierDismissible: false,
       builder: (_) => OrderReceiptDialog(

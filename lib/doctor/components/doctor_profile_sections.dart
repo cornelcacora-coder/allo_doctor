@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -90,7 +91,7 @@ class _DoctorProfileSectionsWidgetState
       'Lundi prochain',
     ];
 
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -339,7 +340,7 @@ class _DoctorProfileSectionsWidgetState
     String prestationType =
         _doctorServiceTab == 'examens' ? 'examen' : 'service';
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -581,7 +582,7 @@ class _DoctorProfileSectionsWidgetState
 
     final docId = (item['id'] ?? '').toString();
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -762,7 +763,7 @@ class _DoctorProfileSectionsWidgetState
 
   Future<void> _deleteDoctorPrestation(
       BuildContext context, String docId, String title) async {
-    final confirm = await showDialog<bool>(
+    final confirm = await showDialog3D<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

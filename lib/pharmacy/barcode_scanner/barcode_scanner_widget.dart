@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/flutter_flow/anim3d.dart';
 // ============================================================
 // Scanner Code-Barres – Pharmacie Allô Docteur
 // Reçoit les codes via "Barcode to PC" (simulation clavier)
@@ -1313,7 +1314,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
     final lotCtrl = TextEditingController(text: product.lotNumber);
     final expCtrl = TextEditingController(text: product.expirationDate);
 
-    showDialog(
+    showDialog3D(
       context: context,
       barrierDismissible: false,
       builder: (ctx) => StatefulBuilder(
@@ -2424,7 +2425,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
   // ── Saisie manuelle de code ─────────────────────────────
   void _showManualEntryDialog() {
     final ctrl = TextEditingController();
-    showDialog(
+    showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

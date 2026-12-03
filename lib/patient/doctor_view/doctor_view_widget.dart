@@ -1,4 +1,5 @@
 import '/components/avatar_image_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/get_medical_appointment_widget.dart';
 import '/components/universal_chat_sheet.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -46,7 +47,7 @@ class DoctorViewWidget extends StatefulWidget {
 
 class _DoctorViewWidgetState extends State<DoctorViewWidget> {
   void _showDoctorMoreOptions(BuildContext context, String docId, String docName, String? phone) {
-    showModalBottomSheet(
+    showModalBottomSheet3D(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
@@ -165,7 +166,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
   Future<void> _openBooking(bool doctorIsAvailable, String reason, String returnTime, String docName,
       {Map<String, dynamic>? prestation}) async {
     if (!doctorIsAvailable) {
-      final bool? continueBooking = await showDialog<bool>(
+      final bool? continueBooking = await showDialog3D<bool>(
         context: context,
         builder: (dialogCtx) => AlertDialog(
           title: Row(
@@ -220,7 +221,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
     }
 
     if (!mounted) return;
-    await showModalBottomSheet(
+    await showModalBottomSheet3D(
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       enableDrag: false,
@@ -261,7 +262,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
       return;
     }
 
-    showModalBottomSheet(
+    showModalBottomSheet3D(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -32,7 +33,7 @@ Future<void> showIssueInvoiceDialog(
 
   int total() => lines.fold(0, (acc, l) => acc + (int.tryParse(l.amount.text.trim()) ?? 0));
 
-  final ok = await showDialog<bool>(
+  final ok = await showDialog3D<bool>(
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setDlg) => AlertDialog(
@@ -299,7 +300,7 @@ class CashierInvoicesSection extends StatelessWidget {
 
   Future<void> _collect(BuildContext context, QueryDocumentSnapshot<Map<String, dynamic>> doc) async {
     final total = (doc.data()['total'] as num?) ?? 0;
-    final method = await showDialog<String>(
+    final method = await showDialog3D<String>(
       context: context,
       builder: (ctx) => SimpleDialog(
         title: Text('Encaisser ${formatFcfa(total)}', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),

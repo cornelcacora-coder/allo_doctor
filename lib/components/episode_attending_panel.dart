@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -251,7 +252,7 @@ class EpisodeAttendingPanel extends StatelessWidget {
         toName: toName,
       );
       if (!context.mounted) return;
-      await showDialog<void>(
+      await showDialog3D<void>(
         context: context,
         builder: (ctx) => AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -296,7 +297,7 @@ class EpisodeAttendingPanel extends StatelessWidget {
 
   Future<void> _accept(BuildContext context) async {
     final ctrl = TextEditingController();
-    final code = await showDialog<String>(
+    final code = await showDialog3D<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

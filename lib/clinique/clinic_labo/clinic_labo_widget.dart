@@ -1,4 +1,5 @@
 import '/components/labo_card_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/nav_bar_clinic_widget.dart';
 import '/components/suivie_card_widget.dart';
@@ -615,7 +616,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                     hoverColor: Colors.transparent,
                     highlightColor: Colors.transparent,
                     onTap: () async {
-                      await showModalBottomSheet(
+                      await showModalBottomSheet3D(
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,
                         enableDrag: false,
@@ -685,7 +686,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
   Future<void> _showCreateLabOrderDialog() async {
     final patientCtrl = TextEditingController();
     final examCtrl = TextEditingController(text: 'Ionogramme sanguin');
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -767,7 +768,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
       {'id': 'done', 'label': '5. Validé & Résultat envoyé'},
     ];
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDlg) => AlertDialog(

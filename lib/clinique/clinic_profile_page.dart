@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -155,7 +156,7 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
             tooltip: 'Déconnexion',
             icon: const Icon(Icons.logout_rounded),
             onPressed: () async {
-              await showModalBottomSheet(
+              await showModalBottomSheet3D(
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
                 enableDrag: false,

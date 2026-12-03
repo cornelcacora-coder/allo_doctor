@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_choice_chips.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -416,7 +417,7 @@ class _GetBloodWidgetState extends State<GetBloodWidget> {
                         return;
                       }
                       // Paiement mobile — fonctionnalité à venir
-                      await showDialog(
+                      await showDialog3D(
                         context: context,
                         builder: (alertDialogContext) {
                           return AlertDialog(

@@ -4,6 +4,7 @@
 // Permet l'enregistrement, l'impression en PDF et le partage
 // ============================================================
 import 'dart:convert';
+import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
@@ -314,7 +315,7 @@ ${instructions.isNotEmpty ? '<p class="label">Instructions</p><p>${_e(instructio
     required String htmlContent,
     required String fileName,
   }) {
-    showModalBottomSheet(
+    showModalBottomSheet3D(
       context: context,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),

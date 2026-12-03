@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
@@ -263,7 +264,7 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
                 icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 22.0),
                 tooltip: 'Supprimer ce membre',
                 onPressed: () async {
-                  final confirm = await showDialog<bool>(
+                  final confirm = await showDialog3D<bool>(
                     context: context,
                     builder: (ctx) => AlertDialog(
                       title: Text('Supprimer ce membre', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),

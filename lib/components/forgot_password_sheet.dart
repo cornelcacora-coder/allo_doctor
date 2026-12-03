@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -15,7 +16,7 @@ void showForgotPasswordBottomSheet(
   final emailCtrl = TextEditingController(text: initialEmail?.trim() ?? '');
   bool isSubmitting = false;
 
-  showModalBottomSheet(
+  showModalBottomSheet3D(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,

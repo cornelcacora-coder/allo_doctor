@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -122,7 +123,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
     final alertCtrl = TextEditingController();
     String accessMode = 'code';
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -318,7 +319,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
       {'id': 'pediatrie', 'name': 'Pédiatrie'},
     ];
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -562,7 +563,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
   /// Refus motivé obligatoire
   Future<void> _showRejectReasonDialog(String invitationId) async {
     final reasonCtrl = TextEditingController();
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -615,7 +616,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
     String targetId = otherServices.first['id']!;
     String targetName = otherServices.first['name']!;
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
@@ -680,7 +681,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
   /// Rendre l'avis spécialisé et refermer l'accès temporaire
   Future<void> _showSubmitOpinionDialog(String episodeId, String patientName) async {
     final opinionCtrl = TextEditingController();
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -728,7 +729,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
     final summaryCtrl = TextEditingController();
     final alertCtrl = TextEditingController();
 
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1431,7 +1432,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
     bool alreadyDischarged = false,
   }) async {
     final ctrl = TextEditingController();
-    await showDialog(
+    await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

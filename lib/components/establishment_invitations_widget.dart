@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -144,7 +145,7 @@ class _InviteBannerState extends State<_InviteBanner> {
   }
 
   Future<void> _reject() async {
-    final confirm = await showDialog<bool>(
+    final confirm = await showDialog3D<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

@@ -1,4 +1,5 @@
 import '/components/text_field_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -115,7 +116,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
   Future<void> _saveProfileInfo() async {
     if (currentUserUid.isEmpty) return;
 
-    showDialog(
+    showDialog3D(
       context: context,
       barrierDismissible: false,
       builder: (_) => Center(
@@ -234,7 +235,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
     if (pickedFile == null) return;
 
     if (!context.mounted) return;
-    showDialog(
+    showDialog3D(
       context: context,
       barrierDismissible: false,
       builder: (_) => Center(

@@ -1,4 +1,5 @@
 import '/components/clinic_card_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/get_medical_appointment_widget.dart';
 import '/flutter_flow/flutter_flow_choice_chips.dart';
@@ -514,7 +515,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                            final phone = (data['phone_number'] as String?) ?? (data['phone'] as String?) ?? (data['phoneNumber'] as String?) ?? '';
 
                                            Future<void> openBooking({String? serviceId, String? serviceName}) async {
-                                             await showModalBottomSheet(
+                                             await showModalBottomSheet3D(
                                                isScrollControlled: true,
                                                backgroundColor: Colors.transparent,
                                                enableDrag: false,

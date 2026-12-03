@@ -1,4 +1,5 @@
 import '/components/patient_appointments_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/patient_prescriptions_widget.dart';
 import '/components/notification_bell_widget.dart';
@@ -67,7 +68,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
   
   Future<void> _changePhotoDialog(BuildContext context) async {
     final controller = TextEditingController(text: currentUserPhoto);
-    final chosen = await showDialog<String>(
+    final chosen = await showDialog3D<String>(
       context: context,
       builder: (dialogCtx) => AlertDialog(
         title: Text('Modifier ma photo', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
@@ -191,7 +192,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
 
   Future<void> _removeMedicalItem(String fieldName, String item, String label) async {
     if (currentUserUid.isEmpty) return;
-    final confirm = await showDialog<bool>(
+    final confirm = await showDialog3D<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(AppI18n.instance.t('confirmation')),
@@ -602,7 +603,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                 // ── Banner Mes Rendez-vous & Consultations ──
                 InkWell(
                   onTap: () {
-                    showModalBottomSheet(
+                    showModalBottomSheet3D(
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,

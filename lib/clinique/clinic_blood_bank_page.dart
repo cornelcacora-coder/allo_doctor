@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -133,7 +134,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
     bool isOpen,
   ) async {
     final ctrl = TextEditingController(text: '$currentQty');
-    final result = await showDialog<int>(
+    final result = await showDialog3D<int>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
