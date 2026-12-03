@@ -8,7 +8,7 @@ import '/backend/notification_service.dart';
 
 /// Widget de cloche de notification avec badge dynamique en temps réel
 /// et affichage du Centre de Notifications complet.
-class NotificationBellWidget extends StatelessWidget {
+class NotificationBellWidget extends StatefulWidget {
   const NotificationBellWidget({
     super.key,
     this.iconColor = Colors.white,
@@ -19,6 +19,17 @@ class NotificationBellWidget extends StatelessWidget {
   final Color iconColor;
   final Color badgeColor;
   final double size;
+
+  @override
+  State<NotificationBellWidget> createState() => _NotificationBellWidgetState();
+}
+
+class _NotificationBellWidgetState extends State<NotificationBellWidget> {
+  Color get iconColor => widget.iconColor;
+  Color get badgeColor => widget.badgeColor;
+  double get size => widget.size;
+  String? _uid;
+  Stream<QuerySnapshot<Map<String, dynamic>>>? _stream;
 
   void _showNotificationCenter(BuildContext context, String currentUid) {
     showModalBottomSheet3D(
@@ -33,11 +44,16 @@ class NotificationBellWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final uid = currentUserUid;
 
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
+    if (uid != _uid) {
+      _uid = uid;
+      _stream = FirebaseFirestore.instance
           .collection('notifications')
-          .where('recipient_uid', isEqualTo: currentUserUid)
-          .snapshots(),
+          .where('recipient_uid', isEqualTo: uid)
+          .snapshots();
+    }
+
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: _stream,
       builder: (context, snapshot) {
         final allDocs = snapshot.data?.docs ?? [];
         final userDocs = allDocs.where((d) {

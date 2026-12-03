@@ -22,6 +22,12 @@ class PatientAppointmentsWidget extends StatefulWidget {
 class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
   String _selectedFilter = 'all'; // 'all', 'confirmed', 'pending', 'rescheduled'
 
+  // Écoute créée une seule fois : changer de filtre ne la rouvre pas.
+  late final Stream<QuerySnapshot<Map<String, dynamic>>> _stream = FirebaseFirestore.instance
+      .collection('appointments')
+      .where(Filter.or(Filter('patient_id', isEqualTo: currentUserUid), Filter('patient_uid', isEqualTo: currentUserUid)))
+      .snapshots();
+
   @override
   Widget build(BuildContext context) {
     final uid = currentUserUid;
@@ -114,10 +120,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
           // Appointments stream
           Expanded(
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-              stream: FirebaseFirestore.instance
-                  .collection('appointments')
-                  .where(Filter.or(Filter('patient_id', isEqualTo: currentUserUid), Filter('patient_uid', isEqualTo: currentUserUid)))
-                  .snapshots(),
+              stream: _stream,
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(

@@ -114,7 +114,9 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erreur: ${e.toString()}'),
+          content: Text(e.toString().contains('INTERNAL ASSERTION FAILED')
+              ? 'La connexion à la base a été interrompue. Rechargez la page (Ctrl + F5) puis reconnectez-vous.'
+              : 'Erreur: $e'),
           backgroundColor: Colors.red.shade700,
         ),
       );

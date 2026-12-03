@@ -43,18 +43,30 @@ Future<void> answerReschedule(
 }
 
 /// Accueil patient : chaque report en attente de réponse, avec « Accepter » et « Refuser ».
-class RescheduleBanner extends StatelessWidget {
+class RescheduleBanner extends StatefulWidget {
   const RescheduleBanner({super.key});
+
+  @override
+  State<RescheduleBanner> createState() => _RescheduleBannerState();
+}
+
+class _RescheduleBannerState extends State<RescheduleBanner> {
+  String _uid = '';
+  Stream<QuerySnapshot<Map<String, dynamic>>>? _stream;
 
   @override
   Widget build(BuildContext context) {
     final uid = currentUserUid;
     if (uid.isEmpty) return const SizedBox.shrink();
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
+    if (uid != _uid) {
+      _uid = uid;
+      _stream = FirebaseFirestore.instance
           .collection('appointments')
           .where(Filter.or(Filter('patient_id', isEqualTo: uid), Filter('patient_uid', isEqualTo: uid)))
-          .snapshots(),
+          .snapshots();
+    }
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: _stream,
       builder: (context, snapshot) {
         final docs = (snapshot.data?.docs ?? []).where((d) => d.data()['status'] == 'rescheduled');
         return Column(children: [for (final doc in docs) _card(context, doc.reference, doc.data())]);
