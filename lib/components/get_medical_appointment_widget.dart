@@ -586,8 +586,9 @@ class _GetMedicalAppointmentWidgetState
                           consultMode = 'teleconsultation';
                         }
 
-                        // ── Paiement : aucun prélèvement en ligne pour l'instant, règlement sur place.
+                        // ── Acompte de 30%, à régler par MoMo depuis « Mes rendez-vous » ; le solde se paie sur place.
                         final totalPrice = _calculateTotalPrice();
+                        final depositAmount = (totalPrice * 0.3).round();
 
                         // ── Vraie date du rendez-vous et place disponible sur le créneau ──
                         final apptDate = SlotCounterService.nextDateFor(selectedDay);
@@ -636,9 +637,9 @@ class _GetMedicalAppointmentWidgetState
                             'import_full_history': _shareExistingRecord,
                             'medical_documents': _attachedDocuments,
                             'total_price': totalPrice,
-                            'deposit_amount': 0,
-                            'remaining_amount': totalPrice,
-                            'payment_status': 'to_pay_on_site',
+                            'deposit_amount': depositAmount,
+                            'remaining_amount': totalPrice - depositAmount,
+                            'payment_status': 'to_pay_deposit',
                             'appointment_date': Timestamp.fromDate(apptDate),
                             'date_key': SlotCounterService.dateKey(apptDate),
                             'slot_key': slotKey,
@@ -654,7 +655,7 @@ class _GetMedicalAppointmentWidgetState
                           await NotificationService.sendNotification(
                             recipientUid: currentUserUid,
                             title: '📅 Demande de rendez-vous transmise',
-                            message: 'Votre demande avec le Dr. $docName pour le $selectedDay ${apptDate.day}/${apptDate.month} à $selectedSlot a bien été envoyée. Le paiement se fera sur place. Elle est en attente de confirmation.',
+                            message: 'Votre demande avec le Dr. $docName pour le $selectedDay ${apptDate.day}/${apptDate.month} à $selectedSlot a bien été envoyée. Réglez l\'acompte de $depositAmount FCFA dans « Mes rendez-vous » pour garder votre créneau (solde de ${totalPrice - depositAmount} FCFA sur place).',
                             type: 'appointment',
                           );
 
@@ -673,7 +674,7 @@ class _GetMedicalAppointmentWidgetState
                             await NotificationService.sendNotification(
                               recipientUid: widget.doctorId!,
                               title: '🔔 Nouvelle demande de rendez-vous',
-                              message: '$patientName a sollicité un rendez-vous le $selectedDay à $selectedSlot (règlement au cabinet). Veuillez valider ou reporter.',
+                              message: '$patientName a sollicité un rendez-vous le $selectedDay à $selectedSlot (acompte de $depositAmount FCFA à régler par le patient). Veuillez valider ou reporter.',
                               type: 'appointment',
                             );
                           }
@@ -689,7 +690,7 @@ class _GetMedicalAppointmentWidgetState
                                     SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
-                                        'Demande envoyée — En attente de validation par le Dr. $docName',
+                                        'Demande envoyée — réglez l\'acompte de $depositAmount FCFA dans "Mes rendez-vous"',
                                         style: TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.w600),

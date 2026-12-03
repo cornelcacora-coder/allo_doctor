@@ -721,7 +721,14 @@ service cloud.firestore {
         || (apptPatient(resource.data)
             && resource.data.get('status', 'pending') == 'pending'
             && request.resource.data.status == 'cancelled'
-            && onlyChanges(['status', 'updated_at', 'cancelled_at', 'refund_status'])));
+            && onlyChanges(['status', 'updated_at', 'cancelled_at', 'refund_status']))
+        // Patient : paiement de l'acompte (simulation de demonstration, argent fictif).
+        || (momoSimulationAllowed() && apptPatient(resource.data)
+            && resource.data.get('payment_status', '') == 'to_pay_deposit'
+            && resource.data.get('status', '') in ['pending', 'confirmed']
+            && onlyChanges(['payment_status', 'momo_simulated', 'updated_at'])
+            && request.resource.data.payment_status == 'deposit_paid_30'
+            && request.resource.data.momo_simulated == true));
       allow delete: if false;
     }
 

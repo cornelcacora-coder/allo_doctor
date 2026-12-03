@@ -239,6 +239,54 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
     );
   }
 
+  /// Démonstration : aucun argent débité, le rendez-vous est seulement marqué « acompte payé (test) ».
+  Future<void> _payDeposit(BuildContext context, DocumentReference ref, Map<String, dynamic> data) async {
+    final deposit = data['deposit_amount'] ?? 0;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('MoMo — MODE TEST'),
+        content: Text('Simuler le paiement de l\'acompte de $deposit FCFA ?\n\n'
+            "Aucun argent n'est débité. Ne saisissez jamais votre code secret MoMo ici."),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Simuler le paiement')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await ref.update({
+        'payment_status': 'deposit_paid_30',
+        'momo_simulated': true,
+        'updated_at': FieldValue.serverTimestamp(),
+      });
+      final docId = (data['doctor_id'] ?? data['doctor_uid'] ?? '').toString();
+      if (docId.isNotEmpty) {
+        await NotificationService.sendNotification(
+          recipientUid: docId,
+          title: 'Acompte MoMo de TEST',
+          message: '${currentUserDisplayName.isNotEmpty ? currentUserDisplayName : "Un patient"} a payé l\'acompte de $deposit FCFA (argent fictif).',
+          type: 'appointment',
+          referenceId: ref.id,
+        );
+      }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Acompte TEST enregistré (argent fictif).'),
+          backgroundColor: Color(0xFF00A884),
+        ));
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Paiement test impossible : $e'),
+          backgroundColor: Colors.red,
+        ));
+      }
+    }
+  }
+
   Widget _buildAppointmentCard(DocumentReference ref, Map<String, dynamic> data) {
     final doctorName = (data['doctor_name'] as String?)?.isNotEmpty == true
         ? data['doctor_name'] as String
@@ -459,27 +507,55 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
               ),
             ),
 
-            if (data['refund_status'] == 'to_refund' || data['payment_status'] == 'to_pay_on_site')
-
+            if (data['refund_status'] == 'to_refund')
               Padding(
-
                 padding: const EdgeInsets.only(top: 8),
-
                 child: Text(
-
-                  data['refund_status'] == 'to_refund'
-
-                      ? '💸 Acompte à rembourser par le cabinet'
-
-                      : '💳 Paiement à régler sur place le jour du rendez-vous',
-
-                  style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600,
-
-                      color: data['refund_status'] == 'to_refund' ? const Color(0xFFE67E22) : const Color(0xFF007560)),
-
+                  '💸 Acompte à rembourser par le cabinet',
+                  style: GoogleFonts.outfit(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFFE67E22),
+                  ),
                 ),
-
+              )
+            else if (data['payment_status'] == 'deposit_paid_30')
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  '✅ Acompte de ${data['deposit_amount'] ?? 0} FCFA payé — TEST (argent fictif). '
+                  'Solde de ${data['remaining_amount'] ?? 0} FCFA à régler sur place.',
+                  style: GoogleFonts.outfit(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFF00A884),
+                  ),
+                ),
+              )
+            else if (data['payment_status'] == 'to_pay_on_site')
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  '💳 Paiement à régler sur place le jour du rendez-vous',
+                  style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF007560)),
+                ),
+              )
+            else if (data['payment_status'] == 'to_pay_deposit' &&
+                status != 'refused' && status != 'cancelled' && status != 'completed') ...[
+              SizedBox(height: 8),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFFFCC00), foregroundColor: Colors.black87),
+                  icon: const Icon(Icons.phone_android, size: 16),
+                  label: Text(
+                    'Payer l\'acompte (${data['deposit_amount'] ?? 0} FCFA) avec MoMo (TEST)',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12.5),
+                  ),
+                  onPressed: () => _payDeposit(context, ref, data),
+                ),
               ),
+            ],
 
             // Visioconsultation : salle privée du rendez-vous
             if (status == 'confirmed' && data['consult_mode'] == 'teleconsultation') ...[

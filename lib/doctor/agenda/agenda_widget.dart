@@ -817,6 +817,20 @@ class _AgendaWidgetState extends State<AgendaWidget>
                           ),
                         ],
                       ),
+                      // Acompte (simulation MoMo)
+                      if (appt.snapshotData['payment_status'] == 'deposit_paid_30') ...[
+                        SizedBox(height: 6),
+                        Text(
+                          '✅ Acompte de ${appt.snapshotData['deposit_amount'] ?? 0} FCFA payé (TEST)',
+                          style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF00A884)),
+                        ),
+                      ] else if (appt.snapshotData['payment_status'] == 'to_pay_deposit') ...[
+                        SizedBox(height: 6),
+                        Text(
+                          '⏳ Acompte de ${appt.snapshotData['deposit_amount'] ?? 0} FCFA non réglé par le patient',
+                          style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.orange.shade800),
+                        ),
+                      ],
                       // Dossier médical
                       if (appt.appointmentCause.isNotEmpty || appt.symptoms.isNotEmpty || appt.hasMedicalRecord || appt.medicalDocuments.isNotEmpty) ...[
                         SizedBox(height: 8),
