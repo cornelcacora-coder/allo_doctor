@@ -1,6 +1,7 @@
 import '/flutter_flow/flutter_flow_util.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'welcome_model.dart';
 export 'welcome_model.dart';
@@ -31,9 +32,9 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
       'title': 'Bienvenue sur\nAllô Docteur',
       'subtitle': 'Votre santé connectée, partout et en toute sérénité au Congo.',
       'features': [
-        (Icons.medical_services_outlined, 'Consultez\nun médecin'),
-        (Icons.bolt_rounded, 'Accédez à des\nsoins rapides'),
-        (Icons.verified_user_outlined, 'En toute\nsécurité'),
+        (FontAwesomeIcons.userDoctor, 'Consultez\nun médecin'),
+        (FontAwesomeIcons.heartPulse, 'Soins\nrapides'),
+        (FontAwesomeIcons.shieldHeart, 'En toute\nsécurité'),
       ],
     },
     {
@@ -43,9 +44,9 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
       'title': 'Téléconsultations\n24h/24 & 7j/7',
       'subtitle': 'Consultez des médecins généralistes et spécialistes en visio sécurisée où que vous soyez.',
       'features': [
-        (Icons.videocam_rounded, 'Consultation\nsécurisée'),
-        (Icons.bolt_rounded, 'Rapide &\naccessible'),
-        (Icons.groups_rounded, 'Médecins\nqualifiés'),
+        (FontAwesomeIcons.video, 'Consultation\nvidéo'),
+        (FontAwesomeIcons.clock, 'Disponible\n24h/24'),
+        (FontAwesomeIcons.stethoscope, 'Médecins\nqualifiés'),
       ],
     },
     {
@@ -55,9 +56,9 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
       'title': 'Pharmacies &\nLaboratoires',
       'subtitle': 'Commandez vos médicaments, faites-vous livrer et planifiez vos analyses facilement.',
       'features': [
-        (Icons.medication_rounded, 'Médicaments\nen ligne'),
-        (Icons.science_rounded, 'Analyses\nmédicales'),
-        (Icons.moped_rounded, 'Livraison\nrapide'),
+        (FontAwesomeIcons.pills, 'Médicaments\nen ligne'),
+        (FontAwesomeIcons.flaskVial, 'Analyses\nmédicales'),
+        (FontAwesomeIcons.motorcycle, 'Livraison\nrapide'),
       ],
     },
   ];
@@ -240,7 +241,7 @@ class _SlideContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final features = slide['features'] as List<(IconData, String)>;
+    final features = slide['features'] as List<(FaIconData, String)>;
     final last = index == total - 1;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -279,29 +280,30 @@ class _SlideContent extends StatelessWidget {
               Text(slide['subtitle'] as String,
                   style: GoogleFonts.outfit(fontSize: 15, color: Colors.white.withValues(alpha: 0.82), height: 1.45)),
               const SizedBox(height: 20),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
+              Row(
                 children: [
-                  for (final f in features)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+                  for (var i = 0; i < features.length; i++) ...[
+                    if (i > 0)
+                      Container(
+                        width: 1,
+                        height: 38,
+                        margin: const EdgeInsets.symmetric(horizontal: 12),
+                        color: Colors.white.withValues(alpha: 0.18),
                       ),
+                    Expanded(
                       child: Row(
-                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(f.$1, size: 16, color: _mint),
-                          const SizedBox(width: 6),
-                          Text(f.$2.replaceAll('\n', ' '),
-                              style: GoogleFonts.outfit(
-                                  fontSize: 12.5, fontWeight: FontWeight.w600, color: Colors.white)),
+                          FaIcon(features[i].$1, size: 18, color: _mint),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(features[i].$2,
+                                style: GoogleFonts.outfit(
+                                    fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white, height: 1.25)),
+                          ),
                         ],
                       ),
                     ),
+                  ],
                 ],
               ),
             ],
