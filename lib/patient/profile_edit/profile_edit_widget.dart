@@ -1,4 +1,5 @@
 import '/components/text_field_widget.dart';
+import '/components/header_waves_background.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -309,7 +310,8 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
         key: scaffoldKey,
         backgroundColor: Color(0xFFF8F9FA),
         appBar: AppBar(
-          backgroundColor: FlutterFlowTheme.of(context).primary,
+          backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
           title: Column(
             mainAxisSize: MainAxisSize.max,

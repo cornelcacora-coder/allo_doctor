@@ -1,4 +1,5 @@
 import '/components/nav_bar_user_widget.dart';
+import '/components/header_waves_background.dart';
 import '/components/notification_bell_widget.dart';
 import '/components/theme_toggle_button.dart';
 import '/components/avatar_image_widget.dart';
@@ -267,7 +268,8 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(150.0),
           child: AppBar(
-            backgroundColor: FlutterFlowTheme.of(context).tertiary,
+            backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
             automaticallyImplyLeading: false,
             title: Column(
               mainAxisSize: MainAxisSize.max,

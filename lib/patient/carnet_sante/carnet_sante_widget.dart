@@ -1,4 +1,5 @@
 import '/components/patient_appointments_widget.dart';
+import '/components/header_waves_background.dart';
 import '/components/patient_prescriptions_widget.dart';
 import '/components/notification_bell_widget.dart';
 import '/components/offline_banner_widget.dart';
@@ -400,7 +401,8 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
         key: scaffoldKey,
         backgroundColor: Color(0xFFF8F9FA),
         appBar: AppBar(
-          backgroundColor: Color(0xFF007560),
+          backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
           title: Column(
             mainAxisSize: MainAxisSize.max,

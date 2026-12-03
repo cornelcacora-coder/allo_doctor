@@ -1,5 +1,6 @@
 // Profile User page – redesigné et entièrement localisé
 import '/auth/firebase_auth/auth_util.dart';
+import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
 import '/components/avatar_image_widget.dart';
 import '/doctor/components/doctor_profile_sections.dart';
@@ -201,7 +202,8 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
         key: scaffoldKey,
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         appBar: AppBar(
-          backgroundColor: FlutterFlowTheme.of(context).primary,
+          backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
           leading: Navigator.of(context).canPop()
               ? IconButton(

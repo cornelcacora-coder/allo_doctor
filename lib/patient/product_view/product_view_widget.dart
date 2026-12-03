@@ -1,4 +1,5 @@
 import '/components/safe_product_image.dart';
+import '/components/header_waves_background.dart';
 import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -85,7 +86,8 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
         key: scaffoldKey,
         backgroundColor: Color(0xFF007560),
         appBar: AppBar(
-          backgroundColor: FlutterFlowTheme.of(context).primary,
+          backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
           automaticallyImplyLeading: false,
           title: Row(
             mainAxisSize: MainAxisSize.max,

@@ -1,4 +1,5 @@
 import '/components/nav_bar_user_widget.dart';
+import '/components/header_waves_background.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/app_i18n.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -64,7 +65,8 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
         appBar: PreferredSize(
           preferredSize: Size.fromHeight(150.0),
           child: AppBar(
-            backgroundColor: FlutterFlowTheme.of(context).primary,
+            backgroundColor: Colors.transparent,
+          flexibleSpace: const HeaderWavesBackground(),
             automaticallyImplyLeading: false,
             title: Column(
               mainAxisSize: MainAxisSize.max,
