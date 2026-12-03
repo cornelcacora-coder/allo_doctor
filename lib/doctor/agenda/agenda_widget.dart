@@ -1,4 +1,5 @@
 import '/components/nav_bar_doctor_widget.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/agenda_card_widget.dart';
@@ -225,11 +226,11 @@ class _AgendaWidgetState extends State<AgendaWidget>
           ),
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(dCtx),
             child: Text(AppI18n.instance.t('cancel'), style: TextStyle(color: Colors.grey.shade700)),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(
               backgroundColor: Color(0xFFE67E22),
               foregroundColor: Colors.white,
@@ -413,7 +414,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
           ),
         ),
         actions: [
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(
               backgroundColor: Color(0xFF007560),
               foregroundColor: Colors.white,
@@ -821,8 +822,8 @@ class _AgendaWidgetState extends State<AgendaWidget>
                                       title: Text('Refuser le rendez-vous ?', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
                                       content: Text('Le patient sera averti que sa demande a été refusée.'),
                                       actions: [
-                                        TextButton(onPressed: () => Navigator.pop(dCtx, false), child: Text(AppI18n.instance.t('cancel'), style: TextStyle(color: Colors.grey.shade600))),
-                                        ElevatedButton(
+                                        TextButton3D(onPressed: () => Navigator.pop(dCtx, false), child: Text(AppI18n.instance.t('cancel'), style: TextStyle(color: Colors.grey.shade600))),
+                                        ElevatedButton3D(
                                           style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
                                           onPressed: () => Navigator.pop(dCtx, true),
                                           child: Text(AppI18n.instance.t('doc_refuse')),

@@ -1,4 +1,5 @@
 import '/components/agenda_card_widget.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/nav_bar_clinic_widget.dart';
@@ -381,7 +382,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                               Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 14.0),
                                 child: Center(
-                                  child: OutlinedButton.icon(
+                                  child: OutlinedButton3D.icon(
                                     onPressed: () => setState(() => _displayedAgendaCount += 10),
                                     icon: const Icon(Icons.expand_more_rounded, color: Color(0xFF007560)),
                                     label: Text(
@@ -446,7 +447,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                   ),
                 ),
               ),
-              TextButton.icon(
+              TextButton3D.icon(
                 onPressed: () => showServiceEditor(context, clinicId: uid),
                 icon: const Icon(Icons.add_rounded, size: 18, color: Color(0xFF007560)),
                 label: Text('Ajouter',
@@ -488,7 +489,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                           runSpacing: 8,
                           alignment: WrapAlignment.center,
                           children: [
-                            ElevatedButton.icon(
+                            ElevatedButton3D.icon(
                               onPressed: () => showServiceEditor(context, clinicId: uid),
                               icon: const Icon(Icons.add_rounded, size: 18),
                               label: const Text('Ajouter un service'),
@@ -497,7 +498,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                                 foregroundColor: Colors.white,
                               ),
                             ),
-                            OutlinedButton.icon(
+                            OutlinedButton3D.icon(
                               onPressed: () => confirmApplySuggestedServices(context, uid),
                               icon: const Icon(Icons.playlist_add_rounded, size: 18),
                               label: const Text('Utiliser la liste suggérée'),
@@ -819,7 +820,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
               ),
             ),
             const SizedBox(height: 16),
-            ElevatedButton.icon(
+            ElevatedButton3D.icon(
               onPressed: _seeding ? null : _seedTestData,
               icon: _seeding
                   ? const SizedBox(

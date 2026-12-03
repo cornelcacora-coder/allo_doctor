@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -78,7 +79,7 @@ Future<void> showIssueInvoiceDialog(
                         ],
                       ),
                     )),
-                TextButton.icon(
+                TextButton3D.icon(
                   onPressed: () => setDlg(() => lines.add((label: TextEditingController(), amount: TextEditingController()))),
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: const Text('Ajouter une ligne'),
@@ -95,8 +96,8 @@ Future<void> showIssueInvoiceDialog(
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-          ElevatedButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: _teal, foregroundColor: Colors.white),
             onPressed: () {
               final valid = lines.every((l) => l.label.text.trim().isNotEmpty && (int.tryParse(l.amount.text) ?? 0) > 0);
@@ -283,7 +284,7 @@ class CashierInvoicesSection extends StatelessWidget {
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
-              child: ElevatedButton.icon(
+              child: ElevatedButton3D.icon(
                 onPressed: () => _collect(context, doc),
                 icon: const Icon(Icons.payments_rounded, size: 16),
                 label: const Text('Encaisser'),

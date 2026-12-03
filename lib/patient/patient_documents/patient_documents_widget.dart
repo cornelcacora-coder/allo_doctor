@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/app_i18n.dart';
@@ -134,7 +135,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
         ),
         actions: [
           Center(
-            child: TextButton(
+            child: TextButton3D(
               onPressed: () => Navigator.pop(ctx),
               child: Text(
                 AppI18n.instance.t('close'),
@@ -531,7 +532,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                           Row(
                             children: [
                               Expanded(
-                                child: ElevatedButton.icon(
+                                child: ElevatedButton3D.icon(
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF007560),
                                     foregroundColor: Colors.white,
@@ -554,7 +555,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              OutlinedButton.icon(
+                              OutlinedButton3D.icon(
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: const Color(0xFF007560),
                                   side: const BorderSide(color: Color(0xFF007560)),
@@ -728,7 +729,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                     const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
-                      child: OutlinedButton.icon(
+                      child: OutlinedButton3D.icon(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: const Color(0xFFD29139),
                           side: const BorderSide(color: Color(0xFFD29139)),
@@ -878,7 +879,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                   const SizedBox(height: 10),
                   Align(
                     alignment: Alignment.centerRight,
-                    child: OutlinedButton.icon(
+                    child: OutlinedButton3D.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF007560),
                         side: const BorderSide(color: Color(0xFF007560)),
@@ -1140,7 +1141,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                             if (report == null)
                               Align(
                                 alignment: Alignment.centerLeft,
-                                child: TextButton.icon(
+                                child: TextButton3D.icon(
                                   style: TextButton.styleFrom(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                     minimumSize: Size.zero,
@@ -1261,11 +1262,11 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
           ],
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF007560),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

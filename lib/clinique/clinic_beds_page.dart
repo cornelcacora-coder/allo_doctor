@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
@@ -80,8 +81,8 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-            ElevatedButton(
+            TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () async {
                 final label = labelCtrl.text.trim();
@@ -159,7 +160,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Fermer', style: GoogleFonts.outfit(color: Colors.grey))),
+          TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Fermer', style: GoogleFonts.outfit(color: Colors.grey))),
         ],
       ),
     );
@@ -190,7 +191,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
         foregroundColor: Colors.white,
         title: Text('Gestion des lits & Chambres', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
         actions: [
-          TextButton.icon(
+          TextButton3D.icon(
             onPressed: _showAddBedDialog,
             icon: const Icon(Icons.add_rounded, color: Colors.white, size: 20),
             label: Text('Lit', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -327,20 +328,20 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
                                         children: [
                                           if (status == 'libre') ...[
                                             Expanded(
-                                              child: ElevatedButton(
+                                              child: ElevatedButton3D(
                                                 onPressed: () => _showAssignPatientDialog(doc.id, label),
                                                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
                                                 child: Text('Affecter patient', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                                               ),
                                             ),
                                             const SizedBox(width: 8),
-                                            OutlinedButton(
+                                            OutlinedButton3D(
                                               onPressed: () => _setBedStatus(doc.id, 'nettoyage'),
                                               child: Text('Nettoyage', style: GoogleFonts.outfit(fontSize: 12)),
                                             ),
                                           ] else if (status == 'occupe') ...[
                                             Expanded(
-                                              child: OutlinedButton(
+                                              child: OutlinedButton3D(
                                                 onPressed: () => _setBedStatus(doc.id, 'nettoyage', episodeId: epId),
                                                 style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFD97706)),
                                                 child: Text('Libérer (→ Nettoyage)', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold)),
@@ -348,7 +349,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
                                             ),
                                           ] else ...[
                                             Expanded(
-                                              child: ElevatedButton(
+                                              child: ElevatedButton3D(
                                                 onPressed: () => _setBedStatus(doc.id, 'libre'),
                                                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00A884)),
                                                 child: Text('Marquer prêt (Libre)', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),

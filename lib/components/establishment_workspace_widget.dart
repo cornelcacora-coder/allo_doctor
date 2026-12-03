@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -190,11 +191,11 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             ),
           ),
           actions: [
-            TextButton(
+            TextButton3D(
               onPressed: () => Navigator.pop(ctx),
               child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
             ),
-            ElevatedButton(
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF007560),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -512,11 +513,11 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             ),
           ),
           actions: [
-            TextButton(
+            TextButton3D(
               onPressed: () => Navigator.pop(ctx),
               child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
             ),
-            ElevatedButton(
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF007560),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -578,8 +579,8 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-          ElevatedButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
             onPressed: () async {
               if (reasonCtrl.text.trim().isEmpty) return;
@@ -655,8 +656,8 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-            ElevatedButton(
+            TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () async {
                 await EstablishmentService.redirectServiceInvitation(
@@ -696,8 +697,8 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-          ElevatedButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               if (opinionCtrl.text.trim().isEmpty) return;
@@ -776,11 +777,11 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
           ),
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx),
             child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF007560),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -917,7 +918,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
             child: SizedBox(
               width: double.infinity,
-              child: OutlinedButton.icon(
+              child: OutlinedButton3D.icon(
                 onPressed: () {
                   Navigator.push(
                     context,
@@ -1103,7 +1104,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                               Row(
                                 children: [
                                   Expanded(
-                                    child: ElevatedButton(
+                                    child: ElevatedButton3D(
                                       onPressed: (d['requires_patient_consent'] == true &&
                                               d['patient_consent_status'] != 'granted')
                                           ? null
@@ -1121,7 +1122,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                     ),
                                   ),
                                   const SizedBox(width: 6),
-                                  OutlinedButton(
+                                  OutlinedButton3D(
                                     onPressed: () => _showRedirectDialog(doc.id),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: const Color(0xFF007560),
@@ -1131,7 +1132,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                     child: Text('Rediriger', style: GoogleFonts.outfit(fontSize: 11.5)),
                                   ),
                                   const SizedBox(width: 6),
-                                  OutlinedButton(
+                                  OutlinedButton3D(
                                     onPressed: () => _showRejectReasonDialog(doc.id),
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: Colors.redAccent,
@@ -1192,13 +1193,13 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                           ),
                           Row(
                             children: [
-                              TextButton.icon(
+                              TextButton3D.icon(
                                 onPressed: _showAdmitPatientDialog,
                                 icon: const Icon(Icons.person_add_alt_1, size: 16, color: Color(0xFF007560)),
                                 label: Text('Admettre',
                                     style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
                               ),
-                              TextButton.icon(
+                              TextButton3D.icon(
                                 onPressed: () => _showHandoverDialog(activeIds),
                                 icon: const Icon(Icons.swap_horiz_rounded, size: 16, color: Colors.deepOrange),
                                 label: Text('Relève',
@@ -1299,7 +1300,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                     if ((ep['current_service_id'] as String?) == serviceId &&
                                         EpisodeAttendingPanel.canWorkOn(ep, serviceId, role)) ...[
                                       Expanded(
-                                        child: OutlinedButton.icon(
+                                        child: OutlinedButton3D.icon(
                                           onPressed: () => _showInviteServiceDialog(ep, epDoc.id),
                                           icon: const Icon(Icons.send_outlined, size: 15),
                                           label: Text('Inviter', style: GoogleFonts.outfit(fontSize: 11.5)),
@@ -1340,7 +1341,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                       ),
                                     ] else
                                       Expanded(
-                                        child: ElevatedButton.icon(
+                                        child: ElevatedButton3D.icon(
                                           onPressed: () => _showSubmitOpinionDialog(epDoc.id, pName),
                                           icon: const Icon(Icons.rate_review_outlined, size: 15, color: Colors.white),
                                           label: Text('Rendre avis', style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.white)),
@@ -1402,7 +1403,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                 style: GoogleFonts.outfit(fontSize: 12),
                               ),
                             ),
-                            TextButton(
+                            TextButton3D(
                               onPressed: () => _showCloseWithCounterRefDialog(
                                 episodeId: d.id,
                                 fromClinicName: (ep['referred_from_clinic_name'] as String?) ?? 'l\'établissement d\'origine',
@@ -1458,7 +1459,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
         ),
         actions: [
           if (!alreadyDischarged)
-            TextButton(
+            TextButton3D(
               onPressed: () async {
                 Navigator.pop(ctx);
                 await EstablishmentService.closeCareEpisode(
@@ -1469,7 +1470,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
               },
               child: Text('Sortie (envoyer plus tard)', style: GoogleFonts.outfit(color: Colors.orange.shade800)),
             ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               final note = ctrl.text.trim();

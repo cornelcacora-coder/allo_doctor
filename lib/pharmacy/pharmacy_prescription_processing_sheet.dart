@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -547,7 +548,7 @@ class _PharmacyPrescriptionProcessingSheetState
                   ],
                 ),
               ),
-              ElevatedButton.icon(
+              ElevatedButton3D.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF007560),
                   foregroundColor: Colors.white,
@@ -566,7 +567,7 @@ class _PharmacyPrescriptionProcessingSheetState
                 },
               ),
               const SizedBox(width: 6),
-              ElevatedButton.icon(
+              ElevatedButton3D.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF007560),
                   foregroundColor: Colors.white,
@@ -783,7 +784,7 @@ class _PharmacyPrescriptionProcessingSheetState
                   ],
                 ),
               ),
-              ElevatedButton.icon(
+              ElevatedButton3D.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF007560),
                   foregroundColor: Colors.white,
@@ -801,7 +802,7 @@ class _PharmacyPrescriptionProcessingSheetState
                 },
               ),
               const SizedBox(width: 6),
-              ElevatedButton.icon(
+              ElevatedButton3D.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF007560),
                   foregroundColor: Colors.white,
@@ -1366,7 +1367,7 @@ class _PharmacyPrescriptionProcessingSheetState
         ] else if (!isDelivery && status == 'ready') ...[
           SizedBox(
             width: double.infinity,
-            child: ElevatedButton.icon(
+            child: ElevatedButton3D.icon(
               onPressed: _isSaving
                   ? null
                   : () async {
@@ -1454,7 +1455,7 @@ class _PharmacyPrescriptionProcessingSheetState
       child: Row(
         children: [
           if (_currentStep > 1)
-            OutlinedButton(
+            OutlinedButton3D(
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1468,7 +1469,7 @@ class _PharmacyPrescriptionProcessingSheetState
             ),
           if (_currentStep > 1) const SizedBox(width: 10),
           Expanded(
-            child: ElevatedButton(
+            child: ElevatedButton3D(
               style: ElevatedButton.styleFrom(
                 backgroundColor: _currentStep == 3
                     ? (deliveryType == 'delivery' ? const Color(0xFFD97706) : const Color(0xFF00A884))

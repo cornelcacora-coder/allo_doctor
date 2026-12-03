@@ -1,4 +1,5 @@
 import '/components/patient_card_widget.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -191,7 +192,7 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                         ),
                       ],
                     ),
-                    ElevatedButton.icon(
+                    ElevatedButton3D.icon(
                       onPressed: _showClinicAdmitDialog,
                       icon: const Icon(Icons.person_add_alt_1_rounded, size: 16, color: Colors.white),
                       label: Text('Admettre',
@@ -398,7 +399,7 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 16.0),
                             child: Center(
-                              child: OutlinedButton.icon(
+                              child: OutlinedButton3D.icon(
                                 onPressed: () => setState(() => _displayedCount += 10),
                                 icon: const Icon(Icons.expand_more_rounded, color: Color(0xFF007560)),
                                 label: Text(

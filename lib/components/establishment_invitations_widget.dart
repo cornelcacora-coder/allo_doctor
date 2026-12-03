@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -155,11 +156,11 @@ class _InviteBannerState extends State<_InviteBanner> {
           style: GoogleFonts.outfit(),
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
           ),
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx, true),
             child: Text('Refuser', style: GoogleFonts.outfit(color: Colors.red, fontWeight: FontWeight.bold)),
           ),
@@ -263,7 +264,7 @@ class _InviteBannerState extends State<_InviteBanner> {
                         children: [
                           // Accepter
                           Expanded(
-                            child: ElevatedButton(
+                            child: ElevatedButton3D(
                               onPressed: _accept,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
@@ -285,7 +286,7 @@ class _InviteBannerState extends State<_InviteBanner> {
                           ),
                           const SizedBox(width: 8),
                           // Refuser
-                          OutlinedButton(
+                          OutlinedButton3D(
                             onPressed: _reject,
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.white,

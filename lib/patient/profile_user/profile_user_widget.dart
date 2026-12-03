@@ -1,5 +1,6 @@
 // Profile User page – redesigné et entièrement localisé
 import '/auth/firebase_auth/auth_util.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
@@ -372,7 +373,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                child: OutlinedButton.icon(
+                child: OutlinedButton3D.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFFE53935),
                     side: const BorderSide(color: Color(0x55E53935)),
@@ -800,7 +801,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
               const SizedBox(height: 16),
                 Align(
                   alignment: Alignment.centerRight,
-                  child: TextButton(
+                  child: TextButton3D(
                     onPressed: () => Navigator.pop(sheetContext),
                     child: Text(AppI18n.instance.t('close')),
                   ),
@@ -913,7 +914,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                 SizedBox(
                   width: double.infinity,
                   height: 48,
-                  child: ElevatedButton.icon(
+                  child: ElevatedButton3D.icon(
                     icon: isSaving
                         ? const SizedBox(
                             width: 20,
@@ -1072,7 +1073,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                 SizedBox(
                   width: double.infinity,
                   height: 48,
-                  child: ElevatedButton.icon(
+                  child: ElevatedButton3D.icon(
                     icon: isSaving
                         ? const SizedBox(
                             width: 20,
@@ -1216,11 +1217,11 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
             ),
           ),
           actions: [
-            TextButton(
+            TextButton3D(
               onPressed: () => Navigator.pop(ctx),
               child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
             ),
-            ElevatedButton(
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF007560),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

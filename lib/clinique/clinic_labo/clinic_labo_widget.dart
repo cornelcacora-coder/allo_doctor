@@ -1,4 +1,5 @@
 import '/components/labo_card_widget.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/nav_bar_clinic_widget.dart';
@@ -203,7 +204,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                                 (1, 'Biologie'),
                                 (2, 'Suivi'),
                               ])
-                                TextButton(
+                                TextButton3D(
                                   onPressed: () {
                                     setState(() => _selectedTab = entry.$1);
                                   },
@@ -648,7 +649,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                         const SizedBox(height: 4),
                         Align(
                           alignment: Alignment.centerRight,
-                          child: OutlinedButton.icon(
+                          child: OutlinedButton3D.icon(
                             onPressed: () => _showLabStageAndValidationDialog(
                               orderId: filtered[i].id,
                               data: data,
@@ -714,8 +715,8 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-          ElevatedButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               final pName = patientCtrl.text.trim();
@@ -838,8 +839,8 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-            ElevatedButton(
+            TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(
                 backgroundColor: isCritical && (selectedStage == 'validation_biologiste' || selectedStage == 'done')
                     ? Colors.red.shade700

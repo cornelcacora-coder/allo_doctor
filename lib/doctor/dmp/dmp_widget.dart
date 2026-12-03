@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_button_tabbar.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -123,11 +124,11 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
           ),
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Annuler'),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(
               backgroundColor: FlutterFlowTheme.of(context).tertiary,
             ),
@@ -165,8 +166,8 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
         title: const Text('Confirmation'),
         content: Text('Supprimer "$item" du dossier patient ?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-          TextButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Supprimer', style: TextStyle(color: Colors.red)),
           ),
@@ -237,11 +238,11 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
           ),
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(dialogCtx),
             child: const Text("Annuler"),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(
               backgroundColor: FlutterFlowTheme.of(context).tertiary,
             ),
@@ -1053,7 +1054,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                     title: const Text('Compte rendu enregistré !'),
                                                     content: const Text('Le compte rendu SOAP a été enregistré avec succès dans le dossier médical.'),
                                                     actions: [
-                                                      TextButton(
+                                                      TextButton3D(
                                                         onPressed: () => Navigator.pop(alertDialogContext),
                                                         child: const Text('OK'),
                                                       ),

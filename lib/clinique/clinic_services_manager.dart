@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -81,8 +82,8 @@ Future<void> showServiceEditor(
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-          ElevatedButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: _teal, foregroundColor: Colors.white),
             onPressed: () {
               if (nameCtrl.text.trim().isEmpty) return;
@@ -134,8 +135,8 @@ Future<void> confirmDeleteService(
         'Le service doit être vide : aucun membre actif, aucune invitation en attente et aucun patient pris en charge.',
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-        ElevatedButton(
+        TextButton3D(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+        ElevatedButton3D(
           style: ElevatedButton.styleFrom(backgroundColor: Colors.red.shade700, foregroundColor: Colors.white),
           onPressed: () => Navigator.pop(ctx, true),
           child: const Text('Supprimer'),
@@ -164,8 +165,8 @@ Future<void> confirmApplySuggestedServices(BuildContext context, String clinicId
       content: Text('Les services suivants seront créés. Vous pourrez ensuite les renommer ou supprimer ceux '
           'qui ne correspondent pas à votre établissement :\n\n$names'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-        ElevatedButton(
+        TextButton3D(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+        ElevatedButton3D(
           style: ElevatedButton.styleFrom(backgroundColor: _teal, foregroundColor: Colors.white),
           onPressed: () => Navigator.pop(ctx, true),
           child: const Text('Créer ces services'),

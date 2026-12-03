@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -77,7 +78,7 @@ class _PaginatedFirestoreListState extends State<PaginatedFirestoreList> {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 12),
       child: Center(
-        child: OutlinedButton.icon(
+        child: OutlinedButton3D.icon(
           onPressed: _loadMore,
           icon: const Icon(Icons.expand_more_rounded,
               color: Color(0xFF007560)),

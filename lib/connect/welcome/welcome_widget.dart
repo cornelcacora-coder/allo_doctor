@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_util.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -183,7 +184,7 @@ class _WelcomeWidgetState extends State<WelcomeWidget> {
           AnimatedOpacity(
             duration: const Duration(milliseconds: 250),
             opacity: _currentPage < _slides.length - 1 ? 1 : 0,
-            child: TextButton(
+            child: TextButton3D(
               onPressed: _currentPage < _slides.length - 1 ? _goToIntro : null,
               style: TextButton.styleFrom(
                 foregroundColor: Colors.white,
@@ -332,7 +333,7 @@ class _SlideContent extends StatelessWidget {
             const Spacer(),
             AnimatedContainer(
               duration: const Duration(milliseconds: 300),
-              child: ElevatedButton(
+              child: ElevatedButton3D(
                 onPressed: onNext,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: last ? _mint : Colors.white,

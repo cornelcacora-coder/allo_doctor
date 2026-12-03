@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/components/auth_header.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -708,7 +709,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                             const SizedBox(height: 12.0),
 
                             // Bouton Démo Rapide
-                            OutlinedButton.icon(
+                            OutlinedButton3D.icon(
                               onPressed: _loading ? null : _demoLogin,
                               icon: const Icon(Icons.flash_on_rounded, color: Color(0xFF007560), size: 18.0),
                               label: Text(

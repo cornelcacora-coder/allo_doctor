@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -442,7 +443,7 @@ class _OrderDeliveryCard extends StatelessWidget {
                   const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton.icon(
+                    child: ElevatedButton3D.icon(
                       icon: const Icon(Icons.person_search_rounded, size: 18),
                       label: Text(
                         isPendingPickup ? 'Changer de livreur' : 'Assigner un livreur',
@@ -465,7 +466,7 @@ class _OrderDeliveryCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   SizedBox(
                     width: double.infinity,
-                    child: OutlinedButton.icon(
+                    child: OutlinedButton3D.icon(
                       icon: const Icon(Icons.map_outlined, size: 16),
                       label: Text(
                         'Voir le suivi en direct',
@@ -767,7 +768,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                             textAlign: TextAlign.center,
                           ),
                           const SizedBox(height: 18),
-                          ElevatedButton.icon(
+                          ElevatedButton3D.icon(
                             icon: const Icon(Icons.add_rounded),
                             label: const Text('Générer des livreurs de test'),
                             style: ElevatedButton.styleFrom(
@@ -909,7 +910,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                               ],
                             ),
                           ),
-                          ElevatedButton(
+                          ElevatedButton3D(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: onlineCount > 0 ? const Color(0xFF007560) : Colors.grey.shade500,
                               foregroundColor: Colors.white,
@@ -1091,7 +1092,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                                   ),
                                   const SizedBox(width: 10),
                                   // Bouton Sélectionner
-                                  ElevatedButton(
+                                  ElevatedButton3D(
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: const Color(0xFF007560),
                                       foregroundColor: Colors.white,
@@ -1207,7 +1208,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                                   ),
                                   const SizedBox(width: 10),
                                   // Bouton Grisé inactif
-                                  OutlinedButton(
+                                  OutlinedButton3D(
                                     style: OutlinedButton.styleFrom(
                                       foregroundColor: Colors.grey.shade500,
                                       side: BorderSide(color: Colors.grey.shade400),

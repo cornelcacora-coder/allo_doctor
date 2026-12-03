@@ -1,4 +1,5 @@
 import '/components/document_download_helper.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -390,7 +391,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
           const SizedBox(height: 8),
           SizedBox(
             width: double.infinity,
-            child: OutlinedButton.icon(
+            child: OutlinedButton3D.icon(
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF007560),
                 side: const BorderSide(color: Color(0xFF007560)),
@@ -425,7 +426,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
+              child: ElevatedButton3D.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF007560),
                   foregroundColor: Colors.white,

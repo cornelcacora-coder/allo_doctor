@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -125,13 +126,13 @@ class EpisodeAttendingPanel extends StatelessWidget {
     final text = Text(label, style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold));
     final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
     return filled
-        ? ElevatedButton.icon(
+        ? ElevatedButton3D.icon(
             onPressed: onTap,
             icon: Icon(icon, size: 16),
             label: text,
             style: ElevatedButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white, shape: shape),
           )
-        : OutlinedButton.icon(
+        : OutlinedButton3D.icon(
             onPressed: onTap,
             icon: Icon(icon, size: 16),
             label: text,
@@ -222,8 +223,8 @@ class EpisodeAttendingPanel extends StatelessWidget {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
-            ElevatedButton(
+            TextButton3D(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(backgroundColor: _teal, foregroundColor: Colors.white),
               onPressed: () {
                 if (selected == null) return;
@@ -277,12 +278,12 @@ class EpisodeAttendingPanel extends StatelessWidget {
             ],
           ),
           actions: [
-            TextButton.icon(
+            TextButton3D.icon(
               onPressed: () => Clipboard.setData(ClipboardData(text: code)),
               icon: const Icon(Icons.copy_rounded, size: 16),
               label: const Text('Copier'),
             ),
-            ElevatedButton(
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(backgroundColor: _teal, foregroundColor: Colors.white),
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Fermer'),
@@ -323,8 +324,8 @@ class EpisodeAttendingPanel extends StatelessWidget {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
-          ElevatedButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: _teal, foregroundColor: Colors.white),
             onPressed: () => Navigator.pop(ctx, ctrl.text),
             child: const Text('Valider'),

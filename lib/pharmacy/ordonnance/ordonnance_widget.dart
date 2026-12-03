@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/index.dart';
@@ -971,7 +972,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
                                                                 ),
                                                                 if (deliveryType == 'delivery' && riderName.isEmpty) ...[
                                                                   const SizedBox(width: 8),
-                                                                  OutlinedButton.icon(
+                                                                  OutlinedButton3D.icon(
                                                                     onPressed: () => _showAvailableLivreursSheet(
                                                                       context,
                                                                       prescriptionId: prescriptionId,
@@ -1598,7 +1599,7 @@ class _AvailableLivreursModalState extends State<_AvailableLivreursModal> {
                     if (onlineDocs.isNotEmpty)
                       Container(
                         margin: const EdgeInsets.only(bottom: 12),
-                        child: ElevatedButton.icon(
+                        child: ElevatedButton3D.icon(
                           onPressed: _sending ? null : () => _sendToLivreur(),
                           icon: const Icon(Icons.campaign_rounded, size: 18),
                           label: Text(
@@ -1675,7 +1676,7 @@ class _AvailableLivreursModalState extends State<_AvailableLivreursModal> {
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              ElevatedButton(
+                              ElevatedButton3D(
                                 onPressed: (!isOnline || _sending)
                                     ? null
                                     : () => _sendToLivreur(

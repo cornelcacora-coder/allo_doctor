@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -61,7 +62,7 @@ class ActiveCareEpisodesSection extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: OutlinedButton(
+                              child: OutlinedButton3D(
                                 onPressed: () => EstablishmentService.respondInvitationPatientConsent(
                                   invitationId: doc.id,
                                   allow: false,
@@ -73,7 +74,7 @@ class ActiveCareEpisodesSection extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: ElevatedButton(
+                              child: ElevatedButton3D(
                                 onPressed: () => EstablishmentService.respondInvitationPatientConsent(
                                   invitationId: doc.id,
                                   allow: true,
@@ -263,7 +264,7 @@ class ActiveCareEpisodesSection extends StatelessWidget {
                         Row(
                           children: [
                             Expanded(
-                              child: OutlinedButton(
+                              child: OutlinedButton3D(
                                 onPressed: () => EstablishmentService.respondCareEpisodeConsent(
                                   episodeId: doc.id,
                                   accept: false,
@@ -280,7 +281,7 @@ class ActiveCareEpisodesSection extends StatelessWidget {
                             ),
                             const SizedBox(width: 8),
                             Expanded(
-                              child: ElevatedButton(
+                              child: ElevatedButton3D(
                                 onPressed: () => EstablishmentService.respondCareEpisodeConsent(
                                   episodeId: doc.id,
                                   accept: true,

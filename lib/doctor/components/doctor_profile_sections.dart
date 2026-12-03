@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -276,7 +277,7 @@ class _DoctorProfileSectionsWidgetState
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton(
+                      child: OutlinedButton3D(
                         onPressed: () => Navigator.pop(ctx),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -293,7 +294,7 @@ class _DoctorProfileSectionsWidgetState
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: ElevatedButton(
+                      child: ElevatedButton3D(
                         onPressed: () async {
                           Navigator.pop(ctx);
                           final reason = reasonController.text.trim().isNotEmpty
@@ -467,12 +468,12 @@ class _DoctorProfileSectionsWidgetState
             ),
           ),
           actions: [
-            TextButton(
+            TextButton3D(
               onPressed: () => Navigator.pop(ctx),
               child: Text(AppI18n.instance.t('cancel'),
                   style: GoogleFonts.outfit(color: Colors.grey)),
             ),
-            ElevatedButton(
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF0F8A7E),
                 shape: RoundedRectangleBorder(
@@ -701,12 +702,12 @@ class _DoctorProfileSectionsWidgetState
             ),
           ),
           actions: [
-            TextButton(
+            TextButton3D(
               onPressed: () => Navigator.pop(ctx),
               child: Text(AppI18n.instance.t('cancel'),
                   style: GoogleFonts.outfit(color: Colors.grey)),
             ),
-            ElevatedButton(
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF0F8A7E),
                 shape: RoundedRectangleBorder(
@@ -772,12 +773,12 @@ class _DoctorProfileSectionsWidgetState
         content: const Text(
             'Cette prestation ne sera plus visible par les patients.'),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(AppI18n.instance.t('cancel'),
                 style: GoogleFonts.outfit(color: Colors.grey)),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.red.shade700,
               shape: RoundedRectangleBorder(
@@ -954,7 +955,7 @@ class _DoctorProfileSectionsWidgetState
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          TextButton(
+                          TextButton3D(
                             onPressed: () => _showUnavailabilityDialog(context),
                             child: Text(
                               AppI18n.instance.t('doc_edit_reason'),
@@ -966,7 +967,7 @@ class _DoctorProfileSectionsWidgetState
                             ),
                           ),
                           const SizedBox(width: 8.0),
-                          ElevatedButton(
+                          ElevatedButton3D(
                             onPressed: () => _setAvailability(true),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF00A884),
@@ -1271,7 +1272,7 @@ class _DoctorProfileSectionsWidgetState
                           ),
                         ),
                         const SizedBox(height: 12),
-                        ElevatedButton.icon(
+                        ElevatedButton3D.icon(
                           icon: const Icon(Icons.add_rounded,
                               size: 16, color: Colors.white),
                           label: Text(

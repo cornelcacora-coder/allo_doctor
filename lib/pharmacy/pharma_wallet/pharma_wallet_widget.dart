@@ -1,4 +1,5 @@
 import '/components/document_download_helper.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
@@ -275,7 +276,7 @@ class PharmaWalletWidget extends StatefulWidget {
                   SizedBox(
                     width: double.infinity,
                     height: 48,
-                    child: ElevatedButton.icon(
+                    child: ElevatedButton3D.icon(
                       icon: isSaving
                           ? const SizedBox(
                               width: 20,
@@ -647,7 +648,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                   SizedBox(
                     width: double.infinity,
                     height: 48,
-                    child: ElevatedButton.icon(
+                    child: ElevatedButton3D.icon(
                       icon: isSaving
                           ? const SizedBox(
                               width: 20,
@@ -966,7 +967,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                                         Row(
                                           children: [
                                             Expanded(
-                                              child: ElevatedButton.icon(
+                                              child: ElevatedButton3D.icon(
                                                 icon: const Icon(Icons.add_shopping_cart_rounded, color: Color(0xFF007560), size: 18),
                                                 label: Text(
                                                   AppI18n.instance.t('ph_collect_sale'),

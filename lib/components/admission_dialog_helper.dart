@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -667,11 +668,11 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        TextButton3D(
           onPressed: _isLoading ? null : () => Navigator.pop(context),
           child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
         ),
-        ElevatedButton(
+        ElevatedButton3D(
           style: ElevatedButton.styleFrom(
             backgroundColor: _isUrgence ? const Color(0xFFDC2626) : const Color(0xFF007560),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

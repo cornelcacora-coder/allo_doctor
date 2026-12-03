@@ -1,4 +1,5 @@
 import '/components/avatar_image_widget.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/get_medical_appointment_widget.dart';
 import '/components/universal_chat_sheet.dart';
@@ -204,11 +205,11 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
             ],
           ),
           actions: [
-            TextButton(
+            TextButton3D(
               onPressed: () => Navigator.pop(dialogCtx, false),
               child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey.shade600)),
             ),
-            ElevatedButton(
+            ElevatedButton3D(
               onPressed: () => Navigator.pop(dialogCtx, true),
               style: ElevatedButton.styleFrom(backgroundColor: _darkGreen),
               child: Text('Planifier quand même', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -602,7 +603,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
                     return SizedBox(
                       width: double.infinity,
                       height: 52,
-                      child: ElevatedButton(
+                      child: ElevatedButton3D(
                         onPressed: () => _openBooking(doctorIsAvailable, reason, returnTime, name),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: _darkGreen,
@@ -1986,7 +1987,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    ElevatedButton.icon(
+                    ElevatedButton3D.icon(
                       onPressed: () => _openAddReviewSheet(context, docId, docName),
                       icon: const Icon(Icons.rate_review_rounded, size: 16),
                       label: Text(
@@ -2361,7 +2362,7 @@ class _AddReviewBottomSheetState extends State<_AddReviewBottomSheet> {
             SizedBox(
               width: double.infinity,
               height: 50,
-              child: ElevatedButton(
+              child: ElevatedButton3D(
                 onPressed: _isSubmitting ? null : _submitReview,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _darkGreen,

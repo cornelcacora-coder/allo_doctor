@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -116,7 +117,7 @@ class DeliveryTrackingWidget extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 24),
-                            ElevatedButton.icon(
+                            ElevatedButton3D.icon(
                               onPressed: () => context.pushNamed(HomeLivreurWidget.routeName),
                               icon: const Icon(Icons.arrow_forward_rounded, size: 18),
                               label: Text(
@@ -446,7 +447,7 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
             padding: const EdgeInsets.only(bottom: 16),
             child: SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
+              child: ElevatedButton3D.icon(
                 onPressed: _busy ? null : _confirmPickup,
                 icon: const Icon(Icons.draw_outlined, size: 18),
                 label: Text(
@@ -472,7 +473,7 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
               children: [
                 SizedBox(
                   width: double.infinity,
-                  child: ElevatedButton.icon(
+                  child: ElevatedButton3D.icon(
                     onPressed: _busy
                         ? null
                         : (inTransitSigned ? _confirmDelivered : () => _signStep(DeliveryStep.inTransit)),
@@ -492,7 +493,7 @@ class _LivreurActionSectionState extends State<_LivreurActionSection> {
                 const SizedBox(height: 8),
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
+                  child: OutlinedButton3D.icon(
                     onPressed: _busy ? null : _confirmNotCollected,
                     icon: const Icon(Icons.hourglass_empty_rounded, size: 18),
                     label: Text(

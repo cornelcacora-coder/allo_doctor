@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
@@ -238,7 +239,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
               else ...[
                 // Bloc spécial Laboratoire
                 if (_isLab) ...[
-                  ElevatedButton.icon(
+                  ElevatedButton3D.icon(
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -436,7 +437,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                           ],
                         ),
                       ),
-                      ElevatedButton.icon(
+                      ElevatedButton3D.icon(
                         onPressed: () => serviceId.isNotEmpty
                             ? _sendArrivedPatient(doc, pName, serviceId, serviceName)
                             : _pickServiceForArrival(doc, pName),
@@ -624,7 +625,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                       Row(
                         children: [
                           Expanded(
-                            child: ElevatedButton.icon(
+                            child: ElevatedButton3D.icon(
                               onPressed: () async {
                                       try {
                                         await EstablishmentService.respondServiceInvitation(
@@ -662,7 +663,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: OutlinedButton.icon(
+                            child: OutlinedButton3D.icon(
                               onPressed: () async {
                                 try {
                                   await EstablishmentService.respondServiceInvitation(
@@ -816,7 +817,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                               style: GoogleFonts.outfit(fontSize: 12.5, fontWeight: FontWeight.w500),
                             ),
                           ),
-                          ElevatedButton(
+                          ElevatedButton3D(
                             onPressed: () => _showReassignDialog(doc.id, toSvc),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.deepOrange,
@@ -897,7 +898,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                               ],
                             ),
                           ),
-                          ElevatedButton(
+                          ElevatedButton3D(
                             onPressed: () => _showRespondReportDialog(
                               reportId: doc.id,
                               patientUid: patientUid,
@@ -995,7 +996,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                           ],
                         ),
                       ),
-                      ElevatedButton(
+                      ElevatedButton3D(
                         onPressed: () async {
                           await EstablishmentService.acknowledgeAlert(doc.id, currentUserUid);
                           if (mounted) {
@@ -1070,8 +1071,8 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dCtx, false), child: const Text('Annuler')),
-            ElevatedButton(onPressed: () => Navigator.pop(dCtx, true), child: const Text('Soumettre')),
+            TextButton3D(onPressed: () => Navigator.pop(dCtx, false), child: const Text('Annuler')),
+            ElevatedButton3D(onPressed: () => Navigator.pop(dCtx, true), child: const Text('Soumettre')),
           ],
         ),
       ),
@@ -1159,7 +1160,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          ElevatedButton(
+                          ElevatedButton3D(
                             onPressed: () => _showCosignDialog(doc.id, patient, actType, content, true),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: const Color(0xFF007560),
@@ -1171,7 +1172,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                             child: Text('Cosigner', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold)),
                           ),
                           const SizedBox(width: 8),
-                          OutlinedButton(
+                          OutlinedButton3D(
                             onPressed: () => _showCosignDialog(doc.id, patient, actType, content, false),
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.red.shade700,
@@ -1232,8 +1233,8 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-          ElevatedButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: accept ? const Color(0xFF007560) : Colors.red.shade700),
             onPressed: () async {
               await EstablishmentService.cosignInternAct(
@@ -1303,7 +1304,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           ],
         ),
         actions: [
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () => Navigator.pop(ctx),
             child: Text('Fermer', style: GoogleFonts.outfit(color: Colors.white)),
@@ -1385,8 +1386,8 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-            ElevatedButton(
+            TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () async {
                 final pin = pinCtrl.text.trim();
@@ -1444,11 +1445,11 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           ),
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               final text = ctrl.text.trim();
@@ -1525,8 +1526,8 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-            ElevatedButton(
+            TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () async {
                 await EstablishmentService.reassignServiceInvitation(
@@ -1592,7 +1593,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   'PATIENTS DU SERVICE (${episodes.length})',
                   style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF007560)),
                 ),
-                ElevatedButton.icon(
+                ElevatedButton3D.icon(
                   onPressed: _showAdmitDialog,
                   icon: const Icon(Icons.person_add_alt_1_rounded, size: 14, color: Colors.white),
                   label: Text('Admettre', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.white)),
@@ -1748,7 +1749,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                         children: [
                           // Item 5 : l'interne rédige un acte soumis à la cosignature du titulaire.
                           if (_role == 'interne' && !isPendingConsent)
-                            OutlinedButton.icon(
+                            OutlinedButton3D.icon(
                               onPressed: () => _submitInternActDialog(epDoc.id, ep, pUid, pName),
                               icon: const Icon(Icons.draw_outlined, size: 16),
                               label: Text('Acte à cosigner', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
@@ -1756,7 +1757,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                             ),
                           // Item 4 : Carte d'urgence (accès sans code en mode urgence)
                           if (isUrgence && pUid.isNotEmpty)
-                            OutlinedButton.icon(
+                            OutlinedButton3D.icon(
                               onPressed: () => _showEmergencyCardDialog(pUid, pName),
                               icon: const Icon(Icons.emergency_rounded, size: 15, color: Colors.red),
                               label: Text('Carte urgence', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.red)),
@@ -1766,7 +1767,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                               ),
                             ),
                           if (_isAdminOrCashier && isPendingConsent)
-                            ElevatedButton.icon(
+                            ElevatedButton3D.icon(
                               onPressed: () => _showVerifyCodeDialog(epDoc.id, pName),
                               icon: const Icon(Icons.pin_outlined, size: 16, color: Colors.white),
                               label: Text('Valider par code', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
@@ -1777,7 +1778,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                             ),
                           if (_isNurse || (_canSeeMedicalDossier && !isPendingConsent))
                             if (_isNurse)
-                              ElevatedButton.icon(
+                              ElevatedButton3D.icon(
                                 onPressed: () => _showVitalsDialog(epDoc.id, pName),
                                 icon: const Icon(Icons.monitor_heart_outlined, size: 16, color: Colors.white),
                                 label: Text('Saisir constantes', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
@@ -1787,7 +1788,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                                 ),
                               ),
                           if (_isSupport || _isNurse)
-                            OutlinedButton.icon(
+                            OutlinedButton3D.icon(
                               onPressed: () => _showAssignBedDialog(epDoc.id, pName, bed),
                               icon: const Icon(Icons.bed_outlined, size: 16),
                               label: Text(bed.isEmpty ? 'Assigner lit' : 'Changer lit', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12)),
@@ -1799,7 +1800,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                             ),
                           if (_canSeeMedicalDossier && !isPendingConsent &&
                               EpisodeAttendingPanel.canWorkOn(ep, widget.serviceId, widget.role)) ...[
-                            OutlinedButton.icon(
+                            OutlinedButton3D.icon(
                               onPressed: () => _showInviteServiceDialog(ep, epDoc.id),
                               icon: const Icon(Icons.send_rounded, size: 15, color: Color(0xFF007560)),
                               label: Text('Transférer / Inviter', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
@@ -1809,7 +1810,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                               ),
                             ),
                             if ((ep['current_service_id'] as String?) == widget.serviceId)
-                              OutlinedButton.icon(
+                              OutlinedButton3D.icon(
                                 onPressed: () => showIssueInvoiceDialog(
                                   context,
                                   clinicId: widget.clinicId,
@@ -1828,7 +1829,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                                 ),
                               ),
                             ...[
-                            OutlinedButton.icon(
+                            OutlinedButton3D.icon(
                               onPressed: () => _showAssignBedDialog(epDoc.id, pName, bed),
                               icon: const Icon(Icons.bed_rounded, size: 15, color: Color(0xFF007560)),
                               label: Text('Affecter lit', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF007560))),
@@ -1837,7 +1838,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                             ),
-                            OutlinedButton.icon(
+                            OutlinedButton3D.icon(
                               onPressed: () => _handleDischarge(ep, epDoc.id),
                               icon: const Icon(Icons.exit_to_app_rounded, size: 15, color: Colors.grey),
                               label: Text('Sortie', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade800)),
@@ -1888,8 +1889,8 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-            ElevatedButton(
+            TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () async {
                 final ok = await EstablishmentService.verifyCareEpisodeCode(
@@ -1943,8 +1944,8 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-          ElevatedButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               await EstablishmentService.addEpisodeVitals(
@@ -2007,9 +2008,9 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   onChanged: (v) => setDlg(() => selectedBedId = v),
                 ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+            TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
             if (freeBeds.isNotEmpty)
-              ElevatedButton(
+              ElevatedButton3D(
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
                 onPressed: () async {
                   if (selectedBedId == null) return;
@@ -2332,11 +2333,11 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
             ),
           ),
           actions: [
-            TextButton(
+            TextButton3D(
               onPressed: () => Navigator.pop(ctx),
               child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
             ),
-            ElevatedButton(
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF007560),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -2403,8 +2404,8 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           title: Text('Confirmer la sortie', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
           content: Text('Voulez-vous clôturer la prise en charge de ${(ep['patient_name'] as String?) ?? 'ce patient'} ?'),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-            ElevatedButton(
+            TextButton3D(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Confirmer Sortie', style: TextStyle(color: Colors.white)),
@@ -2459,7 +2460,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           ],
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () async {
               await EstablishmentService.closeCareEpisode(
                 episodeId: episodeId,
@@ -2475,7 +2476,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
             },
             child: Text('Sortie seule', style: GoogleFonts.outfit(color: Colors.grey.shade700)),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               final note = ctrl.text.trim();

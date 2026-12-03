@@ -1,4 +1,5 @@
 import '/components/document_download_helper.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -221,7 +222,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                 SizedBox(
                   width: double.infinity,
                   height: 48,
-                  child: ElevatedButton.icon(
+                  child: ElevatedButton3D.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0F8A7E),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -406,7 +407,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
               SizedBox(
                 width: double.infinity,
                 height: 48,
-                child: ElevatedButton(
+                child: ElevatedButton3D(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF007560),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

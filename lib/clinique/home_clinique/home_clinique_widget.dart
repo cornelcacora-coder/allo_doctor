@@ -1,4 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
@@ -705,7 +706,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                       Row(
                         children: [
                           Expanded(
-                            child: ElevatedButton.icon(
+                            child: ElevatedButton3D.icon(
                               onPressed: () => _openEmergencyService(context, clinicName),
                               icon: const Icon(Icons.meeting_room_rounded, size: 16, color: Color(0xFFB91C1C)),
                               label: Text(
@@ -726,7 +727,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                           ),
                           const SizedBox(width: 10),
                           Expanded(
-                            child: OutlinedButton.icon(
+                            child: OutlinedButton3D.icon(
                               onPressed: () => _showEmergencyAdmissionDialog(context, clinicName),
                               icon: const Icon(Icons.person_add_alt_1_rounded, size: 16, color: Colors.white),
                               label: Text(

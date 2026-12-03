@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -176,7 +177,7 @@ class _NotificationCenterSheet extends StatelessWidget {
                       ),
                     ],
                   ),
-                  TextButton.icon(
+                  TextButton3D.icon(
                     onPressed: () async {
                       await NotificationService.markAllAsRead(userUid);
                     },

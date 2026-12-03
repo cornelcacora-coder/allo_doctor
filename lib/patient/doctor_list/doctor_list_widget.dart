@@ -1,4 +1,5 @@
 import '/components/nav_bar_user_widget.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/notification_bell_widget.dart';
 import '/components/theme_toggle_button.dart';
@@ -615,7 +616,7 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
                                             ),
                                       ),
                                       const SizedBox(height: 14.0),
-                                      TextButton.icon(
+                                      TextButton3D.icon(
                                         onPressed: () {
                                           safeSetState(() {
                                             _selectedFilter = 'Tous';

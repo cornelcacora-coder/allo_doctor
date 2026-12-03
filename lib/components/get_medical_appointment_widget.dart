@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_choice_chips.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -356,7 +357,7 @@ class _GetMedicalAppointmentWidgetState
                                     Row(
                                       children: [
                                         Expanded(
-                                          child: OutlinedButton.icon(
+                                          child: OutlinedButton3D.icon(
                                             style: OutlinedButton.styleFrom(
                                               padding: EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                                               side: BorderSide(color: FlutterFlowTheme.of(context).alternate),
@@ -385,7 +386,7 @@ class _GetMedicalAppointmentWidgetState
                                         ),
                                         SizedBox(width: 10),
                                         Expanded(
-                                          child: OutlinedButton.icon(
+                                          child: OutlinedButton3D.icon(
                                             style: OutlinedButton.styleFrom(
                                               padding: EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                                               side: BorderSide(color: FlutterFlowTheme.of(context).alternate),
@@ -891,7 +892,7 @@ class _GetMedicalAppointmentWidgetState
                           fontSize: 14.5, fontWeight: FontWeight.w700, color: const Color(0xFF007560)),
                     ),
                   ),
-                  TextButton(
+                  TextButton3D(
                     onPressed: () => safeSetState(() => _serviceLocked = false),
                     child: Text('Changer', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
                   ),
@@ -1541,7 +1542,7 @@ class _GetMedicalAppointmentWidgetState
                     color: FlutterFlowTheme.of(context).primaryText,
                   ),
                 ),
-                TextButton.icon(
+                TextButton3D.icon(
                   onPressed: () => _showAddDocumentDialog(context),
                   icon: Icon(Icons.add_circle_outline, size: 16, color: Color(0xFF007560)),
                   label: Text(
@@ -2069,7 +2070,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                         style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: const Color(0xFF1C2B42)),
                       ),
                     ),
-                    ElevatedButton(
+                    ElevatedButton3D(
                       onPressed: () => Navigator.pop(context),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF007560),
@@ -2285,7 +2286,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                           ),
                           const SizedBox(width: 8),
                           attached
-                              ? ElevatedButton.icon(
+                              ? ElevatedButton3D.icon(
                                   onPressed: () => _toggleDocumentAttachment(item),
                                   icon: const Icon(Icons.check, size: 14),
                                   label: Text('Joint', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold)),
@@ -2298,7 +2299,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                                     elevation: 0,
                                   ),
                                 )
-                              : OutlinedButton.icon(
+                              : OutlinedButton3D.icon(
                                   onPressed: () => _toggleDocumentAttachment(item),
                                   icon: const Icon(Icons.add, size: 14),
                                   label: Text('Joindre', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold)),
@@ -2450,7 +2451,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
           const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
-            child: ElevatedButton.icon(
+            child: ElevatedButton3D.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF007560),
                 foregroundColor: Colors.white,

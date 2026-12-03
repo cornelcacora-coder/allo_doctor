@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '/flutter_flow/buttons3d.dart';
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
@@ -716,7 +717,7 @@ class _FlutterFlowButtonTabBarState extends State<FlutterFlowButtonTabBar>
       // padding for the buttons
       padding:
           widget.useToggleButtonStyle ? EdgeInsets.zero : widget.buttonMargin,
-      child: TextButton(
+      child: TextButton3D(
         onPressed: () => _handleTap(index),
         style: ButtonStyle(
           elevation: MaterialStateProperty.all(

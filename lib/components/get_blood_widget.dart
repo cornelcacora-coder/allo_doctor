@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_choice_chips.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -434,7 +435,7 @@ class _GetBloodWidgetState extends State<GetBloodWidget> {
                               'En attendant, contactez directement la banque de sang pour finaliser votre réservation.',
                             ),
                             actions: [
-                              TextButton(
+                              TextButton3D(
                                 onPressed: () => Navigator.pop(alertDialogContext),
                                 child: Text('Compris', style: TextStyle(color: Color(0xFFCC0F0F))),
                               ),

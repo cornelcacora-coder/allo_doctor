@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/buttons3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Modal de paiement Mobile Money / Airtel Money
@@ -271,7 +272,7 @@ class _MobilePaymentModalState extends State<MobilePaymentModal> {
             SizedBox(
               width: double.infinity,
               height: 50,
-              child: ElevatedButton(
+              child: ElevatedButton3D(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00A884),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

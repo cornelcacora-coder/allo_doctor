@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -460,7 +461,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
               SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerRight,
-                child: TextButton.icon(
+                child: TextButton3D.icon(
                   onPressed: () async {
                     final confirm = await showDialog3D<bool>(
                       context: context,
@@ -468,11 +469,11 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                         title: Text('Annuler cette demande ?', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
                         content: Text('Voulez-vous vraiment annuler cette demande de rendez-vous ?'),
                         actions: [
-                          TextButton(
+                          TextButton3D(
                             onPressed: () => Navigator.pop(cCtx, false),
                             child: Text('Non, garder'),
                           ),
-                          ElevatedButton(
+                          ElevatedButton3D(
                             style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
                             onPressed: () => Navigator.pop(cCtx, true),
                             child: Text('Oui, annuler'),

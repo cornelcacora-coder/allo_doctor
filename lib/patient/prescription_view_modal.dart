@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
@@ -354,11 +355,11 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
             ),
           ),
           actions: [
-            TextButton(
+            TextButton3D(
               onPressed: () => Navigator.pop(dialogCtx),
               child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
             ),
-            ElevatedButton(
+            ElevatedButton3D(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF00A884),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -800,7 +801,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                             children: [
                               // Bouton Appel Pharmacie
                               Expanded(
-                                child: ElevatedButton.icon(
+                                child: ElevatedButton3D.icon(
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF007560),
                                     foregroundColor: Colors.white,
@@ -819,7 +820,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                               const SizedBox(width: 8),
                               // Bouton Message Pharmacie
                               Expanded(
-                                child: ElevatedButton.icon(
+                                child: ElevatedButton3D.icon(
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF007560),
                                     foregroundColor: Colors.white,
@@ -878,7 +879,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                   SizedBox(
                     width: double.infinity,
                     height: 48,
-                    child: OutlinedButton.icon(
+                    child: OutlinedButton3D.icon(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF007560),
                         side: const BorderSide(color: Color(0xFF007560), width: 1.5),
@@ -905,7 +906,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                     SizedBox(
                       width: double.infinity,
                       height: 50,
-                      child: ElevatedButton.icon(
+                      child: ElevatedButton3D.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF00A884),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

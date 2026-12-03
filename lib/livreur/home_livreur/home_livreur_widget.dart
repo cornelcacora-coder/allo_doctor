@@ -1,4 +1,5 @@
 import '/components/nav_bar_livreur_widget.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/log_out_widget.dart';
@@ -430,7 +431,7 @@ class _DeliveryCard extends StatelessWidget {
           ),
           if (showAcceptButton) ...[
             const SizedBox(height: 12),
-            SizedBox(width: double.infinity, child: ElevatedButton.icon(
+            SizedBox(width: double.infinity, child: ElevatedButton3D.icon(
               icon: const Icon(Icons.check_rounded, size: 16),
               label: Text('Signer la prise en charge', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 12), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
@@ -440,14 +441,14 @@ class _DeliveryCard extends StatelessWidget {
           if (data['status'] == 'in_progress') ...[
             const SizedBox(height: 12),
             Row(children: [
-              Expanded(child: OutlinedButton.icon(
+              Expanded(child: OutlinedButton3D.icon(
                 icon: const Icon(Icons.map_outlined, size: 16),
                 label: Text('Voir suivi', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
                 style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF007560), side: const BorderSide(color: Color(0xFF007560)), padding: const EdgeInsets.symmetric(vertical: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                 onPressed: () => context.pushNamed(DeliveryTrackingWidget.routeName, queryParameters: {'deliveryId': docId}),
               )),
               const SizedBox(width: 10),
-              Expanded(flex: 2, child: ElevatedButton.icon(
+              Expanded(flex: 2, child: ElevatedButton3D.icon(
                 icon: const Icon(Icons.done_all, size: 16),
                 label: Text('Signer l\'étape suivante', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00A884), foregroundColor: Colors.white, padding: const EdgeInsets.symmetric(vertical: 10), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
@@ -457,7 +458,7 @@ class _DeliveryCard extends StatelessWidget {
             const SizedBox(height: 8),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton.icon(
+              child: OutlinedButton3D.icon(
                 icon: const Icon(Icons.hourglass_empty_rounded, size: 16),
                 label: Text('Client absent / Non récupérée', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 12.5)),
                 style: OutlinedButton.styleFrom(

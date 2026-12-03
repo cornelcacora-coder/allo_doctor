@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -272,11 +273,11 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
                       title: Text('Supprimer ce membre', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
                       content: Text('Voulez-vous vraiment retirer "${widget.name}" du personnel ?', style: GoogleFonts.outfit()),
                       actions: [
-                        TextButton(
+                        TextButton3D(
                           onPressed: () => Navigator.pop(ctx, false),
                           child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
                         ),
-                        TextButton(
+                        TextButton3D(
                           onPressed: () => Navigator.pop(ctx, true),
                           child: Text('Supprimer', style: GoogleFonts.outfit(color: Colors.red, fontWeight: FontWeight.bold)),
                         ),

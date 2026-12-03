@@ -1,4 +1,5 @@
 import '/backend/pharmacy_delivery_service.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/auth/role_guard.dart';
@@ -404,7 +405,7 @@ class _OrderCard extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton.icon(
+                        child: OutlinedButton3D.icon(
                           icon: const Icon(Icons.cancel_outlined, size: 16),
                           label: Text('Refuser', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
                           style: OutlinedButton.styleFrom(
@@ -419,7 +420,7 @@ class _OrderCard extends StatelessWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         flex: 2,
-                        child: ElevatedButton.icon(
+                        child: ElevatedButton3D.icon(
                           icon: const Icon(Icons.check_rounded, size: 16),
                           label: Text('Confirmer', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
                           style: ElevatedButton.styleFrom(
@@ -440,7 +441,7 @@ class _OrderCard extends StatelessWidget {
                   const SizedBox(height: 14),
                   SizedBox(
                     width: double.infinity,
-                    child: ElevatedButton.icon(
+                    child: ElevatedButton3D.icon(
                       icon: Icon(
                         data['delivery_mode'] != 'delivery' ? Icons.point_of_sale_rounded : Icons.done_all,
                         size: 16,

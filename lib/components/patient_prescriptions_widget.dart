@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -91,7 +92,7 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
         ),
         actions: [
           Center(
-            child: TextButton(
+            child: TextButton3D(
               onPressed: () => Navigator.pop(ctx),
               child: Text('Fermer', style: GoogleFonts.outfit(color: const Color(0xFF00A884), fontWeight: FontWeight.bold)),
             ),

@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 // ============================================================
 // Scanner Code-Barres – Pharmacie Allô Docteur
@@ -1603,7 +1604,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    TextButton.icon(
+                    TextButton3D.icon(
                       icon: const Icon(Icons.delete_outline_rounded, color: Colors.red, size: 18),
                       label: Text('Supprimer', style: GoogleFonts.outfit(color: Colors.red)),
                       onPressed: () async {
@@ -1617,7 +1618,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
                     ),
                     Row(
                       children: [
-                        TextButton(
+                        TextButton3D(
                           onPressed: () {
                             if (ctx.mounted) Navigator.of(ctx).pop();
                             _refocusScanner();
@@ -1625,7 +1626,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
                           child: Text('Fermer', style: GoogleFonts.outfit(color: Colors.grey.shade700)),
                         ),
                         const SizedBox(width: 8),
-                        ElevatedButton.icon(
+                        ElevatedButton3D.icon(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: _primary,
                             foregroundColor: Colors.white,
@@ -1977,7 +1978,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
           // Bouton direct pour scanner avec la caméra du téléphone
           SizedBox(
             width: double.infinity,
-            child: ElevatedButton.icon(
+            child: ElevatedButton3D.icon(
               icon: const Icon(Icons.qr_code_scanner_rounded, color: Color(0xFF007560), size: 20),
               label: Text(
                 'Scanner avec la caméra du téléphone',
@@ -2442,14 +2443,14 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
           ),
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () {
               Navigator.of(ctx).pop();
               _refocusScanner();
             },
             child: Text('Annuler', style: GoogleFonts.outfit()),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: _primary),
             onPressed: () {
               final barcode = ctrl.text.trim();
@@ -2586,7 +2587,7 @@ class _MobileCameraScannerPageState extends State<_MobileCameraScannerPage> {
                           style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13),
                         ),
                         const SizedBox(height: 16),
-                        ElevatedButton.icon(
+                        ElevatedButton3D.icon(
                           icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                           label: Text('Réessayer', style: GoogleFonts.outfit(color: Colors.white)),
                           style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
@@ -2625,14 +2626,14 @@ class _MobileCameraScannerPageState extends State<_MobileCameraScannerPage> {
                     ),
                     const SizedBox(height: 16),
                     if (_permanentlyDenied)
-                      ElevatedButton.icon(
+                      ElevatedButton3D.icon(
                         icon: const Icon(Icons.settings_rounded, color: Colors.white),
                         label: Text('Ouvrir les paramètres', style: GoogleFonts.outfit(color: Colors.white)),
                         style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
                         onPressed: () => openAppSettings(),
                       )
                     else
-                      ElevatedButton.icon(
+                      ElevatedButton3D.icon(
                         icon: const Icon(Icons.refresh_rounded, color: Colors.white),
                         label: Text('Activer la caméra', style: GoogleFonts.outfit(color: Colors.white)),
                         style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),

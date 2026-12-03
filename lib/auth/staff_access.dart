@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -171,7 +172,7 @@ class _ForcePasswordChangePageState extends State<ForcePasswordChangePage> {
                     Text(_error!, style: TextStyle(color: Colors.red.shade700)),
                   ],
                   const SizedBox(height: 20),
-                  ElevatedButton(
+                  ElevatedButton3D(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF007560),
                       foregroundColor: Colors.white,

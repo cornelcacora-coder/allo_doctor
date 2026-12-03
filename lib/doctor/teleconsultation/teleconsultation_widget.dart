@@ -1,4 +1,5 @@
 import '/auth/role_guard.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/app_i18n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -399,7 +400,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
                     ),
                     if (_errorMessage != null) ...[
                       const SizedBox(height: 16),
-                      TextButton(
+                      TextButton3D(
                         onPressed: () => context.safePop(),
                         child: Text(
                           AppI18n.instance.t('doc_back'),

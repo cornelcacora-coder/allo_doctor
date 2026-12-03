@@ -1,4 +1,5 @@
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import '/flutter_flow/buttons3d.dart';
 import 'package:flutter/material.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 
@@ -243,7 +244,7 @@ class _FFButtonWidgetState extends State<FFButtonWidget> {
       return SizedBox(
         height: widget.options.height,
         width: widget.options.width,
-        child: ElevatedButton.icon(
+        child: ElevatedButton3D.icon(
           icon: Padding(
             padding: widget.options.iconPadding ?? EdgeInsets.zero,
             child: icon,
@@ -260,7 +261,7 @@ class _FFButtonWidgetState extends State<FFButtonWidget> {
     return SizedBox(
       height: widget.options.height,
       width: widget.options.width,
-      child: ElevatedButton(
+      child: ElevatedButton3D(
         onPressed: onPressed,
         style: style,
         focusNode: _focusNode,

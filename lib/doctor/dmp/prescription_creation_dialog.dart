@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '/auth/firebase_auth/auth_util.dart';
@@ -290,7 +291,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                     const SizedBox(height: 8),
                     Align(
                       alignment: Alignment.centerRight,
-                      child: ElevatedButton.icon(
+                      child: ElevatedButton3D.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF00A884),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -383,7 +384,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                               ],
                             ),
                           ),
-                          TextButton(
+                          TextButton3D(
                             onPressed: () => setState(() => _hasSigned = !_hasSigned),
                             child: Text(
                               _hasSigned ? 'Modifier' : 'Signer',
@@ -403,7 +404,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton(
+                  child: OutlinedButton3D(
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -415,7 +416,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                 const SizedBox(width: 12),
                 Expanded(
                   flex: 2,
-                  child: ElevatedButton.icon(
+                  child: ElevatedButton3D.icon(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF00A884),
                       padding: const EdgeInsets.symmetric(vertical: 12),

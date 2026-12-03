@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/backend/pharmacy_directory_service.dart';
 import '/backend/notification_service.dart';
@@ -229,7 +230,7 @@ class _OrderSheetState extends State<_OrderSheet> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dCtx), child: const Text('Fermer')),
+            TextButton3D(onPressed: () => Navigator.pop(dCtx), child: const Text('Fermer')),
           ],
         ),
       );
@@ -691,7 +692,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                             Row(
                               children: [
                                 Expanded(
-                                  child: OutlinedButton.icon(
+                                  child: OutlinedButton3D.icon(
                                     icon: const Icon(Icons.document_scanner_outlined, size: 16),
                                     label: Text('Scanner', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
                                     style: OutlinedButton.styleFrom(
@@ -704,7 +705,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: OutlinedButton.icon(
+                                  child: OutlinedButton3D.icon(
                                     icon: const Icon(Icons.add_photo_alternate_outlined, size: 16),
                                     label: Text('Galerie', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
                                     style: OutlinedButton.styleFrom(
@@ -717,7 +718,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                                 ),
                                 const SizedBox(width: 8),
                                 Expanded(
-                                  child: OutlinedButton.icon(
+                                  child: OutlinedButton3D.icon(
                                     icon: const Icon(Icons.receipt_long_rounded, size: 16),
                                     label: Text('Mes ordonnances', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
                                     style: OutlinedButton.styleFrom(
@@ -968,7 +969,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                   SizedBox(
                     width: double.infinity,
                     height: 52,
-                    child: ElevatedButton.icon(
+                    child: ElevatedButton3D.icon(
                       icon: _loading
                           ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
                           : const Icon(Icons.send_rounded, size: 18),
@@ -1027,7 +1028,7 @@ class _OrderSheetState extends State<_OrderSheet> {
               style: GoogleFonts.outfit(fontWeight: FontWeight.w600, color: theme.primaryText),
             ),
           ),
-          TextButton(
+          TextButton3D(
             onPressed: () => setState(() { _selectedPharmacyId = null; _selectedPharmacyName = null; }),
             child: Text('Changer', style: GoogleFonts.outfit(color: theme.primary, fontSize: 12)),
           ),
@@ -1436,7 +1437,7 @@ class OrderReceiptDialog extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       height: 48,
-                      child: ElevatedButton.icon(
+                      child: ElevatedButton3D.icon(
                         icon: const Icon(Icons.print_rounded, size: 20),
                         label: Text(
                           'Imprimer / Télécharger le Reçu',
@@ -1472,7 +1473,7 @@ class OrderReceiptDialog extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       height: 44,
-                      child: OutlinedButton(
+                      child: OutlinedButton3D(
                         onPressed: () => Navigator.pop(context),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: theme.primaryText,

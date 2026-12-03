@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'dart:ui' as ui;
 
@@ -113,7 +114,7 @@ class _SignatureDialogState extends State<_SignatureDialog> {
             children: [
               Text('Signez dans le cadre', style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey.shade600)),
               const Spacer(),
-              TextButton(onPressed: () => setState(_strokes.clear), child: const Text('Effacer')),
+              TextButton3D(onPressed: () => setState(_strokes.clear), child: const Text('Effacer')),
             ],
           ),
           if (_error != null)
@@ -121,8 +122,8 @@ class _SignatureDialogState extends State<_SignatureDialog> {
         ],
       ),
       actions: [
-        TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Annuler')),
-        ElevatedButton(
+        TextButton3D(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Annuler')),
+        ElevatedButton3D(
           onPressed: _saving ? null : _submit,
           style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560), foregroundColor: Colors.white),
           child: const Text('Signer et valider'),

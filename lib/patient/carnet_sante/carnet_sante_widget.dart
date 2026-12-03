@@ -1,4 +1,5 @@
 import '/components/patient_appointments_widget.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/patient_prescriptions_widget.dart';
@@ -110,11 +111,11 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
           ],
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(dialogCtx),
             child: Text(AppI18n.instance.t('cancel')),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(
               backgroundColor: FlutterFlowTheme.of(context).primary,
               foregroundColor: Colors.white,
@@ -198,8 +199,8 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
         title: Text(AppI18n.instance.t('confirmation')),
         content: Text('Supprimer "$item" de vos $label ?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(AppI18n.instance.t('cancel'))),
-          ElevatedButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx, false), child: Text(AppI18n.instance.t('cancel'))),
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(AppI18n.instance.t('delete_btn'), style: const TextStyle(color: Colors.white)),

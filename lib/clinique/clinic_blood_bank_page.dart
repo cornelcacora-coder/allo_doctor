@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
@@ -173,11 +174,11 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
           ),
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx),
             child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(
               backgroundColor: _teal,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -716,7 +717,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         if (status == 'pending') ...[
-                                          TextButton(
+                                          TextButton3D(
                                             onPressed: () =>
                                                 _updateRequestStatus(
                                               requestId: doc.id,
@@ -731,7 +732,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
                                                     color: Colors.red)),
                                           ),
                                           const SizedBox(width: 6),
-                                          ElevatedButton(
+                                          ElevatedButton3D(
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: _teal,
                                               shape: RoundedRectangleBorder(
@@ -753,7 +754,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
                                           ),
                                         ],
                                         if (status == 'approved')
-                                          ElevatedButton.icon(
+                                          ElevatedButton3D.icon(
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor:
                                                   const Color(0xFF00A884),

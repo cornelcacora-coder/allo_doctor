@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_button_tabbar.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -123,11 +124,11 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
           ),
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Annuler'),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF007560),
             ),
@@ -165,8 +166,8 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
         title: const Text('Confirmation'),
         content: Text('Supprimer "$item" du dossier patient ?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
-          TextButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Supprimer', style: TextStyle(color: Colors.red)),
           ),
@@ -237,11 +238,11 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
           ),
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(dialogCtx),
             child: const Text("Annuler"),
           ),
-          ElevatedButton(
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF007560),
             ),
@@ -1082,7 +1083,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                     title: const Text('Compte rendu enregistré !'),
                                                     content: const Text('Le compte rendu SOAP a été enregistré avec succès dans le dossier médical.'),
                                                     actions: [
-                                                      TextButton(
+                                                      TextButton3D(
                                                         onPressed: () => Navigator.pop(alertDialogContext),
                                                         child: const Text('OK'),
                                                       ),
@@ -1924,8 +1925,8 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
-          ElevatedButton(
+          TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
+          ElevatedButton3D(
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               final exName = examCtrl.text.trim();

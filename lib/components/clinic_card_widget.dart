@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -145,7 +146,7 @@ class _ClinicCardWidgetState extends State<ClinicCardWidget> {
             ],
           ),
         ),
-        OutlinedButton.icon(
+        OutlinedButton3D.icon(
           onPressed: _contact,
           icon: Icon(Icons.chat_bubble_outline_rounded, size: 16, color: theme.primaryText),
           label: Text('Contacter',

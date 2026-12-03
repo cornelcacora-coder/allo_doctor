@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import 'package:flutter/material.dart';
@@ -219,7 +220,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                     ],
                     const SizedBox(height: 8),
                     Center(
-                      child: TextButton.icon(
+                      child: TextButton3D.icon(
                         onPressed: () => setDialogState(() => manualMode = true),
                         icon: const Icon(Icons.edit_outlined, size: 15),
                         label: Text('Saisir manuellement', style: GoogleFonts.outfit(fontSize: 12)),
@@ -318,12 +319,12 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
               ),
             ),
             actions: [
-              TextButton(
+              TextButton3D(
                 onPressed: () => Navigator.pop(ctx),
                 child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
               ),
               if (showFields)
-                ElevatedButton(
+                ElevatedButton3D(
                   style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
                   onPressed: () async {
                     final name = nameCtrl.text.trim();
@@ -402,7 +403,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
         foregroundColor: Colors.white,
         title: Text('Équipe du personnel', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
         actions: [
-          TextButton.icon(
+          TextButton3D.icon(
             onPressed: () => _showAddStaffDialog(context),
             icon: const Icon(Icons.person_add_alt_1_rounded, color: Colors.white, size: 18),
             label: Text('Inscrire', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -477,7 +478,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                   separatorBuilder: (_, __) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     if (index == visible.length) {
-                      return OutlinedButton.icon(
+                      return OutlinedButton3D.icon(
                         onPressed: () => setState(() => _displayedCount += 15),
                         icon: const Icon(Icons.expand_more_rounded, color: Color(0xFF007560)),
                         label: Text('Voir plus (${filtered.length - _displayedCount} restant(s))',

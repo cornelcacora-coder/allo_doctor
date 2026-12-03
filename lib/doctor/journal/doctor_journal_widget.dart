@@ -1,4 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/document_download_helper.dart';
@@ -630,7 +631,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
+                child: OutlinedButton3D.icon(
                   onPressed: () => _viewDocument(item),
                   icon: const Icon(Icons.visibility_outlined, size: 17),
                   label: Text(
@@ -647,7 +648,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: ElevatedButton.icon(
+                child: ElevatedButton3D.icon(
                   onPressed: () => _downloadDocument(item),
                   icon: const Icon(Icons.download_rounded, size: 17, color: Colors.white),
                   label: Text(
@@ -710,11 +711,11 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
             ),
           ),
           actions: [
-            TextButton(
+            TextButton3D(
               onPressed: () => Navigator.pop(ctx),
               child: const Text('Fermer'),
             ),
-            ElevatedButton.icon(
+            ElevatedButton3D.icon(
               onPressed: () {
                 Navigator.pop(ctx);
                 _downloadDocument(item);
@@ -764,7 +765,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
             ],
             if (item.url.isNotEmpty) ...[
               const SizedBox(height: 10),
-              TextButton.icon(
+              TextButton3D.icon(
                 onPressed: () async {
                   final uri = Uri.tryParse(item.url);
                   if (uri != null) {
@@ -778,11 +779,11 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
           ],
         ),
         actions: [
-          TextButton(
+          TextButton3D(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Fermer'),
           ),
-          ElevatedButton.icon(
+          ElevatedButton3D.icon(
             onPressed: () {
               Navigator.pop(ctx);
               _downloadDocument(item);
