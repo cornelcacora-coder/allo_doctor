@@ -110,61 +110,51 @@ Future<UserCredential?> signInWithGoogle({
             }, SetOptions(merge: true));
           }
         } catch (_) {}
-      } else if (effectiveRole == 'medecin') {
-        await FirebaseFirestore.instance.collection('practitioners').doc(user.uid).set({
+      } else if (const ['medecin', 'pharmacie', 'clinique'].contains(effectiveRole)) {
+        // Fiches créées une seule fois, jamais réécrites à la connexion : le statut et la note
+        // ne sont fixés que par l'administrateur et par les avis des patients.
+        final db = FirebaseFirestore.instance;
+        final verified = ((await db.collection('users').doc(user.uid).get()).data()?['verification_status'] ??
+                'verified') ==
+            'verified';
+        Future<void> createIfMissing(String col, Map<String, dynamic> data) async {
+          try {
+            final ref = db.collection(col).doc(user.uid);
+            if (!(await ref.get()).exists) await ref.set(data);
+          } catch (_) {}
+        }
+        final base = {
           'uid': user.uid,
           'id': user.uid,
-          'name': user.displayName ?? 'Médecin',
           'email': user.email ?? '',
-          'type': 'medecin',
-          'role': 'medecin',
-          'status': 'validé',
-          'is_available': true,
-          'is_online': true,
-          'specialty': 'Médecine Générale',
           'created_at': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-      } else if (effectiveRole == 'pharmacie') {
-        await FirebaseFirestore.instance.collection('practitioners').doc(user.uid).set({
-          'uid': user.uid,
-          'id': user.uid,
-          'name': user.displayName ?? 'Pharmacie',
-          'email': user.email ?? '',
-          'type': 'pharmacie',
-          'role': 'pharmacie',
-          'status': 'validé',
-          'is_available': true,
-          'created_at': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-        await FirebaseFirestore.instance.collection('pharmacies').doc(user.uid).set({
-          'id': user.uid,
-          'uid': user.uid,
-          'name': user.displayName ?? 'Pharmacie',
-          'email': user.email ?? '',
-          'status': 'actif',
-          'is_available': true,
-          'created_at': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-      } else if (effectiveRole == 'clinique') {
-        await FirebaseFirestore.instance.collection('practitioners').doc(user.uid).set({
-          'uid': user.uid,
-          'id': user.uid,
-          'name': user.displayName ?? 'Clinique',
-          'email': user.email ?? '',
-          'type': 'clinique',
-          'role': 'clinique',
-          'status': 'validé',
-          'is_available': true,
-          'created_at': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
-        await FirebaseFirestore.instance.collection('clinics').doc(user.uid).set({
-          'id': user.uid,
-          'uid': user.uid,
-          'name': user.displayName ?? 'Clinique',
-          'email': user.email ?? '',
-          'status': 'actif',
-          'created_at': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        };
+        if (effectiveRole == 'medecin') {
+          await createIfMissing('practitioners', {
+            ...base,
+            'name': user.displayName ?? 'Médecin',
+            'type': 'medecin',
+            'role': 'medecin',
+            'status': verified ? 'validé' : 'en_attente',
+            'is_available': true,
+            'is_online': true,
+            'specialty': 'Médecine Générale',
+          });
+        } else if (effectiveRole == 'pharmacie') {
+          await createIfMissing('pharmacies', {
+            ...base,
+            'name': user.displayName ?? 'Pharmacie',
+            'status': 'actif',
+            'is_available': true,
+            'verification_status': verified ? 'verified' : 'pending',
+          });
+        } else {
+          await createIfMissing('clinics', {
+            ...base,
+            'name': user.displayName ?? 'Clinique',
+            'status': 'actif',
+          });
+        }
       } else if (effectiveRole == 'livreur') {
         await FirebaseFirestore.instance.collection('livreurs').doc(user.uid).set({
           'id': user.uid,

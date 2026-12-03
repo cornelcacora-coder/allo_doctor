@@ -185,6 +185,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
     }
   }
 
+  // ignore: unused_element
   Future<void> _editPatientPhoto(BuildContext context, String patientId, String currentPhoto) async {
     final controller = TextEditingController(text: currentPhoto.startsWith('http') ? currentPhoto : '');
     final chosen = await showDialog3D<String>(
@@ -529,7 +530,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                           Align(
                             alignment: const AlignmentDirectional(0.0, -1.0),
                             child: InkWell(
-                              onTap: () => _editPatientPhoto(context, patientId, currentPhoto),
+                              onTap: null, // Seul le patient change sa photo.
                               borderRadius: BorderRadius.circular(30.0),
                               child: SizedBox(
                                 width: 58.0,

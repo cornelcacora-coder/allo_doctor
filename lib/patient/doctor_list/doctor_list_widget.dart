@@ -521,7 +521,8 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
                                 }
 
                                 final status = (data['status'] as String?)?.toLowerCase().trim() ?? '';
-                                if (status == 'refuse' || status == 'refusé' || status == 'bloque' || status == 'bloqué') {
+                                // Médecin pas encore vérifié par l'administrateur, refusé ou bloqué : masqué.
+                                if (const ['refuse', 'refusé', 'rejeté', 'rejete', 'bloque', 'bloqué', 'en_attente', 'pending'].contains(status)) {
                                   return false;
                                 }
 

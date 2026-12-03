@@ -231,7 +231,6 @@ class _SignUpWidgetState extends State<SignUpWidget> {
             'status': 'en_attente',
             'is_available': true,
             'is_online': true,
-            'rating': 5.0,
             'created_at': FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
         } catch (_) {}
