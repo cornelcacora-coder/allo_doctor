@@ -3,6 +3,7 @@ import '/auth/firebase_auth/auth_util.dart';
 import '/auth/role_guard.dart';
 import '/components/avatar_image_widget.dart';
 import '/doctor/components/doctor_profile_sections.dart';
+import '/patient/components/active_care_episodes_section.dart';
 import '/flutter_flow/app_i18n.dart';
 import '/pharmacy/journal/pharmacy_journal_widget.dart';
 import '/clinique/clinic_team_page.dart';
@@ -179,6 +180,8 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
     return r.contains('cliniq') || r.contains('clinic') || r.contains('hopital') || r.contains('hôpital');
   }
 
+  bool get _isLivreurRole => (_model.role ?? '').toLowerCase().contains('livreur');
+
   @override
   void dispose() {
     AppI18n.instance.removeListener(_onLanguageChanged);
@@ -271,6 +274,8 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                 ),
               ),
               const SizedBox(height: 16),
+              if (!_isDoctor && !_isPharmacy && !_isClinic && !_isLivreurRole)
+                const ActiveCareEpisodesSection(),
               if (_isDoctor) ...[
                 const DoctorProfileSectionsWidget(),
                 // Tarifs
