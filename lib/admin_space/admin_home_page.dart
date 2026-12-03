@@ -191,6 +191,7 @@ class _VerificationsTab extends StatelessWidget {
         details: '${d['role'] ?? ''} « ${d['name'] ?? d['display_name'] ?? d['email'] ?? uid} »'
             ' — n° ${d['docNumber'] ?? '-'}${reason.isNotEmpty ? ' — motif : $reason' : ''}');
     batch.set(db.collection('notifications').doc(), {
+      'sender_uid': currentUserUid, // contrôlé par les règles
       'recipient_uid': uid,
       'user_uid': uid,
       'title': accept ? '✅ Compte vérifié' : '❌ Compte non validé',
@@ -325,6 +326,7 @@ class _WithdrawalsTab extends StatelessWidget {
     final owner = (d['clinic_uid'] ?? d['pharmacy_id'] ?? '').toString();
     if (owner.isNotEmpty) {
       batch.set(db.collection('notifications').doc(), {
+      'sender_uid': currentUserUid, // contrôlé par les règles
         'recipient_uid': owner,
         'user_uid': owner,
         'title': pay ? '💸 Retrait effectué' : '❌ Retrait refusé',

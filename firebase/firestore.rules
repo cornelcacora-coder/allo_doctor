@@ -89,7 +89,8 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/practitioners/$(proId)/reviews/$(request.resource.data.last_review_id)).data.patientUid == request.auth.uid;
     }
     function proRole(d) {
-      return d.get('role', '') in ['medecin', 'clinique', 'pharmacie', 'livreur'] || d.get('userCategory', '') in ['medecin', 'clinique', 'pharmacie', 'livreur'];
+      let pros = ['medecin', 'clinique', 'pharmacie', 'pharmacy', 'Pharmacie', 'pharmacien', 'livreur'];
+      return d.get('role', '') in pros || d.get('userCategory', '') in pros;
     }
     match /users/{userId} {
       allow read: if isAuthenticated()
@@ -113,7 +114,7 @@ service cloud.firestore {
       // Un membre du personnel ne peut pas changer seul son rôle, son établissement ou son service.
       // Le rôle est figé une fois défini : l'utilisateur ne peut le choisir que s'il est encore vide.
       allow update: if (isOwner(userId)
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rating', 'reviews_count', 'reviewsCount', 'rating_count', 'last_review_id'])
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rating', 'rating_sum', 'reviews_count', 'reviewsCount', 'rating_count', 'last_review_id'])
             && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'userCategory'])
                 || (resource.data.get('role', '') == '' && resource.data.get('userCategory', '') == ''
                     && !(request.resource.data.get('role', '') in ['admin', 'staff_etablissement'])
@@ -433,7 +434,11 @@ service cloud.firestore {
     }
 
     match /User/{userId} {
-      allow read: if isAuthenticated();
+      allow read: if isAuthenticated()
+        && (isOwner(userId)
+            || proRole(resource.data)
+            || proRole(get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') in ['admin', 'staff_etablissement']);
       allow write: if isOwner(userId) || (isAuthenticated() && request.auth.token.role == 'admin');
     }
 
@@ -443,13 +448,13 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isAdmin()
         || (isAuthenticated() && id == request.auth.uid
-            && !request.resource.data.keys().hasAny(['rating', 'reviews_count', 'reviewsCount', 'rating_count', 'last_review_id'])
+            && !request.resource.data.keys().hasAny(['rating', 'rating_sum', 'reviews_count', 'reviewsCount', 'rating_count', 'last_review_id'])
             && (request.resource.data.get('status', '') in ['en_attente', 'pending']
                 || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('verification_status', 'verified') == 'verified'));
       allow update: if isAdmin()
         || (isAuthenticated() && id == request.auth.uid
             && request.resource.data.get('status', '') == resource.data.get('status', '')
-            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rating', 'reviews_count', 'reviewsCount', 'rating_count', 'last_review_id']))
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['rating', 'rating_sum', 'reviews_count', 'reviewsCount', 'rating_count', 'last_review_id']))
         // Note moyenne recalculée après un avis patient.
         || newReviewFor(id);
       allow delete: if isAdmin();
@@ -478,13 +483,13 @@ service cloud.firestore {
       allow create: if isAuthenticated() && isPharmacist() && id == request.auth.uid
         && request.resource.data.get('verification_status', '')
              == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('verification_status', 'verified')
-        && !request.resource.data.keys().hasAny(['rating', 'reviews_count', 'reviewsCount', 'rating_count']);
+        && !request.resource.data.keys().hasAny(['rating', 'rating_sum', 'reviews_count', 'reviewsCount', 'rating_count']);
       // Le propriétaire ne touche ni à sa vérification ni à sa note.
       allow update: if isAdmin()
         || (ownsPharmacy(id)
           && request.resource.data.get('owner_uid', '') == resource.data.get('owner_uid', '')
           && !request.resource.data.diff(resource.data).affectedKeys()
-               .hasAny(['verification_status', 'rating', 'reviews_count', 'reviewsCount', 'rating_count']));
+               .hasAny(['verification_status', 'rating', 'rating_sum', 'reviews_count', 'reviewsCount', 'rating_count']));
       allow delete: if false;
 
       match /products/{pid} {
@@ -856,7 +861,10 @@ service cloud.firestore {
     match /sos_emergencies/{docId} {
       allow read: if isAuthenticated() && (resource.data.get('patient_uid', '') == request.auth.uid || isCaregiver());
       allow create: if isAuthenticated() && request.resource.data.get('patient_uid', '') == request.auth.uid;
-      allow update: if isAuthenticated() && isCaregiver();
+      allow update: if isAuthenticated() && isCaregiver()
+        && onlyChanges(['status', 'responder_uid', 'responder_name', 'responded_at', 'resolved_at', 'notes', 'updated_at'])
+        && request.resource.data.get('responder_uid', '') == request.auth.uid
+        && resource.data.get('responder_uid', '') in ['', request.auth.uid];
       allow delete: if false;
     }
 
@@ -1088,7 +1096,7 @@ service cloud.firestore {
 
     // Fiche livreur : créée et modifiée seulement par le livreur lui-même (compte au rôle livreur).
     match /livreurs/{livreurId} {
-      allow read: if isAuthenticated();
+      allow read: if isAuthenticated() && (livreurId == request.auth.uid || isPharmacist() || isAdmin());
       allow create, update: if isAuthenticated() && livreurId == request.auth.uid && myRole() == 'livreur';
       allow delete: if false;
     }
@@ -1107,10 +1115,14 @@ service cloud.firestore {
       allow delete: if false;
 
       match /messages/{messageId} {
-        allow read, create: if isAuthenticated()
-          && (!exists(/databases/$(database)/documents/chats/$(chatId)) || chatParty(get(/databases/$(database)/documents/chats/$(chatId)).data));
-        allow update: if isAuthenticated()
+        allow read: if isAuthenticated()
           && exists(/databases/$(database)/documents/chats/$(chatId)) && chatParty(get(/databases/$(database)/documents/chats/$(chatId)).data);
+        allow create: if isAuthenticated()
+          && exists(/databases/$(database)/documents/chats/$(chatId)) && chatParty(get(/databases/$(database)/documents/chats/$(chatId)).data)
+          && request.resource.data.get('senderId', '') == request.auth.uid;
+        allow update: if isAuthenticated()
+          && exists(/databases/$(database)/documents/chats/$(chatId)) && chatParty(get(/databases/$(database)/documents/chats/$(chatId)).data)
+          && onlyChanges(['read', 'read_at', 'readAt', 'seen']);
         allow delete: if false;
       }
     }
@@ -1124,7 +1136,10 @@ service cloud.firestore {
     }
     match /notifications/{notifId} {
       allow read: if isAuthenticated() && notifMine(resource.data);
-      allow create: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && request.resource.data.get('sender_uid', '') == request.auth.uid
+        && request.resource.data.get('title', '') is string && request.resource.data.get('title', '').size() <= 120
+        && request.resource.data.get('message', '') is string && request.resource.data.get('message', '').size() <= 600;
       allow update: if isAuthenticated() && notifMine(resource.data)
         && onlyChanges(['is_read', 'read', 'read_at', 'updated_at']);
       allow delete: if isAuthenticated() && notifMine(resource.data);

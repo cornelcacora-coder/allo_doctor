@@ -1495,6 +1495,7 @@ class _AvailableLivreursModalState extends State<_AvailableLivreursModal> {
 
       if (livreurId != null && livreurId.isNotEmpty) {
         await FirebaseFirestore.instance.collection('notifications').add({
+      'sender_uid': currentUserUid, // contrôlé par les règles
           'recipient_uid': livreurId,
           'user_uid': livreurId,
           'title': 'Nouvelle ordonnance à livrer',

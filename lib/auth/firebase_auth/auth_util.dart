@@ -45,18 +45,26 @@ Future<UserCredential?> signInWithGoogle({
 
       // ── Vérification : l'email Google doit correspondre à un compte existant ──
       // On cherche dans la collection 'users' si un document existe avec cet email
-      final existingByEmail = await FirebaseFirestore.instance
-          .collection('users')
-          .where('email', isEqualTo: userEmail)
-          .limit(1)
-          .get();
-
       // Si l'utilisateur existe déjà par UID, c'est OK (connexion normale)
       final userDoc = FirebaseFirestore.instance.collection('users').doc(user.uid);
       final snap = await userDoc.get();
 
+      // Recherche par email seulement sans fiche à cet UID. Les fiches patients n'étant
+      // pas lisibles par un autre compte, une lecture refusée vaut « aucun compte ».
+      bool emailKnown = false;
+      if (!snap.exists) {
+        try {
+          final existingByEmail = await FirebaseFirestore.instance
+              .collection('users')
+              .where('email', isEqualTo: userEmail)
+              .limit(1)
+              .get();
+          emailKnown = existingByEmail.docs.isNotEmpty;
+        } catch (_) {}
+      }
+
       // Si ni le UID ni l'email ne correspondent → compte inexistant → bloquer
-      if (!snap.exists && existingByEmail.docs.isEmpty) {
+      if (!snap.exists && !emailKnown) {
         // Déconnexion immédiate — aucun compte Allô Docteur pour cette adresse Google
         await _auth.signOut();
         throw FirebaseAuthException(

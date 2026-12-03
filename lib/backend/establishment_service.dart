@@ -352,6 +352,7 @@ class EstablishmentService {
     // 4. Si l'utilisateur est déjà inscrit, lui envoyer une notification dans l'application
     if (foundUserUid != null && foundUserUid.isNotEmpty) {
       await _firestore.collection('notifications').add({
+      'sender_uid': currentUserUid, // contrôlé par les règles
         'user_uid': foundUserUid,
         'recipient_uid': foundUserUid,
         'title': 'Invitation établissement : $clinicName',

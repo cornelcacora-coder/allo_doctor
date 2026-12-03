@@ -53,7 +53,7 @@ class PharmacyDirectoryService {
           // Lire les users en batch par paquets de 10 (limite whereIn Firestore)
           for (int i = 0; i < userUids.length; i += 10) {
             final chunk = userUids.sublist(i, i + 10 > userUids.length ? userUids.length : i + 10);
-            final uSnap = await _firestore.collection('users').where(FieldPath.documentId, whereIn: chunk).get();
+            final uSnap = await _firestore.collection('users').where(FieldPath.documentId, whereIn: chunk).where('role', whereIn: ['pharmacie', 'pharmacy', 'Pharmacie', 'pharmacien']).get();
             for (final u in uSnap.docs) {
               usersData[u.id] = u.data();
             }

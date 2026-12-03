@@ -1,3 +1,4 @@
+import '/auth/firebase_auth/auth_util.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import '/backend/pharmacy_delivery_service.dart';
@@ -90,6 +91,7 @@ class PrescriptionService {
 
     // Envoi d'une notification pour le patient
     await _firestore.collection('notifications').add({
+      'sender_uid': currentUserUid, // contrôlé par les règles
       'recipient_uid': patientUid,
       'user_uid': patientUid,
       'title': 'Nouvelle ordonnance disponible',
@@ -135,6 +137,7 @@ class PrescriptionService {
 
     // Notification pour la pharmacie
     await _firestore.collection('notifications').add({
+      'sender_uid': currentUserUid, // contrôlé par les règles
       'recipient_uid': pharmacyUid,
       'user_uid': pharmacyUid,
       'title': 'Nouvelle ordonnance reçue',
@@ -256,6 +259,7 @@ class PrescriptionService {
     // Notification en temps réel pour le patient
     if (patientUid.isNotEmpty) {
       await _firestore.collection('notifications').add({
+      'sender_uid': currentUserUid, // contrôlé par les règles
         'recipient_uid': patientUid,
         'user_uid': patientUid,
         'title': 'Mise à jour de votre ordonnance',

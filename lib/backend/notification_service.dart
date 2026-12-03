@@ -1,3 +1,4 @@
+import '/auth/firebase_auth/auth_util.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -20,6 +21,7 @@ class NotificationService {
 
     final now = DateTime.now();
     await _firestore.collection('notifications').add({
+      'sender_uid': currentUserUid, // contrôlé par les règles
       'recipient_uid': recipientUid,
       'user_uid': recipientUid,
       'title': title,

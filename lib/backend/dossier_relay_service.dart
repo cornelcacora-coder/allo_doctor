@@ -1,3 +1,4 @@
+import '/auth/firebase_auth/auth_util.dart';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -201,6 +202,7 @@ class DossierRelayService {
       'created_at': FieldValue.serverTimestamp(),
     });
     batch.set(_db.collection('notifications').doc(handoverId), {
+      'sender_uid': currentUserUid, // contrôlé par les règles
       'recipient_uid': clinicId,
       'user_uid': clinicId,
       'title': '🔐 Accès à un dossier patient',
@@ -279,6 +281,7 @@ class DossierRelayService {
     });
     if (actorUid != clinicId) {
       batch.set(_db.collection('notifications').doc(logId), {
+      'sender_uid': currentUserUid, // contrôlé par les règles
         'recipient_uid': clinicId,
         'user_uid': clinicId,
         'title': '⚠️ Dossier réattribué',

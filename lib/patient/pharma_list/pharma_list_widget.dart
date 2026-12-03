@@ -391,17 +391,8 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                             allPharmacies.add(item);
                                           }
                                         }
-                                        // Depuis users pharmacie (si pas déjà dans pharmacies)
-                                        final existingIds = allPharmacies.map((p) => p['id'] as String).toSet();
-                                        for (final u in usersSnap.data?.docs ?? []) {
-                                          if (existingIds.contains(u.id)) continue;
-                                          final d = Map<String, dynamic>.from(u.data());
-                                          final name = _bestName(u.id, d);
-                                          if (name.isEmpty) continue;
-                                          d['id'] = u.id;
-                                          d['name'] = name;
-                                          allPharmacies.add(d);
-                                        }
+                                        // Une pharmacie sans fiche « pharmacies » vérifiée ne peut pas recevoir
+                                        // de commande : elle n'est pas proposée (sa fiche est créée à sa connexion).
 
                                         final searchText = _model.textController?.text.trim().toLowerCase() ?? '';
                                        final _selPCity = FFAppState().selectedCity;

@@ -552,6 +552,7 @@ Future<void> refuseAssignedDelivery(BuildContext context, String deliveryId, Map
     final pharmacyId = (d['pharmacy_id'] ?? '').toString();
     if (pharmacyId.isNotEmpty) {
       await FirebaseFirestore.instance.collection('notifications').add({
+      'sender_uid': currentUserUid, // contrôlé par les règles
         'recipient_uid': pharmacyId,
         'user_uid': pharmacyId,
         'title': '🚫 Course refusée',
