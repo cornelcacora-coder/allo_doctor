@@ -9,7 +9,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 export 'clinic_card_model.dart';
 
 /// Couleur unique de la carte : un seul accent, le reste en tons neutres.
-const _accent = Color(0xFF0F5C4D);
+const _accent = Color(0xFF007560);
 
 /// Carte d'une clinique : le patient choisit directement l'un de ses services pour prendre rendez-vous.
 class ClinicCardWidget extends StatefulWidget {

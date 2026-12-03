@@ -406,7 +406,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                 height: 48,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F766E),
+                    backgroundColor: const Color(0xFF007560),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                   onPressed: () async {
@@ -480,7 +480,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(150.0),
           child: AppBar(
-            backgroundColor: const Color(0xFF0F766E),
+            backgroundColor: const Color(0xFF007560),
             automaticallyImplyLeading: false,
             title: Column(
               mainAxisSize: MainAxisSize.max,
@@ -624,7 +624,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                                 height: 46.0,
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
-                                    colors: [Color(0xFF007560), Color(0xFF00A86B)],
+                                    colors: [Color(0xFF007560), Color(0xFF00A884)],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                   ),
@@ -1189,14 +1189,14 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFF8A0DCE), size: 20.0),
+              Icon(icon, color: const Color(0xFF0F8A7E), size: 20.0),
               const SizedBox(width: 8.0),
               Text(
                 label,
                 style: GoogleFonts.outfit(
                   fontSize: 12.0,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF8A0DCE),
+                  color: const Color(0xFF0F8A7E),
                 ),
               ),
             ],

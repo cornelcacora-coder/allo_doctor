@@ -238,7 +238,7 @@ class _OrderCard extends StatelessWidget {
     }
   }
 
-  Color get _paymentColor => data['payment_mode'] == 'momo' ? const Color(0xFFFFAB00) : const Color(0xFF14563C);
+  Color get _paymentColor => data['payment_mode'] == 'momo' ? const Color(0xFFFFAB00) : const Color(0xFF007560);
   IconData get _paymentIcon => switch (data['payment_mode']) {
         'momo' => Icons.phone_android,
         'delivery_cash' => Icons.delivery_dining,
@@ -361,7 +361,7 @@ class _OrderCard extends StatelessWidget {
                     _Chip(
                       icon: data['delivery_mode'] == 'delivery' ? Icons.delivery_dining : Icons.storefront,
                       label: _deliveryLabel,
-                      color: const Color(0xFF0F766E),
+                      color: const Color(0xFF007560),
                     ),
                     const SizedBox(width: 8),
                     _Chip(
@@ -449,7 +449,7 @@ class _OrderCard extends StatelessWidget {
                         style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF16C583),
+                        backgroundColor: const Color(0xFF00A884),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                         padding: const EdgeInsets.symmetric(vertical: 10),
@@ -490,9 +490,9 @@ class _OrderCard extends StatelessWidget {
       'delivered': 'Commande marquee comme livree',
     };
     final colors = {
-      'confirmed': const Color(0xFF16C583),
+      'confirmed': const Color(0xFF00A884),
       'cancelled': Colors.red,
-      'delivered': Colors.blue,
+      'delivered': const Color(0xFF00A884),
     };
     try {
       await FirebaseFirestore.instance.collection('orders').doc(id).update({

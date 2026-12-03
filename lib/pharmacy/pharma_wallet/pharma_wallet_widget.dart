@@ -375,7 +375,7 @@ class PharmaWalletWidget extends StatefulWidget {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text('Vente de ${totalPrice.toStringAsFixed(0)} F CFA encaissée avec succès !'),
-                                      backgroundColor: const Color(0xFF16CB83),
+                                      backgroundColor: const Color(0xFF00A884),
                                       action: SnackBarAction(
                                         label: 'REÇU',
                                         textColor: Colors.white,
@@ -528,10 +528,10 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF8A0DCE).withOpacity(0.12),
+                              color: const Color(0xFF0F8A7E).withOpacity(0.12),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.account_balance_wallet_rounded, color: Color(0xFF8A0DCE), size: 24),
+                            child: const Icon(Icons.account_balance_wallet_rounded, color: Color(0xFF0F8A7E), size: 24),
                           ),
                           const SizedBox(width: 12),
                           Column(
@@ -569,7 +569,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF8A0DCE).withOpacity(0.08),
+                      color: const Color(0xFF0F8A7E).withOpacity(0.08),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(
@@ -577,7 +577,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                       children: [
                         Text('Solde disponible :', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600)),
                         Text('${currentBalance.toStringAsFixed(0)} F CFA',
-                            style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF8A0DCE))),
+                            style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF0F8A7E))),
                       ],
                     ),
                   ),
@@ -621,7 +621,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
                       labelText: 'Montant à retirer (F CFA)',
-                      prefixIcon: const Icon(Icons.payments_rounded, color: Color(0xFF8A0DCE)),
+                      prefixIcon: const Icon(Icons.payments_rounded, color: Color(0xFF0F8A7E)),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       errorText: isOver ? 'Le montant dépasse votre solde disponible' : null,
                     ),
@@ -635,7 +635,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
                       labelText: 'Numéro de réception (ex: 06 123 45 67)',
-                      prefixIcon: const Icon(Icons.phone, color: Color(0xFF8A0DCE)),
+                      prefixIcon: const Icon(Icons.phone, color: Color(0xFF0F8A7E)),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                   ),
@@ -658,7 +658,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                         style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 14),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF8A0DCE),
+                        backgroundColor: const Color(0xFF0F8A7E),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       onPressed: (isSaving || amount <= 0 || isOver || phoneController.text.trim().isEmpty)
@@ -686,7 +686,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text('Retrait de ${amount.toStringAsFixed(0)} F CFA envoyé avec succès !'),
-                                      backgroundColor: const Color(0xFF16CB83),
+                                      backgroundColor: const Color(0xFF00A884),
                                     ),
                                   );
                                 }
@@ -1093,7 +1093,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
     Color iconColor;
     if (isWithdrawal) {
       icon = Icons.arrow_outward_rounded;
-      iconColor = const Color(0xFF8A0DCE);
+      iconColor = const Color(0xFF0F8A7E);
     } else if (type == 'commande') {
       icon = Icons.local_shipping_rounded;
       iconColor = const Color(0xFF007560);
@@ -1102,7 +1102,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
       iconColor = const Color(0xFF0F8A7E);
     } else {
       icon = Icons.point_of_sale_rounded;
-      iconColor = const Color(0xFF16CB83);
+      iconColor = const Color(0xFF00A884);
     }
 
     return Container(
@@ -1166,7 +1166,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
             style: GoogleFonts.outfit(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              color: isWithdrawal ? const Color(0xFFE67E22) : const Color(0xFF16CB83),
+              color: isWithdrawal ? const Color(0xFFE67E22) : const Color(0xFF00A884),
             ),
           ),
           if (!isWithdrawal) ...[

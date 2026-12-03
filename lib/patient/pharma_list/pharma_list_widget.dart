@@ -421,7 +421,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                              child: Column(
                                                mainAxisSize: MainAxisSize.min,
                                                children: [
-                                                 Icon(Icons.search_off_rounded, size: 56.0, color: Color(0xFF19BF82)),
+                                                 Icon(Icons.search_off_rounded, size: 56.0, color: Color(0xFF00A884)),
                                                  SizedBox(height: 12.0),
                                                  Text(
                                                    AppI18n.instance.t('no_pharma_found') + searchText + '"',
@@ -487,7 +487,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                      color: FlutterFlowTheme.of(context).secondaryBackground,
                                                      borderRadius: BorderRadius.circular(12.0),
                                                      border: Border.all(
-                                                       color: isGuard ? Color(0xFF19BF82).withOpacity(0.3) : FlutterFlowTheme.of(context).alternate,
+                                                       color: isGuard ? Color(0xFF00A884).withOpacity(0.3) : FlutterFlowTheme.of(context).alternate,
                                                        width: isGuard ? 1.5 : 1.0,
                                                      ),
                                                    ),
@@ -508,10 +508,10 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                                    child: Image.network(
                                                                      photoUrl,
                                                                      fit: BoxFit.cover,
-                                                                     errorBuilder: (ctx, err, stack) => Icon(Icons.local_pharmacy_rounded, color: Color(0xFF19BF82), size: 28.0),
+                                                                     errorBuilder: (ctx, err, stack) => Icon(Icons.local_pharmacy_rounded, color: Color(0xFF00A884), size: 28.0),
                                                                    ),
                                                                  )
-                                                               : Icon(Icons.local_pharmacy_rounded, color: Color(0xFF19BF82), size: 28.0),
+                                                               : Icon(Icons.local_pharmacy_rounded, color: Color(0xFF00A884), size: 28.0),
                                                          ),
                                                          SizedBox(width: 12.0),
                                                          Expanded(
@@ -533,7 +533,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                                        ),
                                                                      ),
                                                                    ),
-                                                                   Icon(Icons.verified_rounded, color: Color(0xFF19BF82), size: 16.0),
+                                                                   Icon(Icons.verified_rounded, color: Color(0xFF00A884), size: 16.0),
                                                                  ],
                                                                ),
                                                                SizedBox(height: 4.0),
@@ -549,7 +549,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                                        isGuard ? AppI18n.instance.t('guard_24h') : address,
                                                                        style: FlutterFlowTheme.of(context).bodyMedium.override(
                                                                          font: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-                                                                         color: isGuard ? Color(0xFF19BF82) : Color(0xFFB8A600),
+                                                                         color: isGuard ? Color(0xFF00A884) : Color(0xFFB8A600),
                                                                          fontSize: 10.0,
                                                                        ),
                                                                      ),
@@ -576,7 +576,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                          ),
                                                          // Bouton d'appel rapide
                                                          IconButton(
-                                                           icon: Icon(Icons.phone_rounded, color: Color(0xFF165AC5), size: 20.0),
+                                                           icon: Icon(Icons.phone_rounded, color: Color(0xFF007560), size: 20.0),
                                                            tooltip: AppI18n.instance.t('call_tooltip'),
                                                            onPressed: () async {
                                                              await launchURL('tel:' + phone);
@@ -584,7 +584,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                                          ),
                                                          // Bouton Message interne
                                                           IconButton(
-                                                            icon: Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF0F7A63), size: 20.0),
+                                                            icon: Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFF007560), size: 20.0),
                                                             tooltip: AppI18n.instance.t('message_tooltip'),
                                                             onPressed: () async {
                                                               openChat(

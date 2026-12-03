@@ -235,7 +235,7 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => const Icon(
                               Icons.local_hospital_rounded,
-                              color: Color(0xFF00A86B),
+                              color: Color(0xFF00A884),
                               size: 38.0,
                             ),
                           ),
@@ -294,7 +294,7 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
                                   child: Container(
                                     decoration: BoxDecoration(
                                       gradient: const LinearGradient(
-                                        colors: [Color(0xFF00C853), Color(0xFF00965E)],
+                                        colors: [Color(0xFF00A884), Color(0xFF007560)],
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
                                       ),
@@ -396,7 +396,7 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
                             padding: const EdgeInsets.symmetric(horizontal: 16.0),
                             child: Row(
                               children: [
-                                const Icon(Icons.mail_outline_rounded, color: Color(0xFF00A86B), size: 20.0),
+                                const Icon(Icons.mail_outline_rounded, color: Color(0xFF00A884), size: 20.0),
                                 const SizedBox(width: 10.0),
                                 Expanded(
                                   child: TextField(
@@ -461,7 +461,7 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
                             padding: const EdgeInsets.symmetric(horizontal: 16.0),
                             child: Row(
                               children: [
-                                const Icon(Icons.lock_outline_rounded, color: Color(0xFF00A86B), size: 20.0),
+                                const Icon(Icons.lock_outline_rounded, color: Color(0xFF00A884), size: 20.0),
                                 const SizedBox(width: 10.0),
                                 Expanded(
                                   child: TextField(
@@ -494,7 +494,7 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
                                     _model.passwordVisibility
                                         ? Icons.visibility_outlined
                                         : Icons.visibility_off_outlined,
-                                    color: const Color(0xFF00A86B),
+                                    color: const Color(0xFF00A884),
                                     size: 20.0,
                                   ),
                                 ),
@@ -521,7 +521,7 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
                                   style: GoogleFonts.outfit(
                                     fontSize: 13.0,
                                     fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF00965E),
+                                    color: const Color(0xFF007560),
                                   ),
                                 ),
                               ),
@@ -537,7 +537,7 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
                               height: 54.0,
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
-                                  colors: [Color(0xFF00C853), Color(0xFF00875A)],
+                                  colors: [Color(0xFF00A884), Color(0xFF007560)],
                                   begin: Alignment.centerLeft,
                                   end: Alignment.centerRight,
                                 ),
@@ -628,12 +628,12 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
                                     width: 44.0,
                                     height: 44.0,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF00B96B).withValues(alpha: 0.15),
+                                      color: const Color(0xFF00A884).withValues(alpha: 0.15),
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(
                                       Icons.local_hospital_rounded,
-                                      color: Color(0xFF00875A),
+                                      color: Color(0xFF007560),
                                       size: 22.0,
                                     ),
                                   ),
@@ -656,7 +656,7 @@ class _LoginClinicWidgetState extends State<LoginClinicWidget> {
                                           style: GoogleFonts.outfit(
                                             fontSize: 13.0,
                                             fontWeight: FontWeight.w800,
-                                            color: const Color(0xFF00965E),
+                                            color: const Color(0xFF007560),
                                           ),
                                         ),
                                       ],
@@ -694,7 +694,7 @@ class _LoginClinicWavesPainter extends CustomPainter {
     // ── VAGUES DU HAUT (Dégradé vert émeraude courbé) ──
     final topRect = Rect.fromLTWH(0, 0, w, 280);
     final topGradient = const LinearGradient(
-      colors: [Color(0xFF00583A), Color(0xFF00875A), Color(0xFF00A86B)],
+      colors: [Color(0xFF007560), Color(0xFF007560), Color(0xFF00A884)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ).createShader(topRect);
@@ -719,7 +719,7 @@ class _LoginClinicWavesPainter extends CustomPainter {
     topWave2.close();
 
     final topWavePaint2 = Paint()
-      ..color = const Color(0xFF00E676).withValues(alpha: 0.25)
+      ..color = const Color(0xFF00A884).withValues(alpha: 0.25)
       ..style = PaintingStyle.fill;
     canvas.drawPath(topWave2, topWavePaint2);
 
@@ -744,7 +744,7 @@ class _LoginClinicWavesPainter extends CustomPainter {
     bottomPath2.close();
 
     final bottomPaint2 = Paint()
-      ..color = const Color(0xFF00A86B).withValues(alpha: 0.70)
+      ..color = const Color(0xFF00A884).withValues(alpha: 0.70)
       ..style = PaintingStyle.fill;
     canvas.drawPath(bottomPath2, bottomPaint2);
   }

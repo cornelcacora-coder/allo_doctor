@@ -116,7 +116,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => Container(
                               decoration: BoxDecoration(
-                                color: const Color(0xFF00C853),
+                                color: const Color(0xFF00A884),
                                 borderRadius: BorderRadius.circular(12.0),
                               ),
                               child: const Icon(
@@ -187,7 +187,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                               child: NotificationBellWidget(
                                 iconColor: isDark
                                     ? const Color(0xFFFFC107)
-                                    : const Color(0xFF14563C),
+                                    : const Color(0xFF007560),
                                 size: 20.0,
                               ),
                             );
@@ -201,7 +201,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                             Icons.logout,
                             color: Theme.of(context).brightness == Brightness.dark
                                 ? const Color(0xFFFFC107)
-                                : const Color(0xFF14563C),
+                                : const Color(0xFF007560),
                             size: 20.0,
                           ),
                           onTap: () async {
@@ -283,7 +283,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF00B96B).withValues(alpha: 0.4),
+                                  color: const Color(0xFF00A884).withValues(alpha: 0.4),
                                   blurRadius: 14.0,
                                   offset: const Offset(0, 6),
                                 ),
@@ -322,7 +322,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                                     value: ['Brazzaville', 'Pointe-Noire', 'Toutes'].contains(FFAppState().selectedCity)
                                         ? FFAppState().selectedCity
                                         : 'Brazzaville',
-                                    icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF00875A), size: 16.0),
+                                    icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF007560), size: 16.0),
                                     elevation: 2,
                                     isDense: true,
                                     style: GoogleFonts.outfit(
@@ -344,7 +344,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const Icon(Icons.location_on_rounded, color: Color(0xFF00875A), size: 14.0),
+                                            const Icon(Icons.location_on_rounded, color: Color(0xFF007560), size: 14.0),
                                             const SizedBox(width: 4.0),
                                             Text(value == 'Toutes' ? 'Toutes les villes' : value),
                                           ],
@@ -363,7 +363,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                                   Container(
                                     width: 7.0,
                                     height: 7.0,
-                                    decoration: const BoxDecoration(color: Color(0xFF00C853), shape: BoxShape.circle),
+                                    decoration: const BoxDecoration(color: Color(0xFF00A884), shape: BoxShape.circle),
                                   ),
                                   const SizedBox(width: 5.0),
                                   Flexible(
@@ -417,7 +417,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                                       const SizedBox(height: 3.0),
                                       const CustomPaint(
                                         size: Size(50.0, 5.0),
-                                        painter: _SmileCurvePainter(color: Color(0xFF00A86B)),
+                                        painter: _SmileCurvePainter(color: Color(0xFF00A884)),
                                       ),
                                     ],
                                   ),
@@ -455,7 +455,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                       child: Row(
                         children: [
                           const SizedBox(width: 14.0),
-                          const Icon(Icons.search_rounded, color: Color(0xFF00875A), size: 22.0),
+                          const Icon(Icons.search_rounded, color: Color(0xFF007560), size: 22.0),
                           const SizedBox(width: 8.0),
                           Expanded(
                             child: TextField(
@@ -490,7 +490,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                               margin: const EdgeInsets.only(right: 5.0),
                               padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF00B96B),
+                                color: const Color(0xFF00A884),
                                 borderRadius: BorderRadius.circular(25.0),
                               ),
                               child: Row(
@@ -524,7 +524,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                       children: [
                         Row(
                           children: [
-                            Expanded(child: _buildServiceCard(title: AppI18n.instance.t('medicines'), subtitle: AppI18n.instance.t('order_online'), imageAsset: 'assets/images/real_meds.jpg', icon: Icons.medication_rounded, primaryColor: const Color(0xFF00B96B), bgColor: const Color(0xFFEAF8F1), borderColor: const Color(0xFFCBEFD9), onTap: () => context.pushNamed(PharmaListWidget.routeName))),
+                            Expanded(child: _buildServiceCard(title: AppI18n.instance.t('medicines'), subtitle: AppI18n.instance.t('order_online'), imageAsset: 'assets/images/real_meds.jpg', icon: Icons.medication_rounded, primaryColor: const Color(0xFF00A884), bgColor: const Color(0xFFEAF8F1), borderColor: const Color(0xFFCBEFD9), onTap: () => context.pushNamed(PharmaListWidget.routeName))),
                             const SizedBox(width: 10.0),
                             Expanded(child: _buildServiceCard(title: AppI18n.instance.t('doctor'), subtitle: AppI18n.instance.t('home_consultation'), imageAsset: 'assets/images/real_doctor.jpg', icon: Icons.person_pin_rounded, primaryColor: const Color(0xFFFF851B), bgColor: const Color(0xFFFFF3E8), borderColor: const Color(0xFFFFE2C8), onTap: () => context.pushNamed(DoctorListWidget.routeName))),
                           ],
@@ -534,7 +534,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                           children: [
                             Expanded(child: _buildServiceCard(title: AppI18n.instance.t('blood_bank'), subtitle: AppI18n.instance.t('live_availability'), imageAsset: 'assets/images/real_blood.jpg', icon: Icons.water_drop_rounded, primaryColor: const Color(0xFFF52235), bgColor: const Color(0xFFFFEAEA), borderColor: const Color(0xFFFFD2D2), onTap: () => context.pushNamed(BloodBankListWidget.routeName))),
                             const SizedBox(width: 10.0),
-                            Expanded(child: _buildServiceCard(title: AppI18n.instance.t('clinics'), subtitle: AppI18n.instance.t('exams_and_clinics'), imageAsset: 'assets/images/real_hospital.jpg', icon: Icons.local_hospital_rounded, primaryColor: const Color(0xFF087BE5), bgColor: const Color(0xFFEBF5FF), borderColor: const Color(0xFFC8E2FF), onTap: () => context.pushNamed(ClinicListWidget.routeName))),
+                            Expanded(child: _buildServiceCard(title: AppI18n.instance.t('clinics'), subtitle: AppI18n.instance.t('exams_and_clinics'), imageAsset: 'assets/images/real_hospital.jpg', icon: Icons.local_hospital_rounded, primaryColor: const Color(0xFF007560), bgColor: const Color(0xFFEBF5FF), borderColor: const Color(0xFFC8E2FF), onTap: () => context.pushNamed(ClinicListWidget.routeName))),
                           ],
                         ),
                       ],
@@ -558,7 +558,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.groups_rounded, color: Color(0xFF00B96B), size: 30.0),
+                          const Icon(Icons.groups_rounded, color: Color(0xFF00A884), size: 30.0),
                           const SizedBox(width: 10.0),
                           Expanded(
                             child: StreamBuilder<QuerySnapshot>(
@@ -595,7 +595,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                           Container(
                             width: 28.0,
                             height: 28.0,
-                            decoration: const BoxDecoration(color: Color(0xFF00B96B), shape: BoxShape.circle),
+                            decoration: const BoxDecoration(color: Color(0xFF00A884), shape: BoxShape.circle),
                             child: const Icon(Icons.check_rounded, color: Colors.white, size: 18.0),
                           ),
                           const SizedBox(width: 8.0),
@@ -657,7 +657,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                       height: 120.0,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF006B43), Color(0xFF00B96B)],
+                          colors: [Color(0xFF006B43), Color(0xFF00A884)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -833,7 +833,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                           child: Container(
                             padding: const EdgeInsets.all(12.0),
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(colors: [Color(0xFF087BE5), Color(0xFF0091FF)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                              gradient: const LinearGradient(colors: [Color(0xFF007560), Color(0xFF0091FF)], begin: Alignment.topLeft, end: Alignment.bottomRight),
                               borderRadius: BorderRadius.circular(16.0),
                               boxShadow: const [BoxShadow(color: Color(0x22087BE5), blurRadius: 8.0, offset: Offset(0, 3))],
                             ),
@@ -865,7 +865,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
                                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20.0)),
-                                      child: Text(AppI18n.instance.t('consult_arrow'), style: GoogleFonts.outfit(color: const Color(0xFF087BE5), fontWeight: FontWeight.bold, fontSize: 11.0)),
+                                      child: Text(AppI18n.instance.t('consult_arrow'), style: GoogleFonts.outfit(color: const Color(0xFF007560), fontWeight: FontWeight.bold, fontSize: 11.0)),
                                     ),
                                   ),
                                 ),
@@ -1141,7 +1141,7 @@ class _PulseLinePainter extends CustomPainter {
 /// Courbe décorative sous le sous-titre
 class _SmileCurvePainter extends CustomPainter {
   final Color color;
-  const _SmileCurvePainter({this.color = const Color(0xFF00A86B)});
+  const _SmileCurvePainter({this.color = const Color(0xFF00A884)});
 
   @override
   void paint(Canvas canvas, Size size) {

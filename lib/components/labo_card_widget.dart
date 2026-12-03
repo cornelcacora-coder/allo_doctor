@@ -286,7 +286,7 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                           children: [
                             Icon(
                               Icons.calendar_month,
-                              color: Color(0xFF8A0DCE),
+                              color: Color(0xFF0F8A7E),
                               size: 18.0,
                             ),
                             Text(
@@ -300,7 +300,7 @@ class _LaboCardWidgetState extends State<LaboCardWidget> {
                                           .bodySmall
                                           .fontStyle,
                                     ),
-                                    color: Color(0xFF8A0DCE),
+                                    color: Color(0xFF0F8A7E),
                                     fontSize: 12.0,
                                     letterSpacing: 0.0,
                                     fontWeight: FontWeight.w500,

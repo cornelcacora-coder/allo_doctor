@@ -292,7 +292,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
                             Container(
                               width: 8, height: 8,
                               decoration: BoxDecoration(
-                                color: _localUserJoined ? const Color(0xFF16C583) : Colors.orange,
+                                color: _localUserJoined ? const Color(0xFF00A884) : Colors.orange,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -324,7 +324,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.wifi, color: Color(0xFF16C583), size: 14),
+                        const Icon(Icons.wifi, color: Color(0xFF00A884), size: 14),
                         const SizedBox(width: 4),
                         Text(
                           'HD',
@@ -388,7 +388,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (_errorMessage == null)
-                      const CircularProgressIndicator(color: Color(0xFF16C583))
+                      const CircularProgressIndicator(color: Color(0xFF00A884))
                     else
                       const Icon(Icons.error_outline, color: Colors.redAccent, size: 40),
                     const SizedBox(height: 16),
@@ -403,7 +403,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
                         onPressed: () => context.safePop(),
                         child: Text(
                           AppI18n.instance.t('doc_back'),
-                          style: GoogleFonts.outfit(color: const Color(0xFF16C583)),
+                          style: GoogleFonts.outfit(color: const Color(0xFF00A884)),
                         ),
                       ),
                     ]
@@ -518,7 +518,7 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
               decoration: BoxDecoration(
                 color: const Color(0xFF1A2035),
                 shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF16C583), width: 2),
+                border: Border.all(color: const Color(0xFF00A884), width: 2),
               ),
               child: const Icon(Icons.person, color: Colors.white54, size: 50),
             ),

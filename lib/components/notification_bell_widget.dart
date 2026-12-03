@@ -122,9 +122,9 @@ class _NotificationCenterSheet extends StatelessWidget {
   Color _getTypeColor(String type) {
     switch (type) {
       case 'appointment':
-        return const Color(0xFF165AC5);
+        return const Color(0xFF007560);
       case 'prescription':
-        return const Color(0xFF16C583);
+        return const Color(0xFF00A884);
       case 'pharmacy_order':
         return Colors.orange;
       case 'order_status':
@@ -133,7 +133,7 @@ class _NotificationCenterSheet extends StatelessWidget {
       case 'payment':
         return const Color(0xFFE53935);
       default:
-        return const Color(0xFF16C583);
+        return const Color(0xFF00A884);
     }
   }
 
@@ -179,10 +179,10 @@ class _NotificationCenterSheet extends StatelessWidget {
                     onPressed: () async {
                       await NotificationService.markAllAsRead(userUid);
                     },
-                    icon: const Icon(Icons.done_all_rounded, size: 16, color: Color(0xFF16C583)),
+                    icon: const Icon(Icons.done_all_rounded, size: 16, color: Color(0xFF00A884)),
                     label: Text(
                       'Tout marquer lu',
-                      style: GoogleFonts.outfit(color: const Color(0xFF16C583), fontSize: 12, fontWeight: FontWeight.bold),
+                      style: GoogleFonts.outfit(color: const Color(0xFF00A884), fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -197,7 +197,7 @@ class _NotificationCenterSheet extends StatelessWidget {
                     .snapshots(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator(color: Color(0xFF16C583)));
+                    return const Center(child: CircularProgressIndicator(color: Color(0xFF00A884)));
                   }
 
                   final allDocs = snapshot.data?.docs ?? [];
@@ -267,10 +267,10 @@ class _NotificationCenterSheet extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: isRead ? Colors.white : const Color(0xFF16C583).withOpacity(0.06),
+                            color: isRead ? Colors.white : const Color(0xFF00A884).withOpacity(0.06),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: isRead ? Colors.grey.shade200 : const Color(0xFF16C583).withOpacity(0.3),
+                              color: isRead ? Colors.grey.shade200 : const Color(0xFF00A884).withOpacity(0.3),
                               width: isRead ? 1 : 1.5,
                             ),
                           ),
@@ -312,7 +312,7 @@ class _NotificationCenterSheet extends StatelessWidget {
                                             width: 8,
                                             height: 8,
                                             decoration: const BoxDecoration(
-                                              color: Color(0xFF16C583),
+                                              color: Color(0xFF00A884),
                                               shape: BoxShape.circle,
                                             ),
                                           ),

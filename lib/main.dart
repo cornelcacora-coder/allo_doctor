@@ -1,3 +1,4 @@
+import '/flutter_flow/app_material_theme.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -121,12 +122,8 @@ class _MyAppState extends State<MyApp> {
       ],
       locale: AppI18n.instance.materialLocale,
       supportedLocales: const [Locale('fr', ''), Locale('en', '')],
-      theme: ThemeData(
-        brightness: Brightness.light,
-      ),
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
-      ),
+      theme: buildAppTheme(Brightness.light),
+      darkTheme: buildAppTheme(Brightness.dark),
       themeMode: _themeMode,
       routerConfig: _router,
     );

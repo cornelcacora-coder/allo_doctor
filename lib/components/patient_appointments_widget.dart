@@ -55,10 +55,10 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                     Container(
                       padding: EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Color(0xFF165AC5).withOpacity(0.1),
+                        color: Color(0xFF007560).withOpacity(0.1),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Icon(Icons.calendar_month_rounded, color: Color(0xFF165AC5), size: 22),
+                      child: Icon(Icons.calendar_month_rounded, color: Color(0xFF007560), size: 22),
                     ),
                     SizedBox(width: 12),
                     Column(
@@ -115,7 +115,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return Center(
                     child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF165AC5)),
+                      valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF007560)),
                     ),
                   );
                 }
@@ -224,7 +224,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
           ),
         ),
         selected: isSelected,
-        selectedColor: Color(0xFF165AC5),
+        selectedColor: Color(0xFF007560),
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         onSelected: (val) {
@@ -258,7 +258,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
 
     if (status == 'confirmed') {
       statusBg = Color(0xFFE8F5E9);
-      statusFg = Color(0xFF00A651);
+      statusFg = Color(0xFF00A884);
       statusIcon = Icons.check_circle_rounded;
       statusTitle = 'Validé par le médecin';
       statusDescription = 'Votre rendez-vous est confirmé par le docteur.';
@@ -290,7 +290,7 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: status == 'confirmed'
-              ? Color(0xFF00A651).withOpacity(0.3)
+              ? Color(0xFF00A884).withOpacity(0.3)
               : status == 'rescheduled'
                   ? Color(0xFFE67E22).withOpacity(0.4)
                   : FlutterFlowTheme.of(context).alternate,
@@ -315,8 +315,8 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: Color(0xFF165AC5).withOpacity(0.12),
-                  child: Icon(Icons.person_pin_rounded, color: Color(0xFF165AC5), size: 24),
+                  backgroundColor: Color(0xFF007560).withOpacity(0.12),
+                  child: Icon(Icons.person_pin_rounded, color: Color(0xFF007560), size: 24),
                 ),
                 SizedBox(width: 12),
                 Expanded(
@@ -376,14 +376,14 @@ class _PatientAppointmentsWidgetState extends State<PatientAppointmentsWidget> {
             // Date, time & mode row
             Row(
               children: [
-                Icon(Icons.calendar_today_outlined, size: 14, color: Color(0xFF8A0DCE)),
+                Icon(Icons.calendar_today_outlined, size: 14, color: Color(0xFF0F8A7E)),
                 SizedBox(width: 6),
                 Text(
                   '$day ${slot.isNotEmpty ? "• $slot" : ""}',
                   style: GoogleFonts.outfit(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF8A0DCE),
+                    color: Color(0xFF0F8A7E),
                   ),
                 ),
                 Spacer(),

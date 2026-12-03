@@ -128,7 +128,7 @@ class _ForcePasswordChangePageState extends State<ForcePasswordChangePage> {
         backgroundColor: const Color(0xFFF7F9FA),
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          backgroundColor: const Color(0xFF0F766E),
+          backgroundColor: const Color(0xFF007560),
           foregroundColor: Colors.white,
           title: Text('Nouveau mot de passe', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
           actions: [
@@ -143,7 +143,7 @@ class _ForcePasswordChangePageState extends State<ForcePasswordChangePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.lock_reset_rounded, size: 56, color: Color(0xFF0F766E)),
+                  const Icon(Icons.lock_reset_rounded, size: 56, color: Color(0xFF007560)),
                   const SizedBox(height: 16),
                   Text(
                     'Bienvenue ${widget.profile['display_name'] ?? ''}',
@@ -173,7 +173,7 @@ class _ForcePasswordChangePageState extends State<ForcePasswordChangePage> {
                   const SizedBox(height: 20),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0F766E),
+                      backgroundColor: const Color(0xFF007560),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

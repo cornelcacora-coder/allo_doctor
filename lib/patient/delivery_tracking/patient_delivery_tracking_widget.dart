@@ -18,7 +18,7 @@ class PatientDeliveryTrackingWidget extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF0F4FF),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF165AC5),
+        backgroundColor: const Color(0xFF007560),
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
@@ -63,7 +63,7 @@ class _PatientDeliveryCard extends StatelessWidget {
   Color get _sc {
     switch (data['status']) {
       case 'in_progress': return const Color(0xFF1565C0);
-      case 'delivered': return const Color(0xFF16C583);
+      case 'delivered': return const Color(0xFF00A884);
       default: return Colors.orange.shade700;
     }
   }
@@ -122,7 +122,7 @@ class _PatientDeliveryCard extends StatelessWidget {
             icon: const Icon(Icons.track_changes_outlined, size: 16),
             label: Text(AppI18n.instance.t('track_my_delivery'), style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13)),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF165AC5), foregroundColor: Colors.white,
+              backgroundColor: const Color(0xFF007560), foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 12),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),

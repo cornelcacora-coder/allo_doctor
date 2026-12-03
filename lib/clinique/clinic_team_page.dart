@@ -166,7 +166,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                       onChanged: (_) => setDialogState(() {}),
                       decoration: InputDecoration(
                         hintText: 'Nom ou numéro de téléphone...',
-                        prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF0F766E)),
+                        prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF007560)),
                         filled: true,
                         fillColor: const Color(0xFFF3FAF8),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -178,7 +178,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFF0F766E).withValues(alpha: 0.3)),
+                          border: Border.all(color: const Color(0xFF007560).withValues(alpha: 0.3)),
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -190,7 +190,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                               dense: true,
                               leading: CircleAvatar(
                                 radius: 16,
-                                backgroundColor: const Color(0xFF0F766E),
+                                backgroundColor: const Color(0xFF007560),
                                 child: Text(uName.isNotEmpty ? uName[0].toUpperCase() : '?',
                                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
                               ),
@@ -199,7 +199,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                                 '${uPhone.isNotEmpty ? uPhone : "Sans tél"}${uSpec.isNotEmpty ? " · $uSpec" : ""}',
                                 style: GoogleFonts.outfit(fontSize: 11, color: Colors.grey.shade600),
                               ),
-                              trailing: const Icon(Icons.touch_app_rounded, size: 18, color: Color(0xFF0F766E)),
+                              trailing: const Icon(Icons.touch_app_rounded, size: 18, color: Color(0xFF007560)),
                               onTap: () {
                                 setDialogState(() {
                                   selectedUserUid = u['uid'] as String;
@@ -228,7 +228,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF16CB83).withValues(alpha: 0.12),
+                        color: const Color(0xFF00A884).withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Row(
@@ -322,7 +322,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
               ),
               if (showFields)
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
                   onPressed: () async {
                     final name = nameCtrl.text.trim();
                     final phone = phoneCtrl.text.trim();
@@ -354,7 +354,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                           Navigator.pop(ctx);
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             content: Text('$name inscrit dans $selectedServiceName ✓ · Mot de passe par défaut : $defPwd (e-mail envoyé)'),
-                            backgroundColor: const Color(0xFF0F766E),
+                            backgroundColor: const Color(0xFF007560),
                             duration: const Duration(seconds: 6),
                           ));
                         }
@@ -377,7 +377,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                       Navigator.pop(ctx);
                       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                         content: Text('Invitation envoyée à $name ✓'),
-                        backgroundColor: const Color(0xFF16CB83),
+                        backgroundColor: const Color(0xFF00A884),
                       ));
                     }
                   },
@@ -395,7 +395,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F766E),
+        backgroundColor: const Color(0xFF007560),
         foregroundColor: Colors.white,
         title: Text('Équipe du personnel', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
         actions: [
@@ -415,7 +415,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 hintText: 'Rechercher un membre, rôle ou service...',
-                prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF0F766E)),
+                prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF007560)),
                 filled: true,
                 fillColor: Colors.white,
                 border: OutlineInputBorder(
@@ -432,7 +432,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                   : const Stream.empty(),
               builder: (context, snap) {
                 if (snap.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator(color: Color(0xFF0F766E)));
+                  return const Center(child: CircularProgressIndicator(color: Color(0xFF007560)));
                 }
                 final docs = snap.data?.docs ?? [];
                 final q = _searchCtrl.text.trim().toLowerCase();
@@ -476,9 +476,9 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                     if (index == visible.length) {
                       return OutlinedButton.icon(
                         onPressed: () => setState(() => _displayedCount += 15),
-                        icon: const Icon(Icons.expand_more_rounded, color: Color(0xFF0F766E)),
+                        icon: const Icon(Icons.expand_more_rounded, color: Color(0xFF007560)),
                         label: Text('Voir plus (${filtered.length - _displayedCount} restant(s))',
-                            style: GoogleFonts.outfit(color: const Color(0xFF0F766E), fontWeight: FontWeight.w600)),
+                            style: GoogleFonts.outfit(color: const Color(0xFF007560), fontWeight: FontWeight.w600)),
                       );
                     }
                     final staffDoc = visible[index];

@@ -80,7 +80,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
               ),
               if (phone != null && phone.trim().isNotEmpty)
                 ListTile(
-                  leading: const Icon(Icons.phone_rounded, color: Color(0xFF00C853)),
+                  leading: const Icon(Icons.phone_rounded, color: Color(0xFF00A884)),
                   title: Text('Appeler le cabinet', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
                   subtitle: Text(phone),
                   onTap: () {
@@ -89,7 +89,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
                   },
                 ),
               ListTile(
-                leading: const Icon(Icons.share_rounded, color: Color(0xFF165AC5)),
+                leading: const Icon(Icons.share_rounded, color: Color(0xFF007560)),
                 title: Text('Partager le profil', style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
                 subtitle: const Text('Recommander ce praticien à un proche'),
                 onTap: () {
@@ -115,8 +115,8 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
 
   final scaffoldKey = GlobalKey<ScaffoldState>();
 
-  static const Color _green = Color(0xFF00A86B);
-  static const Color _darkGreen = Color(0xFF00583A);
+  static const Color _green = Color(0xFF00A884);
+  static const Color _darkGreen = Color(0xFF007560);
 
   String _selectedOfferTab = 'services'; // 'services' ou 'examens'
 
@@ -193,7 +193,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
               if (returnTime.isNotEmpty) ...[
                 const SizedBox(height: 4),
                 Text('Moment de reprise : $returnTime',
-                    style: GoogleFonts.outfit(fontSize: 13, color: const Color(0xFF00A86B), fontWeight: FontWeight.bold)),
+                    style: GoogleFonts.outfit(fontSize: 13, color: const Color(0xFF00A884), fontWeight: FontWeight.bold)),
               ],
               const SizedBox(height: 12),
               Text(
@@ -1304,7 +1304,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
                       final duration =
                           (item['duration'] ?? '30 min').toString();
                       final itemColor = isServices
-                          ? const Color(0xFF00A86B)
+                          ? const Color(0xFF00A884)
                           : const Color(0xFF0F8A7E);
                       final iconData = isServices
                           ? Icons.medical_services_rounded
@@ -1357,7 +1357,7 @@ class _DoctorViewWidgetState extends State<DoctorViewWidget> {
                                         style: GoogleFonts.outfit(
                                           fontWeight: FontWeight.w800,
                                           fontSize: 13,
-                                          color: const Color(0xFF00A86B),
+                                          color: const Color(0xFF00A884),
                                         ),
                                       ),
                                     ],
@@ -2076,8 +2076,8 @@ class _AddReviewBottomSheetState extends State<_AddReviewBottomSheet> {
   final TextEditingController _commentController = TextEditingController();
   bool _isSubmitting = false;
 
-  static const Color _green = Color(0xFF00A86B);
-  static const Color _darkGreen = Color(0xFF00583A);
+  static const Color _green = Color(0xFF00A884);
+  static const Color _darkGreen = Color(0xFF007560);
 
   @override
   void dispose() {
@@ -2175,7 +2175,7 @@ class _AddReviewBottomSheetState extends State<_AddReviewBottomSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Votre avis a été publié avec succès ! Merci.'),
-            backgroundColor: Color(0xFF00A86B),
+            backgroundColor: Color(0xFF00A884),
           ),
         );
       }

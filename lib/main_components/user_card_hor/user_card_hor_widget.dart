@@ -147,7 +147,7 @@ class _UserCardHorWidgetState extends State<UserCardHorWidget> {
                                     ),
                                     Icon(
                                       Icons.verified_rounded,
-                                      color: Color(0xFF19BF82),
+                                      color: Color(0xFF00A884),
                                       size: 18.0,
                                     ),
                                   ].divide(SizedBox(width: 5.0)),
@@ -188,7 +188,7 @@ class _UserCardHorWidgetState extends State<UserCardHorWidget> {
                                   children: [
                                     Icon(
                                       Icons.local_hospital_outlined,
-                                      color: Color(0xFF8A0DCE),
+                                      color: Color(0xFF0F8A7E),
                                       size: 18.0,
                                     ),
                                     Text(
@@ -203,7 +203,7 @@ class _UserCardHorWidgetState extends State<UserCardHorWidget> {
                                                       .bodySmall
                                                       .fontStyle,
                                             ),
-                                            color: Color(0xFF8A0DCE),
+                                            color: Color(0xFF0F8A7E),
                                             fontSize: 12.0,
                                             letterSpacing: 0.0,
                                             fontWeight: FontWeight.w500,

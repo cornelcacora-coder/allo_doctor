@@ -121,7 +121,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Ordonnance pour ${widget.patientName} enregistrée et signée avec succès !'),
-            backgroundColor: const Color(0xFF16C583),
+            backgroundColor: const Color(0xFF00A884),
           ),
         );
       }
@@ -152,10 +152,10 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF16C583).withOpacity(0.12),
+                    color: const Color(0xFF00A884).withOpacity(0.12),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.note_alt_outlined, color: Color(0xFF16C583), size: 24),
+                  child: const Icon(Icons.note_alt_outlined, color: Color(0xFF00A884), size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -197,17 +197,17 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                             child: Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: !_isMandatory ? Colors.green.shade50 : Colors.grey.shade100,
+                                color: !_isMandatory ? const Color(0xFFE8F5F0) : Colors.grey.shade100,
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: !_isMandatory ? Colors.green : Colors.grey.shade300, width: !_isMandatory ? 2 : 1),
+                                border: Border.all(color: !_isMandatory ? const Color(0xFF00A884) : Colors.grey.shade300, width: !_isMandatory ? 2 : 1),
                               ),
                               child: Column(
                                 children: [
-                                  Icon(Icons.autorenew, color: !_isMandatory ? Colors.green : Colors.grey, size: 20),
+                                  Icon(Icons.autorenew, color: !_isMandatory ? const Color(0xFF00A884) : Colors.grey, size: 20),
                                   const SizedBox(height: 4),
                                   Text(
                                     'Équivalent autorisé',
-                                    style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: !_isMandatory ? Colors.green.shade800 : Colors.grey.shade700),
+                                    style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: !_isMandatory ? const Color(0xFF007560) : Colors.grey.shade700),
                                     textAlign: TextAlign.center,
                                   ),
                                   Text('(Génériques acceptés)', style: GoogleFonts.outfit(fontSize: 10, color: Colors.grey.shade600)),
@@ -291,7 +291,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                       alignment: Alignment.centerRight,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF16C583),
+                          backgroundColor: const Color(0xFF00A884),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
@@ -355,15 +355,15 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: _hasSigned ? Colors.green.shade50 : Colors.amber.shade50,
+                        color: _hasSigned ? const Color(0xFFE8F5F0) : Colors.amber.shade50,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: _hasSigned ? Colors.green.shade300 : Colors.amber.shade300),
+                        border: Border.all(color: _hasSigned ? const Color(0xFFB9DDD2) : Colors.amber.shade300),
                       ),
                       child: Row(
                         children: [
                           Icon(
                             _hasSigned ? Icons.verified_user : Icons.fingerprint,
-                            color: _hasSigned ? Colors.green : Colors.amber.shade800,
+                            color: _hasSigned ? const Color(0xFF00A884) : Colors.amber.shade800,
                             size: 28,
                           ),
                           const SizedBox(width: 10),
@@ -373,7 +373,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                               children: [
                                 Text(
                                   _hasSigned ? 'Signature Électronique Apposée' : 'Signature Électronique Requise',
-                                  style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: _hasSigned ? Colors.green.shade900 : Colors.amber.shade900),
+                                  style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: _hasSigned ? const Color(0xFF007560) : Colors.amber.shade900),
                                 ),
                                 Text(
                                   _hasSigned ? 'Horodatage et empreinte cryptographique certifiés' : 'Cliquez pour certifier et signer ce document',
@@ -386,7 +386,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                             onPressed: () => setState(() => _hasSigned = !_hasSigned),
                             child: Text(
                               _hasSigned ? 'Modifier' : 'Signer',
-                              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: const Color(0xFF16C583)),
+                              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: const Color(0xFF00A884)),
                             ),
                           ),
                         ],
@@ -416,7 +416,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                   flex: 2,
                   child: ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF16C583),
+                      backgroundColor: const Color(0xFF00A884),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     ),

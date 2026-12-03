@@ -136,7 +136,7 @@ class _HorizontalCardWidgetState extends State<HorizontalCardWidget> {
                           if (widget!.isNotVerified != true)
                             Icon(
                               Icons.verified_rounded,
-                              color: Color(0xFF16CB83),
+                              color: Color(0xFF00A884),
                               size: 16.0,
                             ),
                         ].divide(SizedBox(width: 4.0)),

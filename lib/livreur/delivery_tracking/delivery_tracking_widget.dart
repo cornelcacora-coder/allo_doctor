@@ -22,7 +22,7 @@ class DeliveryTrackingWidget extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF00583A),
+        backgroundColor: const Color(0xFF007560),
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
@@ -170,7 +170,7 @@ class DeliveryTrackingWidget extends StatelessWidget {
           decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16),
             boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 2))]),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Etapes de livraison', style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF00583A))),
+            Text('Etapes de livraison', style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
             const SizedBox(height: 16),
             ...steps.asMap().entries.map((entry) => _buildStep(entry.key, entry.value, steps.length)),
           ]),
@@ -190,9 +190,9 @@ class DeliveryTrackingWidget extends StatelessWidget {
         boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 2))]),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Icon(Icons.receipt_long_outlined, color: Color(0xFF00583A), size: 18),
+          const Icon(Icons.receipt_long_outlined, color: Color(0xFF007560), size: 18),
           const SizedBox(width: 8),
-          Text('Commande', style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF00583A))),
+          Text('Commande', style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
         ]),
         const Divider(height: 20),
         _Row('Medicament', data['medicine_name'] ?? '-'),
@@ -215,7 +215,7 @@ class DeliveryTrackingWidget extends StatelessWidget {
             ),
             child: Row(
               children: [
-                const Icon(Icons.verified_rounded, color: Color(0xFF2E7D32), size: 18),
+                const Icon(Icons.verified_rounded, color: Color(0xFF007560), size: 18),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -223,7 +223,7 @@ class DeliveryTrackingWidget extends StatelessWidget {
                     style: GoogleFonts.outfit(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1B5E20),
+                      color: const Color(0xFF007560),
                     ),
                   ),
                 ),
@@ -242,13 +242,13 @@ class DeliveryTrackingWidget extends StatelessWidget {
         boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 2))]),
       child: Row(children: [
         Container(width: 48, height: 48, decoration: BoxDecoration(color: const Color(0xFFE8F7F2), shape: BoxShape.circle),
-          child: const Icon(Icons.delivery_dining, color: Color(0xFF00583A), size: 26)),
+          child: const Icon(Icons.delivery_dining, color: Color(0xFF007560), size: 26)),
         const SizedBox(width: 12),
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('Votre livreur', style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade500)),
           Text(data['livreur_name'] ?? 'Livreur', style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.bold, color: const Color(0xFF1A1A2E))),
           if ((data['livreur_phone'] as String? ?? '').isNotEmpty)
-            Text(data['livreur_phone'], style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF00583A))),
+            Text(data['livreur_phone'], style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF007560))),
         ])),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -256,7 +256,7 @@ class DeliveryTrackingWidget extends StatelessWidget {
           child: Row(children: [
             const Icon(Icons.star_rounded, color: Color(0xFFFFC107), size: 14),
             const SizedBox(width: 4),
-            Text('Livreur', style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF00583A), fontWeight: FontWeight.w600)),
+            Text('Livreur', style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF007560), fontWeight: FontWeight.w600)),
           ]),
         ),
       ]),
@@ -270,16 +270,16 @@ class DeliveryTrackingWidget extends StatelessWidget {
           Container(
             width: 36, height: 36,
             decoration: BoxDecoration(
-              color: step.done ? const Color(0xFF00583A) : Colors.grey.shade200,
+              color: step.done ? const Color(0xFF007560) : Colors.grey.shade200,
               shape: BoxShape.circle,
             ),
             child: Icon(step.icon, color: step.done ? Colors.white : Colors.grey.shade400, size: 18),
           ),
-          if (index < total - 1) Expanded(child: Container(width: 2, color: step.done ? const Color(0xFF00583A) : Colors.grey.shade200)),
+          if (index < total - 1) Expanded(child: Container(width: 2, color: step.done ? const Color(0xFF007560) : Colors.grey.shade200)),
         ]),
         const SizedBox(width: 14),
         Expanded(child: Padding(padding: EdgeInsets.only(bottom: index < total - 1 ? 20 : 0), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(step.title, style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold, color: step.done ? const Color(0xFF00583A) : Colors.grey.shade400)),
+          Text(step.title, style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold, color: step.done ? const Color(0xFF007560) : Colors.grey.shade400)),
           const SizedBox(height: 2),
           Text(step.subtitle, style: GoogleFonts.outfit(fontSize: 11, color: step.done ? Colors.grey.shade700 : Colors.grey.shade400)),
         ]))),
@@ -296,8 +296,8 @@ class _StatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     Color color; IconData icon; String label;
     switch (status) {
-      case 'in_progress': color = const Color(0xFF00A86B); icon = Icons.directions_bike; label = 'En cours de livraison'; break;
-      case 'delivered': color = const Color(0xFF16C583); icon = Icons.check_circle; label = 'Livraison reçue ✓'; break;
+      case 'in_progress': color = const Color(0xFF00A884); icon = Icons.directions_bike; label = 'En cours de livraison'; break;
+      case 'delivered': color = const Color(0xFF00A884); icon = Icons.check_circle; label = 'Livraison reçue ✓'; break;
       case 'non_recupere': color = const Color(0xFFE67E22); icon = Icons.hourglass_empty_rounded; label = 'Non récupérée'; break;
       default: color = Colors.orange.shade700; icon = Icons.hourglass_top; label = 'En attente de prise en charge';
     }

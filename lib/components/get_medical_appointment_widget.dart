@@ -245,7 +245,7 @@ class _GetMedicalAppointmentWidgetState
                         onChanged: (val) => safeSetState(
                             () => _model.typeValue = val?.firstOrNull),
                         selectedChipStyle: ChipStyle(
-                          backgroundColor: Color(0xFF0F5C4D),
+                          backgroundColor: Color(0xFF007560),
                           textStyle:
                               FlutterFlowTheme.of(context).bodyMedium.override(
                                     font: GoogleFonts.outfit(
@@ -686,7 +686,7 @@ class _GetMedicalAppointmentWidgetState
                                     ),
                                   ],
                                 ),
-                                backgroundColor: Color(0xFF0F5C4D),
+                                backgroundColor: Color(0xFF007560),
                                 behavior: SnackBarBehavior.floating,
                                 margin: EdgeInsets.all(16),
                                 duration: Duration(seconds: 4),
@@ -711,7 +711,7 @@ class _GetMedicalAppointmentWidgetState
                         height: 52.0,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF0F5C4D), Color(0xFF0F5C4D)],
+                            colors: [Color(0xFF007560), Color(0xFF007560)],
                             stops: [0.0, 1.0],
                             begin: AlignmentDirectional(1.0, -1.0),
                             end: AlignmentDirectional(-1.0, 1.0),
@@ -786,7 +786,7 @@ class _GetMedicalAppointmentWidgetState
       child: Row(
         children: [
           Icon(isExam ? Icons.biotech_outlined : Icons.medical_services_outlined,
-              size: 20, color: const Color(0xFF0F5C4D)),
+              size: 20, color: const Color(0xFF007560)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -801,7 +801,7 @@ class _GetMedicalAppointmentWidgetState
           ),
           if (price.isNotEmpty)
             Text(price.contains('FCFA') ? price : '$price FCFA',
-                style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF0F5C4D))),
+                style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF007560))),
         ],
       ),
     );
@@ -816,7 +816,7 @@ class _GetMedicalAppointmentWidgetState
 
   Widget _buildConsultModeOptions() {
     final theme = FlutterFlowTheme.of(context);
-    const accent = Color(0xFF0F5C4D);
+    const accent = Color(0xFF007560);
     Widget option(String mode, IconData icon, String title, String subtitle) {
       final selected = _consultMode == mode;
       return InkWell(
@@ -881,13 +881,13 @@ class _GetMedicalAppointmentWidgetState
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.medical_services_rounded, color: Color(0xFF0F5C4D), size: 20),
+                  const Icon(Icons.medical_services_rounded, color: Color(0xFF007560), size: 20),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       _selectedServiceName.isEmpty ? 'Service' : _selectedServiceName,
                       style: GoogleFonts.outfit(
-                          fontSize: 14.5, fontWeight: FontWeight.w700, color: const Color(0xFF0F5C4D)),
+                          fontSize: 14.5, fontWeight: FontWeight.w700, color: const Color(0xFF007560)),
                     ),
                   ),
                   TextButton(
@@ -928,7 +928,7 @@ class _GetMedicalAppointmentWidgetState
                     return ChoiceChip(
                       label: Text(name, style: GoogleFonts.outfit(fontSize: 13)),
                       selected: selected,
-                      selectedColor: const Color(0xFF0F5C4D).withValues(alpha: 0.18),
+                      selectedColor: const Color(0xFF007560).withValues(alpha: 0.18),
                       onSelected: (_) => safeSetState(() {
                         _selectedServiceId = s.id;
                         _selectedServiceName = name;
@@ -1020,10 +1020,10 @@ class _GetMedicalAppointmentWidgetState
                             width: 34,
                             height: 34,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF0F5C4D).withValues(alpha: 0.12),
+                              color: const Color(0xFF007560).withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.science_rounded, color: Color(0xFF0F5C4D), size: 19),
+                            child: const Icon(Icons.science_rounded, color: Color(0xFF007560), size: 19),
                           ),
                           const SizedBox(width: 10),
                           Column(
@@ -1045,7 +1045,7 @@ class _GetMedicalAppointmentWidgetState
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0F5C4D),
+                            color: const Color(0xFF007560),
                             borderRadius: BorderRadius.circular(20.0),
                           ),
                           child: Text(
@@ -1113,12 +1113,12 @@ class _GetMedicalAppointmentWidgetState
                           margin: const EdgeInsets.only(bottom: 10.0),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? const Color(0xFF0F5C4D).withValues(alpha: 0.06)
+                                ? const Color(0xFF007560).withValues(alpha: 0.06)
                                 : FlutterFlowTheme.of(context).primaryBackground,
                             borderRadius: BorderRadius.circular(10.0),
                             border: Border.all(
                               color: isSelected
-                                  ? const Color(0xFF0F5C4D)
+                                  ? const Color(0xFF007560)
                                   : FlutterFlowTheme.of(context).alternate,
                               width: isSelected ? 1.5 : 1.0,
                             ),
@@ -1152,13 +1152,13 @@ class _GetMedicalAppointmentWidgetState
                                     height: 32.0,
                                     decoration: BoxDecoration(
                                       color: type == 'examen'
-                                          ? const Color(0xFF0F5C4D).withValues(alpha: 0.12)
-                                          : const Color(0xFF0F5C4D).withValues(alpha: 0.12),
+                                          ? const Color(0xFF007560).withValues(alpha: 0.12)
+                                          : const Color(0xFF007560).withValues(alpha: 0.12),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
                                       type == 'examen' ? Icons.biotech_rounded : Icons.medical_services_rounded,
-                                      color: type == 'examen' ? const Color(0xFF0F5C4D) : const Color(0xFF0F5C4D),
+                                      color: type == 'examen' ? const Color(0xFF007560) : const Color(0xFF007560),
                                       size: 17.0,
                                     ),
                                   ),
@@ -1196,13 +1196,13 @@ class _GetMedicalAppointmentWidgetState
                                     style: GoogleFonts.outfit(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13.0,
-                                      color: const Color(0xFF0F5C4D),
+                                      color: const Color(0xFF007560),
                                     ),
                                   ),
                                   const SizedBox(width: 8.0),
                                   Checkbox(
                                     value: isSelected,
-                                    activeColor: const Color(0xFF0F5C4D),
+                                    activeColor: const Color(0xFF007560),
                                     checkColor: Colors.white,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(4.0),
@@ -1241,7 +1241,7 @@ class _GetMedicalAppointmentWidgetState
                       decoration: BoxDecoration(
                         color: const Color(0xFFF4F5F5),
                         borderRadius: BorderRadius.circular(10.0),
-                        border: Border.all(color: const Color(0xFF0F5C4D).withValues(alpha: 0.3)),
+                        border: Border.all(color: const Color(0xFF007560).withValues(alpha: 0.3)),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1259,7 +1259,7 @@ class _GetMedicalAppointmentWidgetState
                             style: GoogleFonts.outfit(
                               fontSize: 14.0,
                               fontWeight: FontWeight.w900,
-                              color: const Color(0xFF0F5C4D),
+                              color: const Color(0xFF007560),
                             ),
                           ),
                         ],
@@ -1288,7 +1288,7 @@ class _GetMedicalAppointmentWidgetState
           children: [
             Row(
               children: [
-                Icon(Icons.folder_shared_outlined, color: Color(0xFF0F5C4D), size: 20),
+                Icon(Icons.folder_shared_outlined, color: Color(0xFF007560), size: 20),
                 SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -1326,18 +1326,18 @@ class _GetMedicalAppointmentWidgetState
                       padding: EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                       decoration: BoxDecoration(
                         color: _hasMedicalRecord
-                            ? Color(0xFF0F5C4D)
+                            ? Color(0xFF007560)
                             : FlutterFlowTheme.of(context).primaryBackground,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: _hasMedicalRecord ? Color(0xFF0F5C4D) : FlutterFlowTheme.of(context).alternate,
+                          color: _hasMedicalRecord ? Color(0xFF007560) : FlutterFlowTheme.of(context).alternate,
                         ),
                       ),
                       child: Column(
                         children: [
                           Icon(
                             Icons.folder_open_rounded,
-                            color: _hasMedicalRecord ? Colors.white : Color(0xFF0F5C4D),
+                            color: _hasMedicalRecord ? Colors.white : Color(0xFF007560),
                             size: 20,
                           ),
                           SizedBox(height: 4),
@@ -1363,18 +1363,18 @@ class _GetMedicalAppointmentWidgetState
                       padding: EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                       decoration: BoxDecoration(
                         color: !_hasMedicalRecord
-                            ? Color(0xFF0F5C4D)
+                            ? Color(0xFF007560)
                             : FlutterFlowTheme.of(context).primaryBackground,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: !_hasMedicalRecord ? Color(0xFF0F5C4D) : FlutterFlowTheme.of(context).alternate,
+                          color: !_hasMedicalRecord ? Color(0xFF007560) : FlutterFlowTheme.of(context).alternate,
                         ),
                       ),
                       child: Column(
                         children: [
                           Icon(
                             Icons.edit_note_rounded,
-                            color: !_hasMedicalRecord ? Colors.white : Color(0xFF0F5C4D),
+                            color: !_hasMedicalRecord ? Colors.white : Color(0xFF007560),
                             size: 20,
                           ),
                           SizedBox(height: 4),
@@ -1401,13 +1401,13 @@ class _GetMedicalAppointmentWidgetState
               Container(
                 padding: EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Color(0xFF0F5C4D).withOpacity(0.08),
+                  color: Color(0xFF007560).withOpacity(0.08),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Color(0xFF0F5C4D).withOpacity(0.3)),
+                  border: Border.all(color: Color(0xFF007560).withOpacity(0.3)),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.sync_alt, color: Color(0xFF0F5C4D), size: 24),
+                    Icon(Icons.sync_alt, color: Color(0xFF007560), size: 24),
                     SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -1433,7 +1433,7 @@ class _GetMedicalAppointmentWidgetState
                     ),
                     Switch(
                       value: _shareExistingRecord,
-                      activeColor: Color(0xFF0F5C4D),
+                      activeColor: Color(0xFF007560),
                       onChanged: (val) => setState(() => _shareExistingRecord = val),
                     ),
                   ],
@@ -1446,7 +1446,7 @@ class _GetMedicalAppointmentWidgetState
                 padding: EdgeInsets.symmetric(vertical: 2),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, color: Color(0xFF0F5C4D), size: 20),
+                    Icon(Icons.info_outline, color: Color(0xFF007560), size: 20),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -1454,7 +1454,7 @@ class _GetMedicalAppointmentWidgetState
                         style: GoogleFonts.outfit(
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF0F5C4D),
+                          color: Color(0xFF007560),
                         ),
                       ),
                     ),
@@ -1479,7 +1479,7 @@ class _GetMedicalAppointmentWidgetState
                 decoration: InputDecoration(
                   hintText: 'Ex: Toux sèche depuis 4 jours, fièvre à 38.5°C, céphalées...',
                   hintStyle: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey.shade500),
-                  prefixIcon: Icon(Icons.healing_outlined, color: Color(0xFF0F5C4D), size: 20),
+                  prefixIcon: Icon(Icons.healing_outlined, color: Color(0xFF007560), size: 20),
                   filled: true,
                   fillColor: FlutterFlowTheme.of(context).primaryBackground,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1489,7 +1489,7 @@ class _GetMedicalAppointmentWidgetState
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: Color(0xFF0F5C4D), width: 1.5),
+                    borderSide: BorderSide(color: Color(0xFF007560), width: 1.5),
                   ),
                 ),
               ),
@@ -1511,7 +1511,7 @@ class _GetMedicalAppointmentWidgetState
                 decoration: InputDecoration(
                   hintText: 'Ex: Suspicion bronchite aiguë, avis d\'expert ou renouvellement...',
                   hintStyle: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey.shade500),
-                  prefixIcon: Icon(Icons.help_outline, color: Color(0xFF0F5C4D), size: 20),
+                  prefixIcon: Icon(Icons.help_outline, color: Color(0xFF007560), size: 20),
                   filled: true,
                   fillColor: FlutterFlowTheme.of(context).primaryBackground,
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1521,7 +1521,7 @@ class _GetMedicalAppointmentWidgetState
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
-                    borderSide: BorderSide(color: Color(0xFF0F5C4D), width: 1.5),
+                    borderSide: BorderSide(color: Color(0xFF007560), width: 1.5),
                   ),
                 ),
               ),
@@ -1542,13 +1542,13 @@ class _GetMedicalAppointmentWidgetState
                 ),
                 TextButton.icon(
                   onPressed: () => _showAddDocumentDialog(context),
-                  icon: Icon(Icons.add_circle_outline, size: 16, color: Color(0xFF0F5C4D)),
+                  icon: Icon(Icons.add_circle_outline, size: 16, color: Color(0xFF007560)),
                   label: Text(
                     'Ajouter une pièce',
                     style: GoogleFonts.outfit(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F5C4D),
+                      color: Color(0xFF007560),
                     ),
                   ),
                   style: TextButton.styleFrom(
@@ -1577,8 +1577,8 @@ class _GetMedicalAppointmentWidgetState
                   final isReport = cat.contains('Compte-rendu');
                   final isBio = cat.contains('biologiques') || cat.contains('imagerie');
                   final badgeColor = isReport
-                      ? Color(0xFF0F5C4D)
-                      : (isBio ? Color(0xFF0F5C4D) : Color(0xFF0F5C4D));
+                      ? Color(0xFF007560)
+                      : (isBio ? Color(0xFF007560) : Color(0xFF007560));
                   final isConfirmed = doc['status'] == 'Confirmé';
 
                   return Container(
@@ -1627,7 +1627,7 @@ class _GetMedicalAppointmentWidgetState
                                     padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                     decoration: BoxDecoration(
                                       color: isConfirmed
-                                          ? Color(0xFF0F5C4D).withOpacity(0.15)
+                                          ? Color(0xFF007560).withOpacity(0.15)
                                           : Color(0xFFE67E22).withOpacity(0.15),
                                       borderRadius: BorderRadius.circular(6),
                                     ),
@@ -1636,7 +1636,7 @@ class _GetMedicalAppointmentWidgetState
                                       style: GoogleFonts.outfit(
                                         fontSize: 9.5,
                                         fontWeight: FontWeight.bold,
-                                        color: isConfirmed ? Color(0xFF0F5C4D) : Color(0xFFE67E22),
+                                        color: isConfirmed ? Color(0xFF007560) : Color(0xFFE67E22),
                                       ),
                                     ),
                                   ),
@@ -1650,7 +1650,7 @@ class _GetMedicalAppointmentWidgetState
                                     style: GoogleFonts.outfit(
                                       fontSize: 10.5,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF0F5C4D),
+                                      color: Color(0xFF007560),
                                     ),
                                   ),
                                   SizedBox(width: 8),
@@ -1984,10 +1984,10 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F5C4D).withOpacity(0.1),
+                      color: const Color(0xFF007560).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.folder_shared_rounded, color: Color(0xFF0F5C4D), size: 22),
+                    child: const Icon(Icons.folder_shared_rounded, color: Color(0xFF007560), size: 22),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -2017,9 +2017,9 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
             Container(
               color: const Color(0xFFF8FAFC),
               child: TabBar(
-                indicatorColor: const Color(0xFF0F5C4D),
+                indicatorColor: const Color(0xFF007560),
                 indicatorWeight: 3,
-                labelColor: const Color(0xFF0F5C4D),
+                labelColor: const Color(0xFF007560),
                 unselectedLabelColor: Colors.grey.shade600,
                 labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
                 unselectedLabelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w500, fontSize: 13),
@@ -2071,7 +2071,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                     ElevatedButton(
                       onPressed: () => Navigator.pop(context),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0F5C4D),
+                        backgroundColor: const Color(0xFF007560),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -2093,7 +2093,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
       return const Center(
         child: Padding(
           padding: EdgeInsets.all(30.0),
-          child: CircularProgressIndicator(color: Color(0xFF0F5C4D)),
+          child: CircularProgressIndicator(color: Color(0xFF007560)),
         ),
       );
     }
@@ -2180,8 +2180,8 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                     final isBio = cat.contains('biologiques') || cat.contains('imagerie');
 
                     final Color typeColor = isPresc
-                        ? const Color(0xFF0F5C4D)
-                        : (isBio ? const Color(0xFF0F5C4D) : const Color(0xFF0F5C4D));
+                        ? const Color(0xFF007560)
+                        : (isBio ? const Color(0xFF007560) : const Color(0xFF007560));
 
                     final IconData typeIcon = isPresc
                         ? Icons.medication_outlined
@@ -2193,7 +2193,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                         color: attached ? const Color(0xFFF4F5F5) : Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: attached ? const Color(0xFF0F5C4D) : Colors.grey.shade200,
+                          color: attached ? const Color(0xFF007560) : Colors.grey.shade200,
                           width: attached ? 1.5 : 1.0,
                         ),
                         boxShadow: [
@@ -2240,7 +2240,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                                           style: GoogleFonts.outfit(
                                             fontSize: 11,
                                             fontWeight: FontWeight.w600,
-                                            color: const Color(0xFF0F5C4D),
+                                            color: const Color(0xFF007560),
                                           ),
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -2289,7 +2289,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                                   icon: const Icon(Icons.check, size: 14),
                                   label: Text('Joint', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold)),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF0F5C4D),
+                                    backgroundColor: const Color(0xFF007560),
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                     visualDensity: VisualDensity.compact,
@@ -2302,8 +2302,8 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                                   icon: const Icon(Icons.add, size: 14),
                                   label: Text('Joindre', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold)),
                                   style: OutlinedButton.styleFrom(
-                                    foregroundColor: const Color(0xFF0F5C4D),
-                                    side: const BorderSide(color: Color(0xFF0F5C4D)),
+                                    foregroundColor: const Color(0xFF007560),
+                                    side: const BorderSide(color: Color(0xFF007560)),
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                     visualDensity: VisualDensity.compact,
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -2327,7 +2327,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFF0F5C4D) : const Color(0xFFEDF2F7),
+          color: selected ? const Color(0xFF007560) : const Color(0xFFEDF2F7),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
@@ -2419,7 +2419,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                     '${_docDate.day.toString().padLeft(2, '0')}/${_docDate.month.toString().padLeft(2, '0')}/${_docDate.year}',
                     style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600),
                   ),
-                  const Icon(Icons.calendar_today, size: 18, color: Color(0xFF0F5C4D)),
+                  const Icon(Icons.calendar_today, size: 18, color: Color(0xFF007560)),
                 ],
               ),
             ),
@@ -2451,7 +2451,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
             width: double.infinity,
             child: ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F5C4D),
+                backgroundColor: const Color(0xFF007560),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -2491,7 +2491,7 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Document ajouté au dossier avec succès !'),
-                    backgroundColor: Color(0xFF0F5C4D),
+                    backgroundColor: Color(0xFF007560),
                   ),
                 );
               },

@@ -83,7 +83,7 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
       },
       child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: Color(0xFF14563C),
+        backgroundColor: Color(0xFF007560),
         appBar: AppBar(
           backgroundColor: FlutterFlowTheme.of(context).primary,
           automaticallyImplyLeading: false,
@@ -756,7 +756,7 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                       gradient: LinearGradient(
                         colors: [
                           FlutterFlowTheme.of(context).primary,
-                          Color(0xFF16C583)
+                          Color(0xFF00A884)
                         ],
                         stops: [0.0, 1.0],
                         begin: AlignmentDirectional(1.0, -1.0),

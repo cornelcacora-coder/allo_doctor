@@ -354,8 +354,8 @@ class _PharmacyPrescriptionProcessingSheetState
             CircleAvatar(
               radius: 14,
               backgroundColor: isCurrent
-                  ? const Color(0xFF0F766E)
-                  : (isDoneOrCurrent ? const Color(0xFF16C583) : Colors.grey.shade300),
+                  ? const Color(0xFF007560)
+                  : (isDoneOrCurrent ? const Color(0xFF00A884) : Colors.grey.shade300),
               child: Text(
                 '$step',
                 style: GoogleFonts.outfit(
@@ -372,7 +372,7 @@ class _PharmacyPrescriptionProcessingSheetState
               style: GoogleFonts.outfit(
                 fontSize: 11,
                 fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
-                color: isCurrent ? const Color(0xFF0F766E) : Colors.grey.shade700,
+                color: isCurrent ? const Color(0xFF007560) : Colors.grey.shade700,
               ),
             ),
           ],
@@ -386,7 +386,7 @@ class _PharmacyPrescriptionProcessingSheetState
       width: 24,
       height: 2,
       margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 16),
-      color: active ? const Color(0xFF16C583) : Colors.grey.shade300,
+      color: active ? const Color(0xFF00A884) : Colors.grey.shade300,
     );
   }
 
@@ -406,7 +406,7 @@ class _PharmacyPrescriptionProcessingSheetState
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: const Color(0xFF0F766E).withOpacity(0.1),
+            color: const Color(0xFF007560).withOpacity(0.1),
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
@@ -414,7 +414,7 @@ class _PharmacyPrescriptionProcessingSheetState
             style: GoogleFonts.outfit(
               fontSize: 11,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF0F766E),
+              color: const Color(0xFF007560),
             ),
           ),
         ),
@@ -441,14 +441,14 @@ class _PharmacyPrescriptionProcessingSheetState
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.shield_rounded, color: Color(0xFF16C583), size: 20),
+                      const Icon(Icons.shield_rounded, color: Color(0xFF00A884), size: 20),
                       const SizedBox(width: 8),
                       Text(
                         'ANONYMISATION MÉDICALE',
                         style: GoogleFonts.outfit(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF16C583),
+                          color: const Color(0xFF00A884),
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -548,7 +548,7 @@ class _PharmacyPrescriptionProcessingSheetState
               ),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F766E),
+                  backgroundColor: const Color(0xFF007560),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -567,7 +567,7 @@ class _PharmacyPrescriptionProcessingSheetState
               const SizedBox(width: 6),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F7A63),
+                  backgroundColor: const Color(0xFF007560),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -648,12 +648,12 @@ class _PharmacyPrescriptionProcessingSheetState
                 children: [
                   CircleAvatar(
                     radius: 14,
-                    backgroundColor: const Color(0xFF0F766E).withOpacity(0.12),
+                    backgroundColor: const Color(0xFF007560).withOpacity(0.12),
                     child: Text(
                       '$idx',
                       style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold,
-                        color: const Color(0xFF0F766E),
+                        color: const Color(0xFF007560),
                         fontSize: 12,
                       ),
                     ),
@@ -678,7 +678,7 @@ class _PharmacyPrescriptionProcessingSheetState
                       ],
                     ),
                   ),
-                  const Icon(Icons.check_circle_outline, color: Color(0xFF16C583), size: 20),
+                  const Icon(Icons.check_circle_outline, color: Color(0xFF00A884), size: 20),
                 ],
               ),
             );
@@ -740,7 +740,7 @@ class _PharmacyPrescriptionProcessingSheetState
             children: [
               Icon(
                 availableCount == totalCount ? Icons.verified : Icons.info_outline,
-                color: availableCount == totalCount ? Colors.green.shade800 : Colors.orange.shade800,
+                color: availableCount == totalCount ? const Color(0xFF007560) : Colors.orange.shade800,
                 size: 24,
               ),
               const SizedBox(width: 10),
@@ -752,7 +752,7 @@ class _PharmacyPrescriptionProcessingSheetState
                   style: GoogleFonts.outfit(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: availableCount == totalCount ? Colors.green.shade900 : Colors.orange.shade900,
+                    color: availableCount == totalCount ? const Color(0xFF007560) : Colors.orange.shade900,
                   ),
                 ),
               ),
@@ -771,7 +771,7 @@ class _PharmacyPrescriptionProcessingSheetState
           ),
           child: Row(
             children: [
-              const Icon(Icons.support_agent_rounded, color: Color(0xFF0F766E), size: 22),
+              const Icon(Icons.support_agent_rounded, color: Color(0xFF007560), size: 22),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -784,7 +784,7 @@ class _PharmacyPrescriptionProcessingSheetState
               ),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F766E),
+                  backgroundColor: const Color(0xFF007560),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
@@ -802,7 +802,7 @@ class _PharmacyPrescriptionProcessingSheetState
               const SizedBox(width: 6),
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F7A63),
+                  backgroundColor: const Color(0xFF007560),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
@@ -858,7 +858,7 @@ class _PharmacyPrescriptionProcessingSheetState
             ),
             child: CheckboxListTile(
               value: isChecked,
-              activeColor: const Color(0xFF16C583),
+              activeColor: const Color(0xFF00A884),
               title: Text(
                 name,
                 style: GoogleFonts.outfit(
@@ -896,7 +896,7 @@ class _PharmacyPrescriptionProcessingSheetState
               ),
               secondary: Icon(
                 isChecked ? Icons.check_box_rounded : Icons.disabled_by_default_rounded,
-                color: isChecked ? const Color(0xFF16C583) : Colors.red,
+                color: isChecked ? const Color(0xFF00A884) : Colors.red,
               ),
               onChanged: (val) {
                 setState(() {
@@ -1042,7 +1042,7 @@ class _PharmacyPrescriptionProcessingSheetState
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: const Color(0xFF16C583).withOpacity(0.12),
+            color: const Color(0xFF00A884).withOpacity(0.12),
             borderRadius: BorderRadius.circular(6),
           ),
           child: Text(
@@ -1052,7 +1052,7 @@ class _PharmacyPrescriptionProcessingSheetState
             style: GoogleFonts.outfit(
               fontSize: 11,
               fontWeight: FontWeight.bold,
-              color: const Color(0xFF16C583),
+              color: const Color(0xFF00A884),
             ),
           ),
         ),
@@ -1079,7 +1079,7 @@ class _PharmacyPrescriptionProcessingSheetState
                 children: [
                   Icon(
                     isDelivery ? Icons.delivery_dining : Icons.storefront,
-                    color: isDelivery ? Colors.orange.shade800 : Colors.green.shade800,
+                    color: isDelivery ? Colors.orange.shade800 : const Color(0xFF007560),
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -1110,7 +1110,7 @@ class _PharmacyPrescriptionProcessingSheetState
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F766E),
+                        color: const Color(0xFF007560),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
@@ -1137,7 +1137,7 @@ class _PharmacyPrescriptionProcessingSheetState
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF0F7A63),
+                        color: const Color(0xFF007560),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
@@ -1201,7 +1201,7 @@ class _PharmacyPrescriptionProcessingSheetState
                     ),
                     child: Text(
                       '✓ $n',
-                      style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF1B5E20), fontWeight: FontWeight.w600),
+                      style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF007560), fontWeight: FontWeight.w600),
                     ),
                   );
                 }).toList(),
@@ -1385,7 +1385,7 @@ class _PharmacyPrescriptionProcessingSheetState
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('Retrait confirmé (Reçu ✓)'),
-                              backgroundColor: Color(0xFF16C583),
+                              backgroundColor: Color(0xFF00A884),
                             ),
                           );
                         }
@@ -1399,7 +1399,7 @@ class _PharmacyPrescriptionProcessingSheetState
               icon: const Icon(Icons.check_circle_rounded, size: 18),
               label: Text('3. Confirmer le retrait client (Reçu ✓)', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF16C583),
+                backgroundColor: const Color(0xFF00A884),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -1418,7 +1418,7 @@ class _PharmacyPrescriptionProcessingSheetState
           ),
           child: Row(
             children: [
-              const Icon(Icons.notifications_active_outlined, color: Color(0xFF0F766E)),
+              const Icon(Icons.notifications_active_outlined, color: Color(0xFF007560)),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
@@ -1470,8 +1470,8 @@ class _PharmacyPrescriptionProcessingSheetState
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: _currentStep == 3
-                    ? (deliveryType == 'delivery' ? const Color(0xFFD97706) : const Color(0xFF16C583))
-                    : const Color(0xFF0F766E),
+                    ? (deliveryType == 'delivery' ? const Color(0xFFD97706) : const Color(0xFF00A884))
+                    : const Color(0xFF007560),
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 elevation: 0,
@@ -1614,7 +1614,7 @@ class _PharmacyPrescriptionProcessingSheetState
                                       ? 'Ordonnance préparée et livreur envoyé avec succès 🚚 !'
                                       : 'Ordonnance préparée et prête au retrait 🏪 !',
                                 ),
-                                backgroundColor: const Color(0xFF16C583),
+                                backgroundColor: const Color(0xFF00A884),
                               ),
                             );
                           }

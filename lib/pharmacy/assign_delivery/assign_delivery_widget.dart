@@ -367,14 +367,14 @@ class _OrderDeliveryCard extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.person_pin_rounded, size: 16, color: Color(0xFF2E7D32)),
+                        const Icon(Icons.person_pin_rounded, size: 16, color: Color(0xFF007560)),
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             'Assigné à : $livreurName',
                             style: GoogleFonts.outfit(
                               fontSize: 12,
-                              color: const Color(0xFF1B5E20),
+                              color: const Color(0xFF007560),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -424,7 +424,7 @@ class _OrderDeliveryCard extends StatelessWidget {
                             'Course en cours par : $livreurName',
                             style: GoogleFonts.outfit(
                               fontSize: 12,
-                              color: const Color(0xFF0F766E),
+                              color: const Color(0xFF007560),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -446,7 +446,7 @@ class _OrderDeliveryCard extends StatelessWidget {
                         style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0F766E),
+                        backgroundColor: const Color(0xFF007560),
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -714,7 +714,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                         style: GoogleFonts.outfit(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF0F766E),
+                          color: const Color(0xFF007560),
                         ),
                       ),
                       Text(
@@ -768,7 +768,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                             icon: const Icon(Icons.add_rounded),
                             label: const Text('Générer des livreurs de test'),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0F766E),
+                              backgroundColor: const Color(0xFF007560),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                             ),
@@ -874,7 +874,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: onlineCount > 0 ? const Color(0xFF0F766E) : Colors.grey.shade600,
+                              color: onlineCount > 0 ? const Color(0xFF007560) : Colors.grey.shade600,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(Icons.podcasts_rounded, color: Colors.white, size: 20),
@@ -891,7 +891,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                                   style: GoogleFonts.outfit(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
-                                    color: onlineCount > 0 ? const Color(0xFF0F766E) : Colors.grey.shade700,
+                                    color: onlineCount > 0 ? const Color(0xFF007560) : Colors.grey.shade700,
                                   ),
                                 ),
                                 Text(
@@ -900,7 +900,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                                       : 'En attente qu\'un livreur se connecte en ligne',
                                   style: GoogleFonts.outfit(
                                     fontSize: 11,
-                                    color: onlineCount > 0 ? Colors.blue.shade900 : Colors.grey.shade600,
+                                    color: onlineCount > 0 ? const Color(0xFF007560) : Colors.grey.shade600,
                                   ),
                                 ),
                               ],
@@ -908,7 +908,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                           ),
                           ElevatedButton(
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: onlineCount > 0 ? const Color(0xFF0F766E) : Colors.grey.shade500,
+                              backgroundColor: onlineCount > 0 ? const Color(0xFF007560) : Colors.grey.shade500,
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                               elevation: 0,
@@ -1000,7 +1000,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                                     ),
                                     child: Icon(
                                       _vehicleIcon(vehicle),
-                                      color: const Color(0xFF2E7D32),
+                                      color: const Color(0xFF007560),
                                       size: 22,
                                     ),
                                   ),
@@ -1048,7 +1048,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                                                     style: GoogleFonts.outfit(
                                                       fontSize: 10,
                                                       fontWeight: FontWeight.bold,
-                                                      color: const Color(0xFF1B5E20),
+                                                      color: const Color(0xFF007560),
                                                     ),
                                                   ),
                                                 ],
@@ -1090,7 +1090,7 @@ class _LivreurSelectionModalState extends State<_LivreurSelectionModal> {
                                   // Bouton Sélectionner
                                   ElevatedButton(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: const Color(0xFF0F766E),
+                                      backgroundColor: const Color(0xFF007560),
                                       foregroundColor: Colors.white,
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -1338,7 +1338,7 @@ class _LivreursDirectoryView extends StatelessWidget {
                         color: Color(0xFFE8F5E9),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.two_wheeler_rounded, color: Color(0xFF2E7D32), size: 24),
+                      child: const Icon(Icons.two_wheeler_rounded, color: Color(0xFF007560), size: 24),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -1364,7 +1364,7 @@ class _LivreursDirectoryView extends StatelessWidget {
                                   style: GoogleFonts.outfit(
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
-                                    color: const Color(0xFF1B5E20),
+                                    color: const Color(0xFF007560),
                                   ),
                                 ),
                               ),

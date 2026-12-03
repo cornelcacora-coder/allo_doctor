@@ -128,7 +128,7 @@ class _TransactionCardWidgetState extends State<TransactionCardWidget> {
                         children: [
                           Icon(
                             Icons.payments_outlined,
-                            color: Color(0xFF165AC5),
+                            color: Color(0xFF007560),
                             size: 14.0,
                           ),
                           Text(
@@ -146,7 +146,7 @@ class _TransactionCardWidgetState extends State<TransactionCardWidget> {
                                             .bodySmall
                                             .fontStyle,
                                       ),
-                                      color: Color(0xFF165AC5),
+                                      color: Color(0xFF007560),
                                       letterSpacing: 0.0,
                                       fontWeight: FlutterFlowTheme.of(context)
                                           .bodySmall
@@ -218,7 +218,7 @@ class _TransactionCardWidgetState extends State<TransactionCardWidget> {
                                     .bodyMedium
                                     .fontStyle,
                               ),
-                              color: Color(0xFF165AC5),
+                              color: Color(0xFF007560),
                               fontSize: 12.0,
                               letterSpacing: 0.0,
                               fontWeight: FlutterFlowTheme.of(context)
@@ -256,7 +256,7 @@ class _TransactionCardWidgetState extends State<TransactionCardWidget> {
                                 .titleMedium
                                 .fontStyle,
                           ),
-                          color: Color(0xFF165AC5),
+                          color: Color(0xFF007560),
                           letterSpacing: 0.0,
                           fontWeight: FontWeight.bold,
                           fontStyle: FlutterFlowTheme.of(context)
@@ -276,7 +276,7 @@ class _TransactionCardWidgetState extends State<TransactionCardWidget> {
                                 .titleMedium
                                 .fontStyle,
                           ),
-                          color: Color(0xFF165AC5),
+                          color: Color(0xFF007560),
                           letterSpacing: 0.0,
                           fontWeight: FontWeight.bold,
                           fontStyle: FlutterFlowTheme.of(context)

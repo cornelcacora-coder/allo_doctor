@@ -3,7 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '/backend/establishment_service.dart';
 
-const _teal = Color(0xFF0F766E);
+const _teal = Color(0xFF007560);
 
 const kServiceTypes = <String, String>{
   'administration': 'Accueil / Admissions',

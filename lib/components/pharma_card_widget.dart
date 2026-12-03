@@ -180,7 +180,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                             children: [
                               Icon(
                                 Icons.date_range_outlined,
-                                color: Color(0xFF165AC5),
+                                color: Color(0xFF007560),
                                 size: 14.0,
                               ),
                               Text(
@@ -199,7 +199,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                                             .bodySmall
                                             .fontStyle,
                                       ),
-                                      color: Color(0xFF165AC5),
+                                      color: Color(0xFF007560),
                                       letterSpacing: 0.0,
                                       fontWeight: FlutterFlowTheme.of(context)
                                           .bodySmall
@@ -288,7 +288,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                                         .bodyMedium
                                         .fontStyle,
                                   ),
-                                  color: Color(0xFF165AC5),
+                                  color: Color(0xFF007560),
                                   letterSpacing: 0.0,
                                   fontWeight: FlutterFlowTheme.of(context)
                                       .bodyMedium
@@ -353,7 +353,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                           children: [
                             Icon(
                               Icons.today_outlined,
-                              color: Color(0xFF8A0DCE),
+                              color: Color(0xFF0F8A7E),
                               size: 18.0,
                             ),
                             Text(
@@ -367,7 +367,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                                           .bodySmall
                                           .fontStyle,
                                     ),
-                                    color: Color(0xFF8A0DCE),
+                                    color: Color(0xFF0F8A7E),
                                     fontSize: 12.0,
                                     letterSpacing: 0.0,
                                     fontWeight: FontWeight.w500,
@@ -467,7 +467,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                                   ),
                               enabledBorder: UnderlineInputBorder(
                                 borderSide: BorderSide(
-                                  color: Color(0xFF165AC5),
+                                  color: Color(0xFF007560),
                                   width: 1.0,
                                 ),
                                 borderRadius: BorderRadius.circular(0.0),
@@ -531,7 +531,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                       height: 30.0,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [Color(0xFF1E1458), Color(0xFF165AC5)],
+                          colors: [Color(0xFF1E1458), Color(0xFF007560)],
                           stops: [0.0, 1.0],
                           begin: AlignmentDirectional(1.0, -1.0),
                           end: AlignmentDirectional(-1.0, 1.0),
@@ -647,7 +647,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                                           .bodySmall
                                           .fontStyle,
                                     ),
-                                    color: Color(0xFF165AC5),
+                                    color: Color(0xFF007560),
                                     fontSize: 10.0,
                                     letterSpacing: 0.0,
                                     fontWeight: FlutterFlowTheme.of(context)
@@ -698,7 +698,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                     height: 40.0,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xFF1E1458), Color(0xFF165AC5)],
+                        colors: [Color(0xFF1E1458), Color(0xFF007560)],
                         stops: [0.0, 1.0],
                         begin: AlignmentDirectional(1.0, -1.0),
                         end: AlignmentDirectional(-1.0, 1.0),

@@ -128,7 +128,7 @@ class _InviteBannerState extends State<_InviteBanner> {
           content: Text(
             '✅ Vous avez rejoint ${widget.clinicName} — ${widget.serviceName}',
           ),
-          backgroundColor: const Color(0xFF0F766E),
+          backgroundColor: const Color(0xFF007560),
         ));
       }
     } catch (e) {
@@ -190,14 +190,14 @@ class _InviteBannerState extends State<_InviteBanner> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF0F766E), Color(0xFF14B8A6)],
+          colors: [Color(0xFF007560), Color(0xFF14B8A6)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F766E).withValues(alpha: 0.22),
+            color: const Color(0xFF007560).withValues(alpha: 0.22),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -266,7 +266,7 @@ class _InviteBannerState extends State<_InviteBanner> {
                               onPressed: _accept,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.white,
-                                foregroundColor: const Color(0xFF0F766E),
+                                foregroundColor: const Color(0xFF007560),
                                 padding: const EdgeInsets.symmetric(vertical: 8),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(8),

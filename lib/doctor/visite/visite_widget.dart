@@ -172,7 +172,7 @@ class _VisiteWidgetState extends State<VisiteWidget> {
                           width: 4.0,
                           height: 24.0,
                           decoration: BoxDecoration(
-                            color: Color(0xFF165C40),
+                            color: Color(0xFF007560),
                             borderRadius: BorderRadius.circular(2.0),
                             shape: BoxShape.rectangle,
                           ),

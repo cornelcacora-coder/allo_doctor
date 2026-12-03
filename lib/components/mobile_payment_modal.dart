@@ -180,16 +180,16 @@ class _MobilePaymentModalState extends State<MobilePaymentModal> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF16C583).withOpacity(0.12),
+                      color: const Color(0xFF00A884).withOpacity(0.12),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF16C583)),
+                      border: Border.all(color: const Color(0xFF00A884)),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.check_circle_outline, color: Color(0xFF16C583), size: 18),
+                            const Icon(Icons.check_circle_outline, color: Color(0xFF00A884), size: 18),
                             const SizedBox(width: 6),
                             Text(
                               'Acompte à payer (30%) :',
@@ -199,7 +199,7 @@ class _MobilePaymentModalState extends State<MobilePaymentModal> {
                         ),
                         Text(
                           '${_depositAmount.toInt()} FCFA',
-                          style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w800, color: const Color(0xFF16C583)),
+                          style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w800, color: const Color(0xFF00A884)),
                         ),
                       ],
                     ),
@@ -273,7 +273,7 @@ class _MobilePaymentModalState extends State<MobilePaymentModal> {
               height: 50,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF16C583),
+                  backgroundColor: const Color(0xFF00A884),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   elevation: 0,
                 ),

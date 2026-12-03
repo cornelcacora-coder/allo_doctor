@@ -210,7 +210,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                 final docName = (d['doctor_name'] as String?) ?? 'Médecin';
                 final dateStr = (d['date'] as String?) ?? '';
                 return ListTile(
-                  leading: const Icon(Icons.receipt_long_rounded, color: Color(0xFF7B1FA2)),
+                  leading: const Icon(Icons.receipt_long_rounded, color: Color(0xFF0F8A7E)),
                   title: Text('Ordonnance #${doc.id.substring(0, doc.id.length > 5 ? 5 : doc.id.length).toUpperCase()}',
                       style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
                   subtitle: Text('Dr. $docName${dateStr.isNotEmpty ? " • $dateStr" : ""}',
@@ -590,7 +590,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [theme.primary, const Color(0xFF16C583)]),
+                      gradient: LinearGradient(colors: [theme.primary, const Color(0xFF00A884)]),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
@@ -626,16 +626,16 @@ class _OrderSheetState extends State<_OrderSheet> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF7B1FA2).withValues(alpha: 0.08),
+                        color: const Color(0xFF0F8A7E).withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFF7B1FA2).withValues(alpha: 0.35)),
+                        border: Border.all(color: const Color(0xFF0F8A7E).withValues(alpha: 0.35)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.verified_user_rounded, color: Color(0xFF7B1FA2), size: 20),
+                              const Icon(Icons.verified_user_rounded, color: Color(0xFF0F8A7E), size: 20),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -643,7 +643,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                                   style: GoogleFonts.outfit(
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14,
-                                    color: const Color(0xFF7B1FA2),
+                                    color: const Color(0xFF0F8A7E),
                                   ),
                                 ),
                               ),
@@ -659,18 +659,18 @@ class _OrderSheetState extends State<_OrderSheet> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF16CB83).withValues(alpha: 0.12),
+                                color: const Color(0xFF00A884).withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: const Color(0xFF16CB83)),
+                                border: Border.all(color: const Color(0xFF00A884)),
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(Icons.check_circle_rounded, color: Color(0xFF16CB83), size: 18),
+                                  const Icon(Icons.check_circle_rounded, color: Color(0xFF00A884), size: 18),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
                                       _selectedPrescriptionLabel ?? 'Ordonnance jointe',
-                                      style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF0F7A63)),
+                                      style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF007560)),
                                     ),
                                   ),
                                   IconButton(
@@ -694,8 +694,8 @@ class _OrderSheetState extends State<_OrderSheet> {
                                     icon: const Icon(Icons.document_scanner_outlined, size: 16),
                                     label: Text('Scanner', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: const Color(0xFF7B1FA2),
-                                      side: const BorderSide(color: Color(0xFF7B1FA2)),
+                                      foregroundColor: const Color(0xFF0F8A7E),
+                                      side: const BorderSide(color: Color(0xFF0F8A7E)),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                     ),
                                     onPressed: () => _pickPrescriptionImage(ImageSource.camera),
@@ -707,8 +707,8 @@ class _OrderSheetState extends State<_OrderSheet> {
                                     icon: const Icon(Icons.add_photo_alternate_outlined, size: 16),
                                     label: Text('Galerie', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: const Color(0xFF7B1FA2),
-                                      side: const BorderSide(color: Color(0xFF7B1FA2)),
+                                      foregroundColor: const Color(0xFF0F8A7E),
+                                      side: const BorderSide(color: Color(0xFF0F8A7E)),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                     ),
                                     onPressed: () => _pickPrescriptionImage(ImageSource.gallery),
@@ -720,8 +720,8 @@ class _OrderSheetState extends State<_OrderSheet> {
                                     icon: const Icon(Icons.receipt_long_rounded, size: 16),
                                     label: Text('Mes ordonnances', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: const Color(0xFF7B1FA2),
-                                      side: const BorderSide(color: Color(0xFF7B1FA2)),
+                                      foregroundColor: const Color(0xFF0F8A7E),
+                                      side: const BorderSide(color: Color(0xFF0F8A7E)),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                     ),
                                     onPressed: _pickExistingPrescription,
@@ -799,7 +799,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                           label: 'Chez le caissier',
                           selected: _paymentMode == 'cashier',
                           onTap: () => setState(() => _paymentMode = 'cashier'),
-                          activeColor: const Color(0xFF0F7A63),
+                          activeColor: const Color(0xFF007560),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -809,7 +809,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                           label: 'Au livreur',
                           selected: _paymentMode == 'delivery_cash',
                           onTap: () => setState(() => _paymentMode = 'delivery_cash'),
-                          activeColor: const Color(0xFF165AC5),
+                          activeColor: const Color(0xFF007560),
                         ),
                       ),
                       const SizedBox(width: 6),
@@ -899,8 +899,8 @@ class _OrderSheetState extends State<_OrderSheet> {
                               color: _paymentMode == 'momo'
                                   ? const Color(0xFFFFAB00)
                                   : (_paymentMode == 'delivery_cash'
-                                      ? const Color(0xFF165AC5)
-                                      : const Color(0xFF0F7A63)),
+                                      ? const Color(0xFF007560)
+                                      : const Color(0xFF007560)),
                             ),
                             const SizedBox(width: 6),
                             Expanded(
@@ -917,8 +917,8 @@ class _OrderSheetState extends State<_OrderSheet> {
                                   color: _paymentMode == 'momo'
                                       ? const Color(0xFFFFAB00)
                                       : (_paymentMode == 'delivery_cash'
-                                          ? const Color(0xFF165AC5)
-                                          : const Color(0xFF0F7A63)),
+                                          ? const Color(0xFF007560)
+                                          : const Color(0xFF007560)),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -1199,7 +1199,7 @@ class _PharmaOption extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(color: Colors.green.withOpacity(0.15), borderRadius: BorderRadius.circular(20)),
-                child: Text('Garde', style: GoogleFonts.outfit(color: Colors.green, fontSize: 11, fontWeight: FontWeight.w600)),
+                child: Text('Garde', style: GoogleFonts.outfit(color: const Color(0xFF00A884), fontSize: 11, fontWeight: FontWeight.w600)),
               ),
             ],
             const SizedBox(width: 8),
@@ -1309,11 +1309,11 @@ class OrderReceiptDialog extends StatelessWidget {
     } else if (paymentMode == 'delivery_cash') {
       readablePaymentLabel = 'Au livreur (Paiement à la livraison)';
       paymentIcon = Icons.delivery_dining_rounded;
-      paymentColor = const Color(0xFF165AC5);
+      paymentColor = const Color(0xFF007560);
     } else {
       readablePaymentLabel = 'Chez le caissier (Comptoir / Espèces)';
       paymentIcon = Icons.point_of_sale_rounded;
-      paymentColor = const Color(0xFF0F7A63);
+      paymentColor = const Color(0xFF007560);
     }
 
     return Dialog(
@@ -1331,7 +1331,7 @@ class OrderReceiptDialog extends StatelessWidget {
                 padding: const EdgeInsets.all(24),
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF14563C), Color(0xFF16C583)],
+                    colors: [Color(0xFF007560), Color(0xFF00A884)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -1458,7 +1458,7 @@ class OrderReceiptDialog extends StatelessWidget {
                           );
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0F7A63),
+                          backgroundColor: const Color(0xFF007560),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                           elevation: 2,

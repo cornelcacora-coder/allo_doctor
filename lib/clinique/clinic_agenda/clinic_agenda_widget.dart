@@ -162,7 +162,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
         ),
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         appBar: AppBar(
-          backgroundColor: const Color(0xFF0F766E),
+          backgroundColor: const Color(0xFF007560),
           automaticallyImplyLeading: false,
           title: Text(
             'Mon Agenda',
@@ -204,7 +204,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                               child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
-                                  color: _agendaTab == tab.$1 ? const Color(0xFF0F766E) : Colors.grey.shade200,
+                                  color: _agendaTab == tab.$1 ? const Color(0xFF007560) : Colors.grey.shade200,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 alignment: Alignment.center,
@@ -240,7 +240,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                               width: 4.0,
                               height: 24.0,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF165C40),
+                                color: const Color(0xFF007560),
                                 borderRadius: BorderRadius.circular(2.0),
                               ),
                             ),
@@ -286,7 +286,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                               style: GoogleFonts.outfit(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF0F766E),
+                                color: const Color(0xFF007560),
                               ),
                             ),
                           ),
@@ -305,7 +305,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                         if (snapshot.connectionState == ConnectionState.waiting) {
                           return const Center(
                             child: CircularProgressIndicator(
-                              color: Color(0xFF0F766E),
+                              color: Color(0xFF007560),
                             ),
                           );
                         }
@@ -380,16 +380,16 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                                 child: Center(
                                   child: OutlinedButton.icon(
                                     onPressed: () => setState(() => _displayedAgendaCount += 10),
-                                    icon: const Icon(Icons.expand_more_rounded, color: Color(0xFF0F766E)),
+                                    icon: const Icon(Icons.expand_more_rounded, color: Color(0xFF007560)),
                                     label: Text(
                                       'Voir plus (${filtered.length - _displayedAgendaCount} restant(s))',
                                       style: GoogleFonts.outfit(
-                                        color: const Color(0xFF0F766E),
+                                        color: const Color(0xFF007560),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                     style: OutlinedButton.styleFrom(
-                                      side: const BorderSide(color: Color(0xFF0F766E)),
+                                      side: const BorderSide(color: Color(0xFF007560)),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(10),
                                       ),
@@ -428,7 +428,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                 width: 4.0,
                 height: 20.0,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F766E),
+                  color: const Color(0xFF007560),
                   borderRadius: BorderRadius.circular(2.0),
                 ),
               ),
@@ -439,15 +439,15 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                   style: GoogleFonts.outfit(
                     fontSize: 14.0,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF0F766E),
+                    color: const Color(0xFF007560),
                   ),
                 ),
               ),
               TextButton.icon(
                 onPressed: () => showServiceEditor(context, clinicId: uid),
-                icon: const Icon(Icons.add_rounded, size: 18, color: Color(0xFF0F766E)),
+                icon: const Icon(Icons.add_rounded, size: 18, color: Color(0xFF007560)),
                 label: Text('Ajouter',
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: const Color(0xFF0F766E))),
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
               ),
             ],
           ),
@@ -490,7 +490,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                               icon: const Icon(Icons.add_rounded, size: 18),
                               label: const Text('Ajouter un service'),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0F766E),
+                                backgroundColor: const Color(0xFF007560),
                                 foregroundColor: Colors.white,
                               ),
                             ),
@@ -498,7 +498,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                               onPressed: () => confirmApplySuggestedServices(context, uid),
                               icon: const Icon(Icons.playlist_add_rounded, size: 18),
                               label: const Text('Utiliser la liste suggérée'),
-                              style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF0F766E)),
+                              style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF007560)),
                             ),
                           ],
                         ),
@@ -538,7 +538,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.medical_services_rounded, color: Color(0xFF0F766E), size: 20.0),
+                            const Icon(Icons.medical_services_rounded, color: Color(0xFF007560), size: 20.0),
                             const SizedBox(width: 12.0),
                             Expanded(
                               child: Text(
@@ -610,7 +610,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
               children: [
                 CircleAvatar(
                   radius: 22,
-                  backgroundColor: const Color(0xFF0F766E).withOpacity(0.12),
+                  backgroundColor: const Color(0xFF007560).withOpacity(0.12),
                   backgroundImage: (patientPhoto != null && patientPhoto.isNotEmpty)
                       ? NetworkImage(patientPhoto)
                       : null,
@@ -619,7 +619,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                           patientName.isNotEmpty ? patientName[0].toUpperCase() : 'P',
                           style: GoogleFonts.outfit(
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF0F766E),
+                            color: const Color(0xFF007560),
                             fontSize: 18,
                           ),
                         )
@@ -673,10 +673,10 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F766E).withOpacity(0.1),
+                  color: const Color(0xFF007560).withOpacity(0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.folder_shared_rounded, color: Color(0xFF0F766E), size: 22),
+                child: const Icon(Icons.folder_shared_rounded, color: Color(0xFF007560), size: 22),
               ),
               title: Text(
                 'Dossier patient',
@@ -686,7 +686,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                 'Voir le dossier médical complet',
                 style: GoogleFonts.outfit(fontSize: 12, color: FlutterFlowTheme.of(context).secondaryText),
               ),
-              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF0F766E)),
+              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF007560)),
               contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             ),
             // Option 2 : Messagerie
@@ -708,10 +708,10 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
               leading: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8A0DCE).withOpacity(0.1),
+                  color: const Color(0xFF0F8A7E).withOpacity(0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.chat_rounded, color: Color(0xFF8A0DCE), size: 22),
+                child: const Icon(Icons.chat_rounded, color: Color(0xFF0F8A7E), size: 22),
               ),
               title: Text(
                 'Messagerie',
@@ -721,7 +721,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                 'Envoyer un message au patient',
                 style: GoogleFonts.outfit(fontSize: 12, color: FlutterFlowTheme.of(context).secondaryText),
               ),
-              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF8A0DCE)),
+              trailing: const Icon(Icons.chevron_right_rounded, color: Color(0xFF0F8A7E)),
               contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
             ),
           ],
@@ -739,10 +739,10 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFF0F766E) : Colors.transparent,
+          color: isActive ? const Color(0xFF007560) : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isActive ? const Color(0xFF0F766E) : const Color(0xFFD0D5DD),
+            color: isActive ? const Color(0xFF007560) : const Color(0xFFD0D5DD),
             width: 1.5,
           ),
         ),
@@ -768,7 +768,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
           IconButton(
             onPressed: _prevWeek,
             icon: const Icon(Icons.chevron_left_rounded, size: 22),
-            color: const Color(0xFF0F766E),
+            color: const Color(0xFF007560),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
           ),
@@ -777,13 +777,13 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
             style: GoogleFonts.outfit(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF0F766E),
+              color: const Color(0xFF007560),
             ),
           ),
           IconButton(
             onPressed: _nextWeek,
             icon: const Icon(Icons.chevron_right_rounded, size: 22),
-            color: const Color(0xFF0F766E),
+            color: const Color(0xFF007560),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
           ),
@@ -830,7 +830,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
                 style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F766E),
+                backgroundColor: const Color(0xFF007560),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -955,7 +955,7 @@ class _ClinicAgendaWidgetState extends State<ClinicAgendaWidget>
               '✅ 12 rendez-vous (Semaine, Mois, Année) + Banques de sang créés avec succès !',
               style: GoogleFonts.outfit(),
             ),
-            backgroundColor: const Color(0xFF0F766E),
+            backgroundColor: const Color(0xFF007560),
           ),
         );
       }

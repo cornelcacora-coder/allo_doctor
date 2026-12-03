@@ -538,10 +538,10 @@ class DocumentDownloadHelper {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0F7A63).withValues(alpha: 0.1),
+                      color: const Color(0xFF007560).withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: const Icon(Icons.file_download_rounded, color: Color(0xFF0F7A63), size: 24),
+                    child: const Icon(Icons.file_download_rounded, color: Color(0xFF007560), size: 24),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -572,7 +572,7 @@ class DocumentDownloadHelper {
                     color: const Color(0xFFE8F5E9),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.print_rounded, color: Color(0xFF1B5E20)),
+                  child: const Icon(Icons.print_rounded, color: Color(0xFF007560)),
                 ),
                 title: Text('Imprimer ou Enregistrer en PDF', style: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 14)),
                 subtitle: Text('Génère le document officiel pour impression ou PDF', style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade600)),
@@ -612,7 +612,7 @@ class DocumentDownloadHelper {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
                         content: Text('Document téléchargé avec succès ✓'),
-                        backgroundColor: Color(0xFF16CB83),
+                        backgroundColor: Color(0xFF00A884),
                       ),
                     );
                   }

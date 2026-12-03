@@ -69,7 +69,7 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: Color(0xFF0F766E)),
+            const Icon(Icons.chevron_right_rounded, color: Color(0xFF007560)),
           ],
         ),
       ),
@@ -125,7 +125,7 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Profil établissement enregistré ✓'),
-          backgroundColor: Color(0xFF00B96B),
+          backgroundColor: Color(0xFF00A884),
         ));
       }
     } catch (e) {
@@ -145,7 +145,7 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F766E),
+        backgroundColor: const Color(0xFF007560),
         foregroundColor: Colors.white,
         title: Text('Profil Établissement', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
         actions: [
@@ -168,7 +168,7 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF0F766E)))
+          ? const Center(child: CircularProgressIndicator(color: Color(0xFF007560)))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -177,7 +177,7 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
                   // ─── RACCOURCIS : LITS, ÉQUIPE & BANQUE DE SANG ───
                   _buildProfileShortcut(
                     icon: Icons.bed_rounded,
-                    iconColor: const Color(0xFF0F766E),
+                    iconColor: const Color(0xFF007560),
                     title: 'Gestion des Lits',
                     subtitle: 'Suivre l\'occupation et l\'état des lits',
                     onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ClinicBedsPage())),
@@ -212,10 +212,10 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
                           width: 56,
                           height: 56,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0F766E).withValues(alpha: 0.12),
+                            color: const Color(0xFF007560).withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: const Icon(Icons.local_hospital_rounded, color: Color(0xFF0F766E), size: 30),
+                          child: const Icon(Icons.local_hospital_rounded, color: Color(0xFF007560), size: 30),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -249,7 +249,7 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
                       children: [
                         SwitchListTile(
                           contentPadding: EdgeInsets.zero,
-                          activeThumbColor: const Color(0xFF00B96B),
+                          activeThumbColor: const Color(0xFF00A884),
                           title: Text('Établissement ouvert', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14)),
                           subtitle: Text(_isOpen ? 'Visible comme ouvert aux patients' : 'Affiché comme fermé',
                               style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade600)),
@@ -338,7 +338,7 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
                       style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0F766E),
+                      backgroundColor: const Color(0xFF007560),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),

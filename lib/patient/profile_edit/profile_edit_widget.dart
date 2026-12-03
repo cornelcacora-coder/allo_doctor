@@ -196,7 +196,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Informations enregistrées avec succès !'),
-            backgroundColor: Color(0xFF1B5E20),
+            backgroundColor: Color(0xFF007560),
           ),
         );
         context.safePop();
@@ -281,7 +281,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Photo mise à jour avec succès !'),
-            backgroundColor: Color(0xFF1B5E20),
+            backgroundColor: Color(0xFF007560),
           ),
         );
       }
@@ -665,7 +665,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
                               gradient: LinearGradient(
                                 colors: [
                                   FlutterFlowTheme.of(context).primary,
-                                  Color(0xFF16C583)
+                                  Color(0xFF00A884)
                                 ],
                                 stops: [0.0, 1.0],
                                 begin: AlignmentDirectional(1.0, -1.0),
@@ -1641,7 +1641,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
                                 gradient: LinearGradient(
                                   colors: [
                                     FlutterFlowTheme.of(context).primary,
-                                    Color(0xFF16C583)
+                                    Color(0xFF00A884)
                                   ],
                                   stops: [0.0, 1.0],
                                   begin: AlignmentDirectional(1.0, -1.0),

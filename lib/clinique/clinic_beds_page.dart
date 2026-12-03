@@ -80,7 +80,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () async {
                 final label = labelCtrl.text.trim();
                 if (label.isEmpty) return;
@@ -138,7 +138,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
               return ListTile(
                 title: Text(pName, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13.5)),
                 subtitle: Text(svc, style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.grey.shade600)),
-                trailing: const Icon(Icons.bed_outlined, color: Color(0xFF0F766E)),
+                trailing: const Icon(Icons.bed_outlined, color: Color(0xFF007560)),
                 onTap: () async {
                   await FirebaseFirestore.instance.collection('clinics').doc(_clinicId).collection('beds').doc(bedId).update({
                     'status': 'occupe',
@@ -183,7 +183,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F766E),
+        backgroundColor: const Color(0xFF007560),
         foregroundColor: Colors.white,
         title: Text('Gestion des lits & Chambres', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
         actions: [
@@ -200,7 +200,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
               stream: FirebaseFirestore.instance.collection('clinics').doc(_clinicId).collection('beds').snapshots(),
               builder: (context, snap) {
                 if (snap.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator(color: Color(0xFF0F766E)));
+                  return const Center(child: CircularProgressIndicator(color: Color(0xFF007560)));
                 }
                 final docs = snap.data?.docs ?? [];
                 final libreCount = docs.where((d) => (d.data()['status'] ?? 'libre') == 'libre').length;
@@ -218,9 +218,9 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
                       padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
                       child: Row(
                         children: [
-                          _statBox('Libres', '$libreCount', const Color(0xFF00B96B), const Color(0xFFEAF8F1)),
+                          _statBox('Libres', '$libreCount', const Color(0xFF00A884), const Color(0xFFEAF8F1)),
                           const SizedBox(width: 8),
-                          _statBox('Occupés', '$occupeCount', const Color(0xFF087BE5), const Color(0xFFEBF5FF)),
+                          _statBox('Occupés', '$occupeCount', const Color(0xFF007560), const Color(0xFFEBF5FF)),
                           const SizedBox(width: 8),
                           _statBox('Nettoyage', '$cleanCount', const Color(0xFFD97706), const Color(0xFFFEF3C7)),
                         ],
@@ -238,7 +238,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
                               child: ChoiceChip(
                                 label: Text(s, style: GoogleFonts.outfit(fontSize: 12, color: selected ? Colors.white : Colors.black87)),
                                 selected: selected,
-                                selectedColor: const Color(0xFF0F766E),
+                                selectedColor: const Color(0xFF007560),
                                 onSelected: (_) => setState(() => _selectedServiceFilter = s),
                               ),
                             );
@@ -277,8 +277,8 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
                                 final epId = (d['episode_id'] as String?) ?? '';
 
                                 final Color badgeColor = status == 'occupe'
-                                    ? const Color(0xFF087BE5)
-                                    : (status == 'nettoyage' ? const Color(0xFFD97706) : const Color(0xFF00B96B));
+                                    ? const Color(0xFF007560)
+                                    : (status == 'nettoyage' ? const Color(0xFFD97706) : const Color(0xFF00A884));
                                 final String badgeText = status == 'occupe'
                                     ? 'Occupé'
                                     : (status == 'nettoyage' ? 'Nettoyage' : 'Libre');
@@ -326,7 +326,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
                                             Expanded(
                                               child: ElevatedButton(
                                                 onPressed: () => _showAssignPatientDialog(doc.id, label),
-                                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+                                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
                                                 child: Text('Affecter patient', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                                               ),
                                             ),
@@ -347,7 +347,7 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
                                             Expanded(
                                               child: ElevatedButton(
                                                 onPressed: () => _setBedStatus(doc.id, 'libre'),
-                                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00B96B)),
+                                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00A884)),
                                                 child: Text('Marquer prêt (Libre)', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                                               ),
                                             ),

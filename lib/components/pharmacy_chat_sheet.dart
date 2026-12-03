@@ -142,7 +142,7 @@ class _PharmacyChatSheetState extends State<PharmacyChatSheet> {
                   ),
                   child: const Icon(
                     Icons.local_pharmacy_rounded,
-                    color: Color(0xFF19BF82),
+                    color: Color(0xFF00A884),
                     size: 24.0,
                   ),
                 ),
@@ -167,7 +167,7 @@ class _PharmacyChatSheetState extends State<PharmacyChatSheet> {
                             width: 8.0,
                             height: 8.0,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF19BF82),
+                              color: Color(0xFF00A884),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -175,7 +175,7 @@ class _PharmacyChatSheetState extends State<PharmacyChatSheet> {
                           Text(
                             'En ligne',
                             style: GoogleFonts.outfit(
-                              color: const Color(0xFF19BF82),
+                              color: const Color(0xFF00A884),
                               fontSize: 11.0,
                             ),
                           ),
@@ -328,14 +328,14 @@ class _PharmacyChatSheetState extends State<PharmacyChatSheet> {
                     height: 44.0,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF14563C), Color(0xFF19BF82)],
+                        colors: [Color(0xFF007560), Color(0xFF00A884)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF19BF82).withOpacity(0.3),
+                          color: const Color(0xFF00A884).withOpacity(0.3),
                           blurRadius: 8,
                           offset: const Offset(0, 2),
                         ),
@@ -395,7 +395,7 @@ class _MessageBubble extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.local_pharmacy_rounded,
-                  size: 16, color: Color(0xFF19BF82)),
+                  size: 16, color: Color(0xFF00A884)),
             ),
             const SizedBox(width: 6.0),
           ],
@@ -404,7 +404,7 @@ class _MessageBubble extends StatelessWidget {
               padding:
                   const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
               decoration: BoxDecoration(
-                color: isMe ? const Color(0xFF14563C) : theme.secondaryBackground,
+                color: isMe ? const Color(0xFF007560) : theme.secondaryBackground,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(16.0),
                   topRight: const Radius.circular(16.0),

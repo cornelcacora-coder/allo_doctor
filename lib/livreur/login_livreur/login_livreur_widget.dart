@@ -179,7 +179,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Compte livreur créé avec succès ! Bienvenue.'),
-            backgroundColor: Color(0xFF00A86B),
+            backgroundColor: Color(0xFF00A884),
           ),
         );
         context.goNamed(HomeLivreurWidget.routeName);
@@ -418,7 +418,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => const Icon(
                               Icons.delivery_dining_rounded,
-                              color: Color(0xFF00A86B),
+                              color: Color(0xFF00A884),
                               size: 38.0,
                             ),
                           ),
@@ -482,7 +482,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                                       decoration: BoxDecoration(
                                         gradient: !_isSignUp
                                             ? const LinearGradient(
-                                                colors: [Color(0xFF00C853), Color(0xFF00965E)],
+                                                colors: [Color(0xFF00A884), Color(0xFF007560)],
                                                 begin: Alignment.topLeft,
                                                 end: Alignment.bottomRight,
                                               )
@@ -529,7 +529,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                                       decoration: BoxDecoration(
                                         gradient: _isSignUp
                                             ? const LinearGradient(
-                                                colors: [Color(0xFF00C853), Color(0xFF00965E)],
+                                                colors: [Color(0xFF00A884), Color(0xFF007560)],
                                                 begin: Alignment.topLeft,
                                                 end: Alignment.bottomRight,
                                               )
@@ -615,10 +615,10 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
                                     decoration: BoxDecoration(
-                                      color: sel ? const Color(0xFF00A86B) : Colors.white,
+                                      color: sel ? const Color(0xFF00A884) : Colors.white,
                                       borderRadius: BorderRadius.circular(16.0),
                                       border: Border.all(
-                                        color: sel ? const Color(0xFF00A86B) : const Color(0xFFD6EAE0),
+                                        color: sel ? const Color(0xFF00A884) : const Color(0xFFD6EAE0),
                                         width: 1.2,
                                       ),
                                     ),
@@ -668,7 +668,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                                 onTap: () => setState(() => _obscurePassword = !_obscurePassword),
                                 child: Icon(
                                   _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                  color: const Color(0xFF00A86B),
+                                  color: const Color(0xFF00A884),
                                   size: 20.0,
                                 ),
                               ),
@@ -686,7 +686,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                                 onTap: () => setState(() => _obscureConfirm = !_obscureConfirm),
                                 child: Icon(
                                   _obscureConfirm ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                  color: const Color(0xFF00A86B),
+                                  color: const Color(0xFF00A884),
                                   size: 20.0,
                                 ),
                               ),
@@ -722,7 +722,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                                 onTap: () => setState(() => _obscurePassword = !_obscurePassword),
                                 child: Icon(
                                   _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                  color: const Color(0xFF00A86B),
+                                  color: const Color(0xFF00A884),
                                   size: 20.0,
                                 ),
                               ),
@@ -746,7 +746,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                                     style: GoogleFonts.outfit(
                                       fontSize: 13.0,
                                       fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF00965E),
+                                      color: const Color(0xFF007560),
                                     ),
                                   ),
                                 ),
@@ -841,17 +841,17 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                             // Bouton Démo Rapide
                             OutlinedButton.icon(
                               onPressed: _loading ? null : _demoLogin,
-                              icon: const Icon(Icons.flash_on_rounded, color: Color(0xFF00875A), size: 18.0),
+                              icon: const Icon(Icons.flash_on_rounded, color: Color(0xFF007560), size: 18.0),
                               label: Text(
                                 'Tester en mode Démo Livreur',
                                 style: GoogleFonts.outfit(
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF00875A),
+                                  color: const Color(0xFF007560),
                                   fontSize: 13.5,
                                 ),
                               ),
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: Color(0xFF00A86B), width: 1.2),
+                                side: const BorderSide(color: Color(0xFF00A884), width: 1.2),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.0)),
                                 padding: const EdgeInsets.symmetric(vertical: 13.0),
                               ),
@@ -879,12 +879,12 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                                     width: 44.0,
                                     height: 44.0,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF00B96B).withValues(alpha: 0.15),
+                                      color: const Color(0xFF00A884).withValues(alpha: 0.15),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
                                       _isSignUp ? Icons.login_rounded : Icons.delivery_dining_rounded,
-                                      color: const Color(0xFF00875A),
+                                      color: const Color(0xFF007560),
                                       size: 22.0,
                                     ),
                                   ),
@@ -907,7 +907,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                                           style: GoogleFonts.outfit(
                                             fontSize: 13.0,
                                             fontWeight: FontWeight.w800,
-                                            color: const Color(0xFF00965E),
+                                            color: const Color(0xFF007560),
                                           ),
                                         ),
                                       ],
@@ -978,7 +978,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Row(
         children: [
-          Icon(icon, color: const Color(0xFF00A86B), size: 20.0),
+          Icon(icon, color: const Color(0xFF00A884), size: 20.0),
           const SizedBox(width: 10.0),
           Expanded(
             child: TextField(
@@ -1017,7 +1017,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
         height: 54.0,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF00C853), Color(0xFF00875A)],
+            colors: [Color(0xFF00A884), Color(0xFF007560)],
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),
@@ -1087,7 +1087,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
         borderRadius: BorderRadius.circular(16.0),
         border: Border.all(
           color: (hasMinLength && hasLetters && hasDigits && (confirm.isEmpty || isMatching))
-              ? const Color(0xFF00B96B).withValues(alpha: 0.35)
+              ? const Color(0xFF00A884).withValues(alpha: 0.35)
               : Colors.grey.shade300,
           width: 1.1,
         ),
@@ -1103,8 +1103,8 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                     : Icons.shield_outlined,
                 size: 15.0,
                 color: (hasMinLength && hasLetters && hasDigits && isMatching)
-                    ? const Color(0xFF00B96B)
-                    : const Color(0xFF0F7A63),
+                    ? const Color(0xFF00A884)
+                    : const Color(0xFF007560),
               ),
               const SizedBox(width: 6.0),
               Text(
@@ -1156,7 +1156,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
     IconData icon;
 
     if (isValid) {
-      color = const Color(0xFF00B96B);
+      color = const Color(0xFF00A884);
       icon = Icons.check_circle_rounded;
     } else if (isError) {
       color = Colors.red.shade600;
@@ -1195,7 +1195,7 @@ class _LoginLivreurWavesPainter extends CustomPainter {
     // ── VAGUES DU HAUT (Dégradé vert émeraude courbé) ──
     final topRect = Rect.fromLTWH(0, 0, w, 280);
     final topGradient = const LinearGradient(
-      colors: [Color(0xFF00583A), Color(0xFF00875A), Color(0xFF00A86B)],
+      colors: [Color(0xFF007560), Color(0xFF007560), Color(0xFF00A884)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ).createShader(topRect);
@@ -1220,7 +1220,7 @@ class _LoginLivreurWavesPainter extends CustomPainter {
     topWave2.close();
 
     final topWavePaint2 = Paint()
-      ..color = const Color(0xFF00E676).withValues(alpha: 0.25)
+      ..color = const Color(0xFF00A884).withValues(alpha: 0.25)
       ..style = PaintingStyle.fill;
     canvas.drawPath(topWave2, topWavePaint2);
 
@@ -1245,7 +1245,7 @@ class _LoginLivreurWavesPainter extends CustomPainter {
     bottomPath2.close();
 
     final bottomPaint2 = Paint()
-      ..color = const Color(0xFF00A86B).withValues(alpha: 0.70)
+      ..color = const Color(0xFF00A884).withValues(alpha: 0.70)
       ..style = PaintingStyle.fill;
     canvas.drawPath(bottomPath2, bottomPaint2);
   }

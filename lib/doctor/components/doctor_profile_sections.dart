@@ -52,7 +52,7 @@ class _DoctorProfileSectionsWidgetState
                   : 'Statut mis à jour : Indisponible ($reason).',
             ),
             backgroundColor:
-                available ? const Color(0xFF19BF82) : const Color(0xFFE53935),
+                available ? const Color(0xFF00A884) : const Color(0xFFE53935),
           ),
         );
       }
@@ -223,7 +223,7 @@ class _DoctorProfileSectionsWidgetState
                         ),
                       ),
                       selected: isSel,
-                      selectedColor: const Color(0xFF165AC5),
+                      selectedColor: const Color(0xFF007560),
                       backgroundColor: Colors.grey.shade100,
                       onSelected: (_) {
                         setModalState(() {
@@ -541,7 +541,7 @@ class _DoctorProfileSectionsWidgetState
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text('$title enregistré avec succès ✓'),
-                    backgroundColor: const Color(0xFF16CB83),
+                    backgroundColor: const Color(0xFF00A884),
                   ));
                 }
               },
@@ -740,7 +740,7 @@ class _DoctorProfileSectionsWidgetState
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text('$title modifié ✓'),
-                    backgroundColor: const Color(0xFF16CB83),
+                    backgroundColor: const Color(0xFF00A884),
                   ));
                 }
               },
@@ -849,7 +849,7 @@ class _DoctorProfileSectionsWidgetState
                               ? Icons.event_available_rounded
                               : Icons.event_busy_rounded,
                           color: isAvailable
-                              ? const Color(0xFF19BF82)
+                              ? const Color(0xFF00A884)
                               : const Color(0xFFE53935),
                           size: 24.0,
                         ),
@@ -872,7 +872,7 @@ class _DoctorProfileSectionsWidgetState
                                 : AppI18n.instance.t('doc_avail_no'),
                             style: GoogleFonts.outfit(
                               color: isAvailable
-                                  ? const Color(0xFF19BF82)
+                                  ? const Color(0xFF00A884)
                                   : const Color(0xFFE53935),
                               fontWeight: FontWeight.w600,
                               fontSize: 11.0,
@@ -891,7 +891,7 @@ class _DoctorProfileSectionsWidgetState
                         await _setAvailability(true);
                       }
                     },
-                    activeColor: const Color(0xFF19BF82),
+                    activeColor: const Color(0xFF00A884),
                     activeTrackColor: const Color(0x3319BF82),
                     inactiveTrackColor: const Color(0xFFFFCDD2),
                     inactiveThumbColor: const Color(0xFFE53935),
@@ -934,7 +934,7 @@ class _DoctorProfileSectionsWidgetState
                         Row(
                           children: [
                             const Icon(Icons.schedule,
-                                size: 16.0, color: Color(0xFF165AC5)),
+                                size: 16.0, color: Color(0xFF007560)),
                             const SizedBox(width: 6.0),
                             Expanded(
                               child: Text(
@@ -942,7 +942,7 @@ class _DoctorProfileSectionsWidgetState
                                 style: GoogleFonts.outfit(
                                   fontSize: 12.0,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF165AC5),
+                                  color: const Color(0xFF007560),
                                 ),
                               ),
                             ),
@@ -968,7 +968,7 @@ class _DoctorProfileSectionsWidgetState
                           ElevatedButton(
                             onPressed: () => _setAvailability(true),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF19BF82),
+                              backgroundColor: const Color(0xFF00A884),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 12.0, vertical: 6.0),
                               shape: RoundedRectangleBorder(
@@ -1303,7 +1303,7 @@ class _DoctorProfileSectionsWidgetState
                         (item['desc'] ?? item['description'] ?? '').toString();
                     final price = (item['price'] ?? 'Sur devis').toString();
                     final color = isServices
-                        ? const Color(0xFF00A86B)
+                        ? const Color(0xFF00A884)
                         : const Color(0xFF0F8A7E);
                     final iconData = isServices
                         ? Icons.medical_services_rounded
@@ -1364,7 +1364,7 @@ class _DoctorProfileSectionsWidgetState
                                 style: GoogleFonts.outfit(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
-                                  color: const Color(0xFF00A86B),
+                                  color: const Color(0xFF00A884),
                                 ),
                               ),
                               Container(

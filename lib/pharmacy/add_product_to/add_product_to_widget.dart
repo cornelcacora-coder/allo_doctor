@@ -88,7 +88,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Image du produit sélectionnée avec succès ✓'),
-            backgroundColor: Color(0xFF16CB83),
+            backgroundColor: Color(0xFF00A884),
             duration: Duration(seconds: 2),
           ),
         );
@@ -130,7 +130,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                     color: const Color(0xFFE8F5E9),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.photo_library_rounded, color: Color(0xFF2E7D32)),
+                  child: const Icon(Icons.photo_library_rounded, color: Color(0xFF007560)),
                 ),
                 title: Text(AppI18n.instance.t('ph_choose_gallery'), style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
                 onTap: () {
@@ -430,7 +430,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                         .primaryBackground,
                                     borderRadius: BorderRadius.circular(8.0),
                                     border: Border.all(
-                                      color: const Color(0xFF8A0DCE).withValues(alpha: 0.3),
+                                      color: const Color(0xFF0F8A7E).withValues(alpha: 0.3),
                                     ),
                                   ),
                                   child: Padding(
@@ -445,14 +445,14 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                             height: 16,
                                             child: CircularProgressIndicator(
                                               strokeWidth: 2,
-                                              color: Color(0xFF8A0DCE),
+                                              color: Color(0xFF0F8A7E),
                                             ),
                                           ),
                                           const SizedBox(width: 8),
                                           Text(
                                             AppI18n.instance.t('ph_loading'),
                                             style: GoogleFonts.outfit(
-                                              color: const Color(0xFF8A0DCE),
+                                              color: const Color(0xFF0F8A7E),
                                               fontSize: 12.0,
                                               fontWeight: FontWeight.w500,
                                             ),
@@ -462,7 +462,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                             _pickedImageBytes != null
                                                 ? Icons.check_circle_outline_rounded
                                                 : Icons.camera_alt_outlined,
-                                            color: const Color(0xFF8A0DCE),
+                                            color: const Color(0xFF0F8A7E),
                                             size: 18.0,
                                           ),
                                           const SizedBox(width: 8),
@@ -471,7 +471,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                                 ? AppI18n.instance.t('ph_edit_photo')
                                                 : AppI18n.instance.t('ph_upload'),
                                             style: GoogleFonts.outfit(
-                                              color: const Color(0xFF8A0DCE),
+                                              color: const Color(0xFF0F8A7E),
                                               fontSize: 12.0,
                                               fontWeight: FontWeight.w600,
                                             ),
@@ -496,7 +496,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                 borderRadius: BorderRadius.circular(10.0),
                                 border: Border.all(
                                   color: _pickedImageBytes != null
-                                      ? const Color(0xFF16CB83)
+                                      ? const Color(0xFF00A884)
                                       : FlutterFlowTheme.of(context).alternate,
                                   width: _pickedImageBytes != null ? 2.0 : 1.0,
                                 ),
@@ -704,7 +704,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                         children: [
                                           Icon(
                                             Icons.medical_information_outlined,
-                                            color: Color(0xFF8A0DCE),
+                                            color: Color(0xFF0F8A7E),
                                             size: 18.0,
                                           ),
                                           Expanded(
@@ -902,7 +902,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                               children: [
                                                 Icon(
                                                   Icons.sell_outlined,
-                                                  color: Color(0xFF8A0DCE),
+                                                  color: Color(0xFF0F8A7E),
                                                   size: 18.0,
                                                 ),
                                                 Expanded(
@@ -1112,7 +1112,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                                 Icon(
                                                   Icons
                                                       .production_quantity_limits_outlined,
-                                                  color: Color(0xFF8A0DCE),
+                                                  color: Color(0xFF0F8A7E),
                                                   size: 18.0,
                                                 ),
                                                 Container(
@@ -1252,7 +1252,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                   children: [
                                     Icon(
                                       Icons.inventory_outlined,
-                                      color: Color(0xFF8A0DCE),
+                                      color: Color(0xFF0F8A7E),
                                       size: 18.0,
                                     ),
                                     Row(
@@ -1401,7 +1401,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                       children: [
                                         Icon(
                                           Icons.admin_panel_settings_rounded,
-                                          color: Color(0xFF8A0DCE),
+                                          color: Color(0xFF0F8A7E),
                                           size: 22.0,
                                         ),
                                         Text(
@@ -1417,7 +1417,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                                           .bodySmall
                                                           .fontStyle,
                                                 ),
-                                                color: Color(0xFF8A0DCE),
+                                                color: Color(0xFF0F8A7E),
                                                 fontSize: 12.0,
                                                 letterSpacing: 0.0,
                                                 fontWeight: FontWeight.w500,
@@ -1535,7 +1535,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                               children: [
                                                 Icon(
                                                   Icons.medication_outlined,
-                                                  color: Color(0xFF8A0DCE),
+                                                  color: Color(0xFF0F8A7E),
                                                   size: 18.0,
                                                 ),
                                                 Expanded(
@@ -1743,7 +1743,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                               children: [
                                                 Icon(
                                                   Icons.calendar_month_sharp,
-                                                  color: Color(0xFF8A0DCE),
+                                                  color: Color(0xFF0F8A7E),
                                                   size: 18.0,
                                                 ),
                                                 Expanded(
@@ -2003,7 +2003,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             content: Text('$name ajouté avec succès au catalogue ✓'),
-                            backgroundColor: Color(0xFF16CB83),
+                            backgroundColor: Color(0xFF00A884),
                           ));
                           context.safePop();
                         }

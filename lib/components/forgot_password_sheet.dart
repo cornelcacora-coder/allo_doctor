@@ -63,12 +63,12 @@ void showForgotPasswordBottomSheet(
                         width: 48.0,
                         height: 48.0,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF00C853).withValues(alpha: 0.12),
+                          color: const Color(0xFF00A884).withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
                           Icons.lock_reset_rounded,
-                          color: Color(0xFF00875A),
+                          color: Color(0xFF007560),
                           size: 26.0,
                         ),
                       ),
@@ -128,7 +128,7 @@ void showForgotPasswordBottomSheet(
                     child: Row(
                       children: [
                         const Icon(Icons.mail_outline_rounded,
-                            color: Color(0xFF00A86B), size: 20.0),
+                            color: Color(0xFF00A884), size: 20.0),
                         const SizedBox(width: 10.0),
                         Expanded(
                           child: TextField(
@@ -189,7 +189,7 @@ void showForgotPasswordBottomSheet(
                                   content: Text(
                                     'Lien de réinitialisation envoyé à $email. Vérifiez vos emails.',
                                   ),
-                                  backgroundColor: const Color(0xFF00875A),
+                                  backgroundColor: const Color(0xFF007560),
                                   duration: const Duration(seconds: 5),
                                 ),
                               );
@@ -236,7 +236,7 @@ void showForgotPasswordBottomSheet(
                       height: 52.0,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF00C853), Color(0xFF00875A)],
+                          colors: [Color(0xFF00A884), Color(0xFF007560)],
                           begin: Alignment.centerLeft,
                           end: Alignment.centerRight,
                         ),

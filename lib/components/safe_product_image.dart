@@ -28,12 +28,12 @@ class SafeProductImage extends StatelessWidget {
     return Container(
       width: width,
       height: height,
-      color: const Color(0xFF14563C).withOpacity(0.12),
+      color: const Color(0xFF007560).withOpacity(0.12),
       alignment: Alignment.center,
       child: Icon(
         Icons.medication_rounded,
         size: (height != null ? (height! * 0.4).clamp(24.0, 60.0) : 36.0),
-        color: const Color(0xFF14563C),
+        color: const Color(0xFF007560),
       ),
     );
   }

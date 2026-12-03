@@ -19,7 +19,7 @@ class ClinicBloodBankPage extends StatefulWidget {
 
 class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
     with SingleTickerProviderStateMixin {
-  static const Color _teal = Color(0xFF0F766E);
+  static const Color _teal = Color(0xFF007560);
   static const Color _bloodRed = Color(0xFFCC0F0F);
   static const List<String> _bloodGroups = [
     'A+',
@@ -351,7 +351,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
                                     Switch(
                                       value: isOpen,
                                       activeColor: Colors.white,
-                                      activeTrackColor: const Color(0xFF16CB83),
+                                      activeTrackColor: const Color(0xFF00A884),
                                       onChanged: _saving
                                           ? null
                                           : (val) => _updateBloodStock(
@@ -418,7 +418,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
                                   ? Colors.grey
                                   : isLow
                                       ? Colors.orange
-                                      : const Color(0xFF16CB83);
+                                      : const Color(0xFF00A884);
                               final badgeText = isEmpty
                                   ? 'Rupture'
                                   : isLow
@@ -625,9 +625,9 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
                                         ? 'Refusée'
                                         : 'En attente';
                             final statusColor = status == 'approved'
-                                ? Colors.blue
+                                ? const Color(0xFF00A884)
                                 : status == 'delivered'
-                                    ? const Color(0xFF16CB83)
+                                    ? const Color(0xFF00A884)
                                     : status == 'rejected'
                                         ? Colors.red
                                         : Colors.orange;
@@ -753,7 +753,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
                                           ElevatedButton.icon(
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor:
-                                                  const Color(0xFF16CB83),
+                                                  const Color(0xFF00A884),
                                               shape: RoundedRectangleBorder(
                                                   borderRadius:
                                                       BorderRadius.circular(8)),

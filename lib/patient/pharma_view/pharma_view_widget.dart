@@ -64,7 +64,7 @@ class _PharmaViewWidgetState extends State<PharmaViewWidget> {
                 ),
               ),
               ListTile(
-                leading: const Icon(Icons.phone_rounded, color: Color(0xFF00C853)),
+                leading: const Icon(Icons.phone_rounded, color: Color(0xFF00A884)),
                 title: Text(AppI18n.instance.t('call_pharmacy'), style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
                 subtitle: Text(widget.phone ?? AppI18n.instance.t('direct_contact')),
                 onTap: () {
@@ -82,7 +82,7 @@ class _PharmaViewWidgetState extends State<PharmaViewWidget> {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.share_rounded, color: Color(0xFF165AC5)),
+                leading: const Icon(Icons.share_rounded, color: Color(0xFF007560)),
                 title: Text(AppI18n.instance.t('share_pharmacy'), style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
                 subtitle: Text(AppI18n.instance.t('recommend_pharmacy')),
                 onTap: () {
@@ -526,7 +526,7 @@ class _PharmaViewWidgetState extends State<PharmaViewWidget> {
                 icon: Icons.directions_run_rounded,
                 count: '$inProgress',
                 label: AppI18n.instance.t('in_progress_stat'),
-                accentColor: const Color(0xFF00C853),
+                accentColor: const Color(0xFF00A884),
               ),
             ],
           ),
@@ -841,7 +841,7 @@ class _PharmaViewWidgetState extends State<PharmaViewWidget> {
                 name: 'Tendance',
                 label: AppI18n.instance.t('cat_trending'),
                 icon: Icons.trending_up_rounded,
-                iconColor: const Color(0xFF00C853),
+                iconColor: const Color(0xFF00A884),
                 isWide: true,
               ),
             ],

@@ -54,7 +54,7 @@ class _OTPVerificationPharmacyWidgetState
       },
       child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: Color(0xFF14563C),
+        backgroundColor: Color(0xFF007560),
         appBar: AppBar(
           backgroundColor: FlutterFlowTheme.of(context).primary,
           automaticallyImplyLeading: false,
@@ -92,7 +92,7 @@ class _OTPVerificationPharmacyWidgetState
                   height: 300.0,
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
-                      colors: [Color(0xFF226A4D), Color(0xFF14563C)],
+                      colors: [Color(0xFF226A4D), Color(0xFF007560)],
                       stops: [0.0, 1.0],
                       center: Alignment(0.0, 0.0),
                       radius: 0.5,
@@ -262,7 +262,7 @@ class _OTPVerificationPharmacyWidgetState
                                     alignment: AlignmentDirectional(0.0, 0.0),
                                     child: Icon(
                                       Icons.smartphone_rounded,
-                                      color: Color(0xFF14563C),
+                                      color: Color(0xFF007560),
                                       size: 32.0,
                                     ),
                                   ),
@@ -284,7 +284,7 @@ class _OTPVerificationPharmacyWidgetState
                                                         .titleLarge
                                                         .fontStyle,
                                               ),
-                                              color: Color(0xFF14563C),
+                                              color: Color(0xFF007560),
                                               letterSpacing: 0.0,
                                               fontWeight: FontWeight.bold,
                                               fontStyle:
@@ -336,7 +336,7 @@ class _OTPVerificationPharmacyWidgetState
                                                         .bodySmall
                                                         .fontStyle,
                                               ),
-                                              color: Color(0xFF14563C),
+                                              color: Color(0xFF007560),
                                               letterSpacing: 0.0,
                                               fontWeight: FontWeight.bold,
                                               fontStyle:
@@ -373,7 +373,7 @@ class _OTPVerificationPharmacyWidgetState
                                                         .labelSmall
                                                         .fontStyle,
                                               ),
-                                              color: Color(0xFF14563C),
+                                              color: Color(0xFF007560),
                                               letterSpacing: 0.0,
                                               fontWeight: FontWeight.bold,
                                               fontStyle:
@@ -608,7 +608,7 @@ class _OTPVerificationPharmacyWidgetState
                                       gradient: LinearGradient(
                                         colors: [
                                           FlutterFlowTheme.of(context).primary,
-                                          Color(0xFF16C583)
+                                          Color(0xFF00A884)
                                         ],
                                         stops: [0.0, 1.0],
                                         begin: AlignmentDirectional(1.0, -1.0),

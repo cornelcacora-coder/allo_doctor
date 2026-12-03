@@ -62,7 +62,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF7F9FA),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F766E),
+        backgroundColor: const Color(0xFF007560),
         foregroundColor: Colors.white,
         elevation: 2,
         title: Column(
@@ -150,7 +150,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: isOnDuty ? const Color(0xFF0F766E) : Colors.grey.shade300,
+                    color: isOnDuty ? const Color(0xFF007560) : Colors.grey.shade300,
                     width: isOnDuty ? 1.5 : 1,
                   ),
                 ),
@@ -158,7 +158,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   children: [
                     Icon(
                       isOnDuty ? Icons.verified_user_rounded : Icons.bedtime_outlined,
-                      color: isOnDuty ? const Color(0xFF0F766E) : Colors.grey,
+                      color: isOnDuty ? const Color(0xFF007560) : Colors.grey,
                       size: 28,
                     ),
                     const SizedBox(width: 12),
@@ -171,7 +171,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                             style: GoogleFonts.outfit(
                               fontWeight: FontWeight.bold,
                               fontSize: 14,
-                              color: isOnDuty ? const Color(0xFF0F766E) : Colors.black87,
+                              color: isOnDuty ? const Color(0xFF007560) : Colors.black87,
                             ),
                           ),
                           Text(
@@ -183,7 +183,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                     ),
                     Switch.adaptive(
                       value: isOnDuty,
-                      activeColor: const Color(0xFF0F766E),
+                      activeColor: const Color(0xFF007560),
                       onChanged: (v) async {
                         try {
                           await EstablishmentService.setDutyStatus(
@@ -246,7 +246,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                     label: Text('Ouvrir le circuit des examens (Postes & Validation)',
                         style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0F766E),
+                      backgroundColor: const Color(0xFF007560),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
@@ -373,27 +373,27 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           margin: const EdgeInsets.only(bottom: 14),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.teal.shade50,
+            color: const Color(0xFFE8F5F0),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.teal.shade200),
+            border: Border.all(color: const Color(0xFFB9DDD2)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(Icons.event_available_rounded, color: Colors.teal.shade800, size: 18),
+                  Icon(Icons.event_available_rounded, color: const Color(0xFF007560), size: 18),
                   const SizedBox(width: 6),
                   Text(
                     'Patients attendus (${docs.length})',
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.teal.shade900),
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13, color: const Color(0xFF007560)),
                   ),
                 ],
               ),
               const SizedBox(height: 4),
               Text(
                 'À l\'arrivée du patient, envoyez-le vers le service choisi lors de son rendez-vous.',
-                style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.teal.shade900),
+                style: GoogleFonts.outfit(fontSize: 11.5, color: const Color(0xFF007560)),
               ),
               const SizedBox(height: 8),
               if (docs.isEmpty)
@@ -411,7 +411,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.teal.shade100),
+                    border: Border.all(color: const Color(0xFFE8F5F0)),
                   ),
                   child: Row(
                     children: [
@@ -425,7 +425,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                               style: GoogleFonts.outfit(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w600,
-                                color: serviceName.isNotEmpty ? const Color(0xFF0F766E) : Colors.orange.shade800,
+                                color: serviceName.isNotEmpty ? const Color(0xFF007560) : Colors.orange.shade800,
                               ),
                             ),
                             if (when.isNotEmpty)
@@ -443,7 +443,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                           style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.bold),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0F766E),
+                          backgroundColor: const Color(0xFF007560),
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
@@ -492,7 +492,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('$pName envoyé vers $serviceName ✓'),
-        backgroundColor: const Color(0xFF0F766E),
+        backgroundColor: const Color(0xFF007560),
       ));
     } catch (e) {
       if (!mounted) return;
@@ -548,16 +548,16 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           margin: const EdgeInsets.only(bottom: 14),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.blue.shade50,
+            color: const Color(0xFFE8F5F0),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.blue.shade200),
+            border: Border.all(color: const Color(0xFFB9DDD2)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(Icons.move_to_inbox_rounded, color: Colors.blue.shade800, size: 18),
+                  Icon(Icons.move_to_inbox_rounded, color: const Color(0xFF007560), size: 18),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -565,7 +565,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                       style: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold,
                         fontSize: 13,
-                        color: Colors.blue.shade900,
+                        color: const Color(0xFF007560),
                       ),
                     ),
                   ),
@@ -589,7 +589,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.blue.shade100),
+                    border: Border.all(color: const Color(0xFFE8F5F0)),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -636,7 +636,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                                           ScaffoldMessenger.of(context).showSnackBar(
                                             SnackBar(
                                               content: Text('$pName accepté dans ${widget.serviceName}.'),
-                                              backgroundColor: Colors.green,
+                                              backgroundColor: const Color(0xFF00A884),
                                             ),
                                           );
                                         }
@@ -651,7 +651,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                               icon: const Icon(Icons.check_rounded, size: 15, color: Colors.white),
                               label: Text('Accepter', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white)),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF0F766E),
+                                backgroundColor: const Color(0xFF007560),
                                 padding: const EdgeInsets.symmetric(vertical: 8),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                               ),
@@ -706,7 +706,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text('ÉQUIPE DU SERVICE & CONTRÔLE',
-            style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF0F766E))),
+            style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
         const SizedBox(height: 8),
         StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
           stream: FirebaseFirestore.instance
@@ -738,7 +738,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                       padding: const EdgeInsets.symmetric(vertical: 3),
                       child: Row(
                         children: [
-                          Icon(Icons.circle, size: 9, color: onDuty ? const Color(0xFF16CB83) : Colors.grey),
+                          Icon(Icons.circle, size: 9, color: onDuty ? const Color(0xFF00A884) : Colors.grey),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -750,7 +750,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                               style: GoogleFonts.outfit(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: onDuty ? const Color(0xFF0F766E) : Colors.grey)),
+                                  color: onDuty ? const Color(0xFF007560) : Colors.grey)),
                         ],
                       ),
                     );
@@ -900,7 +900,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                               patientUid: patientUid,
                             ),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0F766E),
+                              backgroundColor: const Color(0xFF007560),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -997,7 +997,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                           await EstablishmentService.acknowledgeAlert(doc.id, currentUserUid);
                           if (mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Alerte prise en charge ✓'), backgroundColor: Color(0xFF0F766E)),
+                              const SnackBar(content: Text('Alerte prise en charge ✓'), backgroundColor: Color(0xFF007560)),
                             );
                           }
                         },
@@ -1092,7 +1092,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Acte envoyé en cosignature ✓'), backgroundColor: Color(0xFF7B1FA2)),
+        const SnackBar(content: Text('Acte envoyé en cosignature ✓'), backgroundColor: Color(0xFF0F8A7E)),
       );
     } catch (e) {
       if (!mounted) return;
@@ -1114,20 +1114,20 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           margin: const EdgeInsets.only(bottom: 14),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.purple.shade50,
+            color: const Color(0xFFE8F5F0),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.purple.shade200),
+            border: Border.all(color: const Color(0xFFB9DDD2)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(Icons.draw_rounded, color: Colors.purple.shade700, size: 18),
+                  Icon(Icons.draw_rounded, color: const Color(0xFF007560), size: 18),
                   const SizedBox(width: 6),
                   Text(
                     '✍ Cosignatures en attente (${acts.length})',
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.purple.shade900),
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13, color: const Color(0xFF007560)),
                   ),
                 ],
               ),
@@ -1135,7 +1135,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
               if (acts.isEmpty)
                 Text(
                   'Aucun acte d\'interne en attente de cosignature.',
-                  style: GoogleFonts.outfit(fontSize: 12, color: Colors.purple.shade700),
+                  style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF007560)),
                 ),
               ...acts.map((doc) {
                 final d = doc.data();
@@ -1159,7 +1159,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                           ElevatedButton(
                             onPressed: () => _showCosignDialog(doc.id, patient, actType, content, true),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF0F766E),
+                              backgroundColor: const Color(0xFF007560),
                               foregroundColor: Colors.white,
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -1231,7 +1231,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: accept ? const Color(0xFF0F766E) : Colors.red.shade700),
+            style: ElevatedButton.styleFrom(backgroundColor: accept ? const Color(0xFF007560) : Colors.red.shade700),
             onPressed: () async {
               await EstablishmentService.cosignInternAct(
                 actId: actId,
@@ -1244,7 +1244,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   content: Text(accept ? 'Acte cosigné ✓' : 'Acte refusé — Interne notifié'),
-                  backgroundColor: accept ? const Color(0xFF0F766E) : Colors.red.shade700,
+                  backgroundColor: accept ? const Color(0xFF007560) : Colors.red.shade700,
                 ));
               }
             },
@@ -1301,7 +1301,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
         ),
         actions: [
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () => Navigator.pop(ctx),
             child: Text('Fermer', style: GoogleFonts.outfit(color: Colors.white)),
           ),
@@ -1316,7 +1316,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: const Color(0xFF0F766E)),
+          Icon(icon, size: 16, color: const Color(0xFF007560)),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -1384,7 +1384,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () async {
                 final pin = pinCtrl.text.trim();
                 if (pin.length != 4 || int.tryParse(pin) == null) {
@@ -1405,7 +1405,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                       content: Text('PIN défini avec succès ✓'),
-                      backgroundColor: Color(0xFF0F766E),
+                      backgroundColor: Color(0xFF007560),
                     ));
                   }
                 } catch (e) {
@@ -1446,7 +1446,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
             child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               final text = ctrl.text.trim();
               if (text.isEmpty) return;
@@ -1468,7 +1468,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
     ctrl.dispose();
     if (ok == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Réponse envoyée au patient ✓'), backgroundColor: Color(0xFF0F766E)),
+        const SnackBar(content: Text('Réponse envoyée au patient ✓'), backgroundColor: Color(0xFF007560)),
       );
     }
   }
@@ -1524,7 +1524,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () async {
                 await EstablishmentService.reassignServiceInvitation(
                   invitationId: invitationId,
@@ -1537,7 +1537,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text('Invitation réattribuée à $selectedName ✓'),
-                    backgroundColor: const Color(0xFF0F766E),
+                    backgroundColor: const Color(0xFF007560),
                   ));
                 }
               },
@@ -1587,14 +1587,14 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
               children: [
                 Text(
                   'PATIENTS DU SERVICE (${episodes.length})',
-                  style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF0F766E)),
+                  style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF007560)),
                 ),
                 ElevatedButton.icon(
                   onPressed: _showAdmitDialog,
                   icon: const Icon(Icons.person_add_alt_1_rounded, size: 14, color: Colors.white),
                   label: Text('Admettre', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.white)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: widget.serviceName.toLowerCase().contains('urgence') ? const Color(0xFFDC2626) : const Color(0xFF0F766E),
+                    backgroundColor: widget.serviceName.toLowerCase().contains('urgence') ? const Color(0xFFDC2626) : const Color(0xFF007560),
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   ),
@@ -1637,7 +1637,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                 if (triageColor == 'rouge') triageBadgeColor = Colors.red;
                 else if (triageColor == 'orange') triageBadgeColor = Colors.orange;
                 else if (triageColor == 'jaune') triageBadgeColor = Colors.amber;
-                else if (triageColor == 'vert') triageBadgeColor = Colors.green;
+                else if (triageColor == 'vert') triageBadgeColor = const Color(0xFF00A884);
 
                 return Container(
                   margin: const EdgeInsets.only(bottom: 10),
@@ -1674,7 +1674,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                                 color: const Color(0xFFE0F2F1),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: Text('🛏 $bed', style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF0F766E))),
+                              child: Text('🛏 $bed', style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF007560))),
                             ),
                         ],
                       ),
@@ -1688,7 +1688,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                           padding: const EdgeInsets.only(top: 4),
                           child: Text(
                             isPendingConsent ? '⏳ En attente d\'accord patient (ou code)' : 'Statut : Prise en charge ouverte',
-                            style: GoogleFonts.outfit(fontSize: 12, color: isPendingConsent ? Colors.amber.shade900 : const Color(0xFF0F766E)),
+                            style: GoogleFonts.outfit(fontSize: 12, color: isPendingConsent ? Colors.amber.shade900 : const Color(0xFF007560)),
                           ),
                         ),
                       if (_isSupport)
@@ -1716,7 +1716,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                             ),
                             child: Text(
                               'Constantes : TA ${lastVital['tension'] ?? '-'} · T° ${lastVital['temperature'] ?? '-'} · Pouls ${lastVital['pouls'] ?? '-'}${(lastVital['spo2'] ?? '').toString().isNotEmpty ? ' · SpO₂ ${lastVital['spo2']}' : ''}',
-                              style: GoogleFonts.outfit(fontSize: 11.5, color: const Color(0xFF0F766E), fontWeight: FontWeight.w600),
+                              style: GoogleFonts.outfit(fontSize: 11.5, color: const Color(0xFF007560), fontWeight: FontWeight.w600),
                             ),
                           ),
                         ),
@@ -1749,7 +1749,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                               onPressed: () => _submitInternActDialog(epDoc.id, ep, pUid, pName),
                               icon: const Icon(Icons.draw_outlined, size: 16),
                               label: Text('Acte à cosigner', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
-                              style: OutlinedButton.styleFrom(foregroundColor: Colors.purple.shade700),
+                              style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFF007560)),
                             ),
                           // Item 4 : Carte d'urgence (accès sans code en mode urgence)
                           if (isUrgence && pUid.isNotEmpty)
@@ -1779,7 +1779,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                                 icon: const Icon(Icons.monitor_heart_outlined, size: 16, color: Colors.white),
                                 label: Text('Saisir constantes', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF0F766E),
+                                  backgroundColor: const Color(0xFF007560),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                 ),
                               ),
@@ -1789,8 +1789,8 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                               icon: const Icon(Icons.bed_outlined, size: 16),
                               label: Text(bed.isEmpty ? 'Assigner lit' : 'Changer lit', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 12)),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFF0F766E),
-                                side: const BorderSide(color: Color(0xFF0F766E)),
+                                foregroundColor: const Color(0xFF007560),
+                                side: const BorderSide(color: Color(0xFF007560)),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                             ),
@@ -1798,10 +1798,10 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                               EpisodeAttendingPanel.canWorkOn(ep, widget.serviceId, widget.role)) ...[
                             OutlinedButton.icon(
                               onPressed: () => _showInviteServiceDialog(ep, epDoc.id),
-                              icon: const Icon(Icons.send_rounded, size: 15, color: Color(0xFF0F766E)),
-                              label: Text('Transférer / Inviter', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF0F766E))),
+                              icon: const Icon(Icons.send_rounded, size: 15, color: Color(0xFF007560)),
+                              label: Text('Transférer / Inviter', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: Color(0xFF0F766E)),
+                                side: const BorderSide(color: Color(0xFF007560)),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                             ),
@@ -1827,10 +1827,10 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                             ...[
                             OutlinedButton.icon(
                               onPressed: () => _showAssignBedDialog(epDoc.id, pName, bed),
-                              icon: const Icon(Icons.bed_rounded, size: 15, color: Color(0xFF0F766E)),
-                              label: Text('Affecter lit', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF0F766E))),
+                              icon: const Icon(Icons.bed_rounded, size: 15, color: Color(0xFF007560)),
+                              label: Text('Affecter lit', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: const Color(0xFF007560))),
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: Color(0xFF0F766E)),
+                                side: const BorderSide(color: Color(0xFF007560)),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                               ),
                             ),
@@ -1887,7 +1887,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () async {
                 final ok = await EstablishmentService.verifyCareEpisodeCode(
                   episodeId: episodeId,
@@ -1903,7 +1903,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                     content: Text('Accès validé par code patient ✓'),
-                    backgroundColor: Color(0xFF00B96B),
+                    backgroundColor: Color(0xFF00A884),
                   ));
                 }
               },
@@ -1942,7 +1942,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               await EstablishmentService.addEpisodeVitals(
                 episodeId: episodeId,
@@ -1957,7 +1957,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                   content: Text('Constantes enregistrées ✓'),
-                  backgroundColor: Color(0xFF0F766E),
+                  backgroundColor: Color(0xFF007560),
                 ));
               }
             },
@@ -2007,7 +2007,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
             if (freeBeds.isNotEmpty)
               ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
                 onPressed: () async {
                   if (selectedBedId == null) return;
                   final bedDoc = freeBeds.firstWhere((b) => b.id == selectedBedId);
@@ -2028,7 +2028,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                     Navigator.pop(ctx);
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text('$patientName affecté à : $bedLabel ✓'),
-                      backgroundColor: const Color(0xFF0F766E),
+                      backgroundColor: const Color(0xFF007560),
                     ));
                   }
                 },
@@ -2307,12 +2307,12 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                 ),
                 const SizedBox(height: 12),
                 Text('ÉLÉMENTS PARTAGÉS :',
-                    style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF0F766E))),
+                    style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
                 ...availableScopes.map((scope) => CheckboxListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
-                      activeColor: const Color(0xFF0F766E),
+                      activeColor: const Color(0xFF007560),
                       title: Text(scope, style: GoogleFonts.outfit(fontSize: 12)),
                       value: selectedScopes.contains(scope),
                       onChanged: (checked) {
@@ -2335,7 +2335,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F766E),
+                backgroundColor: const Color(0xFF007560),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () async {
@@ -2370,7 +2370,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text('Demande ($selectedType) transmise à $targetName ✓'),
-                    backgroundColor: const Color(0xFF0F766E),
+                    backgroundColor: const Color(0xFF007560),
                   ));
                 }
               },
@@ -2402,7 +2402,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () => Navigator.pop(ctx, true),
               child: const Text('Confirmer Sortie', style: TextStyle(color: Colors.white)),
             ),
@@ -2418,7 +2418,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
         );
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Sortie enregistrée — lit libéré ✓'), backgroundColor: Color(0xFF0F766E)),
+            const SnackBar(content: Text('Sortie enregistrée — lit libéré ✓'), backgroundColor: Color(0xFF007560)),
           );
         }
       }
@@ -2473,7 +2473,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
             child: Text('Sortie seule', style: GoogleFonts.outfit(color: Colors.grey.shade700)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               final note = ctrl.text.trim();
               if (note.isEmpty) {
@@ -2491,7 +2491,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
               if (ctx.mounted) {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Sortie effectuée & Contre-référence transmise ✓'), backgroundColor: Color(0xFF0F766E)),
+                  const SnackBar(content: Text('Sortie effectuée & Contre-référence transmise ✓'), backgroundColor: Color(0xFF007560)),
                 );
               }
             },

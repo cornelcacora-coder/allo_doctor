@@ -143,7 +143,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
         }, SetOptions(merge: true));
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('$title ajouté avec succès !'), backgroundColor: const Color(0xFF16C583)),
+            SnackBar(content: Text('$title ajouté avec succès !'), backgroundColor: const Color(0xFF00A884)),
           );
         }
       } catch (e) {
@@ -261,7 +261,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text("Photo du patient mise à jour avec succès !"),
-              backgroundColor: Color(0xFF16C583),
+              backgroundColor: Color(0xFF00A884),
             ),
           );
         }
@@ -1181,7 +1181,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                           hintText: 'Molécule - Ex : Penicilline ...',
                                                           hintStyle: FlutterFlowTheme.of(context).labelMedium,
                                                           enabledBorder: const UnderlineInputBorder(
-                                                            borderSide: BorderSide(color: Color(0xFF165AC5), width: 1.0),
+                                                            borderSide: BorderSide(color: Color(0xFF007560), width: 1.0),
                                                           ),
                                                           focusedBorder: const UnderlineInputBorder(
                                                             borderSide: BorderSide(color: Color(0x00000000), width: 1.0),
@@ -1234,7 +1234,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                           hintText: 'Quantité - Ex : 1 boite',
                                                           hintStyle: FlutterFlowTheme.of(context).labelMedium,
                                                           enabledBorder: const UnderlineInputBorder(
-                                                            borderSide: BorderSide(color: Color(0xFF165AC5), width: 1.0),
+                                                            borderSide: BorderSide(color: Color(0xFF007560), width: 1.0),
                                                           ),
                                                           focusedBorder: const UnderlineInputBorder(
                                                             borderSide: BorderSide(color: Color(0x00000000), width: 1.0),
@@ -1287,7 +1287,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                           hintText: 'Posologie - Ex : 1 cp x 2 par jour',
                                                           hintStyle: FlutterFlowTheme.of(context).labelMedium,
                                                           enabledBorder: const UnderlineInputBorder(
-                                                            borderSide: BorderSide(color: Color(0xFF165AC5), width: 1.0),
+                                                            borderSide: BorderSide(color: Color(0xFF007560), width: 1.0),
                                                           ),
                                                           focusedBorder: const UnderlineInputBorder(
                                                             borderSide: BorderSide(color: Color(0x00000000), width: 1.0),
@@ -1337,7 +1337,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                     height: 38.0,
                                                     decoration: BoxDecoration(
                                                       gradient: const LinearGradient(
-                                                        colors: [Color(0xFF16C583), Color(0xFF0F9D58)],
+                                                        colors: [Color(0xFF00A884), Color(0xFF0F9D58)],
                                                         stops: [0.0, 1.0],
                                                         begin: AlignmentDirectional(1.0, -1.0),
                                                         end: AlignmentDirectional(-1.0, 1.0),
@@ -1602,7 +1602,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                     hintText: 'Décrivez ici ...',
                                                     hintStyle: FlutterFlowTheme.of(context).labelMedium,
                                                     enabledBorder: const UnderlineInputBorder(
-                                                      borderSide: BorderSide(color: Color(0xFF165AC5), width: 1.0),
+                                                      borderSide: BorderSide(color: Color(0xFF007560), width: 1.0),
                                                     ),
                                                     focusedBorder: const UnderlineInputBorder(
                                                       borderSide: BorderSide(color: Color(0x00000000), width: 1.0),
@@ -1648,7 +1648,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                         ScaffoldMessenger.of(context).showSnackBar(
                                                           const SnackBar(
                                                             content: Text('Histoire de la maladie enregistrée avec succès.'),
-                                                            backgroundColor: Color(0xFF16C583),
+                                                            backgroundColor: Color(0xFF00A884),
                                                           ),
                                                         );
                                                       }

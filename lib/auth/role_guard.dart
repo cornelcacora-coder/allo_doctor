@@ -181,7 +181,7 @@ Future<bool> guardRole(BuildContext context, String expectedRole) async {
           'Vous êtes connecté en tant que ${roleLabel(role)}.',
           style: const TextStyle(color: Colors.white),
         ),
-        backgroundColor: const Color(0xFF14563C),
+        backgroundColor: const Color(0xFF007560),
       ),
     );
 

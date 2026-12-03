@@ -581,7 +581,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                               children: [
                                 const Icon(
                                   Icons.calendar_month_rounded,
-                                  color: Color(0xFF8A0DCE),
+                                  color: Color(0xFF0F8A7E),
                                   size: 20.0,
                                 ),
                                 const SizedBox(width: 8),
@@ -783,7 +783,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                     if (_isClinic)
                       ListTile(
                         leading: const Icon(Icons.groups_rounded,
-                            color: Color(0xFF0F766E)),
+                            color: Color(0xFF007560)),
                         title: Text('Équipe du personnel',
                             style: FlutterFlowTheme.of(context).titleMedium),
                         subtitle: Text(
@@ -803,7 +803,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                     if (_isClinic)
                       ListTile(
                         leading: const Icon(Icons.bed_outlined,
-                            color: Color(0xFF0F766E)),
+                            color: Color(0xFF007560)),
                         title: Text('Gestion des lits & Chambres',
                             style: FlutterFlowTheme.of(context).titleMedium),
                         subtitle: Text(
@@ -843,7 +843,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                     if (_isClinic)
                       ListTile(
                         leading: const Icon(Icons.add_circle_outline_rounded,
-                            color: Color(0xFF0F766E)),
+                            color: Color(0xFF007560)),
                         title: Text('Nouveau Service ou Examen',
                             style: FlutterFlowTheme.of(context).titleMedium),
                         subtitle: Text(
@@ -1354,7 +1354,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                   controller: slotsController,
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.calendar_month_rounded,
-                        color: Color(0xFF8A0DCE)),
+                        color: Color(0xFF0F8A7E)),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
@@ -1474,10 +1474,10 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0F766E).withValues(alpha: 0.1),
+                  color: const Color(0xFF007560).withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF0F766E), size: 22),
+                child: const Icon(Icons.add_circle_outline_rounded, color: Color(0xFF007560), size: 22),
               ),
               const SizedBox(width: 10),
               Text('Nouveau Service', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
@@ -1526,7 +1526,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F766E),
+                backgroundColor: const Color(0xFF007560),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () async {

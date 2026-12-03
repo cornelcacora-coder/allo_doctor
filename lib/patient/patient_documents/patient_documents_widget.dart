@@ -116,7 +116,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
               child: Text(
                 'ID UNIQUE : ${_patientId.isNotEmpty ? _patientId : "ALLO-PAT-00000"}',
                 style: GoogleFonts.outfit(
-                  color: const Color(0xFF16C583),
+                  color: const Color(0xFF00A884),
                   fontWeight: FontWeight.w800,
                   fontSize: 13,
                 ),
@@ -137,7 +137,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
               child: Text(
                 AppI18n.instance.t('close'),
                 style: GoogleFonts.outfit(
-                  color: const Color(0xFF0F766E),
+                  color: const Color(0xFF007560),
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -157,7 +157,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
       key: scaffoldKey,
       backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F766E),
+        backgroundColor: const Color(0xFF007560),
         automaticallyImplyLeading: false,
         title: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -192,9 +192,9 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                 child: TabBar(
                   controller: _model.tabBarController,
                   isScrollable: true,
-                  labelColor: const Color(0xFF0F766E),
+                  labelColor: const Color(0xFF007560),
                   unselectedLabelColor: FlutterFlowTheme.of(context).secondaryText,
-                  indicatorColor: const Color(0xFF0F766E),
+                  indicatorColor: const Color(0xFF007560),
                   indicatorWeight: 3.0,
                   labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13),
                   unselectedLabelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w500, fontSize: 13),
@@ -261,7 +261,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
             stream: _prescriptionsStream,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-                return const Center(child: CircularProgressIndicator(color: Color(0xFF0F766E)));
+                return const Center(child: CircularProgressIndicator(color: Color(0xFF007560)));
               }
 
               final allDocs = snapshot.data?.docs ?? [];
@@ -358,10 +358,10 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                                     width: 40,
                                     height: 40,
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF0F766E).withOpacity(0.12),
+                                      color: const Color(0xFF007560).withOpacity(0.12),
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(Icons.person_pin, color: Color(0xFF0F766E), size: 22),
+                                    child: const Icon(Icons.person_pin, color: Color(0xFF007560), size: 22),
                                   ),
                                   const SizedBox(width: 10),
                                   Column(
@@ -399,7 +399,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                                   style: GoogleFonts.outfit(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
-                                    color: isMandatory ? Colors.red.shade700 : Colors.green.shade800,
+                                    color: isMandatory ? Colors.red.shade700 : const Color(0xFF007560),
                                   ),
                                 ),
                               ),
@@ -427,7 +427,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                                 padding: const EdgeInsets.symmetric(vertical: 2.0),
                                 child: Row(
                                   children: [
-                                    const Icon(Icons.check_circle_outline, color: Color(0xFF16C583), size: 14),
+                                    const Icon(Icons.check_circle_outline, color: Color(0xFF00A884), size: 14),
                                     const SizedBox(width: 6),
                                     Expanded(
                                       child: Text(
@@ -490,7 +490,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                                     child: Container(
                                       padding: const EdgeInsets.all(6),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF0F766E),
+                                        color: const Color(0xFF007560),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: const Icon(Icons.phone, size: 14, color: Colors.white),
@@ -512,7 +512,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                                     child: Container(
                                       padding: const EdgeInsets.all(6),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF0F7A63),
+                                        color: const Color(0xFF007560),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: const Icon(Icons.chat_bubble_outline, size: 14, color: Colors.white),
@@ -530,7 +530,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                               Expanded(
                                 child: ElevatedButton.icon(
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF0F766E),
+                                    backgroundColor: const Color(0xFF007560),
                                     foregroundColor: Colors.white,
                                     elevation: 0,
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -553,8 +553,8 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                               const SizedBox(width: 8),
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
-                                  foregroundColor: const Color(0xFF0F7A63),
-                                  side: const BorderSide(color: Color(0xFF0F7A63)),
+                                  foregroundColor: const Color(0xFF007560),
+                                  side: const BorderSide(color: Color(0xFF007560)),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                                 ),
@@ -595,7 +595,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF0F766E)));
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF007560)));
         }
 
         final docs = snapshot.data?.docs.where((doc) {
@@ -700,7 +700,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                           ),
                           child: Text(
                             dateStr,
-                            style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.green.shade800),
+                            style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF007560)),
                           ),
                         ),
                       ],
@@ -708,7 +708,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                     const Divider(height: 20),
 
                     if (subj.isNotEmpty) ...[
-                      _buildSoapSection('S - Subjectif (Symptômes décrits)', subj, Icons.record_voice_over_outlined, const Color(0xFF0F766E)),
+                      _buildSoapSection('S - Subjectif (Symptômes décrits)', subj, Icons.record_voice_over_outlined, const Color(0xFF007560)),
                       const SizedBox(height: 10),
                     ],
                     if (obj.isNotEmpty) ...[
@@ -716,11 +716,11 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                       const SizedBox(height: 10),
                     ],
                     if (analysis.isNotEmpty) ...[
-                      _buildSoapSection('A - Analyse (Diagnostic)', analysis, Icons.psychology_outlined, const Color(0xFF8A0DCE)),
+                      _buildSoapSection('A - Analyse (Diagnostic)', analysis, Icons.psychology_outlined, const Color(0xFF0F8A7E)),
                       const SizedBox(height: 10),
                     ],
                     if (plan.isNotEmpty) ...[
-                      _buildSoapSection('P - Plan de traitement & suivi', plan, Icons.healing_outlined, const Color(0xFF16C583)),
+                      _buildSoapSection('P - Plan de traitement & suivi', plan, Icons.healing_outlined, const Color(0xFF00A884)),
                     ],
                     const SizedBox(height: 12),
                     SizedBox(
@@ -797,7 +797,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF0F766E)));
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF007560)));
         }
 
         final docs = snapshot.data?.docs.where((doc) {
@@ -877,8 +877,8 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                     alignment: Alignment.centerRight,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF0F766E),
-                        side: const BorderSide(color: Color(0xFF0F766E)),
+                        foregroundColor: const Color(0xFF007560),
+                        side: const BorderSide(color: Color(0xFF007560)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       ),
@@ -920,9 +920,9 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF0F766E) : Colors.grey.shade100,
+          color: isSelected ? const Color(0xFF007560) : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: isSelected ? const Color(0xFF0F766E) : Colors.grey.shade300),
+          border: Border.all(color: isSelected ? const Color(0xFF007560) : Colors.grey.shade300),
         ),
         child: Text(
           label,
@@ -946,7 +946,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
       case 'disponible':
         text = 'Disponible';
         bg = const Color(0xFFE8F5E9);
-        fg = Colors.green.shade800;
+        fg = const Color(0xFF007560);
         break;
       case 'sent_to_pharmacy':
         text = 'En pharmacie';
@@ -957,17 +957,17 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
       case 'preparing':
         text = 'En préparation';
         bg = const Color(0xFFE0F7FA);
-        fg = Colors.cyan.shade900;
+        fg = const Color(0xFF007560);
         break;
       case 'ready':
         text = 'Prête';
         bg = const Color(0xFFE8EAF6);
-        fg = Colors.indigo.shade800;
+        fg = const Color(0xFF007560);
         break;
       case 'out_for_delivery':
         text = 'En livraison';
         bg = const Color(0xFFF3E5F5);
-        fg = Colors.purple.shade800;
+        fg = const Color(0xFF007560);
         break;
       case 'delivered':
       case 'livré':
@@ -1009,7 +1009,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
           .snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator(color: Color(0xFF0F766E)));
+          return const Center(child: CircularProgressIndicator(color: Color(0xFF007560)));
         }
 
         final docs = (snapshot.data?.docs ?? []).toList()
@@ -1103,12 +1103,12 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                         decoration: BoxDecoration(
                           color: isUrgence
                               ? Colors.red.withValues(alpha: 0.12)
-                              : const Color(0xFF0F766E).withValues(alpha: 0.12),
+                              : const Color(0xFF007560).withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           isUrgence ? Icons.emergency_outlined : Icons.security_rounded,
-                          color: isUrgence ? Colors.red.shade700 : const Color(0xFF0F766E),
+                          color: isUrgence ? Colors.red.shade700 : const Color(0xFF007560),
                           size: 20,
                         ),
                       ),
@@ -1168,7 +1168,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                                 width: double.infinity,
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF0F766E).withValues(alpha: 0.08),
+                                  color: const Color(0xFF007560).withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Column(
@@ -1179,7 +1179,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
                                       style: GoogleFonts.outfit(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.bold,
-                                        color: const Color(0xFF0F766E),
+                                        color: const Color(0xFF007560),
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -1264,7 +1264,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0F766E),
+              backgroundColor: const Color(0xFF007560),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () async {
@@ -1291,7 +1291,7 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Signalement envoyé au chef de service ✓'),
-          backgroundColor: Color(0xFF0F766E),
+          backgroundColor: Color(0xFF007560),
         ),
       );
     }

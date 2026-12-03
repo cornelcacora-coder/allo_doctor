@@ -664,7 +664,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
                                                     statusLabel = deliveryType == 'delivery'
                                                         ? AppI18n.instance.t('ph_btn_step3_delivery')
                                                         : AppI18n.instance.t('ph_btn_step3_pickup');
-                                                    btnColor = Color(0xFF16CB83);
+                                                    btnColor = Color(0xFF00A884);
                                                   }
 
                                                   final isClosed = status == 'delivered' ||
@@ -718,7 +718,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
                                                                           ),
                                                                           Row(
                                                                             children: [
-                                                                              Icon(Icons.qr_code_2_rounded, size: 14, color: Color(0xFF16C583)),
+                                                                              Icon(Icons.qr_code_2_rounded, size: 14, color: Color(0xFF00A884)),
                                                                               SizedBox(width: 4),
                                                                               Expanded(
                                                                                 child: Text(
@@ -751,7 +751,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
                                                                       style: GoogleFonts.outfit(
                                                                         fontSize: 11,
                                                                         fontWeight: FontWeight.bold,
-                                                                        color: deliveryType == 'delivery' ? Colors.orange.shade900 : Colors.green.shade800,
+                                                                        color: deliveryType == 'delivery' ? Colors.orange.shade900 : const Color(0xFF007560),
                                                                       ),
                                                                     ),
                                                                   ),
@@ -818,7 +818,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
                                                                                 : Icons.medication_liquid_rounded,
                                                                             size: 14,
                                                                             color: availMeds.isNotEmpty
-                                                                                ? (isCheckedAvail ? const Color(0xFF16C583) : const Color(0xFFE53935))
+                                                                                ? (isCheckedAvail ? const Color(0xFF00A884) : const Color(0xFFE53935))
                                                                                 : const Color(0xFF0F8A7E),
                                                                           ),
                                                                           const SizedBox(width: 6),
@@ -1001,7 +1001,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
                                                                       value: 'delivered',
                                                                       child: Row(
                                                                         children: [
-                                                                          const Icon(Icons.check_circle_rounded, color: Color(0xFF16C583), size: 18),
+                                                                          const Icon(Icons.check_circle_rounded, color: Color(0xFF00A884), size: 18),
                                                                           const SizedBox(width: 8),
                                                                           Text('Marquer Livrée', style: GoogleFonts.outfit(fontSize: 13)),
                                                                         ],
@@ -1170,7 +1170,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
 
   Map<String, dynamic> _statusBadgeInfo(String status) {
     if (status == 'delivered' || status == 'livré' || status == 'livrée' || status == 'completed') {
-      return {'label': AppI18n.instance.t('ph_badge_delivered'), 'color': const Color(0xFF00A651)};
+      return {'label': AppI18n.instance.t('ph_badge_delivered'), 'color': const Color(0xFF00A884)};
     }
     if (status == 'cancelled' || status == 'canceled' || status == 'annulé' || status == 'annulée' || status == 'refused') {
       return {'label': AppI18n.instance.t('ph_badge_cancelled'), 'color': const Color(0xFFE53935)};
@@ -1182,7 +1182,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
       return {'label': AppI18n.instance.t('ph_badge_ready'), 'color': const Color(0xFFE67E22)};
     }
     if (status == 'out_for_delivery') {
-      return {'label': AppI18n.instance.t('ph_badge_delivering'), 'color': const Color(0xFF0F766E)};
+      return {'label': AppI18n.instance.t('ph_badge_delivering'), 'color': const Color(0xFF007560)};
     }
     if (status == 'in_preparation' || status == 'preparing') {
       return {'label': AppI18n.instance.t('ph_badge_preparing'), 'color': const Color(0xFFD97706)};
@@ -1654,7 +1654,7 @@ class _AvailableLivreursModalState extends State<_AvailableLivreursModal> {
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: isOnline ? const Color(0xFF16C583) : Colors.grey,
+                                            color: isOnline ? const Color(0xFF00A884) : Colors.grey,
                                             borderRadius: BorderRadius.circular(6),
                                           ),
                                           child: Text(

@@ -80,7 +80,7 @@ class _TransactionWidgetState extends State<TransactionWidget> {
         appBar: PreferredSize(
           preferredSize: const Size.fromHeight(120.0),
           child: AppBar(
-            backgroundColor: const Color(0xFF0F766E),
+            backgroundColor: const Color(0xFF007560),
             automaticallyImplyLeading: false,
             title: Column(
               mainAxisSize: MainAxisSize.max,
@@ -198,7 +198,7 @@ class _TransactionWidgetState extends State<TransactionWidget> {
                           onChanged: (val) => safeSetState(
                               () => _model.choiceChipsValue = val?.firstOrNull),
                           selectedChipStyle: ChipStyle(
-                            backgroundColor: const Color(0xFF0F766E),
+                            backgroundColor: const Color(0xFF007560),
                             textStyle: FlutterFlowTheme.of(context).bodyMedium.override(
                                   font: GoogleFonts.outfit(),
                                   color: FlutterFlowTheme.of(context).secondaryBackground,
@@ -321,13 +321,13 @@ class _TransactionWidgetState extends State<TransactionWidget> {
                                                         ),
                                                         Row(
                                                           children: [
-                                                            const Icon(Icons.payments_outlined, color: Color(0xFF0F766E), size: 14.0),
+                                                            const Icon(Icons.payments_outlined, color: Color(0xFF007560), size: 14.0),
                                                             const SizedBox(width: 4),
                                                             Text(
                                                               paymentMethod.toUpperCase(),
                                                               style: FlutterFlowTheme.of(context).bodySmall.override(
                                                                     font: GoogleFonts.outfit(),
-                                                                    color: const Color(0xFF0F766E),
+                                                                    color: const Color(0xFF007560),
                                                                     letterSpacing: 0.0,
                                                                     lineHeight: 1.4,
                                                                   ),
@@ -398,7 +398,7 @@ class _TransactionWidgetState extends State<TransactionWidget> {
                                                           totalPrice,
                                                           style: FlutterFlowTheme.of(context).titleMedium.override(
                                                                 font: GoogleFonts.outfit(fontWeight: FontWeight.bold),
-                                                                color: const Color(0xFF0F766E),
+                                                                color: const Color(0xFF007560),
                                                                 letterSpacing: 0.0,
                                                                 fontWeight: FontWeight.bold,
                                                                 lineHeight: 1.4,
@@ -408,7 +408,7 @@ class _TransactionWidgetState extends State<TransactionWidget> {
                                                           ' FCFA',
                                                           style: FlutterFlowTheme.of(context).titleMedium.override(
                                                                 font: GoogleFonts.outfit(fontWeight: FontWeight.bold),
-                                                                color: const Color(0xFF0F766E),
+                                                                color: const Color(0xFF007560),
                                                                 letterSpacing: 0.0,
                                                                 fontWeight: FontWeight.bold,
                                                                 lineHeight: 1.4,
@@ -466,7 +466,7 @@ class _TransactionWidgetState extends State<TransactionWidget> {
   Color _statusColor(String status) {
     switch (status) {
       case 'delivered':
-        return const Color(0xFF16CB83);
+        return const Color(0xFF00A884);
       case 'confirmed':
         return const Color(0xFF00A884);
       case 'pending':

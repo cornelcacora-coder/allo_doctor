@@ -398,14 +398,14 @@ class _DeliveryCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.verified_rounded, size: 16, color: Color(0xFF2E7D32)),
+                  const Icon(Icons.verified_rounded, size: 16, color: Color(0xFF007560)),
                   const SizedBox(width: 6),
                   Text(
                     'Assignée spécialement à vous par la pharmacie',
                     style: GoogleFonts.outfit(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: const Color(0xFF1B5E20),
+                      color: const Color(0xFF007560),
                     ),
                   ),
                 ],

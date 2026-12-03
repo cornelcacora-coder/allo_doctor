@@ -79,7 +79,7 @@ class ActiveCareEpisodesSection extends StatelessWidget {
                                   allow: true,
                                   patientUid: uid,
                                 ),
-                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+                                style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
                                 child: Text('Autoriser', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
                               ),
                             ),
@@ -191,7 +191,7 @@ class ActiveCareEpisodesSection extends StatelessWidget {
                                   : (isUrgent ? Icons.emergency_rounded : Icons.local_hospital_rounded),
                               color: isPending
                                   ? const Color(0xFFD97706)
-                                  : (isUrgent ? const Color(0xFFF44336) : const Color(0xFF087BE5)),
+                                  : (isUrgent ? const Color(0xFFF44336) : const Color(0xFF007560)),
                               size: 22,
                             ),
                           ),
@@ -236,7 +236,7 @@ class ActiveCareEpisodesSection extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: isPending
                                   ? const Color(0xFFD97706)
-                                  : (isUrgent ? const Color(0xFFF44336) : const Color(0xFF00B96B)),
+                                  : (isUrgent ? const Color(0xFFF44336) : const Color(0xFF00A884)),
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
@@ -287,7 +287,7 @@ class ActiveCareEpisodesSection extends StatelessWidget {
                                   patientUid: uid,
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF00B96B),
+                                  backgroundColor: const Color(0xFF00A884),
                                   foregroundColor: Colors.white,
                                   padding: const EdgeInsets.symmetric(vertical: 8),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

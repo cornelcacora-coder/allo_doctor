@@ -278,7 +278,7 @@ class OfflineAccessCard extends StatelessWidget {
                       'Données synchronisées avec succès',
                       style: GoogleFonts.outfit(),
                     ),
-                    backgroundColor: const Color(0xFF16C583),
+                    backgroundColor: const Color(0xFF00A884),
                     duration: const Duration(seconds: 2),
                   ),
                 );

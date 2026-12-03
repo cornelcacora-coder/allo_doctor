@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/clinic_billing_service.dart';
 
-const _teal = Color(0xFF0F766E);
+const _teal = Color(0xFF007560);
 final _fcfa = NumberFormat.decimalPattern('fr');
 
 String formatFcfa(num v) => '${_fcfa.format(v)} F CFA';

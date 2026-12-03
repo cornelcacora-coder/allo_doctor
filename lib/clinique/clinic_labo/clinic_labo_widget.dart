@@ -81,7 +81,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
           ),
         ),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF0F766E),
+          backgroundColor: const Color(0xFF007560),
           automaticallyImplyLeading: false,
           title: Column(
             mainAxisSize: MainAxisSize.max,
@@ -153,7 +153,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                           width: 4.0,
                           height: 24.0,
                           decoration: BoxDecoration(
-                            color: Color(0xFF165C40),
+                            color: Color(0xFF007560),
                             borderRadius: BorderRadius.circular(2.0),
                             shape: BoxShape.rectangle,
                           ),
@@ -215,7 +215,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                                       border: Border(
                                         bottom: BorderSide(
                                           color: _selectedTab == entry.$1
-                                              ? const Color(0xFF0F766E)
+                                              ? const Color(0xFF007560)
                                               : Colors.transparent,
                                           width: 3.0,
                                         ),
@@ -311,7 +311,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
             options: chips,
             onChanged: onChipChanged,
             selectedChipStyle: ChipStyle(
-              backgroundColor: const Color(0xFF0F766E),
+              backgroundColor: const Color(0xFF007560),
               textStyle: FlutterFlowTheme.of(context).bodyMedium.override(
                     font: GoogleFonts.outfit(),
                     color: FlutterFlowTheme.of(context).secondaryBackground,
@@ -363,7 +363,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(
                   child: CircularProgressIndicator(
-                    color: const Color(0xFF0F766E),
+                    color: const Color(0xFF007560),
                   ),
                 );
               }
@@ -443,7 +443,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('Commande acceptée — envoyée au poste Prélèvement ✓'),
-                              backgroundColor: Color(0xFF0F766E),
+                              backgroundColor: Color(0xFF007560),
                             ),
                           );
                         }
@@ -483,7 +483,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
               onChanged: (val) => safeSetState(
                   () => _model.choiceChipsValue3 = val?.firstOrNull),
               selectedChipStyle: ChipStyle(
-                backgroundColor: const Color(0xFF0F766E),
+                backgroundColor: const Color(0xFF007560),
                 textStyle: FlutterFlowTheme.of(context).bodyMedium.override(
                       font: GoogleFonts.outfit(),
                       color:
@@ -536,7 +536,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return Center(
                   child: CircularProgressIndicator(
-                    color: const Color(0xFF0F766E),
+                    color: const Color(0xFF007560),
                   ),
                 );
               }
@@ -652,17 +652,17 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                               patientName: patientName,
                               examType: examType,
                             ),
-                            icon: const Icon(Icons.biotech_rounded, size: 15, color: Color(0xFF0F766E)),
+                            icon: const Icon(Icons.biotech_rounded, size: 15, color: Color(0xFF007560)),
                             label: Text(
                               'Poste / Valider résultat',
                               style: GoogleFonts.outfit(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
-                                color: const Color(0xFF0F766E),
+                                color: const Color(0xFF007560),
                               ),
                             ),
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFF0F766E)),
+                              side: const BorderSide(color: Color(0xFF007560)),
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                             ),
@@ -713,7 +713,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               final pName = patientCtrl.text.trim();
               final exName = examCtrl.text.trim();
@@ -733,7 +733,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
               if (ctx.mounted) {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Examen ajouté dans l\'onglet Suivi ✓'), backgroundColor: Color(0xFF0F766E)),
+                  const SnackBar(content: Text('Examen ajouté dans l\'onglet Suivi ✓'), backgroundColor: Color(0xFF007560)),
                 );
               }
             },
@@ -840,7 +840,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
               style: ElevatedButton.styleFrom(
                 backgroundColor: isCritical && (selectedStage == 'validation_biologiste' || selectedStage == 'done')
                     ? Colors.red.shade700
-                    : const Color(0xFF0F766E),
+                    : const Color(0xFF007560),
               ),
               onPressed: () async {
                 if (isCritical &&
@@ -886,7 +886,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                         : 'Statut laboratoire mis à jour ✓'),
                     backgroundColor: isCritical && (selectedStage == 'validation_biologiste' || selectedStage == 'done')
                         ? Colors.red.shade700
-                        : const Color(0xFF0F766E),
+                        : const Color(0xFF007560),
                   ));
                 }
               },

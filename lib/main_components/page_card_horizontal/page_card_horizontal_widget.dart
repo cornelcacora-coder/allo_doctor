@@ -144,7 +144,7 @@ class _PageCardHorizontalWidgetState extends State<PageCardHorizontalWidget> {
                               ),
                               Icon(
                                 Icons.verified_rounded,
-                                color: Color(0xFF19BF82),
+                                color: Color(0xFF00A884),
                                 size: 18.0,
                               ),
                             ].divide(SizedBox(width: 5.0)),

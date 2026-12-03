@@ -183,12 +183,12 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
         padding: const EdgeInsets.symmetric(horizontal: 13.0, vertical: 7.5),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF0F7A63)
+              ? const Color(0xFF007560)
               : FlutterFlowTheme.of(context).secondaryBackground,
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF0F7A63)
+                ? const Color(0xFF007560)
                 : (isDark ? const Color(0xFF2E3E38) : const Color(0xFFD6EAE0)),
             width: 1.3,
           ),
@@ -210,7 +210,7 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
               size: 15.0,
               color: isSelected
                   ? Colors.white
-                  : (isDark ? const Color(0xFF81B2A3) : const Color(0xFF0F7A63)),
+                  : (isDark ? const Color(0xFF81B2A3) : const Color(0xFF007560)),
             ),
             const SizedBox(width: 5.0),
             Text(
@@ -236,7 +236,7 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
       height: 52.0,
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF0F7A63), Color(0xFF19BF82)],
+          colors: [Color(0xFF007560), Color(0xFF00A884)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -446,12 +446,12 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
                                   padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 6.5),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? const Color(0xFF0F7A63).withValues(alpha: 0.15)
+                                        ? const Color(0xFF007560).withValues(alpha: 0.15)
                                         : FlutterFlowTheme.of(context).secondaryBackground,
                                     borderRadius: BorderRadius.circular(16.0),
                                     border: Border.all(
                                       color: isSelected
-                                          ? const Color(0xFF0F7A63)
+                                          ? const Color(0xFF007560)
                                           : FlutterFlowTheme.of(context).alternate,
                                       width: isSelected ? 1.4 : 1.0,
                                     ),
@@ -462,7 +462,7 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
                                       fontSize: 12.0,
                                       fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                                       color: isSelected
-                                          ? const Color(0xFF0F7A63)
+                                          ? const Color(0xFF007560)
                                           : FlutterFlowTheme.of(context).primaryText,
                                     ),
                                   ),
@@ -745,7 +745,7 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
                                                           ),
                                                           const Icon(
                                                             Icons.verified_rounded,
-                                                            color: Color(0xFF19BF82),
+                                                            color: Color(0xFF00A884),
                                                             size: 18.0,
                                                           ),
                                                         ],
@@ -806,7 +806,7 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
                                                                 style: GoogleFonts.outfit(
                                                                   fontSize: 9.0,
                                                                   fontWeight: FontWeight.w700,
-                                                                  color: const Color(0xFF0F7A63),
+                                                                  color: const Color(0xFF007560),
                                                                 ),
                                                               ),
                                                             ),
@@ -834,7 +834,7 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
                                                               borderRadius: BorderRadius.circular(5.0),
                                                               border: Border.all(
                                                                 color: isAvailable
-                                                                    ? const Color(0xFF19BF82).withValues(alpha: 0.4)
+                                                                    ? const Color(0xFF00A884).withValues(alpha: 0.4)
                                                                     : const Color(0xFFE53935).withValues(alpha: 0.4),
                                                                 width: 0.8,
                                                               ),
@@ -846,7 +846,7 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
                                                                   width: 6.0,
                                                                   height: 6.0,
                                                                   decoration: BoxDecoration(
-                                                                    color: isAvailable ? const Color(0xFF19BF82) : const Color(0xFFE53935),
+                                                                    color: isAvailable ? const Color(0xFF00A884) : const Color(0xFFE53935),
                                                                     shape: BoxShape.circle,
                                                                   ),
                                                                 ),
@@ -860,7 +860,7 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
                                                                   style: GoogleFonts.outfit(
                                                                     fontSize: 9.5,
                                                                     fontWeight: FontWeight.w700,
-                                                                    color: isAvailable ? const Color(0xFF19BF82) : const Color(0xFFE53935),
+                                                                    color: isAvailable ? const Color(0xFF00A884) : const Color(0xFFE53935),
                                                                   ),
                                                                 ),
                                                               ],

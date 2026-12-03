@@ -95,7 +95,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                     children: [
                       Container(
                         decoration: BoxDecoration(
-                          color: Color(0xFF1B5E20),
+                          color: Color(0xFF007560),
                           borderRadius: BorderRadius.circular(0.0),
                           shape: BoxShape.rectangle,
                         ),
@@ -396,7 +396,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                 },
                                 child: Container(
                                   decoration: BoxDecoration(
-                                    color: Color(0xFF1B5E20),
+                                    color: Color(0xFF007560),
                                     borderRadius: BorderRadius.circular(24.0),
                                     shape: BoxShape.rectangle,
                                   ),
@@ -670,7 +670,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                         .bodyMedium
                                                         .fontStyle,
                                               ),
-                                              color: Color(0xFF1B5E20),
+                                              color: Color(0xFF007560),
                                               fontSize: 20.0,
                                               letterSpacing: 0.0,
                                               fontWeight: FontWeight.w900,
@@ -701,7 +701,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                                             .bodyMedium
                                                             .fontStyle,
                                                   ),
-                                                  color: Color(0xFF1B5E20),
+                                                  color: Color(0xFF007560),
                                                   letterSpacing: 0.0,
                                                   fontWeight: FontWeight.w600,
                                                   fontStyle:
@@ -714,7 +714,7 @@ class _UserProfileWidgetState extends State<UserProfileWidget> {
                                           ),
                                           Icon(
                                             Icons.chevron_right_rounded,
-                                            color: Color(0xFF1B5E20),
+                                            color: Color(0xFF007560),
                                             size: 18.0,
                                           ),
                                         ].divide(SizedBox(width: 4.0)),

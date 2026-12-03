@@ -153,7 +153,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   ? 'Vous Ãªtes de nouveau visible et disponible pour les patients.'
                   : 'Statut mis Ã  jour : Indisponible ($reason).',
             ),
-            backgroundColor: available ? const Color(0xFF19BF82) : const Color(0xFFE53935),
+            backgroundColor: available ? const Color(0xFF00A884) : const Color(0xFFE53935),
           ),
         );
       }
@@ -300,7 +300,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     return ChoiceChip(
                       label: Text(t, style: GoogleFonts.outfit(fontSize: 11, color: isSel ? Colors.white : Colors.black87, fontWeight: isSel ? FontWeight.bold : FontWeight.normal)),
                       selected: isSel,
-                      selectedColor: const Color(0xFF165AC5),
+                      selectedColor: const Color(0xFF007560),
                       backgroundColor: Colors.grey.shade100,
                       onSelected: (_) {
                         setModalState(() {
@@ -494,7 +494,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Photo mise Ã  jour avec succÃ¨s !'),
-            backgroundColor: Color(0xFF16CB83),
+            backgroundColor: Color(0xFF00A884),
           ),
         );
       }
@@ -713,14 +713,14 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     color: isValidatedChoice ? Color(0xFFE8F8F0) : Color(0xFFFFF7E6),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: isValidatedChoice ? Color(0xFF16CB83) : Color(0xFFE67E22),
+                      color: isValidatedChoice ? Color(0xFF00A884) : Color(0xFFE67E22),
                     ),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         isValidatedChoice ? Icons.verified_rounded : Icons.pending_outlined,
-                        color: isValidatedChoice ? Color(0xFF16CB83) : Color(0xFFE67E22),
+                        color: isValidatedChoice ? Color(0xFF00A884) : Color(0xFFE67E22),
                         size: 22,
                       ),
                       SizedBox(width: 10),
@@ -733,7 +733,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                               style: GoogleFonts.outfit(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
-                                color: isValidatedChoice ? Color(0xFF16CB83) : Color(0xFFE67E22),
+                                color: isValidatedChoice ? Color(0xFF00A884) : Color(0xFFE67E22),
                               ),
                             ),
                             Text(
@@ -828,7 +828,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text('Informations enregistrÃ©es avec succÃ¨s !'),
-                                    backgroundColor: Color(0xFF16CB83),
+                                    backgroundColor: Color(0xFF00A884),
                                   ),
                                 );
                               }
@@ -921,10 +921,10 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF8A0DCE).withOpacity(0.12),
+                            color: const Color(0xFF0F8A7E).withOpacity(0.12),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: const Icon(Icons.schedule_rounded, color: Color(0xFF8A0DCE), size: 22),
+                          child: const Icon(Icons.schedule_rounded, color: Color(0xFF0F8A7E), size: 22),
                         ),
                         const SizedBox(width: 12),
                         Column(
@@ -964,14 +964,14 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     color: isAvailable ? const Color(0xFFE8F8F0) : const Color(0xFFFFF3CD),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: isAvailable ? const Color(0xFF16CB83) : const Color(0xFFE67E22),
+                      color: isAvailable ? const Color(0xFF00A884) : const Color(0xFFE67E22),
                     ),
                   ),
                   child: Row(
                     children: [
                       Icon(
                         isAvailable ? Icons.check_circle_rounded : Icons.pause_circle_filled_rounded,
-                        color: isAvailable ? const Color(0xFF16CB83) : const Color(0xFFE67E22),
+                        color: isAvailable ? const Color(0xFF00A884) : const Color(0xFFE67E22),
                         size: 24,
                       ),
                       const SizedBox(width: 12),
@@ -984,7 +984,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                               style: GoogleFonts.outfit(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13,
-                                color: isAvailable ? const Color(0xFF16CB83) : const Color(0xFFE67E22),
+                                color: isAvailable ? const Color(0xFF00A884) : const Color(0xFFE67E22),
                               ),
                             ),
                             Text(
@@ -1001,7 +1001,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                       ),
                       Switch(
                         value: isAvailable,
-                        activeColor: const Color(0xFF16CB83),
+                        activeColor: const Color(0xFF00A884),
                         onChanged: (val) {
                           setModalState(() => isAvailable = val);
                         },
@@ -1038,7 +1038,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         ),
                       ),
                       selected: isSel,
-                      selectedColor: const Color(0xFF8A0DCE),
+                      selectedColor: const Color(0xFF0F8A7E),
                       backgroundColor: FlutterFlowTheme.of(ctx).primaryBackground,
                       onSelected: (val) {
                         if (val) {
@@ -1057,7 +1057,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   controller: slotsController,
                   decoration: InputDecoration(
                     labelText: 'Horaire personnalisÃ© (ex: 8h - 12h ou sur rendez-vous)',
-                    prefixIcon: const Icon(Icons.schedule, color: Color(0xFF8A0DCE)),
+                    prefixIcon: const Icon(Icons.schedule, color: Color(0xFF0F8A7E)),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   ),
@@ -1089,12 +1089,12 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF8A0DCE).withOpacity(0.08),
+                              color: const Color(0xFF0F8A7E).withOpacity(0.08),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               'Lun-Ven',
-                              style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF8A0DCE), fontWeight: FontWeight.w600),
+                              style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF0F8A7E), fontWeight: FontWeight.w600),
                             ),
                           ),
                         ),
@@ -1108,12 +1108,12 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF8A0DCE).withOpacity(0.08),
+                              color: const Color(0xFF0F8A7E).withOpacity(0.08),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               'Lun-Sam',
-                              style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF8A0DCE), fontWeight: FontWeight.w600),
+                              style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF0F8A7E), fontWeight: FontWeight.w600),
                             ),
                           ),
                         ),
@@ -1127,12 +1127,12 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFF8A0DCE).withOpacity(0.08),
+                              color: const Color(0xFF0F8A7E).withOpacity(0.08),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               'Tous',
-                              style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF8A0DCE), fontWeight: FontWeight.w600),
+                              style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF0F8A7E), fontWeight: FontWeight.w600),
                             ),
                           ),
                         ),
@@ -1285,7 +1285,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                     content: Text('CrÃ©neaux et disponibilitÃ©s mis Ã  jour avec succÃ¨s !'),
-                                    backgroundColor: Color(0xFF16CB83),
+                                    backgroundColor: Color(0xFF00A884),
                                   ),
                                 );
                               }
@@ -1466,7 +1466,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
                                     content: Text('Tarifs enregistrÃ©s avec succÃ¨s !'),
-                                    backgroundColor: Color(0xFF16CB83),
+                                    backgroundColor: Color(0xFF00A884),
                                   ),
                                 );
                               }
@@ -1793,7 +1793,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                                                 width: 7.0,
                                                 height: 7.0,
                                                 decoration: const BoxDecoration(
-                                                  color: Color(0xFF00C853),
+                                                  color: Color(0xFF00A884),
                                                   shape: BoxShape.circle,
                                                 ),
                                               ),
@@ -1836,7 +1836,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                                           Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
                                             decoration: BoxDecoration(
-                                              color: (isValidated ? const Color(0xFF16CB83) : const Color(0xFFE67E22))
+                                              color: (isValidated ? const Color(0xFF00A884) : const Color(0xFFE67E22))
                                                   .withValues(alpha: 0.12),
                                               borderRadius: BorderRadius.circular(20.0),
                                             ),
@@ -1845,7 +1845,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                                               children: [
                                                 Icon(
                                                   isValidated ? Icons.verified_rounded : Icons.pending_outlined,
-                                                  color: isValidated ? const Color(0xFF16CB83) : const Color(0xFFE67E22),
+                                                  color: isValidated ? const Color(0xFF00A884) : const Color(0xFFE67E22),
                                                   size: 14.0,
                                                 ),
                                                 const SizedBox(width: 5.0),
@@ -2322,7 +2322,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 // 3 sous-badges de revenus
                 Row(
                   children: [
-                    _buildRevenueSubBadge(AppI18n.instance.t('doc_cabinet'), '$cabTotal F', '$cabCount', const Color(0xFF00E676)),
+                    _buildRevenueSubBadge(AppI18n.instance.t('doc_cabinet'), '$cabTotal F', '$cabCount', const Color(0xFF00A884)),
                     const SizedBox(width: 8),
                     _buildRevenueSubBadge(AppI18n.instance.t('doc_teleconsult_short'), '$teleTotal F', '$teleCount', const Color(0xFF80D8FF)),
                     const SizedBox(width: 8),
@@ -2346,7 +2346,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     value: '$totalApts',
                     subtitle: AppI18n.instance.t('doc_kpi_period_total'),
                     icon: Icons.event_note_rounded,
-                    color: const Color(0xFF165AC5),
+                    color: const Color(0xFF007560),
                   ),
                   const SizedBox(width: 10),
                   _buildKpiCard(
@@ -2354,7 +2354,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     value: '$confirmedCount',
                     subtitle: '${acceptanceRate.toStringAsFixed(0)}% ${AppI18n.instance.t('doc_kpi_of_total')}',
                     icon: Icons.check_circle_rounded,
-                    color: const Color(0xFF00A651),
+                    color: const Color(0xFF00A884),
                   ),
                 ],
               ),
@@ -2400,10 +2400,10 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF8A0DCE).withValues(alpha: 0.1),
+                    color: const Color(0xFF0F8A7E).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.medication_rounded, color: Color(0xFF8A0DCE), size: 24),
+                  child: const Icon(Icons.medication_rounded, color: Color(0xFF0F8A7E), size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -2428,12 +2428,12 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF8A0DCE).withValues(alpha: 0.1),
+                        color: const Color(0xFF0F8A7E).withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         '$strictPrescriptions ${AppI18n.instance.t('doc_rx_strict')}',
-                        style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF8A0DCE)),
+                        style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF0F8A7E)),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -2677,7 +2677,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     height: 12,
                     child: Row(
                       children: [
-                        Expanded(flex: math.max(1, cabCount), child: Container(color: const Color(0xFF00A86B))),
+                        Expanded(flex: math.max(1, cabCount), child: Container(color: const Color(0xFF00A884))),
                         Expanded(flex: math.max(1, teleCount), child: Container(color: const Color(0xFF0F8A7E))),
                         Expanded(flex: math.max(1, domCount), child: Container(color: const Color(0xFFE67E22))),
                       ],
@@ -2688,7 +2688,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildModeLegendDot('Cabinet', '$cabCount ($cabPct%)', const Color(0xFF00A86B)),
+                    _buildModeLegendDot('Cabinet', '$cabCount ($cabPct%)', const Color(0xFF00A884)),
                     _buildModeLegendDot('Téléconsult.', '$teleCount ($telePct%)', const Color(0xFF0F8A7E)),
                     _buildModeLegendDot('À Domicile', '$domCount ($domPct%)', const Color(0xFFE67E22)),
                   ],
@@ -2719,13 +2719,13 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                       child: CircularProgressIndicator(
                         value: (acceptanceRate / 100).clamp(0.0, 1.0),
                         backgroundColor: Colors.grey.withValues(alpha: 0.2),
-                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF00A651)),
+                        valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF00A884)),
                         strokeWidth: 4.5,
                       ),
                     ),
                     Text(
                       '${acceptanceRate.toStringAsFixed(0)}%',
-                      style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF00A651)),
+                      style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF00A884)),
                     ),
                   ],
                 ),
@@ -3111,7 +3111,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text('$title enregistrÃ© avec succÃ¨s âœ“'),
-                    backgroundColor: const Color(0xFF16CB83),
+                    backgroundColor: const Color(0xFF00A884),
                   ));
                 }
               },
@@ -3300,7 +3300,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text('$title modifiÃ© âœ“'),
-                    backgroundColor: const Color(0xFF16CB83),
+                    backgroundColor: const Color(0xFF00A884),
                   ));
                 }
               },
@@ -3647,7 +3647,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                         (item['desc'] ?? item['description'] ?? '').toString();
                     final price = (item['price'] ?? 'Sur devis').toString();
                     final color = isServices
-                        ? const Color(0xFF00A86B)
+                        ? const Color(0xFF00A884)
                         : const Color(0xFF0F8A7E);
                     final iconData = isServices
                         ? Icons.medical_services_rounded
@@ -3707,7 +3707,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                                 style: GoogleFonts.outfit(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w800,
-                                  color: const Color(0xFF00A86B),
+                                  color: const Color(0xFF00A884),
                                 ),
                               ),
                               Container(

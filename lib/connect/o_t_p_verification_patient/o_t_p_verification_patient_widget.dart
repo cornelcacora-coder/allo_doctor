@@ -145,7 +145,7 @@ class _OTPVerificationPatientWidgetState
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('Email de vérification envoyé à $_email',
             style: TextStyle(color: Colors.white)),
-        backgroundColor: Color(0xFF14563C),
+        backgroundColor: Color(0xFF007560),
       ));
     } catch (e) {
       setState(() => _isLoading = false);
@@ -172,7 +172,7 @@ class _OTPVerificationPatientWidgetState
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('Email de réinitialisation envoyé à $_email',
             style: TextStyle(color: Colors.white)),
-        backgroundColor: Color(0xFF14563C),
+        backgroundColor: Color(0xFF007560),
       ));
     } on FirebaseAuthException catch (e) {
       setState(() => _isLoading = false);
@@ -255,7 +255,7 @@ class _OTPVerificationPatientWidgetState
       },
       child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: Color(0xFF14563C),
+        backgroundColor: Color(0xFF007560),
         appBar: AppBar(
           backgroundColor: FlutterFlowTheme.of(context).primary,
           automaticallyImplyLeading: false,
@@ -293,7 +293,7 @@ class _OTPVerificationPatientWidgetState
                   height: 300.0,
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
-                      colors: [Color(0xFF226A4D), Color(0xFF14563C)],
+                      colors: [Color(0xFF226A4D), Color(0xFF007560)],
                       stops: [0.0, 1.0],
                       center: Alignment(0.0, 0.0),
                       radius: 0.5,
@@ -402,7 +402,7 @@ class _OTPVerificationPatientWidgetState
                                     _isForgotPassword
                                         ? Icons.lock_reset_rounded
                                         : Icons.mark_email_read_rounded,
-                                    color: Color(0xFF14563C),
+                                    color: Color(0xFF007560),
                                     size: 36.0,
                                   ),
                                 ),
@@ -421,7 +421,7 @@ class _OTPVerificationPatientWidgetState
                                                   .titleMedium
                                                   .fontStyle,
                                         ),
-                                        color: Color(0xFF14563C),
+                                        color: Color(0xFF007560),
                                         letterSpacing: 0.0,
                                         fontWeight: FontWeight.bold,
                                         fontStyle:
@@ -448,7 +448,7 @@ class _OTPVerificationPatientWidgetState
                                     Row(
                                       children: [
                                         Icon(Icons.email_outlined,
-                                            color: Color(0xFF14563C),
+                                            color: Color(0xFF007560),
                                             size: 18.0),
                                         SizedBox(width: 8.0),
                                         Expanded(
@@ -466,7 +466,7 @@ class _OTPVerificationPatientWidgetState
                                                             .labelSmall
                                                             .fontStyle,
                                                   ),
-                                                  color: Color(0xFF14563C),
+                                                  color: Color(0xFF007560),
                                                   letterSpacing: 0.0,
                                                   fontWeight: FontWeight.bold,
                                                   fontStyle:
@@ -495,7 +495,7 @@ class _OTPVerificationPatientWidgetState
                                                       .bodyMedium
                                                       .fontStyle,
                                             ),
-                                            color: Color(0xFF14563C),
+                                            color: Color(0xFF007560),
                                             letterSpacing: 0.0,
                                             fontWeight: FontWeight.w700,
                                             fontStyle:
@@ -601,7 +601,7 @@ class _OTPVerificationPatientWidgetState
                                     gradient: LinearGradient(
                                       colors: [
                                         FlutterFlowTheme.of(context).primary,
-                                        Color(0xFF16C583)
+                                        Color(0xFF00A884)
                                       ],
                                       stops: [0.0, 1.0],
                                       begin: AlignmentDirectional(1.0, -1.0),
@@ -726,7 +726,7 @@ class _OTPVerificationPatientWidgetState
                                     gradient: LinearGradient(
                                       colors: [
                                         FlutterFlowTheme.of(context).primary,
-                                        Color(0xFF16C583)
+                                        Color(0xFF00A884)
                                       ],
                                       stops: [0.0, 1.0],
                                       begin: AlignmentDirectional(1.0, -1.0),
@@ -832,7 +832,7 @@ class _OTPVerificationPatientWidgetState
                                           color: _cooldown > 0
                                               ? FlutterFlowTheme.of(context)
                                                   .secondaryText
-                                              : Color(0xFF14563C),
+                                              : Color(0xFF007560),
                                           letterSpacing: 0.0,
                                           fontWeight: FontWeight.w700,
                                           fontStyle:

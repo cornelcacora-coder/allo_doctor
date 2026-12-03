@@ -79,16 +79,16 @@ class _PaginatedFirestoreListState extends State<PaginatedFirestoreList> {
         child: OutlinedButton.icon(
           onPressed: _loadMore,
           icon: const Icon(Icons.expand_more_rounded,
-              color: Color(0xFF0F766E)),
+              color: Color(0xFF007560)),
           label: Text(
             'Voir plus',
             style: GoogleFonts.outfit(
-              color: const Color(0xFF0F766E),
+              color: const Color(0xFF007560),
               fontWeight: FontWeight.w600,
             ),
           ),
           style: OutlinedButton.styleFrom(
-            side: const BorderSide(color: Color(0xFF0F766E)),
+            side: const BorderSide(color: Color(0xFF007560)),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
             ),
@@ -109,7 +109,7 @@ class _PaginatedFirestoreListState extends State<PaginatedFirestoreList> {
             _allDocs.isEmpty) {
           return const Center(
             child: CircularProgressIndicator(
-              color: Color(0xFF0F766E),
+              color: Color(0xFF007560),
             ),
           );
         }
@@ -142,7 +142,7 @@ class _PaginatedFirestoreListState extends State<PaginatedFirestoreList> {
                 padding: EdgeInsets.symmetric(vertical: 16),
                 child: Center(
                   child: CircularProgressIndicator(
-                    color: Color(0xFF0F766E),
+                    color: Color(0xFF007560),
                   ),
                 ),
               );

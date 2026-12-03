@@ -67,18 +67,18 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
   Color _getStatusColor(String status) {
     switch (status) {
       case 'active':
-        return const Color(0xFF16C583);
+        return const Color(0xFF00A884);
       case 'sent_to_pharmacy':
-        return Colors.blue;
+        return const Color(0xFF00A884);
       case 'in_preparation':
         return Colors.orange;
       case 'ready':
       case 'out_for_delivery':
         return const Color(0xFF673AB7);
       case 'delivered':
-        return const Color(0xFF2E7D32);
+        return const Color(0xFF007560);
       default:
-        return const Color(0xFF16C583);
+        return const Color(0xFF00A884);
     }
   }
 
@@ -168,7 +168,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Row(
             children: [
-              const Icon(Icons.local_pharmacy_rounded, color: Color(0xFF16C583)),
+              const Icon(Icons.local_pharmacy_rounded, color: Color(0xFF00A884)),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -234,15 +234,15 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                           decoration: BoxDecoration(
-                            color: deliveryOption == 'pickup' ? const Color(0xFF16C583).withOpacity(0.15) : Colors.grey.shade100,
+                            color: deliveryOption == 'pickup' ? const Color(0xFF00A884).withOpacity(0.15) : Colors.grey.shade100,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: deliveryOption == 'pickup' ? const Color(0xFF16C583) : Colors.grey.shade300,
+                              color: deliveryOption == 'pickup' ? const Color(0xFF00A884) : Colors.grey.shade300,
                             ),
                           ),
                           child: Column(
                             children: [
-                              Icon(Icons.storefront, color: deliveryOption == 'pickup' ? const Color(0xFF16C583) : Colors.grey),
+                              Icon(Icons.storefront, color: deliveryOption == 'pickup' ? const Color(0xFF00A884) : Colors.grey),
                               const SizedBox(height: 4),
                               Text('Retrait sur place', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
                             ],
@@ -262,15 +262,15 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                           decoration: BoxDecoration(
-                            color: deliveryOption == 'delivery' ? const Color(0xFF16C583).withOpacity(0.15) : Colors.grey.shade100,
+                            color: deliveryOption == 'delivery' ? const Color(0xFF00A884).withOpacity(0.15) : Colors.grey.shade100,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: deliveryOption == 'delivery' ? const Color(0xFF16C583) : Colors.grey.shade300,
+                              color: deliveryOption == 'delivery' ? const Color(0xFF00A884) : Colors.grey.shade300,
                             ),
                           ),
                           child: Column(
                             children: [
-                              Icon(Icons.delivery_dining, color: deliveryOption == 'delivery' ? const Color(0xFF16C583) : Colors.grey),
+                              Icon(Icons.delivery_dining, color: deliveryOption == 'delivery' ? const Color(0xFF00A884) : Colors.grey),
                               const SizedBox(height: 4),
                               Text('Livraison à domicile', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
                             ],
@@ -307,7 +307,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                     hintText: '+242 ...',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    prefixIcon: const Icon(Icons.phone_in_talk, size: 18, color: Color(0xFF16C583)),
+                    prefixIcon: const Icon(Icons.phone_in_talk, size: 18, color: Color(0xFF00A884)),
                   ),
                   style: GoogleFonts.outfit(fontSize: 13),
                 ),
@@ -331,10 +331,10 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                         decoration: BoxDecoration(
-                          color: active ? const Color(0xFF16C583) : Colors.grey.shade100,
+                          color: active ? const Color(0xFF00A884) : Colors.grey.shade100,
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: active ? const Color(0xFF16C583) : Colors.grey.shade300,
+                            color: active ? const Color(0xFF00A884) : Colors.grey.shade300,
                           ),
                         ),
                         child: Text(
@@ -359,7 +359,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF16C583),
+                backgroundColor: const Color(0xFF00A884),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
               onPressed: () async {
@@ -391,7 +391,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                           'Ordonnance transmise à $chosenName avec succès ! Vous pouvez la contacter directement.',
                           style: GoogleFonts.outfit(),
                         ),
-                        backgroundColor: const Color(0xFF16C583),
+                        backgroundColor: const Color(0xFF00A884),
                       ),
                     );
                     Navigator.pop(context); // fermer la modal
@@ -475,10 +475,10 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                         width: 50,
                         height: 50,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF16C583).withOpacity(0.12),
+                          color: const Color(0xFF00A884).withOpacity(0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.medical_services_outlined, color: Color(0xFF16C583), size: 28),
+                        child: const Icon(Icons.medical_services_outlined, color: Color(0xFF00A884), size: 28),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -533,17 +533,17 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                         decoration: BoxDecoration(
                           color: isMandatory ? Colors.red.withOpacity(0.1) : Colors.green.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: isMandatory ? Colors.red : Colors.green),
+                          border: Border.all(color: isMandatory ? Colors.red : const Color(0xFF00A884)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(isMandatory ? Icons.lock_outline : Icons.autorenew, size: 14, color: isMandatory ? Colors.red : Colors.green),
+                            Icon(isMandatory ? Icons.lock_outline : Icons.autorenew, size: 14, color: isMandatory ? Colors.red : const Color(0xFF00A884)),
                             const SizedBox(width: 4),
                             Text(
                               isMandatory ? 'Non substituable (Strict)' : 'Génériques acceptés',
                               style: GoogleFonts.outfit(
-                                color: isMandatory ? Colors.red : Colors.green,
+                                color: isMandatory ? Colors.red : const Color(0xFF00A884),
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -573,7 +573,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                               children: [
                                 Text('Patient (Protégé par QR Code) :', style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade600)),
                                 const SizedBox(width: 4),
-                                const Icon(Icons.verified_user_rounded, size: 14, color: Color(0xFF16C583)),
+                                const Icon(Icons.verified_user_rounded, size: 14, color: Color(0xFF00A884)),
                               ],
                             ),
                             Row(
@@ -592,7 +592,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                                   child: Icon(
                                     _showName ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                                     size: 18,
-                                    color: const Color(0xFF16C583),
+                                    color: const Color(0xFF00A884),
                                   ),
                                 ),
                               ],
@@ -614,7 +614,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                               ),
                               Text(
                                 patientId,
-                                style: GoogleFonts.outfit(fontSize: 13, color: const Color(0xFF16C583), fontWeight: FontWeight.w800),
+                                style: GoogleFonts.outfit(fontSize: 13, color: const Color(0xFF00A884), fontWeight: FontWeight.w800),
                               ),
                             ],
                           ),
@@ -690,8 +690,8 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                           children: [
                             CircleAvatar(
                               radius: 12,
-                              backgroundColor: const Color(0xFF16C583).withOpacity(0.2),
-                              child: Text('$idx', style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF16C583))),
+                              backgroundColor: const Color(0xFF00A884).withOpacity(0.2),
+                              child: Text('$idx', style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF00A884))),
                             ),
                             const SizedBox(width: 10),
                             Expanded(
@@ -728,7 +728,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.verified, color: Color(0xFF2E7D32), size: 28),
+                        const Icon(Icons.verified, color: Color(0xFF007560), size: 28),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -736,11 +736,11 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                             children: [
                               Text(
                                 'Signature Électronique Certifiée',
-                                style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold, color: const Color(0xFF1B5E20)),
+                                style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold, color: const Color(0xFF007560)),
                               ),
                               Text(
                                 signature,
-                                style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF2E7D32)),
+                                style: GoogleFonts.outfit(fontSize: 11, color: const Color(0xFF007560)),
                               ),
                             ],
                           ),
@@ -778,7 +778,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF16C583).withOpacity(0.2),
+                                  color: const Color(0xFF00A884).withOpacity(0.2),
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text('Partenaire vérifié', style: GoogleFonts.outfit(fontSize: 10, color: const Color(0xFF15803D), fontWeight: FontWeight.bold)),
@@ -801,7 +801,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                               Expanded(
                                 child: ElevatedButton.icon(
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF165AC5),
+                                    backgroundColor: const Color(0xFF007560),
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(vertical: 10),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -820,7 +820,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                               Expanded(
                                 child: ElevatedButton.icon(
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF0F7A63),
+                                    backgroundColor: const Color(0xFF007560),
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(vertical: 10),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -879,8 +879,8 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                     height: 48,
                     child: OutlinedButton.icon(
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF0F7A63),
-                        side: const BorderSide(color: Color(0xFF0F7A63), width: 1.5),
+                        foregroundColor: const Color(0xFF007560),
+                        side: const BorderSide(color: Color(0xFF007560), width: 1.5),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
                       icon: const Icon(Icons.file_download_outlined, size: 20),
@@ -906,7 +906,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                       height: 50,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF16C583),
+                          backgroundColor: const Color(0xFF00A884),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           elevation: 0,
                         ),

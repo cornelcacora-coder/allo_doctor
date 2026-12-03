@@ -672,8 +672,8 @@ class BarcodeScannerWidget extends StatefulWidget {
 
 class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
   // ── Couleurs ──────────────────────────────────────────
-  static const Color _primary = Color(0xFF0F7A63);
-  static const Color _accent = Color(0xFF16CB83);
+  static const Color _primary = Color(0xFF007560);
+  static const Color _accent = Color(0xFF00A884);
   static const Color _bg = Color(0xFFF4F7F6);
 
   // ── Identifiant pharmacie sécurisé ────────────────────
@@ -2042,7 +2042,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
             decoration: InputDecoration(
               hintText: 'Rechercher par nom, DCI, marque ou code-barres…',
               hintStyle: GoogleFonts.outfit(color: Colors.grey.shade400, fontSize: 13),
-              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF0F7A63)),
+              prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF007560)),
               suffixIcon: _searchQuery.isNotEmpty
                   ? IconButton(
                       icon: const Icon(Icons.clear_rounded, size: 18),
@@ -2270,7 +2270,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
                 runSpacing: 6,
                 children: [
                   if (p.dosage.isNotEmpty)
-                    _miniBadge('📏 ${p.dosage}', const Color(0xFFE8F5E9), const Color(0xFF2E7D32)),
+                    _miniBadge('📏 ${p.dosage}', const Color(0xFFE8F5E9), const Color(0xFF007560)),
                   if (p.form.isNotEmpty)
                     _miniBadge('💊 ${p.form}', const Color(0xFFEDE7F6), const Color(0xFF5E35B1)),
                   _miniBadge(
@@ -2643,7 +2643,7 @@ class _MobileCameraScannerPageState extends State<_MobileCameraScannerPage> {
             ),
           if (_checking && _errorMsg == null)
             const Center(
-              child: CircularProgressIndicator(color: Color(0xFF16C583)),
+              child: CircularProgressIndicator(color: Color(0xFF00A884)),
             ),
           if (_permissionGranted && _errorMsg == null)
             Center(
@@ -2651,7 +2651,7 @@ class _MobileCameraScannerPageState extends State<_MobileCameraScannerPage> {
                 width: 260,
                 height: 160,
                 decoration: BoxDecoration(
-                  border: Border.all(color: const Color(0xFF16C583), width: 3),
+                  border: Border.all(color: const Color(0xFF00A884), width: 3),
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),

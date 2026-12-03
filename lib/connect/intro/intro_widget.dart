@@ -81,7 +81,7 @@ class _IntroWidgetState extends State<IntroWidget> {
                               height: 60.0,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: const Color(0xFF00E676).withValues(alpha: 0.25),
+                                color: const Color(0xFF00A884).withValues(alpha: 0.25),
                               ),
                               child: const Icon(
                                 Icons.add_rounded,
@@ -258,10 +258,10 @@ class _IntroWidgetState extends State<IntroWidget> {
                           subtitle: 'Hôpital, clinique ou Laboratoire',
                           icon: Icons.local_hospital_rounded,
                           imageAsset: 'assets/images/real_hospital.jpg',
-                          iconBgColor: const Color(0xFF00C853),
+                          iconBgColor: const Color(0xFF00A884),
                           cardBgColor: const Color(0xFFEFFBF3),
                           borderColor: const Color(0xFFC7F3D6),
-                          arrowColor: const Color(0xFF00C853),
+                          arrowColor: const Color(0xFF00A884),
                           onTap: () => context.pushNamed(LoginClinicWidget.routeName),
                         ),
                         const SizedBox(height: 14.0),
@@ -292,14 +292,14 @@ class _IntroWidgetState extends State<IntroWidget> {
                                   Container(
                                     width: 36.0,
                                     height: 1.5,
-                                    color: const Color(0xFF00C853).withValues(alpha: 0.4),
+                                    color: const Color(0xFF00A884).withValues(alpha: 0.4),
                                   ),
                                   const SizedBox(width: 8.0),
                                   Container(
                                     width: 28.0,
                                     height: 28.0,
                                     decoration: const BoxDecoration(
-                                      color: Color(0xFF00C853),
+                                      color: Color(0xFF00A884),
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(
@@ -312,7 +312,7 @@ class _IntroWidgetState extends State<IntroWidget> {
                                   Container(
                                     width: 36.0,
                                     height: 1.5,
-                                    color: const Color(0xFF00C853).withValues(alpha: 0.4),
+                                    color: const Color(0xFF00A884).withValues(alpha: 0.4),
                                   ),
                                 ],
                               ),
@@ -508,7 +508,7 @@ class _IntroHeaderWavePainter extends CustomPainter {
     // Fond vert dégradé avec vagues courbées
     final rect = Rect.fromLTWH(0, 0, w, h);
     final bgGradient = const LinearGradient(
-      colors: [Color(0xFF004D30), Color(0xFF00754A), Color(0xFF00A86B)],
+      colors: [Color(0xFF004D30), Color(0xFF00754A), Color(0xFF00A884)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ).createShader(rect);
@@ -555,7 +555,7 @@ class _IntroHeaderWavePainter extends CustomPainter {
     wavePath.close();
 
     final wavePaint = Paint()
-      ..color = const Color(0xFF00E676).withValues(alpha: 0.25)
+      ..color = const Color(0xFF00A884).withValues(alpha: 0.25)
       ..style = PaintingStyle.fill;
 
     canvas.drawPath(wavePath, wavePaint);

@@ -252,7 +252,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                 ? '🚨 Patient $patientName admis en Urgence (Tri ${_triageColor.toUpperCase()}) ✓'
                 : '🏥 Patient $patientName admis en $_currentServiceName ✓',
           ),
-          backgroundColor: const Color(0xFF0F766E),
+          backgroundColor: const Color(0xFF007560),
         ));
         widget.onAdmitted?.call();
       }
@@ -283,7 +283,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
             ),
             child: Icon(
               _isUrgence ? Icons.emergency_rounded : Icons.person_add_alt_1_rounded,
-              color: _isUrgence ? const Color(0xFFDC2626) : const Color(0xFF0F766E),
+              color: _isUrgence ? const Color(0xFFDC2626) : const Color(0xFF007560),
               size: 22,
             ),
           ),
@@ -329,7 +329,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(
-                            color: _selectedTab == 0 ? const Color(0xFF0F766E) : Colors.transparent,
+                            color: _selectedTab == 0 ? const Color(0xFF007560) : Colors.transparent,
                             borderRadius: BorderRadius.circular(9),
                           ),
                           alignment: Alignment.center,
@@ -362,7 +362,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(
-                            color: _selectedTab == 1 ? const Color(0xFF0F766E) : Colors.transparent,
+                            color: _selectedTab == 1 ? const Color(0xFF007560) : Colors.transparent,
                             borderRadius: BorderRadius.circular(9),
                           ),
                           alignment: Alignment.center,
@@ -403,7 +403,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                     decoration: InputDecoration(
                       labelText: 'Rechercher le patient (Nom ou Téléphone)',
                       hintText: 'Ex: 06 123 45 67 ou Cora...',
-                      prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF0F766E)),
+                      prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF007560)),
                       suffixIcon: _isSearching
                           ? const Padding(padding: EdgeInsets.all(10), child: SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)))
                           : (_searchCtrl.text.isNotEmpty
@@ -437,10 +437,10 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                             dense: true,
                             leading: CircleAvatar(
                               radius: 16,
-                              backgroundColor: const Color(0xFF0F766E).withOpacity(0.15),
+                              backgroundColor: const Color(0xFF007560).withOpacity(0.15),
                               child: Text(
                                 (p['name'] as String).isNotEmpty ? (p['name'] as String)[0].toUpperCase() : 'P',
-                                style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: const Color(0xFF0F766E)),
+                                style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: const Color(0xFF007560)),
                               ),
                             ),
                             title: Text(p['name'] as String, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 13)),
@@ -448,7 +448,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                               '${p['phone']}${(p['blood_group'] as String).isNotEmpty ? " · Groupe: ${p['blood_group']}" : ""}',
                               style: GoogleFonts.outfit(fontSize: 11),
                             ),
-                            trailing: const Icon(Icons.check_circle_outline, color: Color(0xFF0F766E), size: 18),
+                            trailing: const Icon(Icons.check_circle_outline, color: Color(0xFF007560), size: 18),
                             onTap: () {
                               setState(() {
                                 _selectedPatient = p;
@@ -483,13 +483,13 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                     decoration: BoxDecoration(
                       color: const Color(0xFFE0F2F1),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFF0F766E), width: 1.5),
+                      border: Border.all(color: const Color(0xFF007560), width: 1.5),
                     ),
                     child: Row(
                       children: [
                         CircleAvatar(
                           radius: 20,
-                          backgroundColor: const Color(0xFF0F766E),
+                          backgroundColor: const Color(0xFF007560),
                           child: Text(
                             (_selectedPatient!['name'] as String).isNotEmpty
                                 ? (_selectedPatient!['name'] as String)[0].toUpperCase()
@@ -509,7 +509,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                                     style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14),
                                   ),
                                   const SizedBox(width: 6),
-                                  const Icon(Icons.verified, color: Color(0xFF0F766E), size: 16),
+                                  const Icon(Icons.verified, color: Color(0xFF007560), size: 16),
                                 ],
                               ),
                               Text(
@@ -611,7 +611,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                     _buildTriageChip('rouge', '🔴 Rouge (Vital)', Colors.red),
                     _buildTriageChip('orange', '🟠 Orange', Colors.orange),
                     _buildTriageChip('jaune', '🟡 Jaune', Colors.amber.shade700),
-                    _buildTriageChip('vert', '🟢 Vert', Colors.green),
+                    _buildTriageChip('vert', '🟢 Vert', const Color(0xFF00A884)),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -672,7 +672,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
-            backgroundColor: _isUrgence ? const Color(0xFFDC2626) : const Color(0xFF0F766E),
+            backgroundColor: _isUrgence ? const Color(0xFFDC2626) : const Color(0xFF007560),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           ),

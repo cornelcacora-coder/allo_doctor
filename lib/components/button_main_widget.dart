@@ -61,7 +61,7 @@ class _ButtonMainWidgetState extends State<ButtonMainWidget> {
         height: 40.0,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [FlutterFlowTheme.of(context).primary, Color(0xFF16C583)],
+            colors: [FlutterFlowTheme.of(context).primary, Color(0xFF00A884)],
             stops: [0.0, 1.0],
             begin: AlignmentDirectional(1.0, -1.0),
             end: AlignmentDirectional(-1.0, 1.0),

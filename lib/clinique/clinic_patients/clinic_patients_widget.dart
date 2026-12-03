@@ -69,7 +69,7 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
         key: scaffoldKey,
         backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         appBar: AppBar(
-          backgroundColor: const Color(0xFF0F766E),
+          backgroundColor: const Color(0xFF007560),
           automaticallyImplyLeading: false,
           title: Column(
             mainAxisSize: MainAxisSize.max,
@@ -162,7 +162,7 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                           width: 4.0,
                           height: 24.0,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF165C40),
+                            color: const Color(0xFF007560),
                             borderRadius: BorderRadius.circular(2.0),
                             shape: BoxShape.rectangle,
                           ),
@@ -194,7 +194,7 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                       label: Text('Admettre',
                           style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white)),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0F766E),
+                        backgroundColor: const Color(0xFF007560),
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                       ),
@@ -223,7 +223,7 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                             style: GoogleFonts.outfit(
                               fontSize: 12.5,
                               fontWeight: FontWeight.bold,
-                              color: const Color(0xFF0F766E),
+                              color: const Color(0xFF007560),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -250,14 +250,14 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                                         Text(pName, style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 14)),
                                         Text(
                                           '📍 $svcName${motif.isNotEmpty ? ' · $motif' : ''}',
-                                          style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF0F766E)),
+                                          style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF007560)),
                                         ),
                                       ],
                                     ),
                                   ),
                                   IconButton(
                                     tooltip: 'Ouvrir dossier',
-                                    icon: const Icon(Icons.folder_shared_outlined, color: Color(0xFF0F766E)),
+                                    icon: const Icon(Icons.folder_shared_outlined, color: Color(0xFF007560)),
                                     onPressed: () {
                                       Navigator.push(
                                         context,
@@ -397,16 +397,16 @@ class _ClinicPatientsWidgetState extends State<ClinicPatientsWidget> {
                             child: Center(
                               child: OutlinedButton.icon(
                                 onPressed: () => setState(() => _displayedCount += 10),
-                                icon: const Icon(Icons.expand_more_rounded, color: Color(0xFF0F766E)),
+                                icon: const Icon(Icons.expand_more_rounded, color: Color(0xFF007560)),
                                 label: Text(
                                   'Voir plus (${displayedDocs.length - _displayedCount} restant(s))',
                                   style: GoogleFonts.outfit(
-                                    color: const Color(0xFF0F766E),
+                                    color: const Color(0xFF007560),
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
                                 style: OutlinedButton.styleFrom(
-                                  side: const BorderSide(color: Color(0xFF0F766E)),
+                                  side: const BorderSide(color: Color(0xFF007560)),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10),
                                   ),

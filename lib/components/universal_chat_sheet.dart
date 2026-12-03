@@ -260,7 +260,7 @@ class _UniversalChatSheetState extends State<UniversalChatSheet> {
         return const Color(0xFF005A3A);
       case 'pharmacie':
       case 'pharmacist':
-        return const Color(0xFF00875A);
+        return const Color(0xFF007560);
       case 'clinique':
         return const Color(0xFF0F8A7E);
       case 'livreur':
@@ -1361,7 +1361,7 @@ class _ConversationTile extends StatelessWidget {
         return const Color(0xFF005A3A);
       case 'pharmacie':
       case 'pharmacist':
-        return const Color(0xFF00875A);
+        return const Color(0xFF007560);
       case 'clinique':
         return const Color(0xFF0F8A7E);
       case 'livreur':

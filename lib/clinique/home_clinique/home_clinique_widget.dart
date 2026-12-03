@@ -157,7 +157,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
         key: scaffoldKey,
         backgroundColor: const Color(0xFFF7F9FA),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF0F766E),
+          backgroundColor: const Color(0xFF007560),
           automaticallyImplyLeading: false,
           elevation: 2.0,
           title: Row(
@@ -376,13 +376,13 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                             fit: BoxFit.cover,
                                             errorWidget: (context, url, error) => const Icon(
                                               Icons.local_hospital_rounded,
-                                              color: Color(0xFF165C40),
+                                              color: Color(0xFF007560),
                                               size: 32,
                                             ),
                                           )
                                         : const Icon(
                                             Icons.local_hospital_rounded,
-                                            color: Color(0xFF165C40),
+                                            color: Color(0xFF007560),
                                             size: 32,
                                           ),
                                   ),
@@ -399,7 +399,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                             width: 7.0,
                                             height: 7.0,
                                             decoration: const BoxDecoration(
-                                              color: Color(0xFF16CB83),
+                                              color: Color(0xFF00A884),
                                               shape: BoxShape.circle,
                                             ),
                                           ),
@@ -447,11 +447,11 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                             padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
                                             decoration: BoxDecoration(
                                               color: isValidated
-                                                  ? const Color(0xFF16CB83).withOpacity(0.22)
+                                                  ? const Color(0xFF00A884).withOpacity(0.22)
                                                   : Colors.white.withOpacity(0.2),
                                               borderRadius: BorderRadius.circular(12.0),
                                               border: Border.all(
-                                                color: isValidated ? const Color(0xFF16CB83) : Colors.white70,
+                                                color: isValidated ? const Color(0xFF00A884) : Colors.white70,
                                                 width: 1.0,
                                               ),
                                             ),
@@ -460,7 +460,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                               children: [
                                                 Icon(
                                                   isValidated ? Icons.verified_rounded : Icons.pending_outlined,
-                                                  color: isValidated ? const Color(0xFF16CB83) : Colors.white,
+                                                  color: isValidated ? const Color(0xFF00A884) : Colors.white,
                                                   size: 14.0,
                                                 ),
                                                 const SizedBox(width: 5.0),
@@ -1027,11 +1027,11 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                       Container(
                                         padding: const EdgeInsets.all(6),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF0F766E).withOpacity(0.12),
+                                          color: const Color(0xFF007560).withOpacity(0.12),
                                           borderRadius: BorderRadius.circular(8),
                                         ),
                                         child: const Icon(Icons.analytics_rounded,
-                                            color: Color(0xFF0F766E), size: 18),
+                                            color: Color(0xFF007560), size: 18),
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
@@ -1049,7 +1049,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                     style: GoogleFonts.outfit(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: const Color(0xFF0F766E),
+                                      color: const Color(0xFF007560),
                                     ),
                                   ),
                                 ],
@@ -1085,14 +1085,14 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                 padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
-                                    colors: [Color(0xFF0F766E), Color(0xFF169E8E)],
+                                    colors: [Color(0xFF007560), Color(0xFF169E8E)],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                   ),
                                   borderRadius: BorderRadius.circular(18),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: const Color(0xFF0F766E).withOpacity(0.25),
+                                      color: const Color(0xFF007560).withOpacity(0.25),
                                       blurRadius: 14,
                                       offset: const Offset(0, 6),
                                     ),
@@ -1217,7 +1217,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                         value: '${periodRdv.length}',
                                         subtitle: '$rdvConfirmed confirmés · $rdvPending attente',
                                         icon: Icons.calendar_month_rounded,
-                                        color: const Color(0xFF0F766E),
+                                        color: const Color(0xFF007560),
                                       ),
                                       const SizedBox(width: 10),
                                       _buildClinicKpiCard(
@@ -1225,7 +1225,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                         value: '${periodEpisodes.length}',
                                         subtitle: '$activeEpisodes actifs · $dischargedEpisodes sortis',
                                         icon: Icons.people_alt_rounded,
-                                        color: const Color(0xFF165AC5),
+                                        color: const Color(0xFF007560),
                                       ),
                                     ],
                                   ),
@@ -1237,7 +1237,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                         value: '${periodLabs.length}',
                                         subtitle: '$labsDone terminées · $labsPending en cours',
                                         icon: Icons.biotech_rounded,
-                                        color: const Color(0xFF00A651),
+                                        color: const Color(0xFF00A884),
                                       ),
                                       const SizedBox(width: 10),
                                       _buildClinicKpiCard(
@@ -1385,10 +1385,10 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                               isCurved: true,
                                               preventCurveOverShooting: true,
                                               color: _chartMetric == 'rdv'
-                                                  ? const Color(0xFF0F766E)
+                                                  ? const Color(0xFF007560)
                                                   : _chartMetric == 'patients'
-                                                      ? const Color(0xFF165AC5)
-                                                      : const Color(0xFF00A651),
+                                                      ? const Color(0xFF007560)
+                                                      : const Color(0xFF00A884),
                                               barWidth: 3,
                                               dotData: const FlDotData(show: true),
                                               belowBarData: BarAreaData(
@@ -1398,10 +1398,10 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
                                                   end: Alignment.bottomCenter,
                                                   colors: [
                                                     (_chartMetric == 'rdv'
-                                                            ? const Color(0xFF0F766E)
+                                                            ? const Color(0xFF007560)
                                                             : _chartMetric == 'patients'
-                                                                ? const Color(0xFF165AC5)
-                                                                : const Color(0xFF00A651))
+                                                                ? const Color(0xFF007560)
+                                                                : const Color(0xFF00A884))
                                                         .withOpacity(0.24),
                                                     Colors.transparent,
                                                   ],
@@ -1440,7 +1440,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 8),
           decoration: BoxDecoration(
-            color: active ? const Color(0xFF0F766E) : Colors.transparent,
+            color: active ? const Color(0xFF007560) : Colors.transparent,
             borderRadius: BorderRadius.circular(9),
           ),
           alignment: Alignment.center,
@@ -1464,7 +1464,7 @@ class _HomeCliniqueWidgetState extends State<HomeCliniqueWidget> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFF0F766E) : Colors.transparent,
+          color: active ? const Color(0xFF007560) : Colors.transparent,
           borderRadius: BorderRadius.circular(8),
         ),
         child: Text(

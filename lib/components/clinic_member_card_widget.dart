@@ -125,7 +125,7 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
               height: 45.0,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF0F766E), Color(0xFF14B8A6)],
+                  colors: [Color(0xFF007560), Color(0xFF14B8A6)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -190,7 +190,7 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
                     children: [
                       Container(
                         decoration: BoxDecoration(
-                          color: const Color(0xFF0F766E).withOpacity(0.10),
+                          color: const Color(0xFF007560).withOpacity(0.10),
                           borderRadius: BorderRadius.circular(6.0),
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
@@ -200,7 +200,7 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.outfit(
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF0F766E),
+                            color: const Color(0xFF007560),
                             fontSize: 11.0,
                           ),
                         ),
@@ -250,7 +250,7 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
             // ─── Bouton Modifier ✏️ ───
             if (widget.onEdit != null)
               IconButton(
-                icon: const Icon(Icons.edit_outlined, color: Color(0xFF0F766E), size: 21.0),
+                icon: const Icon(Icons.edit_outlined, color: Color(0xFF007560), size: 21.0),
                 tooltip: 'Modifier (Spécialité, Langues...)',
                 onPressed: () async {
                   await widget.onEdit?.call();
@@ -294,7 +294,7 @@ class _ClinicMemberCardWidgetState extends State<ClinicMemberCardWidget> {
                 await widget.onToggleActive?.call(newValue);
               },
               activeColor: Colors.white,
-              activeTrackColor: const Color(0xFF0F766E),
+              activeTrackColor: const Color(0xFF007560),
               inactiveTrackColor: FlutterFlowTheme.of(context).alternate,
               inactiveThumbColor: FlutterFlowTheme.of(context).secondaryBackground,
             ),

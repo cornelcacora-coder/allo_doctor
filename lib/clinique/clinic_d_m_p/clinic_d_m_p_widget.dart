@@ -127,7 +127,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0F766E),
+              backgroundColor: const Color(0xFF007560),
             ),
             onPressed: () => Navigator.pop(ctx, controller.text.trim()),
             child: const Text('Ajouter', style: TextStyle(color: Colors.white)),
@@ -143,7 +143,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
         }, SetOptions(merge: true));
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('$title ajouté avec succès !'), backgroundColor: const Color(0xFF16C583)),
+            SnackBar(content: Text('$title ajouté avec succès !'), backgroundColor: const Color(0xFF00A884)),
           );
         }
       } catch (e) {
@@ -241,7 +241,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0F766E),
+              backgroundColor: const Color(0xFF007560),
             ),
             onPressed: () => Navigator.pop(dialogCtx, controller.text.trim()),
             child: const Text("Enregistrer", style: TextStyle(color: Colors.white)),
@@ -261,7 +261,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text("Photo du patient mise à jour avec succès !"),
-              backgroundColor: Color(0xFF16C583),
+              backgroundColor: Color(0xFF00A884),
             ),
           );
         }
@@ -454,7 +454,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
             key: scaffoldKey,
             backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
             appBar: AppBar(
-              backgroundColor: const Color(0xFF0F766E),
+              backgroundColor: const Color(0xFF007560),
               automaticallyImplyLeading: false,
               title: Column(
                 mainAxisSize: MainAxisSize.max,
@@ -537,7 +537,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                         shape: BoxShape.circle,
                                         color: const Color(0x34D2C239),
                                         border: Border.all(
-                                          color: const Color(0xFF0F766E),
+                                          color: const Color(0xFF007560),
                                           width: 1.5,
                                         ),
                                       ),
@@ -550,7 +550,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                           placeholder: Container(
                                             width: 55.0,
                                             height: 55.0,
-                                            color: const Color(0xFF0F766E),
+                                            color: const Color(0xFF007560),
                                             alignment: Alignment.center,
                                             child: Text(
                                               currentPatientName.trim().isNotEmpty
@@ -572,7 +572,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                         width: 22.0,
                                         height: 22.0,
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF0F766E),
+                                          color: const Color(0xFF007560),
                                           shape: BoxShape.circle,
                                           border: Border.all(
                                             color: FlutterFlowTheme.of(context).secondaryBackground,
@@ -680,7 +680,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 10.0),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0F766E),
+                                color: const Color(0xFF007560),
                                 borderRadius: BorderRadius.circular(10.0),
                               ),
                               child: Row(
@@ -812,7 +812,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                             children: [
                                               Icon(
                                                 Icons.verified_user_outlined,
-                                                color: const Color(0xFF0F766E),
+                                                color: const Color(0xFF007560),
                                                 size: 18.0,
                                               ),
                                               Column(
@@ -932,7 +932,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                         ),
                                                     enabledBorder: UnderlineInputBorder(
                                                       borderSide: BorderSide(
-                                                        color: const Color(0xFF0F766E),
+                                                        color: const Color(0xFF007560),
                                                         width: 1.0,
                                                       ),
                                                     ),
@@ -961,7 +961,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                         ),
                                                     enabledBorder: UnderlineInputBorder(
                                                       borderSide: BorderSide(
-                                                        color: const Color(0xFF0F766E),
+                                                        color: const Color(0xFF007560),
                                                         width: 1.0,
                                                       ),
                                                     ),
@@ -990,7 +990,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                         ),
                                                     enabledBorder: UnderlineInputBorder(
                                                       borderSide: BorderSide(
-                                                        color: const Color(0xFF0F766E),
+                                                        color: const Color(0xFF007560),
                                                         width: 1.0,
                                                       ),
                                                     ),
@@ -1019,7 +1019,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                         ),
                                                     enabledBorder: UnderlineInputBorder(
                                                       borderSide: BorderSide(
-                                                        color: const Color(0xFF0F766E),
+                                                        color: const Color(0xFF007560),
                                                         width: 1.0,
                                                       ),
                                                     ),
@@ -1210,7 +1210,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                           hintText: 'Molécule - Ex : Penicilline ...',
                                                           hintStyle: FlutterFlowTheme.of(context).labelMedium,
                                                           enabledBorder: const UnderlineInputBorder(
-                                                            borderSide: BorderSide(color: Color(0xFF165AC5), width: 1.0),
+                                                            borderSide: BorderSide(color: Color(0xFF007560), width: 1.0),
                                                           ),
                                                           focusedBorder: const UnderlineInputBorder(
                                                             borderSide: BorderSide(color: Color(0x00000000), width: 1.0),
@@ -1263,7 +1263,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                           hintText: 'Quantité - Ex : 1 boite',
                                                           hintStyle: FlutterFlowTheme.of(context).labelMedium,
                                                           enabledBorder: const UnderlineInputBorder(
-                                                            borderSide: BorderSide(color: Color(0xFF165AC5), width: 1.0),
+                                                            borderSide: BorderSide(color: Color(0xFF007560), width: 1.0),
                                                           ),
                                                           focusedBorder: const UnderlineInputBorder(
                                                             borderSide: BorderSide(color: Color(0x00000000), width: 1.0),
@@ -1316,7 +1316,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                           hintText: 'Posologie - Ex : 1 cp x 2 par jour',
                                                           hintStyle: FlutterFlowTheme.of(context).labelMedium,
                                                           enabledBorder: const UnderlineInputBorder(
-                                                            borderSide: BorderSide(color: Color(0xFF165AC5), width: 1.0),
+                                                            borderSide: BorderSide(color: Color(0xFF007560), width: 1.0),
                                                           ),
                                                           focusedBorder: const UnderlineInputBorder(
                                                             borderSide: BorderSide(color: Color(0x00000000), width: 1.0),
@@ -1366,7 +1366,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                     height: 38.0,
                                                     decoration: BoxDecoration(
                                                       gradient: const LinearGradient(
-                                                        colors: [Color(0xFF16C583), Color(0xFF0F9D58)],
+                                                        colors: [Color(0xFF00A884), Color(0xFF0F9D58)],
                                                         stops: [0.0, 1.0],
                                                         begin: AlignmentDirectional(1.0, -1.0),
                                                         end: AlignmentDirectional(-1.0, 1.0),
@@ -1631,7 +1631,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                     hintText: 'Décrivez ici ...',
                                                     hintStyle: FlutterFlowTheme.of(context).labelMedium,
                                                     enabledBorder: const UnderlineInputBorder(
-                                                      borderSide: BorderSide(color: Color(0xFF165AC5), width: 1.0),
+                                                      borderSide: BorderSide(color: Color(0xFF007560), width: 1.0),
                                                     ),
                                                     focusedBorder: const UnderlineInputBorder(
                                                       borderSide: BorderSide(color: Color(0x00000000), width: 1.0),
@@ -1677,7 +1677,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                         ScaffoldMessenger.of(context).showSnackBar(
                                                           const SnackBar(
                                                             content: Text('Histoire de la maladie enregistrée avec succès.'),
-                                                            backgroundColor: Color(0xFF16C583),
+                                                            backgroundColor: Color(0xFF00A884),
                                                           ),
                                                         );
                                                       }
@@ -1923,7 +1923,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               final exName = examCtrl.text.trim();
               if (exName.isEmpty) return;
@@ -1954,7 +1954,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
                     content: Text('Examen prescrit et envoyé au Laboratoire ✓'),
-                    backgroundColor: Color(0xFF0F766E),
+                    backgroundColor: Color(0xFF007560),
                   ),
                 );
               }

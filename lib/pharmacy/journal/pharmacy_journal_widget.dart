@@ -289,7 +289,7 @@ class _PharmacyJournalWidgetState extends State<PharmacyJournalWidget> {
     Color iconColor;
     if (isWithdrawal) {
       icon = Icons.arrow_outward_rounded;
-      iconColor = const Color(0xFF8A0DCE);
+      iconColor = const Color(0xFF0F8A7E);
     } else if (type == 'commande') {
       icon = Icons.local_shipping_rounded;
       iconColor = const Color(0xFF007560);
@@ -298,7 +298,7 @@ class _PharmacyJournalWidgetState extends State<PharmacyJournalWidget> {
       iconColor = const Color(0xFF0F8A7E);
     } else {
       icon = Icons.point_of_sale_rounded;
-      iconColor = const Color(0xFF16CB83);
+      iconColor = const Color(0xFF00A884);
     }
 
     return Container(
@@ -371,7 +371,7 @@ class _PharmacyJournalWidgetState extends State<PharmacyJournalWidget> {
             style: GoogleFonts.outfit(
               fontWeight: FontWeight.bold,
               fontSize: 14,
-              color: isWithdrawal ? const Color(0xFFE67E22) : const Color(0xFF16CB83),
+              color: isWithdrawal ? const Color(0xFFE67E22) : const Color(0xFF00A884),
             ),
           ),
           if (!isWithdrawal) ...[

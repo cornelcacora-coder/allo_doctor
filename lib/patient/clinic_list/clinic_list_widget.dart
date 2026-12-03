@@ -55,9 +55,9 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                 color: selected ? Colors.white : theme.primaryText)),
         selected: selected,
         showCheckmark: false,
-        selectedColor: const Color(0xFF0F5C4D),
+        selectedColor: const Color(0xFF007560),
         backgroundColor: theme.secondaryBackground,
-        side: BorderSide(color: selected ? const Color(0xFF0F5C4D) : theme.alternate),
+        side: BorderSide(color: selected ? const Color(0xFF007560) : theme.alternate),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         onSelected: (_) => safeSetState(() => _serviceFilter = key),
       );
@@ -415,7 +415,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                              child: Column(
                                                mainAxisSize: MainAxisSize.min,
                                                children: [
-                                                 Icon(Icons.local_hospital_outlined, size: 56.0, color: Color(0xFF165AC5)),
+                                                 Icon(Icons.local_hospital_outlined, size: 56.0, color: Color(0xFF007560)),
                                                  SizedBox(height: 12.0),
                                                  Text(
                                                    AppI18n.instance.t('no_clinic_available'),
@@ -440,7 +440,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                            child: Padding(
                                              padding: EdgeInsets.all(20.0),
                                              child: CircularProgressIndicator(
-                                               valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF165AC5)),
+                                               valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF007560)),
                                              ),
                                            ),
                                          );
@@ -480,7 +480,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                              child: Column(
                                                mainAxisSize: MainAxisSize.min,
                                                children: [
-                                                 Icon(Icons.local_hospital_outlined, size: 56.0, color: Color(0xFF165AC5)),
+                                                 Icon(Icons.local_hospital_outlined, size: 56.0, color: Color(0xFF007560)),
                                                  SizedBox(height: 12.0),
                                                  Text(
                                                    AppI18n.instance.t('no_clinic_available'),

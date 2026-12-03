@@ -50,7 +50,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
     return Scaffold(
       backgroundColor: const Color(0xFFF6F8FB),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0F766E),
+        backgroundColor: const Color(0xFF007560),
         elevation: 2.0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 20),
@@ -205,13 +205,13 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
 
     switch (status) {
       case 'confirmed':
-        statusColor = const Color(0xFF0F766E);
+        statusColor = const Color(0xFF007560);
         statusBg = const Color(0xFFE8F0FE);
         statusLabel = AppI18n.instance.t('status_confirmed_prep');
         statusIcon = Icons.autorenew;
         break;
       case 'delivered':
-        statusColor = const Color(0xFF16C583);
+        statusColor = const Color(0xFF00A884);
         statusBg = const Color(0xFFE8F8F1);
         statusLabel = AppI18n.instance.t('status_delivered_ready');
         statusIcon = Icons.check_circle_outline;
@@ -325,7 +325,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                       style: GoogleFonts.outfit(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF0F766E),
+                        color: const Color(0xFF007560),
                       ),
                     ),
                   ],
@@ -347,7 +347,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                 Icon(
                   deliveryMode == 'delivery' ? Icons.delivery_dining : Icons.storefront,
                   size: 16,
-                  color: const Color(0xFF0F766E),
+                  color: const Color(0xFF007560),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -377,7 +377,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
                     style: GoogleFonts.outfit(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF0F766E),
+                      color: const Color(0xFF007560),
                     ),
                   ),
               ],
@@ -389,8 +389,8 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
             width: double.infinity,
             child: OutlinedButton.icon(
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF0F7A63),
-                side: const BorderSide(color: Color(0xFF0F7A63)),
+                foregroundColor: const Color(0xFF007560),
+                side: const BorderSide(color: Color(0xFF007560)),
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
               ),
@@ -424,7 +424,7 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
               width: double.infinity,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F766E),
+                  backgroundColor: const Color(0xFF007560),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(vertical: 8),

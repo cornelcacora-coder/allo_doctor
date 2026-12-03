@@ -18,7 +18,7 @@ class ThemeToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final defaultColor = isDark ? const Color(0xFFFFC107) : const Color(0xFF0F7A63);
+    final defaultColor = isDark ? const Color(0xFFFFC107) : const Color(0xFF007560);
     final iconColor = color ?? defaultColor;
 
     return Material(

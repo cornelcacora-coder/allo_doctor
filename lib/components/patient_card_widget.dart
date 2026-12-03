@@ -132,7 +132,7 @@ class _PatientCardWidgetState extends State<PatientCardWidget> {
                       height: 20.0,
                       decoration: BoxDecoration(
                         color: widget!.type.toLowerCase().contains('domicile')
-                            ? Color(0xFF16CB83)
+                            ? Color(0xFF00A884)
                             : FlutterFlowTheme.of(context).tertiary,
                         shape: BoxShape.circle,
                       ),

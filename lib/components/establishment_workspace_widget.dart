@@ -35,7 +35,7 @@ class EstablishmentWorkspaceWidget extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 6),
               child: Row(
                 children: [
-                  const Icon(Icons.local_hospital_rounded, color: Color(0xFF0F766E), size: 18),
+                  const Icon(Icons.local_hospital_rounded, color: Color(0xFF007560), size: 18),
                   const SizedBox(width: 6),
                   Text(
                     'MES ÉTABLISSEMENTS & GARDES',
@@ -43,7 +43,7 @@ class EstablishmentWorkspaceWidget extends StatelessWidget {
                       fontSize: 12.5,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.5,
-                      color: const Color(0xFF0F766E),
+                      color: const Color(0xFF007560),
                     ),
                   ),
                 ],
@@ -98,7 +98,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
           content: Text(val
               ? '🟢 Prise de garde activée pour $serviceName'
               : '⚪ Garde terminée pour $serviceName'),
-          backgroundColor: val ? const Color(0xFF0F766E) : Colors.grey.shade700,
+          backgroundColor: val ? const Color(0xFF007560) : Colors.grey.shade700,
         ));
       }
     } on StateError catch (e) {
@@ -195,7 +195,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F766E),
+                backgroundColor: const Color(0xFF007560),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () async {
@@ -241,7 +241,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                           : 'Dossier ouvert pour $pName dans $serviceName ✓');
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text(msg),
-                    backgroundColor: const Color(0xFF0F766E),
+                    backgroundColor: const Color(0xFF007560),
                   ));
                 }
               },
@@ -489,12 +489,12 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                 ),
                 const SizedBox(height: 12),
                 Text('CE QUE JE PARTAGE :',
-                    style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF0F766E))),
+                    style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
                 ...availableScopes.map((scope) => CheckboxListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       controlAffinity: ListTileControlAffinity.leading,
-                      activeColor: const Color(0xFF0F766E),
+                      activeColor: const Color(0xFF007560),
                       title: Text(scope, style: GoogleFonts.outfit(fontSize: 12.5)),
                       value: selectedScopes.contains(scope),
                       onChanged: (checked) {
@@ -517,7 +517,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0F766E),
+                backgroundColor: const Color(0xFF007560),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
               ),
               onPressed: () async {
@@ -547,7 +547,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                   Navigator.pop(ctx);
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text('Invitation ($selectedType) envoyée à $targetName ✓'),
-                    backgroundColor: const Color(0xFF0F766E),
+                    backgroundColor: const Color(0xFF007560),
                   ));
                 }
               },
@@ -656,7 +656,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
               onPressed: () async {
                 await EstablishmentService.redirectServiceInvitation(
                   invitationId: invitationId,
@@ -697,7 +697,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               if (opinionCtrl.text.trim().isEmpty) return;
               await EstablishmentService.submitConsultingOpinion(
@@ -712,7 +712,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                   content: Text('Avis enregistré et accès temporaire refermé ✓'),
-                  backgroundColor: Color(0xFF0F766E),
+                  backgroundColor: Color(0xFF007560),
                 ));
               }
             },
@@ -734,7 +734,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.swap_horiz_rounded, color: Color(0xFF0F766E)),
+            const Icon(Icons.swap_horiz_rounded, color: Color(0xFF007560)),
             const SizedBox(width: 8),
             Expanded(
               child: Text('Relève — $serviceName',
@@ -781,7 +781,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0F766E),
+              backgroundColor: const Color(0xFF007560),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () async {
@@ -814,7 +814,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                   content: Text('Relève transmise et garde clôturée ✓'),
-                  backgroundColor: Color(0xFF0F766E),
+                  backgroundColor: Color(0xFF007560),
                 ));
               }
             },
@@ -833,7 +833,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isOnDuty ? const Color(0xFF0F766E) : const Color(0xFFDCEEE6),
+          color: isOnDuty ? const Color(0xFF007560) : const Color(0xFFDCEEE6),
           width: isOnDuty ? 1.5 : 1.0,
         ),
         boxShadow: [
@@ -852,7 +852,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: isOnDuty
-                  ? const Color(0xFF0F766E).withValues(alpha: 0.08)
+                  ? const Color(0xFF007560).withValues(alpha: 0.08)
                   : Colors.grey.shade50,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(15)),
             ),
@@ -862,7 +862,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: isOnDuty ? const Color(0xFF0F766E) : Colors.grey.shade300,
+                    color: isOnDuty ? const Color(0xFF007560) : Colors.grey.shade300,
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -883,7 +883,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                       ),
                       Text(
                         '$serviceName · ${EstablishmentService.getRoleLabel(role)}',
-                        style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF0F766E), fontWeight: FontWeight.w600),
+                        style: GoogleFonts.outfit(fontSize: 12, color: const Color(0xFF007560), fontWeight: FontWeight.w600),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ],
@@ -894,7 +894,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                   children: [
                     Switch.adaptive(
                       value: isOnDuty,
-                      activeColor: const Color(0xFF0F766E),
+                      activeColor: const Color(0xFF007560),
                       onChanged: _toggling ? null : _toggleDuty,
                     ),
                     Text(
@@ -902,7 +902,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                       style: GoogleFonts.outfit(
                         fontSize: 10.5,
                         fontWeight: FontWeight.bold,
-                        color: isOnDuty ? const Color(0xFF0F766E) : Colors.grey,
+                        color: isOnDuty ? const Color(0xFF007560) : Colors.grey,
                       ),
                     ),
                   ],
@@ -931,17 +931,17 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                     ),
                   );
                 },
-                icon: const Icon(Icons.open_in_new_rounded, size: 16, color: Color(0xFF0F766E)),
+                icon: const Icon(Icons.open_in_new_rounded, size: 16, color: Color(0xFF007560)),
                 label: Text(
                   'Ouvrir mon interface : $serviceName',
                   style: GoogleFonts.outfit(
                     fontSize: 12.5,
                     fontWeight: FontWeight.bold,
-                    color: const Color(0xFF0F766E),
+                    color: const Color(0xFF007560),
                   ),
                 ),
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF0F766E)),
+                  side: const BorderSide(color: Color(0xFF007560)),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   padding: const EdgeInsets.symmetric(vertical: 8),
                 ),
@@ -1113,7 +1113,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                                 responderName: currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Soignant',
                                               ),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF0F766E),
+                                        backgroundColor: const Color(0xFF007560),
                                         padding: const EdgeInsets.symmetric(vertical: 6),
                                       ),
                                       child: Text('Accepter', style: GoogleFonts.outfit(fontSize: 11.5, color: Colors.white, fontWeight: FontWeight.bold)),
@@ -1123,8 +1123,8 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                   OutlinedButton(
                                     onPressed: () => _showRedirectDialog(doc.id),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.blue.shade700,
-                                      side: BorderSide(color: Colors.blue.shade300),
+                                      foregroundColor: const Color(0xFF007560),
+                                      side: BorderSide(color: const Color(0xFFB9DDD2)),
                                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                     ),
                                     child: Text('Rediriger', style: GoogleFonts.outfit(fontSize: 11.5)),
@@ -1193,9 +1193,9 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                             children: [
                               TextButton.icon(
                                 onPressed: _showAdmitPatientDialog,
-                                icon: const Icon(Icons.person_add_alt_1, size: 16, color: Color(0xFF0F766E)),
+                                icon: const Icon(Icons.person_add_alt_1, size: 16, color: Color(0xFF007560)),
                                 label: Text('Admettre',
-                                    style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF0F766E))),
+                                    style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
                               ),
                               TextButton.icon(
                                 onPressed: () => _showHandoverDialog(activeIds),
@@ -1246,7 +1246,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                       decoration: BoxDecoration(
                                         color: mode == 'urgence'
                                             ? Colors.red.withValues(alpha: 0.12)
-                                            : const Color(0xFF0F766E).withValues(alpha: 0.12),
+                                            : const Color(0xFF007560).withValues(alpha: 0.12),
                                         borderRadius: BorderRadius.circular(6),
                                       ),
                                       child: Text(
@@ -1254,7 +1254,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                         style: GoogleFonts.outfit(
                                           fontSize: 10,
                                           fontWeight: FontWeight.bold,
-                                          color: mode == 'urgence' ? Colors.red.shade700 : const Color(0xFF0F766E),
+                                          color: mode == 'urgence' ? Colors.red.shade700 : const Color(0xFF007560),
                                         ),
                                       ),
                                     ),
@@ -1303,8 +1303,8 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                           icon: const Icon(Icons.send_outlined, size: 15),
                                           label: Text('Inviter', style: GoogleFonts.outfit(fontSize: 11.5)),
                                           style: OutlinedButton.styleFrom(
-                                            foregroundColor: Colors.blue.shade700,
-                                            side: BorderSide(color: Colors.blue.shade300),
+                                            foregroundColor: const Color(0xFF007560),
+                                            side: BorderSide(color: const Color(0xFFB9DDD2)),
                                             padding: const EdgeInsets.symmetric(vertical: 6),
                                           ),
                                         ),
@@ -1408,7 +1408,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                 actorName: currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Soignant',
                                 alreadyDischarged: true,
                               ),
-                              child: Text('Rédiger', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: const Color(0xFF0F766E))),
+                              child: Text('Rédiger', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
                             ),
                           ],
                         );
@@ -1469,7 +1469,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
               child: Text('Sortie (envoyer plus tard)', style: GoogleFonts.outfit(color: Colors.orange.shade800)),
             ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F766E)),
+            style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560)),
             onPressed: () async {
               final note = ctrl.text.trim();
               if (note.isEmpty) return;

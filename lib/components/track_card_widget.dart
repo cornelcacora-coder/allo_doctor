@@ -79,7 +79,7 @@ class _TrackCardWidgetState extends State<TrackCardWidget> {
                               width: 4.0,
                               height: 24.0,
                               decoration: BoxDecoration(
-                                color: Color(0xFF165C40),
+                                color: Color(0xFF007560),
                                 borderRadius: BorderRadius.circular(2.0),
                                 shape: BoxShape.rectangle,
                               ),
@@ -155,7 +155,7 @@ class _TrackCardWidgetState extends State<TrackCardWidget> {
                                   children: [
                                     Icon(
                                       Icons.rocket_launch_sharp,
-                                      color: Color(0xFF8A0DCE),
+                                      color: Color(0xFF0F8A7E),
                                       size: 18.0,
                                     ),
                                     Text(
@@ -170,7 +170,7 @@ class _TrackCardWidgetState extends State<TrackCardWidget> {
                                                       .bodySmall
                                                       .fontStyle,
                                             ),
-                                            color: Color(0xFF8A0DCE),
+                                            color: Color(0xFF0F8A7E),
                                             fontSize: 12.0,
                                             letterSpacing: 0.0,
                                             fontWeight: FontWeight.w500,
@@ -253,7 +253,7 @@ class _TrackCardWidgetState extends State<TrackCardWidget> {
                                 children: [
                                   Icon(
                                     Icons.bolt_outlined,
-                                    color: Color(0xFF8A0DCE),
+                                    color: Color(0xFF0F8A7E),
                                     size: 24.0,
                                   ),
                                   Text(
@@ -268,7 +268,7 @@ class _TrackCardWidgetState extends State<TrackCardWidget> {
                                                     .bodySmall
                                                     .fontStyle,
                                           ),
-                                          color: Color(0xFF8A0DCE),
+                                          color: Color(0xFF0F8A7E),
                                           fontSize: 12.0,
                                           letterSpacing: 0.0,
                                           fontWeight: FontWeight.w500,
@@ -348,7 +348,7 @@ class _TrackCardWidgetState extends State<TrackCardWidget> {
                                 children: [
                                   Icon(
                                     Icons.verified_rounded,
-                                    color: Color(0xFF8A0DCE),
+                                    color: Color(0xFF0F8A7E),
                                     size: 18.0,
                                   ),
                                   Text(
@@ -363,7 +363,7 @@ class _TrackCardWidgetState extends State<TrackCardWidget> {
                                                     .bodySmall
                                                     .fontStyle,
                                           ),
-                                          color: Color(0xFF8A0DCE),
+                                          color: Color(0xFF0F8A7E),
                                           fontSize: 12.0,
                                           letterSpacing: 0.0,
                                           fontWeight: FontWeight.w500,
@@ -452,7 +452,7 @@ class _TrackCardWidgetState extends State<TrackCardWidget> {
                                               .warning;
                                         } else if (widget!.statu ==
                                             'En cours') {
-                                          return Color(0xFF8A0DCE);
+                                          return Color(0xFF0F8A7E);
                                         } else if (widget!.statu ==
                                             'Terminer') {
                                           return Color(0xFF10DD8C);

@@ -305,7 +305,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            Icon(Icons.folder_shared_rounded, color: Color(0xFF165AC5), size: 22),
+            Icon(Icons.folder_shared_rounded, color: Color(0xFF007560), size: 22),
             SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -324,13 +324,13 @@ class _AgendaWidgetState extends State<AgendaWidget>
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (appt.appointmentCause.isNotEmpty) ...[
-                  Text('Cause principale du rendez-vous :', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF165AC5))),
+                  Text('Cause principale du rendez-vous :', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF007560))),
                   SizedBox(height: 2),
                   Text(appt.appointmentCause, style: GoogleFonts.outfit(fontSize: 12)),
                   SizedBox(height: 10),
                 ],
                 if (appt.symptoms.isNotEmpty) ...[
-                  Text('Signes & symptômes actuels :', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF8A0DCE))),
+                  Text('Signes & symptômes actuels :', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF0F8A7E))),
                   SizedBox(height: 2),
                   Text(appt.symptoms, style: GoogleFonts.outfit(fontSize: 12)),
                   SizedBox(height: 10),
@@ -339,18 +339,18 @@ class _AgendaWidgetState extends State<AgendaWidget>
                   Container(
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Color(0xFF00A651).withOpacity(0.1),
+                      color: Color(0xFF00A884).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: Color(0xFF00A651).withOpacity(0.3)),
+                      border: Border.all(color: Color(0xFF00A884).withOpacity(0.3)),
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.verified_user_outlined, color: Color(0xFF00A651), size: 18),
+                        Icon(Icons.verified_user_outlined, color: Color(0xFF00A884), size: 18),
                         SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             'Le patient possède un dossier médical antérieur. Importation de l\'historique activée.',
-                            style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF00A651)),
+                            style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFF00A884)),
                           ),
                         ),
                       ],
@@ -368,7 +368,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                 _buildCategoryGroup(
                   '1. Comptes-rendus (Consultation & Hospitalisation)',
                   crList,
-                  Color(0xFF165AC5),
+                  Color(0xFF007560),
                   Icons.description_outlined,
                 ),
                 SizedBox(height: 10),
@@ -377,7 +377,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                 _buildCategoryGroup(
                   '2. Examens biologiques & Imagerie (Radios, IRM)',
                   bioList,
-                  Color(0xFF8A0DCE),
+                  Color(0xFF0F8A7E),
                   Icons.biotech_outlined,
                 ),
                 SizedBox(height: 10),
@@ -386,7 +386,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                 _buildCategoryGroup(
                   '3. Ordonnances & Suivis de traitements',
                   ordoList,
-                  Color(0xFF00A651),
+                  Color(0xFF00A884),
                   Icons.medication_outlined,
                 ),
                 if (otherList.isNotEmpty) ...[
@@ -413,7 +413,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
         actions: [
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFF0F766E),
+              backgroundColor: Color(0xFF007560),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
@@ -469,7 +469,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                   children: [
                     Text(
                       item['date'] ?? '',
-                      style: GoogleFonts.outfit(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF165AC5)),
+                      style: GoogleFonts.outfit(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFF007560)),
                     ),
                     SizedBox(width: 8),
                     Expanded(
@@ -481,7 +481,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                     Container(
                       padding: EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                       decoration: BoxDecoration(
-                        color: isConfirmed ? Color(0xFF00A651).withOpacity(0.12) : Color(0xFFE67E22).withOpacity(0.12),
+                        color: isConfirmed ? Color(0xFF00A884).withOpacity(0.12) : Color(0xFFE67E22).withOpacity(0.12),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -489,7 +489,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                         style: GoogleFonts.outfit(
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
-                          color: isConfirmed ? Color(0xFF00A651) : Color(0xFFE67E22),
+                          color: isConfirmed ? Color(0xFF00A884) : Color(0xFFE67E22),
                         ),
                       ),
                     ),
@@ -620,7 +620,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
               String statusLabel;
               switch (appt.status) {
                 case 'confirmed':
-                  statusColor = Color(0xFF00A651);
+                  statusColor = Color(0xFF00A884);
                   statusBg = Color(0xFFE8F5E9);
                   statusLabel = 'Validé';
                   break;
@@ -697,11 +697,11 @@ class _AgendaWidgetState extends State<AgendaWidget>
                       SizedBox(height: 10),
                       Row(
                         children: [
-                          Icon(Icons.today_outlined, size: 16, color: Color(0xFF8A0DCE)),
+                          Icon(Icons.today_outlined, size: 16, color: Color(0xFF0F8A7E)),
                           SizedBox(width: 6),
                           Text(
                             '${appt.day}  •  ${appt.timeSlot}',
-                            style: FlutterFlowTheme.of(context).labelSmall.copyWith(color: Color(0xFF8A0DCE), fontWeight: FontWeight.w500),
+                            style: FlutterFlowTheme.of(context).labelSmall.copyWith(color: Color(0xFF0F8A7E), fontWeight: FontWeight.w500),
                           ),
                           SizedBox(width: 12),
                           Icon(Icons.video_call_outlined, size: 16, color: FlutterFlowTheme.of(context).success),
@@ -727,7 +727,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               if (appt.appointmentCause.isNotEmpty)
-                                Text('Motif : ${appt.appointmentCause}', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF165AC5))),
+                                Text('Motif : ${appt.appointmentCause}', style: GoogleFonts.outfit(fontSize: 11.5, fontWeight: FontWeight.bold, color: Color(0xFF007560))),
                               if (appt.symptoms.isNotEmpty)
                                 Padding(
                                   padding: EdgeInsets.only(top: 2),
@@ -739,11 +739,11 @@ class _AgendaWidgetState extends State<AgendaWidget>
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(Icons.folder_shared_outlined, size: 14, color: Color(0xFF8A0DCE)),
+                                    Icon(Icons.folder_shared_outlined, size: 14, color: Color(0xFF0F8A7E)),
                                     SizedBox(width: 4),
                                     Text(
                                       appt.hasMedicalRecord ? AppI18n.instance.t('doc_view_full_dmp') : '${AppI18n.instance.t('doc_view_full_dmp')} (${appt.medicalDocuments.length})',
-                                      style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF8A0DCE), decoration: TextDecoration.underline),
+                                      style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0F8A7E), decoration: TextDecoration.underline),
                                     ),
                                   ],
                                 ),
@@ -772,13 +772,13 @@ class _AgendaWidgetState extends State<AgendaWidget>
                                   }
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('Rendez-vous validé ✓'), backgroundColor: Color(0xFF00A651), behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+                                      SnackBar(content: Text('Rendez-vous validé ✓'), backgroundColor: Color(0xFF00A884), behavior: SnackBarBehavior.floating, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
                                     );
                                   }
                                 },
                                 child: Container(
                                   height: 36,
-                                  decoration: BoxDecoration(color: Color(0xFF00A651), borderRadius: BorderRadius.circular(8)),
+                                  decoration: BoxDecoration(color: Color(0xFF00A884), borderRadius: BorderRadius.circular(8)),
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
@@ -997,7 +997,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                             width: 4.0,
                             height: 24.0,
                             decoration: BoxDecoration(
-                              color: Color(0xFF165C40),
+                              color: Color(0xFF007560),
                               borderRadius: BorderRadius.circular(2.0),
                               shape: BoxShape.rectangle,
                             ),

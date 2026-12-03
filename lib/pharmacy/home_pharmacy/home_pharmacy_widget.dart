@@ -344,7 +344,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                                             width: 7.0,
                                             height: 7.0,
                                             decoration: const BoxDecoration(
-                                              color: Color(0xFF00C853),
+                                              color: Color(0xFF00A884),
                                               shape: BoxShape.circle,
                                             ),
                                           ),
@@ -387,7 +387,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 4.0),
                                         decoration: BoxDecoration(
-                                          color: (isValidated ? const Color(0xFF16CB83) : const Color(0xFFE67E22))
+                                          color: (isValidated ? const Color(0xFF00A884) : const Color(0xFFE67E22))
                                               .withOpacity(0.12),
                                           borderRadius: BorderRadius.circular(20.0),
                                         ),
@@ -396,7 +396,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                                           children: [
                                             Icon(
                                               isValidated ? Icons.verified_rounded : Icons.pending_outlined,
-                                              color: isValidated ? const Color(0xFF16CB83) : const Color(0xFFE67E22),
+                                              color: isValidated ? const Color(0xFF00A884) : const Color(0xFFE67E22),
                                               size: 14.0,
                                             ),
                                             const SizedBox(width: 5.0),
@@ -1070,7 +1070,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                                     subtitle:
                                         '$presDelivered ${AppI18n.instance.t('ph_kpi_processed')} • $presPending ${AppI18n.instance.t('ph_kpi_pending')}',
                                     icon: Icons.receipt_long_rounded,
-                                    color: const Color(0xFF0F766E),
+                                    color: const Color(0xFF007560),
                                   ),
                                 ],
                               ),
@@ -1082,7 +1082,7 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                                     value: '$availableCount',
                                     subtitle: '${AppI18n.instance.t('ph_kpi_out_of')} ${products.length} ${AppI18n.instance.t('ph_kpi_products_in_stock')}',
                                     icon: Icons.inventory_2_rounded,
-                                    color: const Color(0xFF00A651),
+                                    color: const Color(0xFF00A884),
                                   ),
                                   const SizedBox(width: 10),
                                   _buildPharmaKpiCard(
@@ -1229,8 +1229,8 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                                           color: _chartMetric == 'caisse'
                                               ? const Color(0xFF007560)
                                               : _chartMetric == 'commandes'
-                                                  ? const Color(0xFF00A651)
-                                                  : const Color(0xFF0F766E),
+                                                  ? const Color(0xFF00A884)
+                                                  : const Color(0xFF007560),
                                           barWidth: 3,
                                           dotData: const FlDotData(show: true),
                                           belowBarData: BarAreaData(
@@ -1242,8 +1242,8 @@ class _HomePharmacyWidgetState extends State<HomePharmacyWidget> {
                                                 (_chartMetric == 'caisse'
                                                         ? const Color(0xFF007560)
                                                         : _chartMetric == 'commandes'
-                                                            ? const Color(0xFF00A651)
-                                                            : const Color(0xFF0F766E))
+                                                            ? const Color(0xFF00A884)
+                                                            : const Color(0xFF007560))
                                                     .withOpacity(0.24),
                                                 Colors.transparent,
                                               ],

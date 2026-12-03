@@ -53,7 +53,7 @@ class _AdminUserListWidgetState extends State<AdminUserListWidget> {
   Color _statusColor(String status) {
     switch (status) {
       case 'validé':
-        return const Color(0xFF16CB83);
+        return const Color(0xFF00A884);
       case 'rejeté':
         return Colors.red;
       default:
@@ -102,7 +102,7 @@ class _AdminUserListWidgetState extends State<AdminUserListWidget> {
                       width: 4.0,
                       height: 24.0,
                       decoration: BoxDecoration(
-                        color: Color(0xFF165C40),
+                        color: Color(0xFF007560),
                         borderRadius: BorderRadius.circular(2.0),
                       ),
                     ),
@@ -241,7 +241,7 @@ class _AdminUserListWidgetState extends State<AdminUserListWidget> {
                                                 ),
                                               ),
                                               if (isValidated)
-                                                Icon(Icons.verified_rounded, color: Color(0xFF16CB83), size: 16.0),
+                                                Icon(Icons.verified_rounded, color: Color(0xFF00A884), size: 16.0),
                                             ],
                                           ),
                                           SizedBox(height: 2.0),
@@ -287,7 +287,7 @@ class _AdminUserListWidgetState extends State<AdminUserListWidget> {
                                         Expanded(
                                           child: ElevatedButton.icon(
                                             style: ElevatedButton.styleFrom(
-                                              backgroundColor: const Color(0xFF16CB83),
+                                              backgroundColor: const Color(0xFF00A884),
                                               foregroundColor: Colors.white,
                                               shape: RoundedRectangleBorder(
                                                 borderRadius: BorderRadius.circular(8.0),

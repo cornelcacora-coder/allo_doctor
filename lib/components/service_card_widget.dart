@@ -20,7 +20,7 @@ class ServiceCardWidget extends StatefulWidget {
   })  : this.iconBg = iconBg ?? const Color(0xFFE8F5E9),
         this.sub = sub ?? 'Commander en ligne',
         this.title = title ?? 'Médicaments',
-        this.tone = tone ?? const Color(0xFF165C40);
+        this.tone = tone ?? const Color(0xFF007560);
 
   final Widget? icon;
   final Color iconBg;
@@ -207,7 +207,7 @@ class _ServiceCardWidgetState extends State<ServiceCardWidget> {
                             decoration: BoxDecoration(
                               color: valueOrDefault<Color>(
                                 widget!.tone,
-                                Color(0xFF165C40),
+                                Color(0xFF007560),
                               ),
                               shape: BoxShape.circle,
                             ),

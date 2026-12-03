@@ -77,7 +77,7 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
               ),
               child: Text(
                 'ID UNIQUE : $_patientId',
-                style: GoogleFonts.outfit(color: const Color(0xFF16C583), fontWeight: FontWeight.w800, fontSize: 13),
+                style: GoogleFonts.outfit(color: const Color(0xFF00A884), fontWeight: FontWeight.w800, fontSize: 13),
               ),
             ),
             const SizedBox(height: 8),
@@ -92,7 +92,7 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
           Center(
             child: TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Fermer', style: GoogleFonts.outfit(color: const Color(0xFF16C583), fontWeight: FontWeight.bold)),
+              child: Text('Fermer', style: GoogleFonts.outfit(color: const Color(0xFF00A884), fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -123,10 +123,10 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF16C583).withOpacity(0.12),
+                        color: const Color(0xFF00A884).withOpacity(0.12),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.qr_code_2_rounded, color: Color(0xFF16C583), size: 22),
+                      child: const Icon(Icons.qr_code_2_rounded, color: Color(0xFF00A884), size: 22),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -164,14 +164,14 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.qr_code, color: Color(0xFF16C583), size: 14),
+                      const Icon(Icons.qr_code, color: Color(0xFF00A884), size: 14),
                       const SizedBox(width: 6),
                       Text(
                         _patientId.isNotEmpty ? _patientId : 'Mon ID',
                         style: GoogleFonts.outfit(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: const Color(0xFF16C583),
+                          color: const Color(0xFF00A884),
                         ),
                       ),
                     ],
@@ -211,7 +211,7 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
                 return const Center(
                   child: Padding(
                     padding: EdgeInsets.all(20),
-                    child: CircularProgressIndicator(color: Color(0xFF16C583)),
+                    child: CircularProgressIndicator(color: Color(0xFF00A884)),
                   ),
                 );
               }
@@ -313,10 +313,10 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
                               width: 48,
                               height: 48,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF16C583).withOpacity(0.12),
+                                color: const Color(0xFF00A884).withOpacity(0.12),
                                 borderRadius: BorderRadius.circular(10),
                               ),
-                              child: const Icon(Icons.qr_code_scanner, color: Color(0xFF16C583), size: 24),
+                              child: const Icon(Icons.qr_code_scanner, color: Color(0xFF00A884), size: 24),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -355,16 +355,16 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
                                       Container(
                                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                         decoration: BoxDecoration(
-                                          color: isMandatory ? Colors.red.shade50 : Colors.green.shade50,
+                                          color: isMandatory ? Colors.red.shade50 : const Color(0xFFE8F5F0),
                                           borderRadius: BorderRadius.circular(6),
-                                          border: Border.all(color: isMandatory ? Colors.red.shade200 : Colors.green.shade200),
+                                          border: Border.all(color: isMandatory ? Colors.red.shade200 : const Color(0xFFB9DDD2)),
                                         ),
                                         child: Text(
                                           isMandatory ? 'Non substituable' : 'Génériques autorisés',
                                           style: GoogleFonts.outfit(
                                             fontSize: 10,
                                             fontWeight: FontWeight.bold,
-                                            color: isMandatory ? Colors.red.shade800 : Colors.green.shade800,
+                                            color: isMandatory ? Colors.red.shade800 : const Color(0xFF007560),
                                           ),
                                         ),
                                       ),
@@ -373,7 +373,7 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
                                         Expanded(
                                           child: Text(
                                             '➔ $pharmacyName (${deliveryType == 'delivery' ? 'Livraison' : 'Retrait'})',
-                                            style: GoogleFonts.outfit(fontSize: 10, color: Colors.blue.shade700, fontWeight: FontWeight.w600),
+                                            style: GoogleFonts.outfit(fontSize: 10, color: const Color(0xFF007560), fontWeight: FontWeight.w600),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
@@ -405,7 +405,7 @@ class _PatientPrescriptionsWidgetState extends State<PatientPrescriptionsWidget>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF16C583) : Colors.grey.shade100,
+          color: isSelected ? const Color(0xFF00A884) : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(

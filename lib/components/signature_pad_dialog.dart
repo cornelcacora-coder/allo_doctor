@@ -123,7 +123,7 @@ class _SignatureDialogState extends State<_SignatureDialog> {
         TextButton(onPressed: _saving ? null : () => Navigator.pop(context), child: const Text('Annuler')),
         ElevatedButton(
           onPressed: _saving ? null : _submit,
-          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F5C4D), foregroundColor: Colors.white),
+          style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF007560), foregroundColor: Colors.white),
           child: const Text('Signer et valider'),
         ),
       ],

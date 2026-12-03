@@ -513,7 +513,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                   style: GoogleFonts.outfit(
                                     fontSize: 23.0,
                                     fontWeight: FontWeight.w900,
-                                    color: const Color(0xFF00B96B),
+                                    color: const Color(0xFF00A884),
                                     letterSpacing: -0.3,
                                   ),
                                 ),
@@ -536,7 +536,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                             width: 50.0,
                             height: 3.0,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF00B96B),
+                              color: const Color(0xFF00A884),
                               borderRadius: BorderRadius.circular(2.0),
                             ),
                           ),
@@ -610,7 +610,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                       _model.passwordVisibility
                                           ? Icons.visibility_outlined
                                           : Icons.visibility_off_outlined,
-                                      color: const Color(0xFF00B96B),
+                                      color: const Color(0xFF00A884),
                                       size: 22.0,
                                     ),
                                   ),
@@ -743,7 +743,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                               height: 56.0,
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
-                                  colors: [Color(0xFF00E676), Color(0xFF00A86B)],
+                                  colors: [Color(0xFF00A884), Color(0xFF00A884)],
                                   begin: Alignment.centerLeft,
                                   end: Alignment.centerRight,
                                 ),
@@ -791,7 +791,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                             ),
                                             child: const Icon(
                                               Icons.chevron_right_rounded,
-                                              color: Color(0xFF00A86B),
+                                              color: Color(0xFF00A884),
                                               size: 24.0,
                                             ),
                                           ),
@@ -821,7 +821,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                                   style: GoogleFonts.outfit(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.bold,
-                                    color: const Color(0xFF00A86B),
+                                    color: const Color(0xFF00A884),
                                   ),
                                 ),
                               ),
@@ -855,7 +855,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
           color: isSelected ? const Color(0xFFEFFBF4) : Colors.white,
           borderRadius: BorderRadius.circular(24.0),
           border: Border.all(
-            color: isSelected ? const Color(0xFF00B96B) : const Color(0xFFE2EFE8),
+            color: isSelected ? const Color(0xFF00A884) : const Color(0xFFE2EFE8),
             width: isSelected ? 1.5 : 1.0,
           ),
         ),
@@ -886,7 +886,7 @@ class _SignUpWavesPainter extends CustomPainter {
     // ── VAGUES DU HAUT (Dégradé vert profond) ──
     final topRect = Rect.fromLTWH(0, 0, w, 220);
     final topGradient = const LinearGradient(
-      colors: [Color(0xFF00583A), Color(0xFF00875A), Color(0xFF00C880)],
+      colors: [Color(0xFF007560), Color(0xFF007560), Color(0xFF00C880)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ).createShader(topRect);
@@ -911,7 +911,7 @@ class _SignUpWavesPainter extends CustomPainter {
     topWave2.close();
 
     final topWavePaint2 = Paint()
-      ..color = const Color(0xFF00E676).withValues(alpha: 0.25)
+      ..color = const Color(0xFF00A884).withValues(alpha: 0.25)
       ..style = PaintingStyle.fill;
     canvas.drawPath(topWave2, topWavePaint2);
 
@@ -936,7 +936,7 @@ class _SignUpWavesPainter extends CustomPainter {
     bottomPath2.close();
 
     final bottomPaint2 = Paint()
-      ..color = const Color(0xFF00A86B).withValues(alpha: 0.75)
+      ..color = const Color(0xFF00A884).withValues(alpha: 0.75)
       ..style = PaintingStyle.fill;
     canvas.drawPath(bottomPath2, bottomPaint2);
   }

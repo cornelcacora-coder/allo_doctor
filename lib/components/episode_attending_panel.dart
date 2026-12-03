@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/dossier_relay_service.dart';
 
-const _teal = Color(0xFF0F766E);
+const _teal = Color(0xFF007560);
 
 /// Bandeau « médecin titulaire » d'un dossier de service, avec les actions permises :
 /// prendre en charge, ouvrir, passer le relais, saisir un code de relais, réattribuer.

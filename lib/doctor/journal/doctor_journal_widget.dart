@@ -538,7 +538,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
     Color catColor;
     IconData catIcon;
     if (item.type == 'prescription') {
-      catColor = const Color(0xFF8A0DCE);
+      catColor = const Color(0xFF0F8A7E);
       catIcon = Icons.medication_rounded;
     } else if (item.type == 'soap' || item.type == 'report') {
       catColor = const Color(0xFF0F8A7E);
@@ -608,7 +608,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: isSent
-                      ? const Color(0xFF00A651).withValues(alpha: 0.12)
+                      ? const Color(0xFF00A884).withValues(alpha: 0.12)
                       : const Color(0xFF1976D2).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -617,7 +617,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
                   style: GoogleFonts.outfit(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: isSent ? const Color(0xFF00A651) : const Color(0xFF1976D2),
+                    color: isSent ? const Color(0xFF00A884) : const Color(0xFF1976D2),
                   ),
                 ),
               ),

@@ -879,7 +879,7 @@ class _EmergencyCallWidgetState extends State<EmergencyCallWidget> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Alerte SOS transmise avec succès !'),
-                        backgroundColor: Color(0xFF00A651),
+                        backgroundColor: Color(0xFF00A884),
                       ),
                     );
 
