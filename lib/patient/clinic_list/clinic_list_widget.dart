@@ -236,7 +236,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                           Expanded(
                             child: Container(
                               width: 200.0,
-                              child: TextFormField(
+                              child: Field3D(child: TextFormField(
                                 controller: _model.textController,
                                 focusNode: _model.textFieldFocusNode,
                                 autofocus: false,
@@ -357,7 +357,7 @@ class _ClinicListWidgetState extends State<ClinicListWidget> {
                                 enableInteractiveSelection: true,
                                 validator: _model.textControllerValidator
                                     .asValidator(context),
-                              ),
+                              )),
                             ),
                           ),
                           Icon(

@@ -87,10 +87,10 @@ class _SignatureDialogState extends State<_SignatureDialog> {
             const SizedBox(height: 12),
           ],
           if (widget.askReceiverName) ...[
-            TextField(
+            Field3D(child: TextField(
               controller: _nameCtrl,
               decoration: const InputDecoration(labelText: 'Reçu par (nom)', isDense: true),
-            ),
+            )),
             const SizedBox(height: 12),
           ],
           Container(

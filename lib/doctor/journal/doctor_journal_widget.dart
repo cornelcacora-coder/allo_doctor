@@ -389,7 +389,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
                           // Barre de recherche
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                            child: TextField(
+                            child: Field3D(child: TextField(
                               controller: _searchController,
                               onChanged: (v) => setState(() => _searchQuery = v.trim()),
                               decoration: InputDecoration(
@@ -417,7 +417,7 @@ class _DoctorJournalWidgetState extends State<DoctorJournalWidget> {
                                   borderSide: BorderSide(color: Colors.grey.shade200),
                                 ),
                               ),
-                            ),
+                            )),
                           ),
 
                           // Filtres par type

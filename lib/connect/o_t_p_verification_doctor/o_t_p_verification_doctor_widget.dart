@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_icon_button.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -422,7 +423,7 @@ class _OTPVerificationDoctorWidgetState
                                                         0.0, 0.0, 10.0, 0.0),
                                                 child: Container(
                                                   width: 200.0,
-                                                  child: TextFormField(
+                                                  child: Field3D(child: TextFormField(
                                                     controller:
                                                         _model.textController,
                                                     focusNode: _model
@@ -575,7 +576,7 @@ class _OTPVerificationDoctorWidgetState
                                                     validator: _model
                                                         .textControllerValidator
                                                         .asValidator(context),
-                                                  ),
+                                                  )),
                                                 ),
                                               ),
                                             ),

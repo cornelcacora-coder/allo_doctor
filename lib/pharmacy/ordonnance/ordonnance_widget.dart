@@ -234,7 +234,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
                           Expanded(
                             child: Container(
                               width: 200.0,
-                              child: TextFormField(
+                              child: Field3D(child: TextFormField(
                                 controller: _model.textController,
                                 focusNode: _model.textFieldFocusNode,
                                 autofocus: false,
@@ -342,7 +342,7 @@ class _OrdonnanceWidgetState extends State<OrdonnanceWidget> {
                                 enableInteractiveSelection: true,
                                 validator: _model.textControllerValidator
                                     .asValidator(context),
-                              ),
+                              )),
                             ),
                           ),
                           InkWell(

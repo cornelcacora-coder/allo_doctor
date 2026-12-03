@@ -191,7 +191,7 @@ class _DoctorProfileSectionsWidgetState
                   }).toList(),
                 ),
                 const SizedBox(height: 10),
-                TextField(
+                Field3D(child: TextField(
                   controller: reasonController,
                   decoration: InputDecoration(
                     labelText: 'Préciser le motif',
@@ -201,7 +201,7 @@ class _DoctorProfileSectionsWidgetState
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
                   ),
-                ),
+                )),
                 const SizedBox(height: 20),
                 Text(
                   'Moment où vous redeviendrez disponible',
@@ -236,7 +236,7 @@ class _DoctorProfileSectionsWidgetState
                   }).toList(),
                 ),
                 const SizedBox(height: 10),
-                TextField(
+                Field3D(child: TextField(
                   controller: returnTimeController,
                   decoration: InputDecoration(
                     labelText: 'Date / Heure de retour prévue',
@@ -272,7 +272,7 @@ class _DoctorProfileSectionsWidgetState
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
                   ),
-                ),
+                )),
                 const SizedBox(height: 24),
                 Row(
                   children: [
@@ -405,7 +405,7 @@ class _DoctorProfileSectionsWidgetState
                   ],
                 ),
                 const SizedBox(height: 14),
-                TextField(
+                Field3D(child: TextField(
                   controller: titleCtrl,
                   decoration: InputDecoration(
                     labelText: prestationType == 'service'
@@ -420,12 +420,12 @@ class _DoctorProfileSectionsWidgetState
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: priceCtrl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
@@ -435,11 +435,11 @@ class _DoctorProfileSectionsWidgetState
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10)),
                         ),
-                      ),
+                      )),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: durationCtrl,
                         decoration: InputDecoration(
                           labelText: 'Durée',
@@ -448,12 +448,12 @@ class _DoctorProfileSectionsWidgetState
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10)),
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                Field3D(child: TextField(
                   controller: descCtrl,
                   maxLines: 2,
                   decoration: InputDecoration(
@@ -463,7 +463,7 @@ class _DoctorProfileSectionsWidgetState
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -647,7 +647,7 @@ class _DoctorProfileSectionsWidgetState
                   ],
                 ),
                 const SizedBox(height: 14),
-                TextField(
+                Field3D(child: TextField(
                   controller: titleCtrl,
                   decoration: InputDecoration(
                     labelText: 'Nom *',
@@ -657,12 +657,12 @@ class _DoctorProfileSectionsWidgetState
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: priceCtrl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
@@ -671,11 +671,11 @@ class _DoctorProfileSectionsWidgetState
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10)),
                         ),
-                      ),
+                      )),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: durationCtrl,
                         decoration: InputDecoration(
                           labelText: 'Durée',
@@ -683,12 +683,12 @@ class _DoctorProfileSectionsWidgetState
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10)),
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                Field3D(child: TextField(
                   controller: descCtrl,
                   maxLines: 2,
                   decoration: InputDecoration(
@@ -697,7 +697,7 @@ class _DoctorProfileSectionsWidgetState
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
               ],
             ),
           ),

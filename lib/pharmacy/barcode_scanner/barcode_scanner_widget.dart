@@ -1731,7 +1731,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
     TextInputType keyboardType = TextInputType.text,
     int maxLines = 1,
   }) {
-    return TextField(
+    return Field3D(child: TextField(
       controller: ctrl,
       autofocus: autofocus,
       keyboardType: keyboardType,
@@ -1754,7 +1754,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
           borderSide: const BorderSide(color: _primary, width: 1.5),
         ),
       ),
-    );
+    ));
   }
 
   // ── Supprimer un produit ────────────────────────────────
@@ -1874,7 +1874,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
             opacity: 0.0,
             child: SizedBox(
               height: 1,
-              child: TextField(
+              child: Field3D(child: TextField(
                 controller: _barcodeController,
                 focusNode: _barcodeFocus,
                 autofocus: true,
@@ -1886,7 +1886,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
                     _refocusScanner();
                   });
                 },
-              ),
+              )),
             ),
           ),
           // Carte visible
@@ -2037,7 +2037,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Column(
         children: [
-          TextField(
+          Field3D(child: TextField(
             controller: _searchController,
             onChanged: (v) => setState(() => _searchQuery = v),
             style: GoogleFonts.outfit(fontSize: 14),
@@ -2062,7 +2062,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
               filled: true,
               fillColor: _bg,
             ),
-          ),
+          )),
           const SizedBox(height: 8),
           SizedBox(
             height: 36,
@@ -2431,7 +2431,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('Saisie manuelle', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-        content: TextField(
+        content: Field3D(child: TextField(
           controller: ctrl,
           keyboardType: TextInputType.number,
           autofocus: true,
@@ -2441,7 +2441,7 @@ class _BarcodeScannerWidgetState extends State<BarcodeScannerWidget> {
             prefixIcon: const Icon(Icons.qr_code_rounded, color: _primary),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
-        ),
+        )),
         actions: [
           TextButton3D(
             onPressed: () {

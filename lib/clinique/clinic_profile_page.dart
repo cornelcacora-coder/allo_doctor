@@ -281,16 +281,16 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
                           },
                         ),
                         const SizedBox(height: 12),
-                        TextField(
+                        Field3D(child: TextField(
                           controller: _nameCtrl,
                           decoration: InputDecoration(
                             labelText: 'Nom de l\'établissement',
                             prefixIcon: const Icon(Icons.badge_outlined),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           ),
-                        ),
+                        )),
                         const SizedBox(height: 12),
-                        TextField(
+                        Field3D(child: TextField(
                           controller: _phoneCtrl,
                           keyboardType: TextInputType.phone,
                           decoration: InputDecoration(
@@ -298,27 +298,27 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
                             prefixIcon: const Icon(Icons.phone_outlined),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           ),
-                        ),
+                        )),
                         const SizedBox(height: 12),
-                        TextField(
+                        Field3D(child: TextField(
                           controller: _cityCtrl,
                           decoration: InputDecoration(
                             labelText: 'Ville',
                             prefixIcon: const Icon(Icons.location_city_outlined),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           ),
-                        ),
+                        )),
                         const SizedBox(height: 12),
-                        TextField(
+                        Field3D(child: TextField(
                           controller: _addressCtrl,
                           decoration: InputDecoration(
                             labelText: 'Adresse / Quartier',
                             prefixIcon: const Icon(Icons.location_on_outlined),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           ),
-                        ),
+                        )),
                         const SizedBox(height: 12),
-                        TextField(
+                        Field3D(child: TextField(
                           controller: _horairesCtrl,
                           maxLines: 2,
                           decoration: InputDecoration(
@@ -327,7 +327,7 @@ class _ClinicProfilePageState extends State<ClinicProfilePage> {
                             prefixIcon: const Icon(Icons.schedule_outlined),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           ),
-                        ),
+                        )),
                       ],
                     ),
                   ),

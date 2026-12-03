@@ -251,7 +251,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                     // Ajout d'un médicament
                     Text('Ajouter un médicament :', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
-                    TextField(
+                    Field3D(child: TextField(
                       controller: _medNameController,
                       decoration: InputDecoration(
                         labelText: 'Nom du médicament (ex: Paracétamol 500mg)',
@@ -259,12 +259,12 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                       ),
                       style: GoogleFonts.outfit(fontSize: 13),
-                    ),
+                    )),
                     const SizedBox(height: 8),
                     Row(
                       children: [
                         Expanded(
-                          child: TextField(
+                          child: Field3D(child: TextField(
                             controller: _dosageController,
                             decoration: InputDecoration(
                               labelText: 'Posologie (ex: 1 cp matin et soir)',
@@ -272,11 +272,11 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                             ),
                             style: GoogleFonts.outfit(fontSize: 13),
-                          ),
+                          )),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: TextField(
+                          child: Field3D(child: TextField(
                             controller: _durationController,
                             decoration: InputDecoration(
                               labelText: 'Durée (ex: 5 jours)',
@@ -284,7 +284,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                             ),
                             style: GoogleFonts.outfit(fontSize: 13),
-                          ),
+                          )),
                         ),
                       ],
                     ),
@@ -341,7 +341,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                     ],
 
                     // Notes / Instructions
-                    TextField(
+                    Field3D(child: TextField(
                       controller: _notesController,
                       maxLines: 2,
                       decoration: InputDecoration(
@@ -350,7 +350,7 @@ class _PrescriptionCreationDialogState extends State<PrescriptionCreationDialog>
                         contentPadding: const EdgeInsets.all(12),
                       ),
                       style: GoogleFonts.outfit(fontSize: 13),
-                    ),
+                    )),
                     const SizedBox(height: 16),
 
                     // Signature électronique

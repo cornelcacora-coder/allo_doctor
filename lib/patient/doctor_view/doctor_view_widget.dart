@@ -2330,7 +2330,7 @@ class _AddReviewBottomSheetState extends State<_AddReviewBottomSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            TextField(
+            Field3D(child: TextField(
               controller: _commentController,
               maxLines: 4,
               maxLength: 500,
@@ -2354,7 +2354,7 @@ class _AddReviewBottomSheetState extends State<_AddReviewBottomSheet> {
                   borderSide: const BorderSide(color: _green, width: 1.5),
                 ),
               ),
-            ),
+            )),
 
             const SizedBox(height: 14),
 

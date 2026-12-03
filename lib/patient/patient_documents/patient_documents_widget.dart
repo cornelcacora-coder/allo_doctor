@@ -1251,14 +1251,14 @@ class _PatientDocumentsWidgetState extends State<PatientDocumentsWidget>
               style: GoogleFonts.outfit(fontSize: 12.5, color: Colors.grey.shade700),
             ),
             const SizedBox(height: 10),
-            TextField(
+            Field3D(child: TextField(
               controller: ctrl,
               maxLines: 3,
               decoration: InputDecoration(
                 hintText: 'Expliquez pourquoi cet accès vous interroge...',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               ),
-            ),
+            )),
           ],
         ),
         actions: [

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/components/auth_header.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -851,7 +852,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
           Icon(icon, color: const Color(0xFF00A884), size: 20.0),
           const SizedBox(width: 10.0),
           Expanded(
-            child: TextField(
+            child: Field3D(child: TextField(
               controller: controller,
               obscureText: obscure,
               keyboardType: keyboardType,
@@ -869,7 +870,7 @@ class _LoginLivreurWidgetState extends State<LoginLivreurWidget> {
                 border: InputBorder.none,
                 isDense: true,
               ),
-            ),
+            )),
           ),
           if (suffixIcon != null) suffixIcon,
         ],

@@ -459,7 +459,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                           const Icon(Icons.search_rounded, color: Color(0xFF007560), size: 22.0),
                           const SizedBox(width: 8.0),
                           Expanded(
-                            child: TextField(
+                            child: Field3D(child: TextField(
                               controller: _model.searchController,
                               autofocus: false,
                               decoration: InputDecoration(
@@ -477,7 +477,7 @@ class _HomeHubWidgetState extends State<HomeHubWidget>
                                   queryParameters: text.isNotEmpty ? {'initialQuery': text} : <String, dynamic>{},
                                 );
                               },
-                            ),
+                            )),
                           ),
                           GestureDetector(
                             onTap: () {

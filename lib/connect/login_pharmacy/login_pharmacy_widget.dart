@@ -1,4 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/auth_header.dart';
 import '/components/google_sign_in_button.dart';
 import '/flutter_flow/flutter_flow_util.dart';
@@ -261,7 +262,7 @@ class _LoginPharmacyWidgetState extends State<LoginPharmacyWidget> {
                                 const Icon(Icons.mail_outline_rounded, color: Color(0xFF00A884), size: 20.0),
                                 const SizedBox(width: 10.0),
                                 Expanded(
-                                  child: TextField(
+                                  child: Field3D(child: TextField(
                                     controller: _model.emailTextController,
                                     focusNode: _model.emailFocusNode,
                                     keyboardType: TextInputType.emailAddress,
@@ -279,7 +280,7 @@ class _LoginPharmacyWidgetState extends State<LoginPharmacyWidget> {
                                       border: InputBorder.none,
                                       isDense: true,
                                     ),
-                                  ),
+                                  )),
                                 ),
                               ],
                             ),
@@ -326,7 +327,7 @@ class _LoginPharmacyWidgetState extends State<LoginPharmacyWidget> {
                                 const Icon(Icons.lock_outline_rounded, color: Color(0xFF00A884), size: 20.0),
                                 const SizedBox(width: 10.0),
                                 Expanded(
-                                  child: TextField(
+                                  child: Field3D(child: TextField(
                                     controller: _model.passwordTextController,
                                     focusNode: _model.passwordFocusNode,
                                     obscureText: !_model.passwordVisibility,
@@ -344,7 +345,7 @@ class _LoginPharmacyWidgetState extends State<LoginPharmacyWidget> {
                                       border: InputBorder.none,
                                       isDense: true,
                                     ),
-                                  ),
+                                  )),
                                 ),
                                 GestureDetector(
                                   onTap: () {

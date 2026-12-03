@@ -280,7 +280,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   }).toList(),
                 ),
                 const SizedBox(height: 10),
-                TextField(
+                Field3D(child: TextField(
                   controller: reasonController,
                   decoration: InputDecoration(
                     labelText: 'PrÃ©ciser le motif',
@@ -288,7 +288,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   ),
-                ),
+                )),
                 const SizedBox(height: 20),
                 Text(
                   'Moment oÃ¹ vous redeviendrez disponible',
@@ -314,7 +314,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   }).toList(),
                 ),
                 const SizedBox(height: 10),
-                TextField(
+                Field3D(child: TextField(
                   controller: returnTimeController,
                   decoration: InputDecoration(
                     labelText: 'Date / Heure de retour prÃ©vue',
@@ -344,7 +344,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   ),
-                ),
+                )),
                 const SizedBox(height: 24),
                 Row(
                   children: [
@@ -599,25 +599,25 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   ],
                 ),
                 SizedBox(height: 14),
-                TextField(
+                Field3D(child: TextField(
                   controller: nameController,
                   decoration: InputDecoration(
                     labelText: 'Nom et PrÃ©nom',
                     prefixIcon: Icon(Icons.person_outline),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 SizedBox(height: 12),
-                TextField(
+                Field3D(child: TextField(
                   controller: specialtyController,
                   decoration: InputDecoration(
                     labelText: 'SpÃ©cialitÃ© mÃ©dicale',
                     prefixIcon: Icon(Icons.medical_services_outlined),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 SizedBox(height: 12),
-                TextField(
+                Field3D(child: TextField(
                   controller: bioController,
                   maxLines: 2,
                   decoration: InputDecoration(
@@ -625,41 +625,41 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     prefixIcon: Icon(Icons.info_outline),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: feeCabinetController,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           labelText: 'Au cabinet (F CFA)',
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                         ),
-                      ),
+                      )),
                     ),
                     SizedBox(width: 8),
                     Expanded(
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: feeTeleconsultController,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           labelText: 'Téléconsult. (F CFA)',
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                         ),
-                      ),
+                      )),
                     ),
                     SizedBox(width: 8),
                     Expanded(
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: feeHomeController,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                           labelText: 'À domicile (F CFA)',
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
@@ -699,14 +699,14 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   }).toList(),
                 ),
                 SizedBox(height: 12),
-                TextField(
+                Field3D(child: TextField(
                   controller: slotsController,
                   decoration: InputDecoration(
                     labelText: 'CrÃ©neaux & Horaires (ex: 8h - 14h)',
                     prefixIcon: Icon(Icons.schedule),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 SizedBox(height: 14),
                 // Statut de validation (gÃ©rÃ© uniquement par l'administrateur)
                 Container(
@@ -1056,7 +1056,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
 
                 const SizedBox(height: 10),
 
-                TextField(
+                Field3D(child: TextField(
                   controller: slotsController,
                   decoration: InputDecoration(
                     labelText: 'Horaire personnalisÃ© (ex: 8h - 12h ou sur rendez-vous)',
@@ -1065,7 +1065,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   ),
                   onChanged: (_) => setModalState(() {}),
-                ),
+                )),
 
                 const SizedBox(height: 18),
 
@@ -1392,7 +1392,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                 ),
                 const Divider(height: 24),
 
-                TextField(
+                Field3D(child: TextField(
                   controller: feeCabinetController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
@@ -1400,10 +1400,10 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     prefixIcon: Icon(Icons.medical_services_outlined, color: FlutterFlowTheme.of(ctx).tertiary),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 14),
 
-                TextField(
+                Field3D(child: TextField(
                   controller: feeTeleconsultController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
@@ -1411,10 +1411,10 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     prefixIcon: Icon(Icons.local_hospital_outlined, color: FlutterFlowTheme.of(ctx).tertiary),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 14),
 
-                TextField(
+                Field3D(child: TextField(
                   controller: feeHomeController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
@@ -1422,7 +1422,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     prefixIcon: Icon(Icons.home_outlined, color: FlutterFlowTheme.of(ctx).tertiary),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 24),
 
                 SizedBox(
@@ -2977,7 +2977,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                TextField(
+                Field3D(child: TextField(
                   controller: titleCtrl,
                   decoration: InputDecoration(
                     labelText: prestationType == 'service'
@@ -2992,12 +2992,12 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: priceCtrl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
@@ -3007,11 +3007,11 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10)),
                         ),
-                      ),
+                      )),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: durationCtrl,
                         decoration: InputDecoration(
                           labelText: 'DurÃ©e',
@@ -3020,12 +3020,12 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10)),
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                Field3D(child: TextField(
                   controller: descCtrl,
                   maxLines: 2,
                   decoration: InputDecoration(
@@ -3035,7 +3035,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -3209,7 +3209,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                TextField(
+                Field3D(child: TextField(
                   controller: titleCtrl,
                   decoration: InputDecoration(
                     labelText: 'Nom *',
@@ -3219,12 +3219,12 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: priceCtrl,
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
@@ -3233,11 +3233,11 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10)),
                         ),
-                      ),
+                      )),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: durationCtrl,
                         decoration: InputDecoration(
                           labelText: 'DurÃ©e',
@@ -3245,12 +3245,12 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                           border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10)),
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                Field3D(child: TextField(
                   controller: descCtrl,
                   maxLines: 2,
                   decoration: InputDecoration(
@@ -3259,7 +3259,7 @@ class _HomeDoctorWidgetState extends State<HomeDoctorWidget> {
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
               ],
             ),
           ),

@@ -1,4 +1,5 @@
 import '/components/nav_bar_user_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -148,7 +149,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                           Expanded(
                             child: Container(
                               width: 200.0,
-                              child: TextFormField(
+                              child: Field3D(child: TextFormField(
                                 controller: _model.textController,
                                 focusNode: _model.textFieldFocusNode,
                                 autofocus: false,
@@ -269,7 +270,7 @@ class _PharmaListWidgetState extends State<PharmaListWidget> {
                                 enableInteractiveSelection: true,
                                 validator: _model.textControllerValidator
                                     .asValidator(context),
-                              ),
+                              )),
                             ),
                           ),
                           Icon(

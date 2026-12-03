@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/buttons3d.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -159,14 +160,14 @@ class _ForcePasswordChangePageState extends State<ForcePasswordChangePage> {
                     style: GoogleFonts.outfit(fontSize: 14, color: Colors.black54),
                   ),
                   const SizedBox(height: 24),
-                  TextField(controller: _newCtrl, obscureText: _obscure, decoration: _field('Nouveau mot de passe')),
+                  Field3D(child: TextField(controller: _newCtrl, obscureText: _obscure, decoration: _field('Nouveau mot de passe'))),
                   const SizedBox(height: 12),
-                  TextField(
+                  Field3D(child: TextField(
                     controller: _confirmCtrl,
                     obscureText: _obscure,
                     decoration: _field('Confirmer le mot de passe'),
                     onSubmitted: (_) => _submit(),
-                  ),
+                  )),
                   if (_error != null) ...[
                     const SizedBox(height: 12),
                     Text(_error!, style: TextStyle(color: Colors.red.shade700)),

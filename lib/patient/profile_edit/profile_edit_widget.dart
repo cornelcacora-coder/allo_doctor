@@ -863,7 +863,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
                                           0.0, 0.0, 10.0, 0.0),
                                       child: Container(
                                         width: 200.0,
-                                        child: TextFormField(
+                                        child: Field3D(child: TextFormField(
                                           controller: _model.textController1,
                                           focusNode: _model.textFieldFocusNode1,
                                           autofocus: false,
@@ -997,7 +997,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
                                           validator: _model
                                               .textController1Validator
                                               .asValidator(context),
-                                        ),
+                                        )),
                                       ),
                                     ),
                                   ),
@@ -1068,7 +1068,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
                                           0.0, 0.0, 10.0, 0.0),
                                       child: Container(
                                         width: 200.0,
-                                        child: TextFormField(
+                                        child: Field3D(child: TextFormField(
                                           controller: _model.textController2,
                                           focusNode: _model.textFieldFocusNode2,
                                           autofocus: false,
@@ -1203,7 +1203,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
                                           validator: _model
                                               .textController2Validator
                                               .asValidator(context),
-                                        ),
+                                        )),
                                       ),
                                     ),
                                   ),
@@ -1274,7 +1274,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
                                           0.0, 0.0, 10.0, 0.0),
                                       child: Container(
                                         width: 200.0,
-                                        child: TextFormField(
+                                        child: Field3D(child: TextFormField(
                                           controller: _model.textController3,
                                           focusNode: _model.textFieldFocusNode3,
                                           autofocus: false,
@@ -1408,7 +1408,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
                                           validator: _model
                                               .textController3Validator
                                               .asValidator(context),
-                                        ),
+                                        )),
                                       ),
                                     ),
                                   ),
@@ -1479,7 +1479,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
                                           0.0, 0.0, 10.0, 0.0),
                                       child: Container(
                                         width: 200.0,
-                                        child: TextFormField(
+                                        child: Field3D(child: TextFormField(
                                           controller: _model.textController4,
                                           focusNode: _model.textFieldFocusNode4,
                                           autofocus: false,
@@ -1614,7 +1614,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
                                           validator: _model
                                               .textController4Validator
                                               .asValidator(context),
-                                        ),
+                                        )),
                                       ),
                                     ),
                                   ),

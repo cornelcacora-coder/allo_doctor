@@ -79,7 +79,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
           children: [
             Text(AppI18n.instance.t('enter_img_or_avatar'), style: GoogleFonts.outfit(fontSize: 13)),
             SizedBox(height: 12),
-            TextField(
+            Field3D(child: TextField(
               controller: controller,
               decoration: InputDecoration(
                 hintText: 'https://...',
@@ -87,7 +87,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                 contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               ),
-            ),
+            )),
             SizedBox(height: 14),
             Text(AppI18n.instance.t('available_avatars'), style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600)),
             SizedBox(height: 8),
@@ -318,7 +318,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
             Row(
               children: [
                 Expanded(
-                  child: TextFormField(
+                  child: Field3D(child: TextFormField(
                     controller: controller,
                     focusNode: focusNode,
                     autofocus: false,
@@ -347,7 +347,7 @@ class _CarnetSanteWidgetState extends State<CarnetSanteWidget> {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
                     ),
                     style: FlutterFlowTheme.of(context).bodyMedium,
-                  ),
+                  )),
                 ),
                 const SizedBox(width: 10.0),
                 InkWell(

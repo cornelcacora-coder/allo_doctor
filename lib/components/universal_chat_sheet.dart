@@ -550,7 +550,7 @@ class _UniversalChatSheetState extends State<UniversalChatSheet> {
                       children: [
                         const SizedBox(width: 16),
                         Expanded(
-                          child: TextField(
+                          child: Field3D(child: TextField(
                             controller: _ctrl,
                             maxLines: null,
                             textCapitalization:
@@ -568,7 +568,7 @@ class _UniversalChatSheetState extends State<UniversalChatSheet> {
                             style: GoogleFonts.outfit(
                                 color: theme.primaryText, fontSize: 14),
                             onSubmitted: (_) => _sendMessage(),
-                          ),
+                          )),
                         ),
                         const SizedBox(width: 8),
                       ],
@@ -846,7 +846,7 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
                                   BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 4)),
                                 ],
                               ),
-                  child: TextField(
+                  child: Field3D(child: TextField(
                     controller: _searchCtrl,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
@@ -863,7 +863,7 @@ class _UniversalChatInboxState extends State<UniversalChatInbox> {
                       contentPadding: const EdgeInsets.symmetric(vertical: 13),
                     ),
                     style: GoogleFonts.outfit(fontSize: 13.5, color: Colors.black87),
-                  ),
+                  )),
                 ),
                           ],
                         ),
@@ -1168,7 +1168,7 @@ class _NewChatContactPickerState extends State<_NewChatContactPicker> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: theme.alternate),
               ),
-              child: TextField(
+              child: Field3D(child: TextField(
                 controller: _searchCtrl,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
@@ -1185,7 +1185,7 @@ class _NewChatContactPickerState extends State<_NewChatContactPicker> {
                   contentPadding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 style: GoogleFonts.outfit(fontSize: 13),
-              ),
+              )),
             ),
           ),
           const SizedBox(height: 10),

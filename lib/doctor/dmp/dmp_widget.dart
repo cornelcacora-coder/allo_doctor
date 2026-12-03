@@ -114,7 +114,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Ajouter : $title', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600)),
-        content: TextField(
+        content: Field3D(child: TextField(
           controller: controller,
           autofocus: true,
           decoration: InputDecoration(
@@ -122,7 +122,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
             hintStyle: GoogleFonts.outfit(fontSize: 13),
             isDense: true,
           ),
-        ),
+        )),
         actions: [
           TextButton3D(
             onPressed: () => Navigator.pop(ctx),
@@ -196,7 +196,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
+              Field3D(child: TextField(
                 controller: controller,
                 autofocus: false,
                 decoration: InputDecoration(
@@ -206,7 +206,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                   isDense: true,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                 ),
-              ),
+              )),
               const SizedBox(height: 14),
               Text(
                 "Ou choisissez un avatar rapide :",
@@ -896,7 +896,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                               // Subjectif
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 10.0, 0.0, 0.0),
-                                                child: TextFormField(
+                                                child: Field3D(child: TextFormField(
                                                   controller: _model.textController1,
                                                   focusNode: _model.textFieldFocusNode1,
                                                   decoration: InputDecoration(
@@ -920,12 +920,12 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                   ),
                                                   style: FlutterFlowTheme.of(context).bodyMedium,
                                                   maxLines: null,
-                                                ),
+                                                )),
                                               ),
                                               // Objectif
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 14.0, 0.0, 0.0),
-                                                child: TextFormField(
+                                                child: Field3D(child: TextFormField(
                                                   controller: _model.textController2,
                                                   focusNode: _model.textFieldFocusNode2,
                                                   decoration: InputDecoration(
@@ -949,12 +949,12 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                   ),
                                                   style: FlutterFlowTheme.of(context).bodyMedium,
                                                   maxLines: null,
-                                                ),
+                                                )),
                                               ),
                                               // Analyse
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 14.0, 0.0, 0.0),
-                                                child: TextFormField(
+                                                child: Field3D(child: TextFormField(
                                                   controller: _model.textController3,
                                                   focusNode: _model.textFieldFocusNode3,
                                                   decoration: InputDecoration(
@@ -978,12 +978,12 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                   ),
                                                   style: FlutterFlowTheme.of(context).bodyMedium,
                                                   maxLines: null,
-                                                ),
+                                                )),
                                               ),
                                               // Plan
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 14.0, 0.0, 10.0),
-                                                child: TextFormField(
+                                                child: Field3D(child: TextFormField(
                                                   controller: _model.textController4,
                                                   focusNode: _model.textFieldFocusNode4,
                                                   decoration: InputDecoration(
@@ -1007,7 +1007,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                   ),
                                                   style: FlutterFlowTheme.of(context).bodyMedium,
                                                   maxLines: null,
-                                                ),
+                                                )),
                                               ),
                                             ],
                                           ),
@@ -1177,7 +1177,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: TextFormField(
+                                                      child: Field3D(child: TextFormField(
                                                         controller: _model.textController5,
                                                         focusNode: _model.textFieldFocusNode5,
                                                         decoration: InputDecoration(
@@ -1195,7 +1195,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                           contentPadding: const EdgeInsets.all(8.0),
                                                         ),
                                                         style: FlutterFlowTheme.of(context).bodyMedium,
-                                                      ),
+                                                      )),
                                                     ),
                                                     const SizedBox(width: 8.0),
                                                     InkWell(
@@ -1230,7 +1230,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: TextFormField(
+                                                      child: Field3D(child: TextFormField(
                                                         controller: _model.textController6,
                                                         focusNode: _model.textFieldFocusNode6,
                                                         decoration: InputDecoration(
@@ -1248,7 +1248,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                           contentPadding: const EdgeInsets.all(8.0),
                                                         ),
                                                         style: FlutterFlowTheme.of(context).bodyMedium,
-                                                      ),
+                                                      )),
                                                     ),
                                                     const SizedBox(width: 8.0),
                                                     InkWell(
@@ -1283,7 +1283,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: TextFormField(
+                                                      child: Field3D(child: TextFormField(
                                                         controller: _model.textController7,
                                                         focusNode: _model.textFieldFocusNode7,
                                                         decoration: InputDecoration(
@@ -1301,7 +1301,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                           contentPadding: const EdgeInsets.all(8.0),
                                                         ),
                                                         style: FlutterFlowTheme.of(context).bodyMedium,
-                                                      ),
+                                                      )),
                                                     ),
                                                     const SizedBox(width: 8.0),
                                                     InkWell(
@@ -1598,7 +1598,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                               ),
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 10.0, 0.0, 0.0),
-                                                child: TextFormField(
+                                                child: Field3D(child: TextFormField(
                                                   controller: _model.textController8,
                                                   focusNode: _model.textFieldFocusNode8,
                                                   decoration: InputDecoration(
@@ -1617,7 +1617,7 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
                                                   ),
                                                   style: FlutterFlowTheme.of(context).bodyMedium,
                                                   maxLines: 4,
-                                                ),
+                                                )),
                                               ),
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 16.0, 0.0, 0.0),

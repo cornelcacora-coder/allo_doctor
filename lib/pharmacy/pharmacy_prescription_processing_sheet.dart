@@ -1316,7 +1316,7 @@ class _PharmacyPrescriptionProcessingSheetState
             },
           ),
           const SizedBox(height: 6),
-          TextFormField(
+          Field3D(child: TextFormField(
             controller: _deliveryNameCtrl,
             decoration: InputDecoration(
               labelText: 'Nom du livreur',
@@ -1325,9 +1325,9 @@ class _PharmacyPrescriptionProcessingSheetState
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             ),
-          ),
+          )),
           const SizedBox(height: 12),
-          TextFormField(
+          Field3D(child: TextFormField(
             controller: _deliveryPhoneCtrl,
             keyboardType: TextInputType.phone,
             decoration: InputDecoration(
@@ -1337,7 +1337,7 @@ class _PharmacyPrescriptionProcessingSheetState
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             ),
-          ),
+          )),
           const SizedBox(height: 14),
         ],
 

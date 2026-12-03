@@ -399,7 +399,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
               // ─── ONGLET 0 : AVEC COMPTE ALLÔ DOCTEUR ───
               if (_selectedTab == 0) ...[
                 if (_selectedPatient == null) ...[
-                  TextField(
+                  Field3D(child: TextField(
                     controller: _searchCtrl,
                     onChanged: _searchPatient,
                     decoration: InputDecoration(
@@ -420,7 +420,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       isDense: true,
                     ),
-                  ),
+                  )),
                   const SizedBox(height: 8),
                   if (_matchingPatients.isNotEmpty)
                     Container(
@@ -558,20 +558,20 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                     ],
                   ),
                 ),
-                TextField(
+                Field3D(child: TextField(
                   controller: _directNameCtrl,
                   decoration: InputDecoration(
                     labelText: 'Nom & Prénom du patient *',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     isDense: true,
                   ),
-                ),
+                )),
                 const SizedBox(height: 10),
                 Row(
                   children: [
                     Expanded(
                       flex: 3,
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: _directPhoneCtrl,
                         keyboardType: TextInputType.phone,
                         decoration: InputDecoration(
@@ -579,19 +579,19 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           isDense: true,
                         ),
-                      ),
+                      )),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       flex: 2,
-                      child: TextField(
+                      child: Field3D(child: TextField(
                         controller: _directAgeCtrl,
                         decoration: InputDecoration(
                           labelText: 'Âge (ex: 28)',
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                           isDense: true,
                         ),
-                      ),
+                      )),
                     ),
                   ],
                 ),
@@ -653,7 +653,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
               ],
 
               // ─── MOTIF D'ADMISSION ───
-              TextField(
+              Field3D(child: TextField(
                 controller: _motifCtrl,
                 maxLines: 2,
                 decoration: InputDecoration(
@@ -662,7 +662,7 @@ class _AdmissionDialogState extends State<_AdmissionDialog> {
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   isDense: true,
                 ),
-              ),
+              )),
             ],
           ),
         ),

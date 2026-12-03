@@ -192,7 +192,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                 style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold, color: FlutterFlowTheme.of(context).primaryText),
               ),
               SizedBox(height: 14),
-              TextField(
+              Field3D(child: TextField(
                 controller: dayController,
                 decoration: InputDecoration(
                   labelText: AppI18n.instance.t('doc_new_date_hint'),
@@ -200,9 +200,9 @@ class _AgendaWidgetState extends State<AgendaWidget>
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
-              ),
+              )),
               SizedBox(height: 12),
-              TextField(
+              Field3D(child: TextField(
                 controller: timeController,
                 decoration: InputDecoration(
                   labelText: AppI18n.instance.t('doc_new_slot_hint'),
@@ -210,9 +210,9 @@ class _AgendaWidgetState extends State<AgendaWidget>
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
-              ),
+              )),
               SizedBox(height: 12),
-              TextField(
+              Field3D(child: TextField(
                 controller: noteController,
                 maxLines: 2,
                 decoration: InputDecoration(
@@ -221,7 +221,7 @@ class _AgendaWidgetState extends State<AgendaWidget>
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 ),
-              ),
+              )),
             ],
           ),
         ),

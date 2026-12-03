@@ -695,23 +695,23 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
+            Field3D(child: TextField(
               controller: patientCtrl,
               decoration: InputDecoration(
                 labelText: 'Nom du patient *',
                 hintText: 'Ex: BITODI cornelca',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               ),
-            ),
+            )),
             const SizedBox(height: 12),
-            TextField(
+            Field3D(child: TextField(
               controller: examCtrl,
               decoration: InputDecoration(
                 labelText: 'Examen demandé *',
                 hintText: 'Ex: Ionogramme sanguin, NFS...',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               ),
-            ),
+            )),
           ],
         ),
         actions: [
@@ -797,14 +797,14 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                   },
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                Field3D(child: TextField(
                   controller: resultCtrl,
                   maxLines: 2,
                   decoration: InputDecoration(
                     labelText: 'Résultat / Observation',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 if (selectedStage == 'validation_biologiste' || selectedStage == 'done') ...[
                   const SizedBox(height: 10),
                   CheckboxListTile(
@@ -818,7 +818,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                     onChanged: (v) => setDlg(() => isCritical = v == true),
                   ),
                   if (isCritical)
-                    TextField(
+                    Field3D(child: TextField(
                       controller: criticalCtrl,
                       maxLines: 2,
                       decoration: InputDecoration(
@@ -833,7 +833,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                           borderSide: BorderSide(color: Colors.red.shade700, width: 1.5),
                         ),
                       ),
-                    ),
+                    )),
                 ],
               ],
             ),

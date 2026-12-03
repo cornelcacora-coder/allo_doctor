@@ -152,7 +152,7 @@ class PharmaWalletWidget extends StatefulWidget {
                   ),
                   const SizedBox(height: 16),
 
-                  TextField(
+                  Field3D(child: TextField(
                     controller: nameController,
                     onChanged: (_) => setModalState(() {}),
                     decoration: InputDecoration(
@@ -162,14 +162,14 @@ class PharmaWalletWidget extends StatefulWidget {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     ),
-                  ),
+                  )),
                   const SizedBox(height: 14),
 
                   Row(
                     children: [
                       Expanded(
                         flex: 3,
-                        child: TextField(
+                        child: Field3D(child: TextField(
                           controller: priceController,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
@@ -180,7 +180,7 @@ class PharmaWalletWidget extends StatefulWidget {
                             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                           ),
                           onChanged: (_) => setModalState(() {}),
-                        ),
+                        )),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -234,7 +234,7 @@ class PharmaWalletWidget extends StatefulWidget {
                   ),
                   const SizedBox(height: 14),
 
-                  TextField(
+                  Field3D(child: TextField(
                     controller: clientController,
                     decoration: InputDecoration(
                       labelText: AppI18n.instance.t('ph_client_name_opt'),
@@ -243,7 +243,7 @@ class PharmaWalletWidget extends StatefulWidget {
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     ),
-                  ),
+                  )),
                   const SizedBox(height: 18),
 
                   Container(
@@ -619,7 +619,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                   const SizedBox(height: 14),
 
                   // Montant
-                  TextField(
+                  Field3D(child: TextField(
                     controller: amountController,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
@@ -629,11 +629,11 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                       errorText: isOver ? 'Le montant dépasse votre solde disponible' : null,
                     ),
                     onChanged: (_) => setModalState(() {}),
-                  ),
+                  )),
                   const SizedBox(height: 14),
 
                   // Numéro
-                  TextField(
+                  Field3D(child: TextField(
                     controller: phoneController,
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
@@ -641,7 +641,7 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                       prefixIcon: const Icon(Icons.phone, color: Color(0xFF0F8A7E)),
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     ),
-                  ),
+                  )),
                   const SizedBox(height: 20),
 
                   // Bouton Valider Retrait

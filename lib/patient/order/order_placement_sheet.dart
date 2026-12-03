@@ -775,7 +775,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                   ),
                   if (_deliveryMode == 'delivery') ...[
                     const SizedBox(height: 12),
-                    TextField(
+                    Field3D(child: TextField(
                       controller: _addressCtrl,
                       style: TextStyle(color: theme.primaryText),
                       decoration: InputDecoration(
@@ -786,7 +786,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                         fillColor: theme.secondaryBackground,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
-                    ),
+                    )),
                   ],
                   const SizedBox(height: 20),
 
@@ -828,7 +828,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                   ),
                   if (_paymentMode == 'momo') ...[
                     const SizedBox(height: 12),
-                    TextField(
+                    Field3D(child: TextField(
                       controller: _momoCtrl,
                       keyboardType: TextInputType.phone,
                       style: TextStyle(color: theme.primaryText),
@@ -847,7 +847,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                           borderSide: const BorderSide(color: Color(0x44FFAB00)),
                         ),
                       ),
-                    ),
+                    )),
                     const SizedBox(height: 8),
                     Text(
                       'Le montant sera debite apres confirmation du pharmacien.',
@@ -1106,7 +1106,7 @@ class _PharmacyPickerState extends State<_PharmacyPicker> {
     final theme = FlutterFlowTheme.of(context);
     return Column(
       children: [
-        TextField(
+        Field3D(child: TextField(
           style: TextStyle(color: theme.primaryText),
           onChanged: (v) => setState(() => _search = v.toLowerCase()),
           decoration: InputDecoration(
@@ -1118,7 +1118,7 @@ class _PharmacyPickerState extends State<_PharmacyPicker> {
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
             contentPadding: const EdgeInsets.symmetric(vertical: 12),
           ),
-        ),
+        )),
         const SizedBox(height: 8),
         FutureBuilder<List<Map<String, dynamic>>>(
           future: PharmacyDirectoryService.getMergedPharmacies(),

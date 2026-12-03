@@ -54,12 +54,12 @@ Future<void> showServiceEditor(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
+              Field3D(child: TextField(
                 controller: nameCtrl,
                 autofocus: true,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(labelText: 'Nom du service', hintText: 'Ex : Cardiologie'),
-              ),
+              )),
               if (isNew) ...[
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(

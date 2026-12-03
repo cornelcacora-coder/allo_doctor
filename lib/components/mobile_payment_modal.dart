@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/buttons3d.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -255,7 +256,7 @@ class _MobilePaymentModalState extends State<MobilePaymentModal> {
               style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            TextField(
+            Field3D(child: TextField(
               controller: _phoneController,
               keyboardType: TextInputType.phone,
               decoration: InputDecoration(
@@ -265,7 +266,7 @@ class _MobilePaymentModalState extends State<MobilePaymentModal> {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               ),
               style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
+            )),
             const SizedBox(height: 20),
 
             // Bouton de validation

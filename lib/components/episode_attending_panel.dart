@@ -214,10 +214,10 @@ class EpisodeAttendingPanel extends StatelessWidget {
                         ),
                       )),
                   if (reasonCtrl != null)
-                    TextField(
+                    Field3D(child: TextField(
                       controller: reasonCtrl,
                       decoration: const InputDecoration(labelText: 'Motif (obligatoire)'),
-                    ),
+                    )),
                 ],
               ),
             ),
@@ -312,7 +312,7 @@ class EpisodeAttendingPanel extends StatelessWidget {
               style: GoogleFonts.outfit(fontSize: 13),
             ),
             const SizedBox(height: 12),
-            TextField(
+            Field3D(child: TextField(
               controller: ctrl,
               autofocus: true,
               textCapitalization: TextCapitalization.characters,
@@ -320,7 +320,7 @@ class EpisodeAttendingPanel extends StatelessWidget {
               style: GoogleFonts.robotoMono(fontSize: 22, letterSpacing: 4),
               decoration: const InputDecoration(labelText: 'Code de relais', border: OutlineInputBorder()),
               onSubmitted: (v) => Navigator.pop(ctx, v),
-            ),
+            )),
           ],
         ),
         actions: [

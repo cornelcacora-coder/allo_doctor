@@ -55,21 +55,21 @@ Future<void> showIssueInvoiceDialog(
                         children: [
                           Expanded(
                             flex: 3,
-                            child: TextField(
+                            child: Field3D(child: TextField(
                               controller: e.value.label,
                               decoration: const InputDecoration(labelText: 'Acte / prestation', isDense: true),
-                            ),
+                            )),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             flex: 2,
-                            child: TextField(
+                            child: Field3D(child: TextField(
                               controller: e.value.amount,
                               keyboardType: TextInputType.number,
                               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                               decoration: const InputDecoration(labelText: 'Montant', suffixText: 'F', isDense: true),
                               onChanged: (_) => setDlg(() {}),
-                            ),
+                            )),
                           ),
                           if (lines.length > 1)
                             IconButton3D(

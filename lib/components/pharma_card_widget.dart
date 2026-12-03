@@ -425,7 +425,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                       child: Container(
                         child: Container(
                           width: 200.0,
-                          child: TextFormField(
+                          child: Field3D(child: TextFormField(
                             controller: _model.priceTextController,
                             focusNode: _model.priceFocusNode,
                             autofocus: false,
@@ -525,7 +525,7 @@ class _PharmaCardWidgetState extends State<PharmaCardWidget> {
                             enableInteractiveSelection: true,
                             validator: _model.priceTextControllerValidator
                                 .asValidator(context),
-                          ),
+                          )),
                         ),
                       ),
                     ),

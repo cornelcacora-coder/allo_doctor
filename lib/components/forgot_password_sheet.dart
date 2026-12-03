@@ -132,7 +132,7 @@ void showForgotPasswordBottomSheet(
                             color: Color(0xFF00A884), size: 20.0),
                         const SizedBox(width: 10.0),
                         Expanded(
-                          child: TextField(
+                          child: Field3D(child: TextField(
                             controller: emailCtrl,
                             keyboardType: TextInputType.emailAddress,
                             autofocus: emailCtrl.text.isEmpty,
@@ -150,7 +150,7 @@ void showForgotPasswordBottomSheet(
                               border: InputBorder.none,
                               isDense: true,
                             ),
-                          ),
+                          )),
                         ),
                       ],
                     ),

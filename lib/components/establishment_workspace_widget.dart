@@ -135,16 +135,16 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(
+                Field3D(child: TextField(
                   controller: nameCtrl,
                   decoration: InputDecoration(
                     labelText: 'Nom du patient *',
                     prefixIcon: const Icon(Icons.person_outline),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 10),
-                TextField(
+                Field3D(child: TextField(
                   controller: phoneCtrl,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
@@ -152,16 +152,16 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                     prefixIcon: const Icon(Icons.phone_outlined),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 10),
-                TextField(
+                Field3D(child: TextField(
                   controller: motifCtrl,
                   decoration: InputDecoration(
                     labelText: 'Motif d\'admission',
                     prefixIcon: const Icon(Icons.medical_information_outlined),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
                   value: accessMode,
@@ -178,7 +178,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                   },
                 ),
                 const SizedBox(height: 10),
-                TextField(
+                Field3D(child: TextField(
                   controller: alertCtrl,
                   decoration: InputDecoration(
                     labelText: 'Alerte clinique (optionnel)',
@@ -186,7 +186,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                     prefixIcon: const Icon(Icons.warning_amber_rounded, color: Colors.orange),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
               ],
             ),
           ),
@@ -472,15 +472,15 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                   },
                 ),
                 const SizedBox(height: 10),
-                TextField(
+                Field3D(child: TextField(
                   controller: ageCtrl,
                   decoration: InputDecoration(
                     labelText: 'Âge du patient (ex: 4 ans, 38 ans)',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 10),
-                TextField(
+                Field3D(child: TextField(
                   controller: msgCtrl,
                   maxLines: 2,
                   decoration: InputDecoration(
@@ -488,7 +488,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                     hintText: 'Précisez la demande...',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 12),
                 Text('CE QUE JE PARTAGE :',
                     style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
@@ -569,7 +569,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('Motiver le refus', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
-        content: TextField(
+        content: Field3D(child: TextField(
           controller: reasonCtrl,
           maxLines: 3,
           decoration: InputDecoration(
@@ -577,7 +577,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             hintText: 'Ex: Service complet, relève vers un autre spécialiste...',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
-        ),
+        )),
         actions: [
           TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
           ElevatedButton3D(
@@ -646,13 +646,13 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                 },
               ),
               const SizedBox(height: 10),
-              TextField(
+              Field3D(child: TextField(
                 controller: reasonCtrl,
                 decoration: InputDecoration(
                   labelText: 'Motif de redirection (optionnel)',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-              ),
+              )),
             ],
           ),
           actions: [
@@ -687,7 +687,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('Rendre avis — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
-        content: TextField(
+        content: Field3D(child: TextField(
           controller: opinionCtrl,
           maxLines: 4,
           decoration: InputDecoration(
@@ -695,7 +695,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
             hintText: 'Conclusion et recommandations pour le service demandeur...',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
-        ),
+        )),
         actions: [
           TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
           ElevatedButton3D(
@@ -754,7 +754,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                 style: GoogleFonts.outfit(fontSize: 12.5, color: Colors.grey.shade700),
               ),
               const SizedBox(height: 12),
-              TextField(
+              Field3D(child: TextField(
                 controller: summaryCtrl,
                 maxLines: 3,
                 decoration: InputDecoration(
@@ -762,9 +762,9 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                   hintText: 'État général, soins prévus, examens en attente...',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-              ),
+              )),
               const SizedBox(height: 10),
-              TextField(
+              Field3D(child: TextField(
                 controller: alertCtrl,
                 decoration: InputDecoration(
                   labelText: 'Alerte critique (optionnel)',
@@ -772,7 +772,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                   prefixIcon: const Icon(Icons.priority_high_rounded, color: Colors.red),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-              ),
+              )),
             ],
           ),
         ),
@@ -1447,14 +1447,14 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
               style: GoogleFonts.outfit(fontSize: 12.5, color: Colors.grey.shade700),
             ),
             const SizedBox(height: 10),
-            TextField(
+            Field3D(child: TextField(
               controller: ctrl,
               maxLines: 3,
               decoration: InputDecoration(
                 hintText: 'Diagnostic retenu, traitement réalisé, suivi recommandé...',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               ),
-            ),
+            )),
           ],
         ),
         actions: [

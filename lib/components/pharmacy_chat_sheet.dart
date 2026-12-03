@@ -294,7 +294,7 @@ class _PharmacyChatSheetState extends State<PharmacyChatSheet> {
                       children: [
                         const SizedBox(width: 16.0),
                         Expanded(
-                          child: TextField(
+                          child: Field3D(child: TextField(
                             controller: _msgController,
                             maxLines: null,
                             keyboardType: TextInputType.multiline,
@@ -314,7 +314,7 @@ class _PharmacyChatSheetState extends State<PharmacyChatSheet> {
                               color: theme.primaryText,
                               fontSize: 14.0,
                             ),
-                          ),
+                          )),
                         ),
                         const SizedBox(width: 8.0),
                       ],

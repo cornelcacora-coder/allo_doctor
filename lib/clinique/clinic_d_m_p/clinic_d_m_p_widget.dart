@@ -114,7 +114,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Ajouter : $title', style: GoogleFonts.outfit(fontSize: 16, fontWeight: FontWeight.w600)),
-        content: TextField(
+        content: Field3D(child: TextField(
           controller: controller,
           autofocus: true,
           decoration: InputDecoration(
@@ -122,7 +122,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
             hintStyle: GoogleFonts.outfit(fontSize: 13),
             isDense: true,
           ),
-        ),
+        )),
         actions: [
           TextButton3D(
             onPressed: () => Navigator.pop(ctx),
@@ -196,7 +196,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              TextField(
+              Field3D(child: TextField(
                 controller: controller,
                 autofocus: false,
                 decoration: InputDecoration(
@@ -206,7 +206,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                   isDense: true,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                 ),
-              ),
+              )),
               const SizedBox(height: 14),
               Text(
                 "Ou choisissez un avatar rapide :",
@@ -925,7 +925,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                               // Subjectif
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 10.0, 0.0, 0.0),
-                                                child: TextFormField(
+                                                child: Field3D(child: TextFormField(
                                                   controller: _model.textController1,
                                                   focusNode: _model.textFieldFocusNode1,
                                                   decoration: InputDecoration(
@@ -949,12 +949,12 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                   ),
                                                   style: FlutterFlowTheme.of(context).bodyMedium,
                                                   maxLines: null,
-                                                ),
+                                                )),
                                               ),
                                               // Objectif
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 14.0, 0.0, 0.0),
-                                                child: TextFormField(
+                                                child: Field3D(child: TextFormField(
                                                   controller: _model.textController2,
                                                   focusNode: _model.textFieldFocusNode2,
                                                   decoration: InputDecoration(
@@ -978,12 +978,12 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                   ),
                                                   style: FlutterFlowTheme.of(context).bodyMedium,
                                                   maxLines: null,
-                                                ),
+                                                )),
                                               ),
                                               // Analyse
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 14.0, 0.0, 0.0),
-                                                child: TextFormField(
+                                                child: Field3D(child: TextFormField(
                                                   controller: _model.textController3,
                                                   focusNode: _model.textFieldFocusNode3,
                                                   decoration: InputDecoration(
@@ -1007,12 +1007,12 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                   ),
                                                   style: FlutterFlowTheme.of(context).bodyMedium,
                                                   maxLines: null,
-                                                ),
+                                                )),
                                               ),
                                               // Plan
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 14.0, 0.0, 10.0),
-                                                child: TextFormField(
+                                                child: Field3D(child: TextFormField(
                                                   controller: _model.textController4,
                                                   focusNode: _model.textFieldFocusNode4,
                                                   decoration: InputDecoration(
@@ -1036,7 +1036,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                   ),
                                                   style: FlutterFlowTheme.of(context).bodyMedium,
                                                   maxLines: null,
-                                                ),
+                                                )),
                                               ),
                                             ],
                                           ),
@@ -1206,7 +1206,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: TextFormField(
+                                                      child: Field3D(child: TextFormField(
                                                         controller: _model.textController5,
                                                         focusNode: _model.textFieldFocusNode5,
                                                         decoration: InputDecoration(
@@ -1224,7 +1224,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                           contentPadding: const EdgeInsets.all(8.0),
                                                         ),
                                                         style: FlutterFlowTheme.of(context).bodyMedium,
-                                                      ),
+                                                      )),
                                                     ),
                                                     const SizedBox(width: 8.0),
                                                     InkWell(
@@ -1259,7 +1259,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: TextFormField(
+                                                      child: Field3D(child: TextFormField(
                                                         controller: _model.textController6,
                                                         focusNode: _model.textFieldFocusNode6,
                                                         decoration: InputDecoration(
@@ -1277,7 +1277,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                           contentPadding: const EdgeInsets.all(8.0),
                                                         ),
                                                         style: FlutterFlowTheme.of(context).bodyMedium,
-                                                      ),
+                                                      )),
                                                     ),
                                                     const SizedBox(width: 8.0),
                                                     InkWell(
@@ -1312,7 +1312,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                 child: Row(
                                                   children: [
                                                     Expanded(
-                                                      child: TextFormField(
+                                                      child: Field3D(child: TextFormField(
                                                         controller: _model.textController7,
                                                         focusNode: _model.textFieldFocusNode7,
                                                         decoration: InputDecoration(
@@ -1330,7 +1330,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                           contentPadding: const EdgeInsets.all(8.0),
                                                         ),
                                                         style: FlutterFlowTheme.of(context).bodyMedium,
-                                                      ),
+                                                      )),
                                                     ),
                                                     const SizedBox(width: 8.0),
                                                     InkWell(
@@ -1627,7 +1627,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                               ),
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 10.0, 0.0, 0.0),
-                                                child: TextFormField(
+                                                child: Field3D(child: TextFormField(
                                                   controller: _model.textController8,
                                                   focusNode: _model.textFieldFocusNode8,
                                                   decoration: InputDecoration(
@@ -1646,7 +1646,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                                                   ),
                                                   style: FlutterFlowTheme.of(context).bodyMedium,
                                                   maxLines: 4,
-                                                ),
+                                                )),
                                               ),
                                               Padding(
                                                 padding: const EdgeInsetsDirectional.fromSTEB(0.0, 16.0, 0.0, 0.0),
@@ -1916,14 +1916,14 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         title: Text('Prescrire un examen — $patientName', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 15)),
-        content: TextField(
+        content: Field3D(child: TextField(
           controller: examCtrl,
           decoration: InputDecoration(
             labelText: 'Examen de laboratoire *',
             hintText: 'Ex: Ionogramme sanguin, NFS, Glycémie...',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
-        ),
+        )),
         actions: [
           TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
           ElevatedButton3D(

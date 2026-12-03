@@ -284,7 +284,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                 ),
                 if (deliveryOption == 'delivery') ...[
                   const SizedBox(height: 14),
-                  TextField(
+                  Field3D(child: TextField(
                     controller: addressController,
                     decoration: InputDecoration(
                       labelText: 'Adresse complète de livraison',
@@ -293,7 +293,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                       contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                     ),
                     style: GoogleFonts.outfit(fontSize: 13),
-                  ),
+                  )),
                 ],
                 const SizedBox(height: 12),
                 Text(
@@ -301,7 +301,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                   style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade700),
                 ),
                 const SizedBox(height: 6),
-                TextField(
+                Field3D(child: TextField(
                   controller: phoneController,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
@@ -312,7 +312,7 @@ class _PrescriptionViewModalState extends State<PrescriptionViewModal> {
                     prefixIcon: const Icon(Icons.phone_in_talk, size: 18, color: Color(0xFF00A884)),
                   ),
                   style: GoogleFonts.outfit(fontSize: 13),
-                ),
+                )),
                 const SizedBox(height: 14),
                 Text(
                   'Mode de paiement :',

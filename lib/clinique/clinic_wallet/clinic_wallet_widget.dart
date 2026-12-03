@@ -129,7 +129,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                 const SizedBox(height: 16),
 
                 // Patient
-                TextField(
+                Field3D(child: TextField(
                   controller: patientController,
                   decoration: InputDecoration(
                     labelText: 'Nom du patient *',
@@ -137,7 +137,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                     prefixIcon: const Icon(Icons.person_outline),
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 12),
 
                 // Prestation
@@ -167,7 +167,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                 const SizedBox(height: 12),
 
                 // Montant
-                TextField(
+                Field3D(child: TextField(
                   controller: amountController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
@@ -175,7 +175,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     prefixIcon: const Icon(Icons.payments_outlined),
                   ),
-                ),
+                )),
                 const SizedBox(height: 14),
 
                 // Modes de paiement
@@ -368,7 +368,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                 ),
               ),
               const SizedBox(height: 16),
-              TextField(
+              Field3D(child: TextField(
                 controller: amountController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
@@ -376,7 +376,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   prefixIcon: const Icon(Icons.money),
                 ),
-              ),
+              )),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 value: operator,
@@ -394,7 +394,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                 },
               ),
               const SizedBox(height: 12),
-              TextField(
+              Field3D(child: TextField(
                 controller: phoneController,
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
@@ -402,7 +402,7 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   prefixIcon: const Icon(Icons.phone),
                 ),
-              ),
+              )),
               const SizedBox(height: 20),
               SizedBox(
                 width: double.infinity,

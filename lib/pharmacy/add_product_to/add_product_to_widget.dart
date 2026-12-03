@@ -713,7 +713,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                           Expanded(
                                             child: Container(
                                               width: 200.0,
-                                              child: TextFormField(
+                                              child: Field3D(child: TextFormField(
                                                 controller:
                                                     _model.textController1,
                                                 focusNode:
@@ -863,7 +863,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                                 validator: _model
                                                     .textController1Validator
                                                     .asValidator(context),
-                                              ),
+                                              )),
                                             ),
                                           ),
                                         ].divide(SizedBox(width: 10.0)),
@@ -911,7 +911,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                                 Expanded(
                                                   child: Container(
                                                     width: 200.0,
-                                                    child: TextFormField(
+                                                    child: Field3D(child: TextFormField(
                                                       controller: _model
                                                           .textController2,
                                                       focusNode: _model
@@ -1074,7 +1074,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                                       validator: _model
                                                           .textController2Validator
                                                           .asValidator(context),
-                                                    ),
+                                                    )),
                                                   ),
                                                 ),
                                               ],
@@ -1544,7 +1544,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                                 Expanded(
                                                   child: Container(
                                                     width: 200.0,
-                                                    child: TextFormField(
+                                                    child: Field3D(child: TextFormField(
                                                       controller: _model
                                                           .textController3,
                                                       focusNode: _model
@@ -1706,7 +1706,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                                       validator: _model
                                                           .textController3Validator
                                                           .asValidator(context),
-                                                    ),
+                                                    )),
                                                   ),
                                                 ),
                                               ],
@@ -1752,7 +1752,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                                 Expanded(
                                                   child: Container(
                                                     width: 200.0,
-                                                    child: TextFormField(
+                                                    child: Field3D(child: TextFormField(
                                                       controller: _model
                                                           .textController4,
                                                       focusNode: _model
@@ -1914,7 +1914,7 @@ class _AddProductToWidgetState extends State<AddProductToWidget> {
                                                       validator: _model
                                                           .textController4Validator
                                                           .asValidator(context),
-                                                    ),
+                                                    )),
                                                   ),
                                                 ),
                                               ],

@@ -1474,7 +1474,7 @@ class _GetMedicalAppointmentWidgetState
                 ),
               ),
               SizedBox(height: 6),
-              TextFormField(
+              Field3D(child: TextFormField(
                 controller: _symptomsController,
                 maxLines: 2,
                 style: GoogleFonts.outfit(fontSize: 12.5),
@@ -1494,7 +1494,7 @@ class _GetMedicalAppointmentWidgetState
                     borderSide: BorderSide(color: Color(0xFF007560), width: 1.5),
                   ),
                 ),
-              ),
+              )),
               SizedBox(height: 12),
               // Champ 2: Cause principale
               Text(
@@ -1506,7 +1506,7 @@ class _GetMedicalAppointmentWidgetState
                 ),
               ),
               SizedBox(height: 6),
-              TextFormField(
+              Field3D(child: TextFormField(
                 controller: _causeController,
                 maxLines: 2,
                 style: GoogleFonts.outfit(fontSize: 12.5),
@@ -1526,7 +1526,7 @@ class _GetMedicalAppointmentWidgetState
                     borderSide: BorderSide(color: Color(0xFF007560), width: 1.5),
                   ),
                 ),
-              ),
+              )),
               SizedBox(height: 14),
             ],
 
@@ -2355,14 +2355,14 @@ class _AddMedicalDocumentSheetState extends State<_AddMedicalDocumentSheet> {
             style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 6),
-          TextField(
+          Field3D(child: TextField(
             controller: _titleCtrl,
             decoration: InputDecoration(
               hintText: 'Ex: Radio pulmonaire, Bilan sanguin, Certificat...',
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             ),
-          ),
+          )),
           const SizedBox(height: 14),
           Text(
             'Catégorie de la pièce *',

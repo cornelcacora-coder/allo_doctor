@@ -163,7 +163,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                     Text('Rechercher dans Allô Docteur',
                         style: GoogleFonts.outfit(fontSize: 12, color: Colors.grey.shade600, fontWeight: FontWeight.w600)),
                     const SizedBox(height: 6),
-                    TextField(
+                    Field3D(child: TextField(
                       controller: searchCtrl,
                       autofocus: true,
                       onChanged: (_) => setDialogState(() {}),
@@ -174,7 +174,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                         fillColor: const Color(0xFFF3FAF8),
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                    ),
+                    )),
                     if (matches.isNotEmpty) ...[
                       const SizedBox(height: 6),
                       Container(
@@ -254,15 +254,15 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                     const SizedBox(height: 12),
                   ],
                   if (manualMode && !accountSelected) ...[
-                    TextField(
+                    Field3D(child: TextField(
                       controller: nameCtrl,
                       decoration: InputDecoration(
                         labelText: 'Nom et Prénom *',
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                    ),
+                    )),
                     const SizedBox(height: 10),
-                    TextField(
+                    Field3D(child: TextField(
                       controller: phoneCtrl,
                       keyboardType: TextInputType.emailAddress,
                       decoration: InputDecoration(
@@ -270,7 +270,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                         hintText: 'Ex: medecin@clinique.com',
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                       ),
-                    ),
+                    )),
                     const SizedBox(height: 12),
                   ],
                   if (showFields) ...[
@@ -414,7 +414,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-            child: TextField(
+            child: Field3D(child: TextField(
               controller: _searchCtrl,
               onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
@@ -427,7 +427,7 @@ class _ClinicTeamPageState extends State<ClinicTeamPage> {
                   borderSide: BorderSide(color: Colors.grey.shade300),
                 ),
               ),
-            ),
+            )),
           ),
           Expanded(
             child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(

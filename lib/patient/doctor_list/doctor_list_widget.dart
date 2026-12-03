@@ -1,4 +1,5 @@
 import '/components/nav_bar_user_widget.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/components/header_waves_background.dart';
 import '/components/notification_bell_widget.dart';
@@ -341,7 +342,7 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Expanded(
-                          child: TextFormField(
+                          child: Field3D(child: TextFormField(
                             controller: _model.textController,
                             focusNode: _model.textFieldFocusNode,
                             onChanged: (_) => safeSetState(() {}),
@@ -363,7 +364,7 @@ class _DoctorListWidgetState extends State<DoctorListWidget> {
                                   font: GoogleFonts.outfit(),
                                   letterSpacing: 0.0,
                                 ),
-                          ),
+                          )),
                         ),
                         Icon(
                           Icons.search_sharp,

@@ -318,3 +318,54 @@ class GridView3D extends StatelessWidget {
         children: [for (var i = 0; i < children.length; i++) _cell(children[i], i)],
       );
 }
+
+/// Champ de formulaire animé en 3D : apparition en bascule, puis quand on
+/// clique dedans il se soulève vers l'avant avec un halo vert.
+class Field3D extends StatefulWidget {
+  const Field3D({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<Field3D> createState() => _Field3DState();
+}
+
+class _Field3DState extends State<Field3D> {
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Entrance3D(
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (f) => setState(() => _focused = f),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: _focused ? 1 : 0),
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          child: widget.child,
+          builder: (context, t, child) => Transform(
+            alignment: Alignment.bottomCenter,
+            transform: Matrix4.identity()
+              ..setEntry(3, 2, 0.0015)
+              ..rotateX(-0.06 * t)
+              ..scaleByDouble(1 + 0.015 * t, 1 + 0.015 * t, 1, 1),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF10E891).withValues(alpha: 0.28 * t),
+                    blurRadius: 16 * t,
+                    offset: Offset(0, 6 * t),
+                  ),
+                ],
+              ),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -710,7 +710,7 @@ class _PharmaViewWidgetState extends State<PharmaViewWidget> {
                   Icon(Icons.search_rounded, color: Colors.grey[400], size: 21),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: TextField(
+                    child: Field3D(child: TextField(
                       controller: _model.textController,
                       focusNode: _model.textFieldFocusNode,
                       onChanged: (_) => safeSetState(() {}),
@@ -727,7 +727,7 @@ class _PharmaViewWidgetState extends State<PharmaViewWidget> {
                         border: InputBorder.none,
                         isDense: true,
                       ),
-                    ),
+                    )),
                   ),
                   // Bouton rond vert à l'intérieur
                   GestureDetector(

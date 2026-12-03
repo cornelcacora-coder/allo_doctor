@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_theme.dart';
+import '/flutter_flow/anim3d.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
@@ -369,7 +370,7 @@ class _TextField3WidgetState extends State<TextField3Widget> {
                   widget!.leadingIcon!,
                   Expanded(
                     flex: 1,
-                    child: TextFormField(
+                    child: Field3D(child: TextFormField(
                       controller: _model.inputTextController,
                       focusNode: _model.inputFocusNode,
                       obscureText: false,
@@ -467,7 +468,7 @@ class _TextField3WidgetState extends State<TextField3Widget> {
                           ),
                       validator: _model.inputTextControllerValidator
                           .asValidator(context),
-                    ),
+                    )),
                   ),
                   widget!.trailingIcon!,
                 ],

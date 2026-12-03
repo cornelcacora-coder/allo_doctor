@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_util.dart';
+import '/flutter_flow/anim3d.dart';
 import '/components/auth_header.dart';
 import '/flutter_flow/form_field_controller.dart';
 import '/index.dart';
@@ -357,7 +358,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
           child: Row(
             children: [
               Expanded(
-                child: TextField(
+                child: Field3D(child: TextField(
                   controller: controller,
                   focusNode: focusNode,
                   obscureText: obscure,
@@ -377,7 +378,7 @@ class _SignUpWidgetState extends State<SignUpWidget> {
                     isDense: true,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 18.0, vertical: 14.0),
                   ),
-                ),
+                )),
               ),
               if (suffixIcon != null)
                 Padding(

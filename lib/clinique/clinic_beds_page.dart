@@ -46,14 +46,14 @@ class _ClinicBedsPageState extends State<ClinicBedsPage> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(
+              Field3D(child: TextField(
                 controller: labelCtrl,
                 decoration: InputDecoration(
                   labelText: 'Nom du lit / chambre *',
                   hintText: 'Ex : Chambre 3 - Lit A',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-              ),
+              )),
               const SizedBox(height: 12),
               if (services.isNotEmpty)
                 DropdownButtonFormField<String>(

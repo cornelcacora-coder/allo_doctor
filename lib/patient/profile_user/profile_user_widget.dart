@@ -872,7 +872,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                   ],
                 ),
                 const Divider(height: 20),
-                TextField(
+                Field3D(child: TextField(
                   controller: feeTeleconsultController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
@@ -883,9 +883,9 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 14),
-                TextField(
+                Field3D(child: TextField(
                   controller: feeHomeController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
@@ -896,9 +896,9 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 14),
-                TextField(
+                Field3D(child: TextField(
                   controller: feeClinicController,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
@@ -909,7 +909,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity,
@@ -1047,7 +1047,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                   ],
                 ),
                 const Divider(height: 20),
-                TextField(
+                Field3D(child: TextField(
                   controller: slotsController,
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.calendar_month_rounded,
@@ -1055,7 +1055,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -1184,14 +1184,14 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(
+                Field3D(child: TextField(
                   controller: nomCtrl,
                   decoration: InputDecoration(
                     labelText: 'Nom du service / examen',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                     prefixIcon: const Icon(Icons.medical_services_outlined),
                   ),
-                ),
+                )),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
                   initialValue: selectedType,
@@ -1203,7 +1203,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                   onChanged: (v) => setDialogState(() => selectedType = v ?? selectedType),
                 ),
                 const SizedBox(height: 14),
-                TextField(
+                Field3D(child: TextField(
                   controller: prixCtrl,
                   keyboardType: TextInputType.number,
                   decoration: InputDecoration(
@@ -1212,7 +1212,7 @@ class _ProfileUserWidgetState extends State<ProfileUserWidget> {
                     prefixIcon: const Icon(Icons.payments_outlined),
                     suffixText: 'FCFA',
                   ),
-                ),
+                )),
               ],
             ),
           ),

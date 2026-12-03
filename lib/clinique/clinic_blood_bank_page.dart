@@ -164,7 +164,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
             ),
           ],
         ),
-        content: TextField(
+        content: Field3D(child: TextField(
           controller: ctrl,
           keyboardType: TextInputType.number,
           autofocus: true,
@@ -172,7 +172,7 @@ class _ClinicBloodBankPageState extends State<ClinicBloodBankPage>
             labelText: 'Nombre de poches disponibles',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
-        ),
+        )),
         actions: [
           TextButton3D(
             onPressed: () => Navigator.pop(ctx),

@@ -480,7 +480,7 @@ class _PharmaChatReplySheetState extends State<_PharmaChatReplySheet> {
                       children: [
                         const SizedBox(width: 16),
                         Expanded(
-                          child: TextField(
+                          child: Field3D(child: TextField(
                             controller: _ctrl,
                             maxLines: null,
                             decoration: InputDecoration(
@@ -494,7 +494,7 @@ class _PharmaChatReplySheetState extends State<_PharmaChatReplySheet> {
                             ),
                             style: GoogleFonts.outfit(
                                 color: theme.primaryText, fontSize: 14),
-                          ),
+                          )),
                         ),
                         const SizedBox(width: 8),
                       ],

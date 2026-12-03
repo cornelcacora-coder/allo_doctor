@@ -1056,11 +1056,11 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                     .toList(),
               ),
               const SizedBox(height: 10),
-              TextField(
+              Field3D(child: TextField(
                 controller: contentCtrl,
                 maxLines: 5,
                 decoration: const InputDecoration(hintText: 'Contenu de l\'acte…', border: OutlineInputBorder()),
-              ),
+              )),
               const SizedBox(height: 6),
               Text(
                 (ep['attending_name'] ?? '').toString().isNotEmpty
@@ -1221,14 +1221,14 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
             ],
             if (!accept) ...[
               const SizedBox(height: 12),
-              TextField(
+              Field3D(child: TextField(
                 controller: rejectCtrl,
                 maxLines: 2,
                 decoration: InputDecoration(
                   labelText: 'Motif du refus',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-              ),
+              )),
             ],
           ],
         ),
@@ -1360,7 +1360,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(errMsg!, style: GoogleFonts.outfit(color: Colors.red.shade700, fontSize: 12)),
                 ),
-              TextField(
+              Field3D(child: TextField(
                 controller: pinCtrl,
                 keyboardType: TextInputType.number,
                 maxLength: 4,
@@ -1370,9 +1370,9 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   counterText: '',
                 ),
-              ),
+              )),
               const SizedBox(height: 8),
-              TextField(
+              Field3D(child: TextField(
                 controller: confirmCtrl,
                 keyboardType: TextInputType.number,
                 maxLength: 4,
@@ -1382,7 +1382,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   counterText: '',
                 ),
-              ),
+              )),
             ],
           ),
           actions: [
@@ -1436,14 +1436,14 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('Répondre au signalement', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-        content: TextField(
+        content: Field3D(child: TextField(
           controller: ctrl,
           maxLines: 3,
           decoration: InputDecoration(
             hintText: 'Explication du motif de l\'accès pour le patient...',
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
-        ),
+        )),
         actions: [
           TextButton3D(
             onPressed: () => Navigator.pop(ctx, false),
@@ -1878,14 +1878,14 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(errorMsg!, style: GoogleFonts.outfit(color: Colors.red.shade700, fontSize: 12)),
                 ),
-              TextField(
+              Field3D(child: TextField(
                 controller: codeCtrl,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
                   labelText: 'Code à 6 chiffres',
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                 ),
-              ),
+              )),
             ],
           ),
           actions: [
@@ -1933,13 +1933,13 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: taCtrl, decoration: InputDecoration(labelText: 'Tension (ex: 12/8)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))),
+              Field3D(child: TextField(controller: taCtrl, decoration: InputDecoration(labelText: 'Tension (ex: 12/8)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))))),
               const SizedBox(height: 8),
-              TextField(controller: tempCtrl, decoration: InputDecoration(labelText: 'Température (ex: 37.2°C)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))),
+              Field3D(child: TextField(controller: tempCtrl, decoration: InputDecoration(labelText: 'Température (ex: 37.2°C)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))))),
               const SizedBox(height: 8),
-              TextField(controller: poulsCtrl, decoration: InputDecoration(labelText: 'Pouls (ex: 78 bpm)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))),
+              Field3D(child: TextField(controller: poulsCtrl, decoration: InputDecoration(labelText: 'Pouls (ex: 78 bpm)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))))),
               const SizedBox(height: 8),
-              TextField(controller: spo2Ctrl, decoration: InputDecoration(labelText: 'SpO₂ (optionnel)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)))),
+              Field3D(child: TextField(controller: spo2Ctrl, decoration: InputDecoration(labelText: 'SpO₂ (optionnel)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(10))))),
             ],
           ),
         ),
@@ -2292,15 +2292,15 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                   },
                 ),
                 const SizedBox(height: 10),
-                TextField(
+                Field3D(child: TextField(
                   controller: ageCtrl,
                   decoration: InputDecoration(
                     labelText: 'Âge du patient (optionnel)',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 10),
-                TextField(
+                Field3D(child: TextField(
                   controller: msgCtrl,
                   maxLines: 2,
                   decoration: InputDecoration(
@@ -2308,7 +2308,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                     hintText: 'Précisez votre demande...',
                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                   ),
-                ),
+                )),
                 const SizedBox(height: 12),
                 Text('ÉLÉMENTS PARTAGÉS :',
                     style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.bold, color: const Color(0xFF007560))),
@@ -2449,14 +2449,14 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
               style: GoogleFonts.outfit(fontSize: 12.5, color: Colors.grey.shade700),
             ),
             const SizedBox(height: 10),
-            TextField(
+            Field3D(child: TextField(
               controller: ctrl,
               maxLines: 3,
               decoration: InputDecoration(
                 hintText: 'Diagnostic retenu, traitement réalisé, suites à donner...',
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               ),
-            ),
+            )),
           ],
         ),
         actions: [

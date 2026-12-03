@@ -1,4 +1,5 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
+import '/flutter_flow/anim3d.dart';
 
 import 'package:flutter/foundation.dart';
 import 'form_field_controller.dart';
@@ -351,7 +352,7 @@ class _FlutterFlowDropDownState<T> extends State<FlutterFlowDropDown<T>> {
                   right: 8,
                   left: 8,
                 ),
-                child: TextFormField(
+                child: Field3D(child: TextFormField(
                   expands: true,
                   maxLines: null,
                   controller: _textEditingController,
@@ -369,7 +370,7 @@ class _FlutterFlowDropDownState<T> extends State<FlutterFlowDropDown<T>> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                ),
+                )),
               ),
               searchMatchFn: (item, searchValue) {
                 return (optionLabels[item.value] ?? '')
