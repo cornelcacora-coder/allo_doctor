@@ -443,7 +443,9 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                           DateTime.now();
                   final orderId = filtered[i].id;
 
-                  return LaboCardWidget(
+                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    _paymentTag(data),
+                    LaboCardWidget(
                     patient: patientName,
                     examenName: examName,
                     price: price is int ? price : int.tryParse(price.toString()) ?? 0,
@@ -480,7 +482,8 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                         }
                       }
                     },
-                  );
+                  ),
+                  ]);
                 },
               );
             },
@@ -661,6 +664,7 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        _paymentTag(data),
                         SuivieCardWidget(
                           patient: patientName,
                           exameType: examType,
@@ -909,4 +913,28 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
     resultCtrl.dispose();
     criticalCtrl.dispose();
   }
+}
+
+/// Étiquette affichée sur chaque examen : urgence, payé ou non payé.
+Widget _paymentTag(Map<String, dynamic> data) {
+  final urgent = data['urgent'] == true;
+  final hasInvoice = (data['invoice_id'] ?? '').toString().isNotEmpty;
+  final paid = data['paid'] == true;
+  final tags = <Widget>[];
+  Widget chip(String text, Color color) => Container(
+        margin: const EdgeInsets.only(left: 6, bottom: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withValues(alpha: 0.4)),
+        ),
+        child: Text(text, style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.w700, color: color)),
+      );
+  if (urgent) tags.add(chip('🚨 URGENT', Colors.red.shade700));
+  if (hasInvoice) {
+    tags.add(paid ? chip('✓ Payé', const Color(0xFF00A884)) : chip('⏳ Non payé', Colors.orange.shade800));
+  }
+  if (tags.isEmpty) return const SizedBox.shrink();
+  return Row(mainAxisAlignment: MainAxisAlignment.end, children: tags);
 }

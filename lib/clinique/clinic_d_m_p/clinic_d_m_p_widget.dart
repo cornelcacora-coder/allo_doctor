@@ -1921,6 +1921,8 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
   Future<void> _showPrescribeLabExamDialog(BuildContext context, String patientUid, String patientName) async {
     final examCtrl = TextEditingController(text: 'Ionogramme sanguin');
     final priceCtrl = TextEditingController();
+    // Urgence : le laboratoire peut prélever avant le passage à la caisse.
+    final urgent = ValueNotifier<bool>(false);
     await showDialog3D(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1945,6 +1947,19 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
         )),
+        const SizedBox(height: 8),
+        ValueListenableBuilder<bool>(
+          valueListenable: urgent,
+          builder: (_, v, __) => CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: v,
+            activeColor: Colors.red.shade700,
+            onChanged: (x) => urgent.value = x == true,
+            title: Text('🚨 Urgent', style: GoogleFonts.outfit(fontWeight: FontWeight.w700, color: Colors.red.shade700)),
+            subtitle: Text('Prélèvement sans attendre le paiement (facture réglée ensuite).',
+                style: GoogleFonts.outfit(fontSize: 11.5)),
+          ),
+        ),
         ]),
         actions: [
           TextButton3D(onPressed: () => Navigator.pop(ctx), child: Text('Annuler', style: GoogleFonts.outfit(color: Colors.grey))),
@@ -1985,6 +2000,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                 'prescriber_name': currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Médecin',
                 'status': 'pending',
                 'lab_stage': 'pending',
+                'urgent': urgent.value,
                 'invoice_id': invoiceRef?.id ?? '',
                 'paid': false,
                 'created_at': FieldValue.serverTimestamp(),
@@ -2025,6 +2041,7 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
         ],
       ),
     );
+    urgent.dispose();
     examCtrl.dispose();
   }
 }

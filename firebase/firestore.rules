@@ -789,7 +789,7 @@ service cloud.firestore {
       allow update: if isAuthenticated()
         && labStaff(resource.data.get('clinic_uid', ''))
         && !request.resource.data.diff(resource.data).affectedKeys()
-             .hasAny(['clinic_uid', 'clinic_id', 'patient_uid', 'prescriber_uid', 'invoice_id'])
+             .hasAny(['clinic_uid', 'clinic_id', 'patient_uid', 'prescriber_uid', 'invoice_id', 'urgent'])
         // Prix : propriétaire seulement, tant que l'examen n'est pas payé.
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['price'])
             || (isClinicOwner(resource.data.get('clinic_uid', '')) && resource.data.get('paid', false) != true))
