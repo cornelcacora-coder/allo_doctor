@@ -63,51 +63,165 @@ class _IntroWidgetState extends State<IntroWidget> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(colors: [AppPalette.primary, AppPalette.secondary]),
+            child: SingleChildScrollView(
+              child: Stack(
+                children: [
+                  // ─── En-tête vert avec le vrai logo ─────────────────
+                  Container(
+                    height: 290,
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF00513F), AppPalette.primary, AppPalette.secondary],
                       ),
-                      child: const Icon(Icons.health_and_safety_rounded, color: Colors.white, size: 23),
+                      borderRadius: BorderRadius.vertical(bottom: Radius.circular(36)),
                     ),
-                    const SizedBox(width: 10),
-                    Text('Allô Docteur',
-                        style: GoogleFonts.outfit(
-                            fontSize: 19, fontWeight: FontWeight.w800, color: AppPalette.primary)),
-                  ],
-                ),
-                const SizedBox(height: 28),
-                Text('Choisissez votre espace',
-                    style: GoogleFonts.outfit(
-                        fontSize: 26, fontWeight: FontWeight.w800, color: AppPalette.textDark, height: 1.2)),
-                const SizedBox(height: 6),
-                Text('Connectez-vous ou créez un compte selon votre profil.',
-                    style: GoogleFonts.outfit(fontSize: 14, color: AppPalette.textMuted)),
-                const SizedBox(height: 22),
-                for (final r in roles) ...[
-                  _RoleCard(role: r),
-                  const SizedBox(height: 12),
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          right: -40,
+                          top: -30,
+                          child: Container(
+                            width: 180,
+                            height: 180,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.06),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: -30,
+                          bottom: 40,
+                          child: Container(
+                            width: 110,
+                            height: 110,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.05),
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 22, 22, 0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Container(
+                                    width: 52,
+                                    height: 52,
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                      boxShadow: const [
+                                        BoxShadow(color: Color(0x33000000), blurRadius: 12, offset: Offset(0, 4)),
+                                      ],
+                                    ),
+                                    child: Image.asset('assets/images/Logo_Mini-removebg-preview.png'),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('Allô Docteur',
+                                          style: GoogleFonts.outfit(
+                                              fontSize: 21, fontWeight: FontWeight.w800, color: Colors.white)),
+                                      Text('Votre santé, à portée de main',
+                                          style: GoogleFonts.outfit(
+                                              fontSize: 12.5, color: Colors.white.withValues(alpha: 0.85))),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 26),
+                              Text('Choisissez votre espace',
+                                  style: GoogleFonts.outfit(
+                                      fontSize: 26, fontWeight: FontWeight.w800, color: Colors.white, height: 1.2)),
+                              const SizedBox(height: 12),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 8,
+                                children: [
+                                  _chip(Icons.videocam_rounded, 'Téléconsultation'),
+                                  _chip(Icons.local_pharmacy_rounded, 'Pharmacie'),
+                                  _chip(Icons.delivery_dining_rounded, 'Livraison'),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // ─── Cartes des profils (chevauchent l'en-tête) ─────
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(18, 250, 18, 24),
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < roles.length; i++) ...[
+                          TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0, end: 1),
+                            duration: Duration(milliseconds: 380 + i * 110),
+                            curve: Curves.easeOutCubic,
+                            builder: (context, t, child) => Opacity(
+                              opacity: t,
+                              child: Transform.translate(offset: Offset(0, 24 * (1 - t)), child: child),
+                            ),
+                            child: _RoleCard(role: roles[i]),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                        const SizedBox(height: 10),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.lock_rounded, size: 14, color: AppPalette.primary),
+                            const SizedBox(width: 6),
+                            Text('Vos données de santé sont protégées',
+                                style: GoogleFonts.outfit(
+                                    fontSize: 12.5, fontWeight: FontWeight.w600, color: AppPalette.primary)),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'En continuant, vous acceptez nos Conditions d\'utilisation\net notre Politique de confidentialité.',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.outfit(fontSize: 11.5, color: AppPalette.textMuted, height: 1.4),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
-                const SizedBox(height: 14),
-                Text(
-                  'En continuant, vous acceptez nos Conditions d\'utilisation\net notre Politique de confidentialité.',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(fontSize: 11.5, color: AppPalette.textMuted, height: 1.4),
-                ),
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  Widget _chip(IconData icon, String label) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: Colors.white),
+            const SizedBox(width: 5),
+            Text(label,
+                style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
+          ],
+        ),
+      );
 }
 
 class _RoleCard extends StatefulWidget {
