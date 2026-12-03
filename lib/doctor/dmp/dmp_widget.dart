@@ -1,4 +1,5 @@
 import '/flutter_flow/flutter_flow_button_tabbar.dart';
+import '/backend/care_link_service.dart';
 import '/backend/medical_profile_service.dart';
 import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
@@ -66,6 +67,10 @@ class _DmpWidgetState extends State<DmpWidget> with TickerProviderStateMixin {
   void initState() {
     super.initState();
     _model = createModel(context, () => DmpModel());
+    // Ouvre l'accès au dossier de ce patient (seulement s'il a un rendez-vous avec ce médecin).
+    CareLinkService.ensureForDoctor(defaultPatientUid).then((_) {
+      if (mounted) safeSetState(() {});
+    });
 
     _model.tabBarController = TabController(
       vsync: this,

@@ -545,6 +545,41 @@ class _OrderCard extends StatelessWidget {
       final qty = q is num ? q.toInt() : (int.tryParse('${q ?? 1}') ?? 1);
       final reserved = order['stock_reserved'] == true;
       bool reserve = false, release = false;
+      // À la confirmation, la pharmacie fixe le prix unitaire : le prix envoyé par le patient ne fait pas foi.
+      int? confirmedUnit;
+      if (newStatus == 'confirmed') {
+        final prodRef = await PharmacyStockService.findProduct(pharmacyId,
+            productId: order['medicine_id']?.toString(), name: order['medicine_name']?.toString());
+        final prod = prodRef == null ? null : (await prodRef.get()).data();
+        final rawP = prod?['price'] ?? prod?['prix'] ?? order['unit_price'];
+        final suggested = rawP is num ? rawP.round() : (int.tryParse('${rawP ?? ''}'.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0);
+        if (!context.mounted) return false;
+        final ctrl = TextEditingController(text: suggested > 0 ? '$suggested' : '');
+        final entered = await showDialog<int>(
+          context: context,
+          builder: (dCtx) => AlertDialog(
+            title: const Text('Prix unitaire de la commande'),
+            content: TextField(
+              controller: ctrl,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: 'Prix unitaire (FCFA) × $qty', border: const OutlineInputBorder()),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dCtx), child: const Text('Annuler')),
+              ElevatedButton(
+                onPressed: () {
+                  final v = int.tryParse(ctrl.text.trim());
+                  if (v != null && v > 0) Navigator.pop(dCtx, v);
+                },
+                child: const Text('Confirmer'),
+              ),
+            ],
+          ),
+        );
+        ctrl.dispose();
+        if (entered == null) return false;
+        confirmedUnit = entered;
+      }
       if (newStatus == 'confirmed' && !reserved) {
         // Le stock est retiré une seule fois, à la confirmation par la pharmacie.
         final ok = await PharmacyStockService.adjust(pharmacyId,
@@ -568,6 +603,12 @@ class _OrderCard extends StatelessWidget {
         'status': newStatus,
         if (reserve) 'stock_reserved': true,
         if (release) 'stock_reserved': false,
+        if (confirmedUnit != null) ...{
+          'unit_price': confirmedUnit,
+          'total_price': confirmedUnit * qty,
+          'price_to_confirm': false,
+          'price_confirmed_by_pharmacy': true,
+        },
         'updated_at': FieldValue.serverTimestamp(),
       });
       if (context.mounted) {

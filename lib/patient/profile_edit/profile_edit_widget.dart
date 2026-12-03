@@ -1,4 +1,5 @@
 import '/components/text_field_widget.dart';
+import '/auth/role_guard.dart';
 import '/flutter_flow/anim3d.dart';
 import '/components/header_waves_background.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -365,7 +366,7 @@ class _ProfileEditWidgetState extends State<ProfileEditWidget> {
         ),
         body: Builder(
           builder: (context) {
-            if (widget!.role == 'User') {
+            if (const {'patient', 'user'}.contains(normalizeRole(widget.role))) {
               return Padding(
                 padding: EdgeInsets.all(20.0),
                 child: Column(

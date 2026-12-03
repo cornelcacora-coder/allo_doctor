@@ -3,6 +3,7 @@ import '/flutter_flow/buttons3d.dart';
 import '/flutter_flow/anim3d.dart';
 import '/backend/pharmacy_directory_service.dart';
 import '/backend/notification_service.dart';
+import '/backend/pharmacy_stock_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -108,44 +109,35 @@ class _OrderSheetState extends State<_OrderSheet> {
     _checkPrescriptionRequired();
   }
 
-  Future<void> _checkPrescriptionRequired() async {
-    bool req = widget.requiresPrescription;
-    final targetName = widget.productName.trim().toLowerCase();
+  /// Produit du catalogue de la pharmacie choisie (prix, stock et ordonnance font foi).
+  Map<String, dynamic>? _catalog;
+
+  Future<Map<String, dynamic>?> _loadCatalogProduct() async {
+    final pid = _selectedPharmacyId ?? '';
+    if (pid.isEmpty) return null;
     try {
-      if (_selectedPharmacyId != null) {
-        final pharmaProds = await FirebaseFirestore.instance
-            .collection('pharmacies')
-            .doc(_selectedPharmacyId)
-            .collection('products')
-            .get();
-        for (final doc in pharmaProds.docs) {
-          final d = doc.data();
-          final docName = (d['name'] ?? '').toString().trim().toLowerCase();
-          if (doc.id == widget.medicineId || docName == targetName) {
-            if (d['requires_prescription'] == true || d['ordonnanceRequise'] == true) {
-              req = true;
-            }
-            break;
-          }
-        }
-      }
-      if (!req) {
-        final medDocs = await FirebaseFirestore.instance.collection('medicines').get();
-        for (final doc in medDocs.docs) {
-          final d = doc.data();
-          final docName = (d['name'] ?? '').toString().trim().toLowerCase();
-          if (doc.id == widget.medicineId || docName == targetName) {
-            if (d['requires_prescription'] == true || d['ordonnanceRequise'] == true) {
-              req = true;
-            }
-            break;
-          }
-        }
-      }
-    } catch (_) {}
-    if (mounted && req != _requiresPrescription) {
-      setState(() => _requiresPrescription = req);
+      final ref = await PharmacyStockService.findProduct(pid, productId: widget.medicineId, name: widget.productName);
+      if (ref == null) return null;
+      return (await ref.get()).data();
+    } catch (_) {
+      return null;
     }
+  }
+
+  static int? _priceOf(Map<String, dynamic>? d) {
+    final raw = d?['price'] ?? d?['prix'];
+    if (raw is num) return raw.round();
+    final p = int.tryParse((raw ?? '').toString().replaceAll(RegExp(r'[^0-9]'), ''));
+    return (p == null || p <= 0) ? null : p;
+  }
+
+  Future<void> _checkPrescriptionRequired() async {
+    final d = await _loadCatalogProduct();
+    if (!mounted) return;
+    setState(() {
+      _catalog = d;
+      if (d?['requires_prescription'] == true || d?['ordonnanceRequise'] == true) _requiresPrescription = true;
+    });
   }
 
   Future<void> _pickPrescriptionImage(ImageSource source) async {
@@ -250,10 +242,10 @@ class _OrderSheetState extends State<_OrderSheet> {
     super.dispose();
   }
 
-  int get _totalPrice {
-    final p = int.tryParse(widget.price.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0;
-    return p * _qty;
-  }
+  /// Prix unitaire du catalogue de la pharmacie ; null = prix à confirmer par la pharmacie.
+  int? get _unitPrice => _priceOf(_catalog);
+
+  int get _totalPrice => (_unitPrice ?? 0) * _qty;
 
   Future<void> _placeOrder(BuildContext ctx) async {
     setState(() => _errorMessage = null);
@@ -284,81 +276,31 @@ class _OrderSheetState extends State<_OrderSheet> {
       final patientName = (userDoc.data()?['display_name'] as String?) ?? 'Patient';
       final patientPhone = (userDoc.data()?['phone'] as String?) ?? '';
 
-      // ─── 1. VÉRIFICATION DU STOCK EN TEMPS RÉEL DANS FIRESTORE ───
-      int currentStock = 10; // Valeur par défaut si non renseigné
-      DocumentReference? matchedPharmaProductRef;
-      DocumentReference? matchedGeneralMedicineRef;
-
-      // Recherche dans le catalogue spécifique de la pharmacie
-      if (_selectedPharmacyId != null) {
-        try {
-          final pharmaProds = await FirebaseFirestore.instance
-              .collection('pharmacies')
-              .doc(_selectedPharmacyId)
-              .collection('products')
-              .get();
-          for (final doc in pharmaProds.docs) {
-            final docName = (doc.data()['name'] ?? '').toString().trim().toLowerCase();
-            final targetName = widget.productName.trim().toLowerCase();
-            if (doc.id == widget.medicineId || docName == targetName) {
-              matchedPharmaProductRef = doc.reference;
-              final s = doc.data()['stock'];
-              if (s is num) currentStock = s.toInt();
-              final isAvail = doc.data()['is_in_stock'];
-              final availStatus = doc.data()['availability']?.toString();
-              if (isAvail == false || availStatus == 'En Rupture') {
-                currentStock = 0;
-              }
-              if (doc.data()['requires_prescription'] == true || doc.data()['ordonnanceRequise'] == true) {
-                if (!_requiresPrescription) {
-                  setState(() {
-                    _requiresPrescription = true;
-                  });
-                  _showInlineError("Ordonnance obligatoire : veuillez ajouter une ordonnance pour commander ce produit.");
-                  return;
-                }
-              }
-              break;
-            }
-          }
-        } catch (_) {}
+      // ─── 1. PRODUIT RELU DANS LE CATALOGUE DE LA PHARMACIE (prix, stock, ordonnance) ───
+      final product = await _loadCatalogProduct();
+      _catalog = product;
+      if ((product?['requires_prescription'] == true || product?['ordonnanceRequise'] == true) &&
+          _prescriptionImageDataUri == null && _selectedPrescriptionId == null) {
+        setState(() => _requiresPrescription = true);
+        _showInlineError("Ordonnance obligatoire : veuillez ajouter une ordonnance pour commander ce produit.");
+        return;
       }
-
-      // Recherche dans le catalogue global des médicaments
-      try {
-        final medDocs = await FirebaseFirestore.instance.collection('medicines').get();
-        for (final doc in medDocs.docs) {
-          final owner = (doc.data()['pharmacy_uid'] ?? '').toString();
-          if (_selectedPharmacyId != null && owner.isNotEmpty && owner != _selectedPharmacyId) continue;
-          final docName = (doc.data()['name'] ?? '').toString().trim().toLowerCase();
-          final targetName = widget.productName.trim().toLowerCase();
-          if (doc.id == widget.medicineId || docName == targetName) {
-            matchedGeneralMedicineRef = doc.reference;
-            if (matchedPharmaProductRef == null) {
-              final s = doc.data()['stock'];
-              if (s is num) currentStock = s.toInt();
-              final isAvail = doc.data()['is_in_stock'];
-              final availStatus = doc.data()['availability']?.toString();
-              if (isAvail == false || availStatus == 'En Rupture') {
-                currentStock = 0;
-              }
-            }
-            break;
-          }
-        }
-      } catch (_) {}
-
-      // SI LE PRODUIT EST EN RUPTURE (STOCK <= 0)
-      if (currentStock <= 0) {
+      // Stock non renseigné : la pharmacie confirmera la disponibilité.
+      final rawStock = product?['stock'];
+      final int? currentStock = product == null
+          ? null
+          : (product['is_in_stock'] == false || product['availability']?.toString() == 'En Rupture')
+              ? 0
+              : (rawStock is num ? rawStock.toInt() : int.tryParse((rawStock ?? '').toString()));
+      if (currentStock != null && currentStock <= 0) {
         _showInlineError('Produit non disponible (en rupture de stock).');
         return;
       }
-
-      // SI LA QUANTITÉ DEMANDÉE DÉPASSE LE STOCK RESTANT
-      if (_qty > currentStock) {
-        _showInlineError('Stock insuffisant. Il ne reste que $currentStock unité(s) disponible(s).');
+      if (currentStock != null && _qty > currentStock) {
+        _showInlineError('Stock insuffisant. Il ne reste que  unité(s) disponible(s).');
         return;
       }
+      final priceKnown = _unitPrice != null;
 
       // Le stock est retiré par la pharmacie quand elle confirme la commande.
 
@@ -374,7 +316,9 @@ class _OrderSheetState extends State<_OrderSheet> {
         'medicine_name': widget.productName,
         'medicine_cover': widget.cover,
         'medicine_category': widget.category,
-        'unit_price': widget.price,
+        'unit_price': _unitPrice ?? 0,
+        'price_to_confirm': !priceKnown,
+        'stock_to_confirm': currentStock == null,
         'quantity': _qty,
         'total_price': _totalPrice,
         'delivery_mode': _deliveryMode,
@@ -423,7 +367,8 @@ class _OrderSheetState extends State<_OrderSheet> {
               'pharmacy_uid': _selectedPharmacyId,
               'pharmacy_id': _selectedPharmacyId,
               'pharmacy_name': _selectedPharmacyName ?? '',
-              'doctor_name': 'Ordonnance importée (commande produit)',
+              'doctor_name': 'Ordonnance importée par le patient — à vérifier',
+              'verified': false,
               'status': 'sent_to_pharmacy',
               'source': 'product_order',
               'order_id': orderRef.id,
@@ -452,7 +397,7 @@ class _OrderSheetState extends State<_OrderSheet> {
           await NotificationService.sendNotification(
             recipientUid: _selectedPharmacyId!,
             title: 'Nouvelle commande reçue',
-            message: '$patientName a commandé $_qty x ${widget.productName} ($_totalPrice FCFA).',
+            message: '$patientName a commandé $_qty x ${widget.productName} (${_unitPrice == null ? 'prix à confirmer' : '$_totalPrice FCFA'}).',
             type: 'pharmacy_order',
             referenceId: orderRef.id,
             additionalData: {
@@ -582,7 +527,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                         Expanded(
                           child: Text('Prix unitaire', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13)),
                         ),
-                        Text('${widget.price} FCFA',
+                        Text(_unitPrice == null ? 'À confirmer' : '$_unitPrice FCFA',
                             style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                       ],
                     ),
@@ -856,7 +801,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                                   overflow: TextOverflow.ellipsis),
                             ),
                             const SizedBox(width: 8),
-                            Text('$_totalPrice FCFA',
+                            Text(_unitPrice == null ? 'À confirmer' : '$_totalPrice FCFA',
                                 style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: theme.primaryText)),
                           ],
                         ),
@@ -865,7 +810,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text('TOTAL', style: GoogleFonts.outfit(fontWeight: FontWeight.bold, color: theme.primaryText, fontSize: 15)),
-                            Text('$_totalPrice FCFA',
+                            Text(_unitPrice == null ? 'À confirmer' : '$_totalPrice FCFA',
                                 style: GoogleFonts.outfit(fontWeight: FontWeight.w800, color: theme.primary, fontSize: 18)),
                           ],
                         ),
@@ -889,7 +834,7 @@ class _OrderSheetState extends State<_OrderSheet> {
                             Expanded(
                               child: Text(
                                 _paymentMode == 'momo'
-                                    ? 'Paiement via Mobile Money (MoMo)'
+                                    ? 'Mobile Money : vous payez à la remise, au numéro indiqué par la pharmacie'
                                     : (_paymentMode == 'delivery_cash'
                                         ? 'Paiement en espèces au livreur'
                                         : 'Paiement en espèces chez le caissier'),

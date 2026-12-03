@@ -465,7 +465,7 @@ class _PharmaViewWidgetState extends State<PharmaViewWidget> {
           : const Stream<QuerySnapshot<Map<String, dynamic>>>.empty(),
       builder: (context, snap) {
         return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-          stream: pharmId.isNotEmpty
+          stream: pharmId.isNotEmpty && pharmId == currentUserUid
               ? FirebaseFirestore.instance
                   .collection('orders')
                   .where('pharmacy_id', isEqualTo: pharmId)

@@ -2124,53 +2124,66 @@ class _AddReviewBottomSheetState extends State<_AddReviewBottomSheet> {
           : (currentUserEmail.isNotEmpty ? currentUserEmail.split('@').first : 'Patient');
       final pPhoto = currentUserPhoto;
 
-      // 1. Ajouter l'avis dans la sous-collection practitioners/{doctorId}/reviews
-      await FirebaseFirestore.instance
-          .collection('practitioners')
-          .doc(widget.doctorId)
-          .collection('reviews')
-          .add({
-        'patientUid': pUid,
-        'patientName': pName,
-        'patientPhoto': pPhoto,
-        'rating': _rating.toDouble(),
-        'comment': comment,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
+      final db = FirebaseFirestore.instance;
+      final reviewsCol = db.collection('practitioners').doc(widget.doctorId).collection('reviews');
 
-      // 2. Recalculer la note moyenne et le nombre d'avis
-      final allReviewsSnap = await FirebaseFirestore.instance
-          .collection('practitioners')
-          .doc(widget.doctorId)
-          .collection('reviews')
+      // 1. Un avis = une consultation terminée avec ce médecin, pas encore notée.
+      final apptSnap = await db
+          .collection('appointments')
+          .where('patient_id', isEqualTo: pUid)
+          .where('status', isEqualTo: 'completed')
           .get();
-
-      final count = allReviewsSnap.docs.length;
-      double sum = 0.0;
-      for (var doc in allReviewsSnap.docs) {
-        sum += ((doc.data()['rating'] as num?)?.toDouble() ?? 5.0);
+      String? apptId;
+      for (final a in apptSnap.docs) {
+        final d = a.data();
+        if (d['doctor_id'] != widget.doctorId && d['doctor_uid'] != widget.doctorId) continue;
+        if (!(await reviewsCol.doc(a.id).get()).exists) {
+          apptId = a.id;
+          break;
+        }
       }
-      final double avgRating = count > 0 ? (sum / count) : _rating.toDouble();
-      final double roundedAvg = double.parse(avgRating.toStringAsFixed(1));
+      if (apptId == null) {
+        if (mounted) {
+          setState(() => _isSubmitting = false);
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Vous pourrez noter ce médecin après chaque consultation terminée avec lui.'),
+            backgroundColor: Colors.orange,
+          ));
+        }
+        return;
+      }
 
+      // 2. Nouvelle moyenne (avis existants + celui-ci), écrite dans le même lot que l'avis.
+      final existing = await reviewsCol.get();
+      double sum = _rating.toDouble();
+      for (final r in existing.docs) {
+        sum += ((r.data()['rating'] as num?)?.toDouble() ?? 5.0);
+      }
+      final count = existing.docs.length + 1;
       final updateData = {
-        'rating': roundedAvg,
+        'rating': double.parse((sum / count).toStringAsFixed(1)),
         'reviews_count': count,
         'reviewsCount': count,
         'rating_count': count,
+        'last_review_id': apptId,
       };
-
-      await FirebaseFirestore.instance
-          .collection('practitioners')
-          .doc(widget.doctorId)
-          .set(updateData, SetOptions(merge: true));
-
-      try {
-        await FirebaseFirestore.instance
-            .collection('users')
-            .doc(widget.doctorId)
-            .set(updateData, SetOptions(merge: true));
-      } catch (_) {}
+      final batch = db.batch();
+      batch.set(reviewsCol.doc(apptId), {
+        'patientUid': pUid,
+        'patientName': pName,
+        'patientPhoto': pPhoto,
+        'rating': _rating,
+        'comment': comment,
+        'appointment_id': apptId,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      if ((await db.collection('practitioners').doc(widget.doctorId).get()).exists) {
+        batch.update(db.collection('practitioners').doc(widget.doctorId), updateData);
+      }
+      if ((await db.collection('users').doc(widget.doctorId).get()).exists) {
+        batch.update(db.collection('users').doc(widget.doctorId), updateData);
+      }
+      await batch.commit();
 
       if (mounted) {
         Navigator.pop(context);

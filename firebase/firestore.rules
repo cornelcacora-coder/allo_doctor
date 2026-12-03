@@ -57,6 +57,15 @@ service cloud.firestore {
     function isAdmin() {
       return isAuthenticated() && (request.auth.token.role == 'admin' || myRole() == 'admin');
     }
+    // Note moyenne : modifiable seulement en même temps qu'un nouvel avis du patient connecté.
+    function newReviewFor(proId) {
+      return isAuthenticated()
+        && onlyChanges(['rating', 'reviews_count', 'reviewsCount', 'rating_count', 'last_review_id'])
+        && request.resource.data.get('reviews_count', 0) == resource.data.get('reviews_count', 0) + 1
+        && !exists(/databases/$(database)/documents/practitioners/$(proId)/reviews/$(request.resource.data.last_review_id))
+        && existsAfter(/databases/$(database)/documents/practitioners/$(proId)/reviews/$(request.resource.data.last_review_id))
+        && getAfter(/databases/$(database)/documents/practitioners/$(proId)/reviews/$(request.resource.data.last_review_id)).data.patientUid == request.auth.uid;
+    }
     function proRole(d) {
       return d.get('role', '') in ['medecin', 'clinique'] || d.get('userCategory', '') in ['medecin', 'clinique'];
     }
@@ -90,7 +99,7 @@ service cloud.firestore {
             && (resource.data.get('role', '') != 'staff_etablissement'
                 || !request.resource.data.diff(resource.data).affectedKeys()
                       .hasAny(['role', 'staff_role', 'clinic_id', 'service_id', 'service_name'])))
-        || (isAuthenticated() && onlyChanges(['rating', 'reviews_count', 'reviewsCount', 'rating_count']))
+        || newReviewFor(userId)
         || isAdmin()
         || (resource.data.get('role', '') == 'staff_etablissement'
             && isClinicOwner(resource.data.get('clinic_id', '')));
@@ -402,14 +411,23 @@ service cloud.firestore {
         || (isAuthenticated() && id == request.auth.uid
             && request.resource.data.get('status', '') == resource.data.get('status', ''))
         // Note moyenne recalculée après un avis patient.
-        || (isAuthenticated() && onlyChanges(['rating', 'reviews_count', 'reviewsCount', 'rating_count']));
+        || newReviewFor(id);
       allow delete: if isAdmin();
 
       // Avis patients : chacun publie le sien, une seule fois.
       match /reviews/{reviewId} {
         allow read: if true;
-        allow create: if isAuthenticated() && request.resource.data.get('patientUid', '') == request.auth.uid;
-        allow update, delete: if isAuthenticated() && resource.data.get('patientUid', '') == request.auth.uid;
+        // L'identifiant de l'avis est celui d'un rendez-vous terminé entre ce patient et ce médecin.
+        allow create: if isAuthenticated()
+          && request.resource.data.get('patientUid', '') == request.auth.uid
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+          && exists(/databases/$(database)/documents/appointments/$(reviewId))
+          && apptPatient(get(/databases/$(database)/documents/appointments/$(reviewId)).data)
+          && (get(/databases/$(database)/documents/appointments/$(reviewId)).data.get('doctor_id', '') == id
+              || get(/databases/$(database)/documents/appointments/$(reviewId)).data.get('doctor_uid', '') == id)
+          && get(/databases/$(database)/documents/appointments/$(reviewId)).data.get('status', '') == 'completed';
+        allow update, delete: if false;
       }
     }
 
@@ -549,16 +567,43 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Lien de soin : un médecin n'accède au dossier d'un patient qu'après un rendez-vous avec lui.
+    function careLinked(patientUid) {
+      return exists(/databases/$(database)/documents/care_links/$(request.auth.uid + '_' + patientUid));
+    }
+    // Établissements (accueil, urgences, hospitalisation) : accès conservé.
+    function clinicSide() {
+      return myRole() in ['clinique', 'staff_etablissement'];
+    }
+    match /care_links/{linkId} {
+      allow read: if isAuthenticated()
+        && (resource.data.pro_uid == request.auth.uid || resource.data.patient_uid == request.auth.uid);
+      allow create: if isAuthenticated()
+        && linkId == request.resource.data.pro_uid + '_' + request.resource.data.patient_uid
+        && (request.resource.data.patient_uid == request.auth.uid
+            || (request.resource.data.pro_uid == request.auth.uid
+                && exists(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id))
+                && (get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data.get('patient_id', '') == request.resource.data.patient_uid
+                    || get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data.get('patient_uid', '') == request.resource.data.patient_uid)
+                && apptPro(get(/databases/$(database)/documents/appointments/$(request.resource.data.appointment_id)).data)));
+      allow update: if false;
+      // Le patient peut retirer l'accès.
+      allow delete: if isAuthenticated() && resource.data.patient_uid == request.auth.uid;
+    }
+
     // Fiche médicale (groupe sanguin, allergies, antécédents, traitements).
     match /medical_profiles/{patientUid} {
-      allow read, create, update: if isAuthenticated() && (request.auth.uid == patientUid || isCaregiver());
+      allow read, create, update: if isAuthenticated() && (request.auth.uid == patientUid
+        || (isCaregiver() && (clinicSide() || careLinked(patientUid))));
       allow delete: if false;
     }
 
     // ─── DONNÉES MÉDICALES SENSIBLES (DMP, Ordonnances, Examens) ───
     // Historique et notes de consultation : le patient lit, seul l'auteur soignant modifie.
     match /patient_history/{docId} {
-      allow read: if isAuthenticated() && (resource.data.get('patient_uid', '') == request.auth.uid || isCaregiver());
+      allow read: if isAuthenticated() && (resource.data.get('patient_uid', '') == request.auth.uid
+        || resource.data.get('doctor_uid', '') == request.auth.uid
+        || (isCaregiver() && (clinicSide() || careLinked(resource.data.get('patient_uid', '')))));
       allow create: if isAuthenticated() && isCaregiver() && request.resource.data.get('doctor_uid', '') == request.auth.uid;
       allow update: if isAuthenticated() && resource.data.get('doctor_uid', '') == request.auth.uid
         && request.resource.data.get('doctor_uid', '') == request.auth.uid;
@@ -574,6 +619,13 @@ service cloud.firestore {
       return r == 'staff_etablissement'
         || (r in ['medecin', 'clinique'] && u.get('verification_status', 'verified') == 'verified');
     }
+    function rxPatient(d) {
+      return d.get('patient_uid', '') == request.auth.uid || d.get('patient_id', '') == request.auth.uid;
+    }
+    function rxContentKeys() {
+      return ['medications', 'notes', 'doctor_uid', 'doctor_name', 'doctor_specialty', 'doctor_signature',
+              'signature_timestamp', 'is_mandatory', 'prescription_type', 'patient_uid', 'patient_id'];
+    }
     function rxParty(d) {
       return d.get('patient_uid', '') == request.auth.uid
         || d.get('patient_id', '') == request.auth.uid
@@ -586,11 +638,35 @@ service cloud.firestore {
       allow get: if isAuthenticated() && (rxParty(resource.data) || isCaregiver() || isPharmacist()
         || (isCourier() && courierRead(resource.data.get('delivery_id', ''))));
       allow list: if isAuthenticated() && (rxParty(resource.data) || isCaregiver());
-      allow create: if isAuthenticated() && (rxParty(request.resource.data) || isCaregiver());
-      allow update: if isAuthenticated() && (rxParty(resource.data) || isCaregiver()
+      // Seul un soignant écrit une ordonnance à son nom. Le patient peut seulement joindre
+      // la photo d'une ordonnance papier, marquée « non vérifiée » pour le pharmacien.
+      allow create: if isAuthenticated() && (
+        (isCaregiver() && request.resource.data.get('doctor_uid', '') == request.auth.uid)
+        || (request.resource.data.get('patient_uid', '') == request.auth.uid
+            && request.resource.data.get('doctor_uid', '') == ''
+            && request.resource.data.get('source', '') == 'product_order'
+            && request.resource.data.get('verified', true) == false
+            && request.resource.data.get('status', '') == 'sent_to_pharmacy')
+        || (request.resource.data.get('pharmacy_uid', '') != ''
+            && ownsPharmacy(request.resource.data.get('pharmacy_uid', ''))
+            && request.resource.data.get('doctor_uid', '') == ''
+            && request.resource.data.get('verified', true) == false));
+      // Contenu médical : modifiable par le seul médecin auteur. Le patient ne fait
+      // qu'envoyer l'ordonnance à une pharmacie ; les autres n'en touchent que le suivi.
+      allow update: if isAuthenticated() && (
+        resource.data.get('doctor_uid', '') == request.auth.uid
+        || (rxPatient(resource.data)
+            && onlyChanges(['pharmacy_uid', 'pharmacy_id', 'pharmacy_name', 'status', 'order_id',
+                            'payment_method', 'delivery_type', 'delivery_mode', 'delivery_address',
+                            'total_amount', 'updated_at'])
+            && request.resource.data.status == 'sent_to_pharmacy')
+        || (!request.resource.data.diff(resource.data).affectedKeys().hasAny(rxContentKeys())
+            && ((resource.data.get('pharmacy_uid', '') != '' && ownsPharmacy(resource.data.get('pharmacy_uid', '')))
+                || isCaregiver()))
         || (isCourier() && courierOf(resource.data.get('delivery_id', ''))
             && onlyChanges(['status', 'delivery_status', 'updated_at']))
-        || (isPharmacist() && resource.data.get('pharmacy_uid', '') == ''))
+        || (isPharmacist() && resource.data.get('pharmacy_uid', '') == ''
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(rxContentKeys())))
         && request.resource.data.get('patient_uid', '') == resource.data.get('patient_uid', '')
         && request.resource.data.get('doctor_uid', '') == resource.data.get('doctor_uid', '');
       allow delete: if false;
@@ -633,7 +709,9 @@ service cloud.firestore {
     }
 
     match /soap_notes/{docId} {
-      allow read: if isAuthenticated() && (resource.data.get('patient_uid', '') == request.auth.uid || isCaregiver());
+      allow read: if isAuthenticated() && (resource.data.get('patient_uid', '') == request.auth.uid
+        || resource.data.get('doctor_uid', '') == request.auth.uid
+        || (isCaregiver() && (clinicSide() || careLinked(resource.data.get('patient_uid', '')))));
       allow create: if isAuthenticated() && isCaregiver() && request.resource.data.get('doctor_uid', '') == request.auth.uid;
       allow update: if isAuthenticated() && resource.data.get('doctor_uid', '') == request.auth.uid
         && request.resource.data.get('doctor_uid', '') == request.auth.uid;
@@ -687,7 +765,7 @@ service cloud.firestore {
       allow create: if isAuthenticated()
         && request.resource.data.patient_uid == request.auth.uid
         && request.resource.data.status == 'pending'
-        && !request.resource.data.keys().hasAny(['livreur_id', 'delivery_id']);
+        && !request.resource.data.keys().hasAny(['livreur_id', 'delivery_id', 'stock_reserved', 'price_confirmed_by_pharmacy']);
       // Le patient ne peut que renseigner le paiement ou annuler.
       allow update: if
         (isAuthenticated() && resource.data.get('patient_uid', '') == request.auth.uid
@@ -849,7 +927,7 @@ service cloud.firestore {
 
     match /reviews/{reviewId} {
       allow read: if true;
-      allow write: if isAuthenticated();
+      allow write: if false;
     }
 
 

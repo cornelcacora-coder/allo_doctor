@@ -619,7 +619,7 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                                           CrossAxisAlignment.center,
                                       children: [
                                         Text(
-                                          '${widget.price?.isNotEmpty == true ? widget.price : "1000"} F',
+                                          (widget.price?.isNotEmpty == true ? '${widget.price} F' : 'Prix à confirmer'),
                                           style: FlutterFlowTheme.of(context)
                                               .titleLarge
                                               .override(
