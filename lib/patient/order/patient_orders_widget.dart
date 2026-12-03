@@ -93,35 +93,40 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildOrdersList(uid, null),
-          _buildOrdersList(uid, 'pending'),
-          _buildOrdersList(uid, 'confirmed'),
-          _buildOrdersList(uid, 'delivered'),
-        ],
-      ),
+      body: uid.isEmpty
+          ? Center(
+              child: Text('Connectez-vous avec votre compte patient.',
+                  style: GoogleFonts.outfit(color: Colors.grey.shade700)),
+            )
+          // Une seule demande pour les quatre onglets, filtrée ensuite à l'écran.
+          : StreamBuilder<QuerySnapshot>(
+              stream: _ordersStream(uid),
+              builder: (context, snapshot) => TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildOrdersList(snapshot, null),
+                  _buildOrdersList(snapshot, 'pending'),
+                  _buildOrdersList(snapshot, 'confirmed'),
+                  _buildOrdersList(snapshot, 'delivered'),
+                ],
+              ),
+            ),
     );
   }
 
-  Widget _buildOrdersList(String uid, String? filterStatus) {
-    Query query = FirebaseFirestore.instance.collection('orders');
+  // Gardé d'un rafraîchissement à l'autre : le recréer relancerait le chargement sans fin.
+  Stream<QuerySnapshot>? _orders;
+  String _ordersUid = '';
 
-    if (uid.isNotEmpty) {
-      query = query.where('patient_uid', isEqualTo: uid);
+  Stream<QuerySnapshot> _ordersStream(String uid) {
+    if (_orders == null || _ordersUid != uid) {
+      _ordersUid = uid;
+      _orders = FirebaseFirestore.instance.collection('orders').where('patient_uid', isEqualTo: uid).snapshots();
     }
-    if (filterStatus != null) {
-      query = query.where('status', isEqualTo: filterStatus);
-    }
+    return _orders!;
+  }
 
-    return StreamBuilder<QuerySnapshot>(
-      stream: query.snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
+  Widget _buildOrdersList(AsyncSnapshot<QuerySnapshot> snapshot, String? filterStatus) {
         if (snapshot.hasError) {
           return Center(
             child: Padding(
@@ -135,7 +140,19 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
           );
         }
 
-        final docs = snapshot.data?.docs ?? [];
+        if (!snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        // Les plus récentes en premier.
+        int time(QueryDocumentSnapshot d) {
+          final t = (d.data() as Map<String, dynamic>)['created_at'];
+          return t is Timestamp ? t.millisecondsSinceEpoch : 1 << 52;
+        }
+        final docs = snapshot.data!.docs
+            .where((d) => filterStatus == null || (d.data() as Map<String, dynamic>)['status'] == filterStatus)
+            .toList()
+          ..sort((a, b) => time(b).compareTo(time(a)));
 
         if (docs.isEmpty) {
           return Center(
@@ -181,8 +198,6 @@ class _PatientOrdersWidgetState extends State<PatientOrdersWidget>
             return _buildOrderCard(context, orderId, data);
           },
         );
-      },
-    );
   }
 
   Widget _buildOrderCard(BuildContext context, String orderId, Map<String, dynamic> data) {
