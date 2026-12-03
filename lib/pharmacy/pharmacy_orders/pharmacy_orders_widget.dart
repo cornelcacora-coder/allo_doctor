@@ -389,8 +389,8 @@ class _OrderCard extends StatelessWidget {
                 if (data['payment_mode'] == 'momo' && status != 'pending') ...[
                   const SizedBox(height: 6),
                   Text(
-                    data['momo_paid'] == true
-                        ? (data['momo_test'] == true
+                    data['momo_paid'] == true || data['momo_simulated'] == true
+                        ? (data['momo_test'] == true || data['momo_paid'] != true
                             ? 'Paiement MoMo de TEST : argent fictif'
                             : 'Payé par MoMo : ${data['momo_amount']} FCFA. En cas d\'annulation, le patient doit être remboursé.')
                         : "Pas payé dans l'application",

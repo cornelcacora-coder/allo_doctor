@@ -904,6 +904,13 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                         final delivered = deliveredOrderIds(orderDocs);
                         final currentBalance = pharmacyAvailable(_momoPayments, delivered, _withdrawals);
                         final onHold = momoOnHold(_momoPayments, delivered);
+                        // Paiements de test (MTN bac à sable et simulations) : affichés, jamais retirables.
+                        var testTotal = onHold.test;
+                        for (final o in orderDocs) {
+                          if (o.data()['momo_simulated'] == true && o.data()['status'] != 'cancelled') {
+                            testTotal += _toDouble(o.data()['total_price']);
+                          }
+                        }
                         final presCount = presSnap.data?.docs.length ?? 0;
 
                         // Liste unifiée des transactions
@@ -1096,8 +1103,8 @@ class _PharmaWalletWidgetState extends State<PharmaWalletWidget> {
                                         if (onHold.waiting > 0)
                                           Text('En attente de remise : ${onHold.waiting.toStringAsFixed(0)} F CFA',
                                               style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
-                                        if (onHold.test > 0)
-                                          Text('Paiements de TEST (argent fictif) : ${onHold.test.toStringAsFixed(0)} F CFA',
+                                        if (testTotal > 0)
+                                          Text('Paiements de TEST (argent fictif) : ${testTotal.toStringAsFixed(0)} F CFA',
                                               style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
                                       ],
                                     ),

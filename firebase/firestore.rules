@@ -1100,6 +1100,10 @@ service cloud.firestore {
     function momoKeys() {
       return ['momo_paid', 'momo_reference', 'momo_status', 'momo_amount', 'momo_test'];
     }
+    // Paiement SIMULÉ (démonstration) : mettre false avant d'accueillir de vrais patients.
+    function momoSimulationAllowed() {
+      return true;
+    }
     match /momo_payments/{paymentId} {
       allow read: if isAuthenticated()
         && (resource.data.get('patient_uid', '') == request.auth.uid
@@ -1120,11 +1124,20 @@ service cloud.firestore {
         && request.resource.data.status == 'pending'
         && !request.resource.data.keys().hasAny(['livreur_id', 'delivery_id', 'stock_reserved', 'price_confirmed_by_pharmacy'])
         && !request.resource.data.keys().hasAny(momoKeys())
+        && !request.resource.data.keys().hasAny(['momo_simulated'])
         // Seulement auprès d'une pharmacie vérifiée.
         && (exists(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacy_id))
             && get(/databases/$(database)/documents/pharmacies/$(request.resource.data.pharmacy_id)).data.get('verification_status', 'verified') == 'verified');
       // Le patient ne peut que renseigner le paiement ou annuler.
-      allow update: if !request.resource.data.diff(resource.data).affectedKeys().hasAny(momoKeys()) && (
+      // Paiement simulé par le patient : marque de test seulement, jamais « payé » ni retirable.
+      allow update: if momoSimulationAllowed() && isAuthenticated()
+        && resource.data.get('patient_uid', '') == request.auth.uid
+        && resource.data.get('status', '') == 'confirmed'
+        && resource.data.get('payment_mode', '') == 'momo'
+        && onlyChanges(['momo_simulated', 'updated_at'])
+        && request.resource.data.momo_simulated == true;
+      allow update: if !request.resource.data.diff(resource.data).affectedKeys().hasAny(momoKeys())
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['momo_simulated']) && (
         (isAuthenticated() && resource.data.get('patient_uid', '') == request.auth.uid
           && onlyChanges(['payment_method', 'status', 'updated_at',
                           'cancelled_reason', 'cancelled_at', 'auto_cancelled'])
@@ -1158,7 +1171,8 @@ service cloud.firestore {
               || getAfter(/databases/$(database)/documents/deliveries/$(resource.data.delivery_id)).data.get('status', '') == 'delivered')));
       // Ventes directes au comptoir créées par la pharmacie.
       allow create: if ownsPharmacy(request.resource.data.get('pharmacy_id', ''))
-        && !request.resource.data.keys().hasAny(momoKeys());
+        && !request.resource.data.keys().hasAny(momoKeys())
+        && !request.resource.data.keys().hasAny(['momo_simulated']);
       allow delete: if false;
     }
 

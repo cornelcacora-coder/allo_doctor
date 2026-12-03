@@ -1,7 +1,9 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '/backend/momo_service.dart';
+import '/backend/notification_service.dart';
 
 /// Paiement MoMo d'une commande confirmée, côté patient.
 class MomoPaySection extends StatefulWidget {
@@ -70,13 +72,53 @@ class _MomoPaySectionState extends State<MomoPaySection> {
     }
   }
 
+  /// Démonstration : aucun argent débité, la commande est seulement marquée « test ».
+  Future<void> _simulate() async {
+    final o = widget.order;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('MoMo — MODE TEST'),
+        content: Text('Simuler le paiement de ${o['total_price']} FCFA ?\n\n'
+            "Aucun argent n'est débité. Ne saisissez jamais votre code secret MoMo ici."),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Simuler le paiement')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      await FirebaseFirestore.instance.collection('orders').doc(widget.orderId).update({
+        'momo_simulated': true,
+        'updated_at': FieldValue.serverTimestamp(),
+      });
+      _say('Paiement TEST enregistré (argent fictif).', const Color(0xFF00A884));
+    } catch (e) {
+      _say('Paiement test impossible : $e', Colors.red);
+      if (mounted) setState(() => _busy = false);
+      return;
+    }
+    try {
+      await NotificationService.sendNotification(
+        recipientUid: (o['pharmacy_id'] ?? '').toString(),
+        title: 'Paiement MoMo de TEST',
+        message: 'Paiement simulé de ${o['total_price']} F pour ${o['medicine_name'] ?? 'une commande'} (argent fictif).',
+        type: 'pharmacy_order',
+        referenceId: widget.orderId,
+      );
+    } catch (_) {}
+    if (mounted) setState(() => _busy = false);
+  }
+
   @override
   Widget build(BuildContext context) {
     final o = widget.order;
     if (o['payment_mode'] != 'momo') return const SizedBox.shrink();
 
-    if (o['momo_paid'] == true) {
-      final test = o['momo_test'] == true;
+    if (o['momo_paid'] == true || o['momo_simulated'] == true) {
+      final test = o['momo_test'] == true || o['momo_paid'] != true;
       return Padding(
         padding: const EdgeInsets.only(top: 10),
         child: Text(
@@ -102,12 +144,18 @@ class _MomoPaySectionState extends State<MomoPaySection> {
           label: Text(
             _busy
                 ? 'Paiement en cours…'
-                : (pending ? 'Vérifier le paiement' : 'Payer ${o['total_price']} FCFA avec MTN MoMo'),
+                : momoSimulation
+                    ? 'Payer ${o['total_price']} FCFA avec MoMo (TEST)'
+                    : (pending ? 'Vérifier le paiement' : 'Payer ${o['total_price']} FCFA avec MTN MoMo'),
             style: GoogleFonts.outfit(fontWeight: FontWeight.bold),
           ),
           onPressed: _busy
               ? null
               : () async {
+                  if (momoSimulation) {
+                    await _simulate();
+                    return;
+                  }
                   if (pending) {
                     await _run(() => momoCall('status', widget.orderId));
                     return;

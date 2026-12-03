@@ -7,6 +7,10 @@ import 'package:http/http.dart' as http;
 /// flutter build web --dart-define=MOMO_URL=https://<projet>.vercel.app/api/momo
 const String _momoUrl = String.fromEnvironment('MOMO_URL', defaultValue: '/api/momo');
 
+/// Paiement simulé dans l'application, sans MTN ni serveur. Pour passer à l'API MTN :
+/// --dart-define=MOMO_SIMULATION=false, et momoSimulationAllowed() = false dans les règles.
+const bool momoSimulation = bool.fromEnvironment('MOMO_SIMULATION', defaultValue: true);
+
 const _unavailable = "Le paiement MoMo dans l'application n'est pas encore activé.";
 
 /// `action` : 'pay' (envoie la demande au téléphone) ou 'status'.
