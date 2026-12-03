@@ -1965,7 +1965,14 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                   low.contains('ecg') ||
                   low.contains('mammo') ||
                   low.contains('endo');
-              await FirebaseFirestore.instance.collection('lab_orders').add({
+              // Examen + facture « en attente » pour la caisse, dans la même opération.
+              final db = FirebaseFirestore.instance;
+              final orderRef = db.collection('lab_orders').doc();
+              final invoiceRef = price > 0 ? db.collection('clinic_invoices').doc() : null;
+              final serviceId = (staff?['service_id'] ?? '').toString();
+              final serviceName = (staff?['service_name'] ?? 'Consultation').toString();
+              final labBatch = db.batch();
+              labBatch.set(orderRef, {
                 'clinic_uid': clinicId,
                 'clinic_id': clinicId,
                 'price': price,
@@ -1978,8 +1985,31 @@ class _ClinicDMPWidgetState extends State<ClinicDMPWidget> with TickerProviderSt
                 'prescriber_name': currentUserDisplayName.isNotEmpty ? currentUserDisplayName : 'Médecin',
                 'status': 'pending',
                 'lab_stage': 'pending',
+                'invoice_id': invoiceRef?.id ?? '',
+                'paid': false,
                 'created_at': FieldValue.serverTimestamp(),
               });
+              if (invoiceRef != null) {
+                labBatch.set(invoiceRef, {
+                  'clinic_id': clinicId,
+                  'clinic_name': (staff?['clinic_name'] ?? '').toString(),
+                  'from_service_id': serviceId,
+                  'from_service_name': serviceName,
+                  'episode_id': '',
+                  'lab_order_id': orderRef.id,
+                  'patient_uid': patientUid,
+                  'patient_name': patientName,
+                  'items': [
+                    {'label': exName, 'amount': price}
+                  ],
+                  'total': price,
+                  'status': 'pending',
+                  'created_by_uid': currentUserUid,
+                  'created_by_name': currentUserDisplayName,
+                  'created_at': FieldValue.serverTimestamp(),
+                });
+              }
+              await labBatch.commit();
               if (ctx.mounted) {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(

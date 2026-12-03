@@ -865,42 +865,74 @@ class EstablishmentService {
     String criticalNote = '',
     String? doctorUid,
     String? chiefUid,
+    Map<String, dynamic>? previous, // résultat déjà validé : il s'agit d'une correction
+    String correctionReason = '',
   }) async {
-    // 1. Si valeur critique → créer alerte d'escalade obligatoire
+    final isCorrection = previous != null;
+    // Alerte critique et validation dans une seule opération : jamais l'une sans l'autre.
+    final batch = _firestore.batch();
     if (isCritical) {
-      await createVitalAlert(
-        clinicId: clinicId,
-        serviceId: serviceId,
-        serviceName: serviceName,
-        patientUid: patientUid,
-        patientName: patientName,
-        alertType: 'lab_critical',
-        description: '$examName — Valeur critique : ${criticalNote.isNotEmpty ? criticalNote : results}',
-        actorUid: actorUid,
-        actorName: actorName,
-        chiefUid: chiefUid,
-      );
+      batch.set(_firestore.collection('alert_escalations').doc(), {
+        'clinic_id': clinicId,
+        'service_id': serviceId,
+        'service_name': serviceName,
+        'patient_uid': patientUid,
+        'patient_name': patientName,
+        'alert_type': 'lab_critical',
+        'description': ' — Valeur critique : ',
+        'actor_uid': actorUid,
+        'actor_name': actorName,
+        'chief_uid': chiefUid ?? '',
+        'created_at': FieldValue.serverTimestamp(),
+        'read_at': null,
+        'escalated_to_chief': false,
+        'escalated_to_chief_at': null,
+        'escalated_to_astreinte': false,
+        'escalated_to_astreinte_at': null,
+      });
     }
-
-    // 2. Mettre à jour l'ordre de labo
-    await _firestore.collection('lab_orders').doc(labOrderId).update({
+    batch.update(_firestore.collection('lab_orders').doc(labOrderId), {
       'status': 'done',
+      'lab_stage': 'done',
       'result_summary': results.trim(),
       'is_critical': isCritical,
       'critical_note': criticalNote.trim(),
       'validated_by': actorName,
+      'validated_by_uid': actorUid,
       'validated_at': FieldValue.serverTimestamp(),
       'updated_at': FieldValue.serverTimestamp(),
+      if (isCorrection) ...{
+        // L'ancien résultat reste consultable.
+        'result_history': FieldValue.arrayUnion([
+          {
+            'result_summary': previous['result_summary'] ?? '',
+            'is_critical': previous['is_critical'] == true,
+            'critical_note': previous['critical_note'] ?? '',
+            'validated_by': previous['validated_by'] ?? '',
+            'validated_by_uid': previous['validated_by_uid'] ?? '',
+            'replaced_at': Timestamp.now(),
+            'replaced_by': actorName,
+            'reason': correctionReason,
+          }
+        ]),
+        'correction_reason': correctionReason,
+        'corrected': true,
+      },
     });
+    await batch.commit();
 
     // 3. Notifier le médecin prescripteur
     if (doctorUid != null && doctorUid.isNotEmpty) {
       await NotificationService.sendNotification(
         recipientUid: doctorUid,
-        title: isCritical
+        title: isCorrection
+            ? '✏️ RÉSULTAT CORRIGÉ :  — '
+            : isCritical
             ? '🔴 RÉSULTAT CRITIQUE : $examName — $patientName'
             : '✅ Résultat validé : $examName — $patientName',
-        message: isCritical
+        message: isCorrection
+            ? 'Le laboratoire a corrigé ce résultat (motif : ). Nouveau résultat : '
+            : isCritical
             ? 'Valeur critique détectée. ${criticalNote.isNotEmpty ? criticalNote : results}'
             : results.isNotEmpty ? results : 'Résultat disponible.',
         type: 'lab_result',

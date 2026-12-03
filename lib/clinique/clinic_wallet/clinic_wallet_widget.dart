@@ -833,7 +833,10 @@ class _ClinicWalletWidgetState extends State<ClinicWalletWidget> {
                               .where('clinic_uid', isEqualTo: uid)
                               .snapshots(),
                           builder: (context, labSnap) {
-                            final labCount = labSnap.data?.docs.length ?? 0;
+                            // Seuls les examens payés ou terminés.
+                            final labCount = (labSnap.data?.docs ?? [])
+                                .where((d) => d.data()['paid'] == true || (d.data()['status'] ?? '') == 'done')
+                                .length;
 
                             return Column(
                               children: [

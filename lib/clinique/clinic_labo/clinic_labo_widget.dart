@@ -449,6 +449,13 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                     price: price is int ? price : int.tryParse(price.toString()) ?? 0,
                     date: createdAt,
                     sendOrder: () async {
+                      if ((data['invoice_id'] ?? '').toString().isNotEmpty && data['paid'] != true && data['urgent'] != true) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                          content: Text('Facture non payée : le patient doit d\'abord passer à la caisse.'),
+                          backgroundColor: Colors.orange,
+                        ));
+                        return;
+                      }
                       try {
                         await FirebaseFirestore.instance
                             .collection('lab_orders')
@@ -704,7 +711,19 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
     required String patientName,
     required String examType,
   }) async {
-    String selectedStage = (data['lab_stage'] as String?) ?? 'pending';
+    // Un résultat validé est figé : seul un biologiste (ou le chef) le corrige, avec un motif.
+    final isDone = (data['status'] ?? '') == 'done';
+    if (isDone && !_canValidate) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Résultat validé : seul un biologiste ou le chef de service peut le corriger.'),
+        backgroundColor: Colors.orange,
+      ));
+      return;
+    }
+    final correctionCtrl = TextEditingController();
+    // Le prélèvement attend le paiement de la facture (sauf urgence et anciens examens sans facture).
+    final unpaid = (data['invoice_id'] ?? '').toString().isNotEmpty && data['paid'] != true && data['urgent'] != true;
+    String selectedStage = isDone ? 'done' : ((data['lab_stage'] as String?) ?? 'pending');
     bool isCritical = data['is_critical'] == true;
     final resultCtrl = TextEditingController(text: (data['result_summary'] as String?) ?? '');
     final criticalCtrl = TextEditingController(text: (data['critical_note'] as String?) ?? '');
@@ -717,9 +736,13 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
       {'id': 'done', 'label': '5. Validé & Résultat envoyé'},
     ];
     // Seuls le biologiste, le chef de service ou l'établissement valident.
-    final stages = _canValidate
-        ? allStages
-        : allStages.where((s) => s['id'] != 'validation_biologiste' && s['id'] != 'done').toList();
+    final stages = isDone
+        ? allStages.where((s) => s['id'] == 'done').toList()
+        : unpaid
+            ? allStages.where((s) => s['id'] == 'pending').toList()
+            : _canValidate
+                ? allStages
+                : allStages.where((s) => s['id'] != 'validation_biologiste' && s['id'] != 'done').toList();
 
     await showDialog3D(
       context: context,
@@ -748,6 +771,23 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                     if (v != null) setDlg(() => selectedStage = v);
                   },
                 ),
+                if (unpaid) ...[
+                  const SizedBox(height: 8),
+                  Text('⏳ Facture non payée : le prélèvement attend le passage à la caisse.',
+                      style: GoogleFonts.outfit(fontSize: 12, color: Colors.orange.shade800, fontWeight: FontWeight.w600)),
+                ],
+                if (isDone) ...[
+                  const SizedBox(height: 8),
+                  Field3D(child: TextField(
+                    controller: correctionCtrl,
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                      labelText: 'Motif de la correction *',
+                      helperText: 'L\'ancien résultat est conservé et le prescripteur est prévenu.',
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                  )),
+                ],
                 const SizedBox(height: 12),
                 Field3D(child: TextField(
                   controller: resultCtrl,
@@ -810,8 +850,17 @@ class _ClinicLaboWidgetState extends State<ClinicLaboWidget>
                   );
                   return;
                 }
+                if (isDone && correctionCtrl.text.trim().isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                    content: Text('Indiquez le motif de la correction.'),
+                    backgroundColor: Colors.red,
+                  ));
+                  return;
+                }
                 if (selectedStage == 'validation_biologiste' || selectedStage == 'done') {
                   await EstablishmentService.submitBiologistValidation(
+                    previous: isDone ? data : null,
+                    correctionReason: correctionCtrl.text.trim(),
                     labOrderId: orderId,
                     clinicId: _clinicId,
                     serviceId: (data['service_id'] as String?) ?? 'laboratoire',

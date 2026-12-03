@@ -1831,13 +1831,14 @@ class _GetMedicalAppointmentWidgetState
     try {
       // 3. Examens et analyses de laboratoire
       final labQuery = await FirebaseFirestore.instance
-          .collection('lab_results')
+          .collection('lab_orders')
           .where('patient_uid', isEqualTo: uid)
           .get();
 
-      for (var doc in labQuery.docs) {
+      // Seuls les examens validés par le laboratoire.
+      for (var doc in labQuery.docs.where((x) => (x.data()['status'] ?? '') == 'done')) {
         final d = doc.data();
-        final testName = (d['test_name'] as String?) ?? (d['title'] as String?) ?? 'Bilan biologique';
+        final testName = (d['exam_name'] as String?) ?? (d['test_name'] as String?) ?? 'Bilan biologique';
         final clinic = (d['clinic_name'] as String?) ?? 'Laboratoire d\'analyses';
         final createdAt = (d['created_at'] as Timestamp?)?.toDate() ?? DateTime.now();
         final dateStr =

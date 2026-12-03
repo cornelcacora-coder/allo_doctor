@@ -80,6 +80,14 @@ class ClinicBillingService {
       'cashier_name': actorName,
       'created_at': FieldValue.serverTimestamp(),
     });
+    // Facture d'examen : le laboratoire peut lancer le prélèvement.
+    final labOrderId = (invoice['lab_order_id'] ?? '').toString();
+    if (labOrderId.isNotEmpty) {
+      batch.update(_db.collection('lab_orders').doc(labOrderId), {
+        'paid': true,
+        'paid_at': FieldValue.serverTimestamp(),
+      });
+    }
     await batch.commit();
   }
 
