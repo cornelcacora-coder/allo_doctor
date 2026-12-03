@@ -52,7 +52,12 @@ class _NavBarDoctorWidgetState extends State<NavBarDoctorWidget> {
               onTap: () => context.pushNamed(ProfileUserWidget.routeName)),
         ],
         center: AppNavAction(icon: Icons.video_call_rounded, label: 'Téléconsult',
-            onTap: () => context.pushNamed(TeleconsultationWidget.routeName)),
+            // La visio s'ouvre depuis un rendez-vous validé : on mène à l'agenda.
+            onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  content: Text('Appuyez sur « Visio » sous un rendez-vous de téléconsultation validé.')));
+              context.pushNamed(AgendaWidget.routeName);
+            }),
       ),
     );
   }

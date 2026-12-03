@@ -38,7 +38,13 @@ Future<String> _fetchAgoraToken(String appointmentId) async {
   } catch (_) {
     return ''; // serveur injoignable : mode transitoire
   }
-  if (res.statusCode == 200) return (jsonDecode(res.body)['token'] ?? '').toString();
+  if (res.statusCode == 200) {
+    try {
+      return (jsonDecode(res.body)['token'] ?? '').toString();
+    } catch (_) {
+      return ''; // adresse sans serveur de jetons (page web renvoyée)
+    }
+  }
   if (res.statusCode == 503 || res.statusCode == 404) return ''; // pas encore configuré
   final err = (() { try { return jsonDecode(res.body)['error']; } catch (_) { return ''; } })();
   switch (err) {
@@ -101,13 +107,16 @@ class _TeleconsultationWidgetState extends State<TeleconsultationWidget> {
     });
     _model = createModel(context, () => TeleconsultationModel());
     _stopwatch = Stopwatch();
-    _initAgora();
+    // Après le premier affichage : la page doit exister avant de montrer un message.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initAgora());
   }
 
   void _showNoRoom(String msg) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.red));
-    Navigator.of(context).maybePop();
+    setState(() {
+      _isInitializing = false;
+      _errorMessage = msg;
+    });
   }
 
   Future<void> _initAgora() async {
