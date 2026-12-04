@@ -104,7 +104,11 @@
   <link rel="manifest" href="manifest.json">
   
   <!-- Agora RTC Web SDK & Iris Web Wrapper -->
-  <script src="iris-web-rtc_n450_w4220_0.8.6.js"></script>
+  <!-- defer : la vidéo ne retarde pas l'affichage de la page -->
+  <script src="iris-web-rtc_n450_w4220_0.8.6.js" defer></script>
+  <!-- Téléchargement de l'application et du moteur dès le début -->
+  <link rel="preload" href="main.dart.js" as="script">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
   <style>
     body {
       margin: 0;
@@ -156,6 +160,7 @@
     <img src="Logo_Mini-removebg-preview.png" alt="Allô Docteur" class="loading-logo" onerror="this.style.display='none'">
     <div class="spinner"></div>
     <div class="loading-text">Allô Docteur...</div>
+    <div style="margin-top:6px;color:#6b7c77;font-size:12px">La première ouverture peut prendre un moment.</div>
   </div>
 
   <script>
