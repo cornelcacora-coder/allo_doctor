@@ -76,6 +76,68 @@ class DossierRelayService {
           .where('attending_uid', isEqualTo: uid)
           .where('status', isEqualTo: 'active');
 
+  /// Soignants sans titulariat médical : préfixe des champs du dossier ('nurse' ou 'aide'),
+  /// null si le métier n'a pas de patients confiés.
+  static String? carePrefix(String role) {
+    final r = role.toLowerCase();
+    if (r == 'infirmier' || r == 'infirmiere') return 'nurse';
+    if (r == 'aide_soignant') return 'aide';
+    return null;
+  }
+
+  /// Confie des patients à un collègue du même métier, avec trace de qui, à qui et quand.
+  static Future<void> assignCare({
+    required String prefix,
+    required String clinicId,
+    required List<QueryDocumentSnapshot<Map<String, dynamic>>> episodes,
+    required String fromUid,
+    required String fromName,
+    required String toUid,
+    required String toName,
+  }) async {
+    final names = episodes.map((e) => (e.data()['patient_name'] ?? 'Patient').toString()).join(', ');
+    final details = '$fromName a confié ${episodes.length} patient(s) à $toName le '
+        '${formatWhen(DateTime.now())} : $names.';
+
+    final batch = _db.batch();
+    for (final e in episodes) {
+      final data = e.data();
+      batch.update(e.reference, {
+        '${prefix}_uid': toUid,
+        '${prefix}_name': toName,
+        '${prefix}_from_name': fromName,
+        '${prefix}_since': FieldValue.serverTimestamp(),
+        'updated_at': FieldValue.serverTimestamp(),
+      });
+      batch.set(_db.collection('patient_audit_logs').doc(), {
+        'clinic_id': clinicId,
+        'clinic_name': data['clinic_name'] ?? '',
+        'patient_uid': data['patient_uid'] ?? '',
+        'actor_uid': fromUid,
+        'actor_name': fromName,
+        'service_name': data['current_service_name'] ?? '',
+        'action': 'patient_confie',
+        'details': '$fromName a confié ${data['patient_name'] ?? 'le patient'} à $toName.',
+        'episode_id': e.id,
+        'created_at': FieldValue.serverTimestamp(),
+      });
+    }
+    await batch.commit();
+
+    // Le patient reste confié même si une notification échoue.
+    for (final recipient in [toUid, clinicId]) {
+      try {
+        await NotificationService.sendNotification(
+          recipientUid: recipient,
+          title: '📁 Patients confiés',
+          message: details,
+          type: 'dossier_attribue',
+          referenceId: episodes.first.id,
+        );
+      } catch (_) {}
+    }
+  }
+
   /// Un médecin en garde prend en charge un dossier sans titulaire.
   static Future<void> claim({
     required String episodeId,

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '/auth/firebase_auth/auth_util.dart';
 import '/backend/dossier_relay_service.dart';
 import '/components/episode_attending_panel.dart';
 
@@ -21,6 +22,19 @@ Future<bool> ensureDossiersTransferred(
       .data();
   final serviceId = (member?['service_id'] ?? '').toString();
   if (serviceId.isEmpty) return true;
+  final prefix = DossierRelayService.carePrefix((member?['role'] ?? '').toString());
+  if (prefix != null) {
+    if (!context.mounted) return false;
+    final myName = (member?['user_name'] ?? '').toString().trim();
+    return _ensureCareTransferred(
+      context,
+      prefix: prefix,
+      clinicId: clinicId,
+      serviceId: serviceId,
+      userUid: userUid,
+      userName: myName.isNotEmpty ? myName : currentUserDisplayName,
+    );
+  }
   final query = DossierRelayService.heldEpisodes(clinicId: clinicId, serviceId: serviceId, uid: userUid);
   final held = (await query.get()).docs;
   if (held.isEmpty) return true;
@@ -167,6 +181,161 @@ class _LeaveDutyDialogState extends State<_LeaveDutyDialog> {
           ],
         );
       },
+    );
+  }
+}
+
+/// Infirmier / aide-soignant : ses patients (et ceux que personne en garde ne suit) doivent
+/// être confiés à un collègue du même métier, en garde dans le même service.
+Future<bool> _ensureCareTransferred(
+  BuildContext context, {
+  required String prefix,
+  required String clinicId,
+  required String serviceId,
+  required String userUid,
+  required String userName,
+}) async {
+  try {
+    final db = FirebaseFirestore.instance;
+    final episodes = (await db
+            .collection('care_episodes')
+            .where('clinic_id', isEqualTo: clinicId)
+            .where('current_service_id', isEqualTo: serviceId)
+            .where('status', isEqualTo: 'active')
+            .get())
+        .docs;
+    final members = (await db
+            .collection('establishment_memberships')
+            .where('clinic_id', isEqualTo: clinicId)
+            .where('service_id', isEqualTo: serviceId)
+            .where('status', isEqualTo: 'active')
+            .get())
+        .docs
+        .map((d) => d.data())
+        .where((m) =>
+            (m['user_uid'] ?? '') != userUid &&
+            m['is_on_duty'] == true &&
+            DossierRelayService.carePrefix((m['role'] ?? '').toString()) == prefix)
+        .toList();
+    final onDuty = members.map((m) => (m['user_uid'] ?? '').toString()).toSet();
+    final mine = episodes.where((e) {
+      final holder = (e.data()['${prefix}_uid'] ?? '').toString();
+      return holder.isEmpty || holder == userUid || !onDuty.contains(holder);
+    }).toList();
+    if (mine.isEmpty) return true;
+    if (!context.mounted) return false;
+
+    Map<String, dynamic>? selected;
+    final target = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDlg) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          title: Text('Vous avez encore ${mine.length} patient(s)',
+              style: GoogleFonts.outfit(fontWeight: FontWeight.bold, fontSize: 16)),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final e in mine)
+                    Text('• ${e.data()['patient_name'] ?? 'Patient'}',
+                        style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+                  if (members.isEmpty)
+                    Text(
+                      '⚠ Aucun collègue n\'est en garde dans votre service. Vous ne pouvez pas partir : '
+                      'attendez sa prise de poste.',
+                      style: GoogleFonts.outfit(
+                          fontSize: 13, color: Colors.red.shade700, fontWeight: FontWeight.w600),
+                    )
+                  else ...[
+                    Text('À quel collègue confiez-vous ces patients ?', style: GoogleFonts.outfit(fontSize: 13)),
+                    for (final m in members)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: Icon(
+                            selected == m ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                            color: _teal),
+                        title: Text((m['user_name'] ?? 'Collègue').toString(),
+                            style: GoogleFonts.outfit(fontSize: 14)),
+                        subtitle: Text('🟢 En garde', style: GoogleFonts.outfit(fontSize: 12)),
+                        onTap: () => setDlg(() => selected = m),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Rester en garde')),
+            if (members.isNotEmpty)
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: _teal),
+                onPressed: selected == null ? null : () => Navigator.pop(ctx, selected),
+                child: const Text('Confier et quitter'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (target == null) return false;
+
+    final toName = (target['user_name'] ?? 'Collègue').toString();
+    await DossierRelayService.assignCare(
+      prefix: prefix,
+      clinicId: clinicId,
+      episodes: mine,
+      fromUid: userUid,
+      fromName: userName,
+      toUid: (target['user_uid'] ?? '').toString(),
+      toName: toName,
+    );
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('${mine.length} patient(s) confié(s) à $toName le '
+            '${DossierRelayService.formatWhen(DateTime.now())}.'),
+        backgroundColor: _teal,
+        duration: const Duration(seconds: 6),
+      ));
+    }
+    return true;
+  } on FirebaseException catch (e) {
+    // En cas d'échec, on reste en garde.
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text('Impossible de confier les patients : ${e.message ?? e.code}'),
+        backgroundColor: Colors.red.shade700,
+      ));
+    }
+    return false;
+  }
+}
+
+/// Sur la fiche patient : qui s'en occupe, confié par qui et quand.
+class CareReferentLines extends StatelessWidget {
+  const CareReferentLines({super.key, required this.episode});
+
+  final Map<String, dynamic> episode;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (prefix, label) in const [('nurse', 'Infirmier(ère)'), ('aide', 'Aide-soignant(e)')])
+          if ((episode['${prefix}_name'] ?? '').toString().isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                '📌 $label : ${episode['${prefix}_name']} (confié par ${episode['${prefix}_from_name'] ?? '—'}'
+                '${episode['${prefix}_since'] is Timestamp ? ' le ${DossierRelayService.formatWhen((episode['${prefix}_since'] as Timestamp).toDate())}' : ''})',
+                style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.black87),
+              ),
+            ),
+      ],
     );
   }
 }

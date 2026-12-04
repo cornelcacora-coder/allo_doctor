@@ -1824,6 +1824,7 @@ class _ServiceWorkspacePageState extends State<ServiceWorkspacePage> {
                             style: GoogleFonts.outfit(fontSize: 12, color: Colors.black87),
                           ),
                         ),
+                      if (!_isAdminOrCashier) CareReferentLines(episode: ep),
                       if (_isNurse && alerts.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),

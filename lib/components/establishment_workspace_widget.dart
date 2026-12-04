@@ -1269,6 +1269,7 @@ class _MembershipServiceCardState extends State<_MembershipServiceCard> {
                                           fontSize: 11.5, color: Colors.red.shade700, fontWeight: FontWeight.w600),
                                     ),
                                   ),
+                                CareReferentLines(episode: ep),
                                 EpisodeAttendingPanel(
                                   episodeId: epDoc.id,
                                   episode: ep,
